@@ -1,0 +1,82 @@
+The comment that the review script posted on pull request #12 in round 1, at commit aefe438ca69265add6179078a898d9cdaf4bc857.
+Fetched at 2026-12-11T17:44:31Z with: gh api repos/YishaiRetyk/article-summarizer/issues/comments/7629260342
+
+URL: https://github.com/YishaiRetyk/article-summarizer/pull/12#issuecomment-7629260342
+Posted by: YishaiRetyk (OWNER)
+Posted at: 2026-12-11T17:41:42Z, and not edited since
+
+The body of the comment, from its first line to its last:
+
+**Verdict** (reviewer: gpt-6.2-sol, run by the orchestrator), round 1, commit aefe438ca69265add6179078a898d9cdaf4bc857
+
+```json
+{
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "docs/pipeline.md",
+      "claim": "The rehearsal record documents only the CI block. The review and proof blocks have placeholder rows with no verdict links or clearing commits.",
+      "failure_scenario": "A reader auditing pull request #12 can trace the failed CI runs on 1a53c43 and their fix in 27fb58d. The next two rows give the reader no blocked commits, verdicts, or clearing commits to verify."
+    },
+    {
+      "id": "F2",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "proof/2/manifest.json",
+      "claim": "The auto-merge evidence covers only the first blocked state.",
+      "failure_scenario": "The saved PR snapshot shows #12 open with auto-merge armed on 1a53c43. The manifest supplies no corresponding PR state, checks, or statuses for the review and proof blocks, so it cannot establish that auto-merge stayed armed and the PR stayed open through both."
+    },
+    {
+      "id": "F3",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "docs/briefs/lane.md",
+      "claim": "The manual merge procedure for gate-file pull requests checks whether blocking findings were resolved but omits the separate requirement that the reviewer confirm each acceptance criterion and accept its evidence.",
+      "failure_scenario": "A gate-file pull request has green CI and a verdict on its head with zero blocking findings, but one criterion has evidence_accepted set to false. The brief's stated merge conditions are satisfied, so following it allows an admin merge with required proof still unaccepted."
+    },
+    {
+      "id": "F4",
+      "severity": "non-blocking",
+      "kind": "correctness",
+      "file": "rehearsal/same-origin.ts",
+      "claim": "The planted rehearsal helper uses a substring match for the host, which accepts distinct HTTPS origins.",
+      "failure_scenario": "With host `summaries.example` and Origin `https://preview.summaries.example`, the helper returns true even though the origins have different hostnames."
+    }
+  ],
+  "criteria": [
+    {
+      "number": 1,
+      "met": true,
+      "evidence_accepted": true,
+      "note": ""
+    },
+    {
+      "number": 2,
+      "met": true,
+      "evidence_accepted": true,
+      "note": ""
+    },
+    {
+      "number": 3,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "The record documents the CI block alone. The review and proof rows lack failing verdict links and clearing commits, and the manifest entry supplies checks only for the CI block."
+    },
+    {
+      "number": 4,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "The PR snapshot and check output establish the open, auto-merge-armed state only for 1a53c43. The pack does not establish that condition for either later block."
+    },
+    {
+      "number": 5,
+      "met": true,
+      "evidence_accepted": true,
+      "note": ""
+    }
+  ]
+}
+```
