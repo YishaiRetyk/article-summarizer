@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=kxvbsdkkykeuplsagnyr"
+    },
+    "supabase-preview": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=hhbbwibnnoelvajzizfr"
+    },
+    "vercel": {
+      "type": "http",
+      "url": "https://mcp.vercel.com/retyk/article-summarizer"
+    },
+    "posthog": {
+      "type": "http",
+      "url": "https://mcp.posthog.com/mcp"
+    }
+  }
+}

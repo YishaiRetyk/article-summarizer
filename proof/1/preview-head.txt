@@ -1,0 +1,13 @@
+The page at https://article-summarizer-20jud2f1q-retyk.vercel.app/ as served, read with curl at 2026-12-11T17:02:38Z.
+
+HTTP status: HTTP/2 200 
+
+From the HTML:
+<html lang="en">
+<title>Article summaries</title>
+<meta name="robots" content="noindex"/>
+<h1>Article summaries</h1>
+
+The page's one stylesheet, /_next/static/immutable/chunks/3-xv1bb1722w6.css, whole:
+body{color:#f0f0f0;background:#111}
+

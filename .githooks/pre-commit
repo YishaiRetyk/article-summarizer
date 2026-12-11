@@ -1,0 +1,4 @@
+#!/bin/sh
+# AGENTS.md must stay a byte copy of CLAUDE.md: the reviewer's tool reads AGENTS.md.
+# The check reads the two files as they are staged, since that is what the commit records.
+exec node scripts/check-agents-md.mjs --staged

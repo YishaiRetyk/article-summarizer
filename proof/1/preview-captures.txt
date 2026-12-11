@@ -1,0 +1,19 @@
+What scripts/prove/capture.mjs printed for each capture of the preview.
+
+Browser: chrome
+URL asked for: https://article-summarizer-20jud2f1q-retyk.vercel.app
+URL reached: https://article-summarizer-20jud2f1q-retyk.vercel.app/
+HTTP status: 200
+Title: Article summaries
+Viewport: 1280x900
+Screenshot: proof/1/preview-chrome.png
+Text version: proof/1/preview-chrome.txt
+
+Browser: firefox
+URL asked for: https://article-summarizer-20jud2f1q-retyk.vercel.app
+URL reached: https://article-summarizer-20jud2f1q-retyk.vercel.app/
+HTTP status: 200
+Title: Article summaries
+Viewport: 1280x900
+Screenshot: proof/1/preview-firefox.png
+Text version: proof/1/preview-firefox.txt

@@ -1,0 +1,73 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "findings", "criteria"],
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["pass", "fail"]
+    },
+    "findings": {
+      "type": "array",
+      "description": "One per defect claimed.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "kind", "file", "claim", "failure_scenario"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "F1, F2, ...: how triage and rulings refer to the finding."
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["blocking", "non-blocking"],
+            "description": "A blocking finding fails the verdict."
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["correctness", "security", "scope", "other"],
+            "description": "security includes secret handling."
+          },
+          "file": {
+            "type": "string",
+            "description": "The file the claim is about."
+          },
+          "claim": {
+            "type": "string",
+            "description": "What is wrong."
+          },
+          "failure_scenario": {
+            "type": "string",
+            "description": "Concrete input or state, and the wrong result."
+          }
+        }
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "description": "One per acceptance criterion of the linked issue.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["number", "met", "evidence_accepted", "note"],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "description": "The criterion's number in the issue."
+          },
+          "met": {
+            "type": "boolean"
+          },
+          "evidence_accepted": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "description": "Why not, when either is false; otherwise an empty string."
+          }
+        }
+      }
+    }
+  }
+}

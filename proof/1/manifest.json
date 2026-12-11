@@ -1,0 +1,230 @@
+{
+  "issue": 1,
+  "pull_request": 10,
+  "commit": "e8700178e5e7d0c81800b4f3b87e3d303ead7fbf",
+  "target": "https://article-summarizer-20jud2f1q-retyk.vercel.app",
+  "environment": "preview",
+  "captured_at": "2026-12-11T17:02:38Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "The ci run on this commit passed on GitHub's clean checkout: npm ci, lint, typecheck and the tests all succeeded, and the workflow has one job, named ci.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/ci-run.txt"
+        },
+        {
+          "kind": "text",
+          "path": ".github/workflows/ci.yml"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "The check's own tests show it exits 1 when AGENTS.md differs from CLAUDE.md or is a symbolic link, and the ci run shows the secret scan exiting 1 on a planted secret-shaped string: in an ordinary commit, in a merge, under a binary attribute, in a picture, in a font and in a commit message.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/unit-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/ci-run.txt"
+        },
+        {
+          "kind": "text",
+          "path": ".github/workflows/ci.yml"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "CLAUDE.md is 43 lines, states the invariants of spec section 4 and names the commands to lint, typecheck, test and run locally.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "CLAUDE.md"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": ".mcp.json holds four servers, the two Supabase ones scoped by project ref, and no secret; .env.example names the variables and gives none a value.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": ".mcp.json"
+        },
+        {
+          "kind": "text",
+          "path": ".env.example"
+        }
+      ]
+    },
+    {
+      "criterion": 5,
+      "shows": "The unit tests run the whole script against recorded inputs: the reviewer read-only in a checkout of the head, the pack on standard input from a file, the user configuration ignored, the verdict posted unedited, the status on the commit reviewed, and a failing status after every error. The two verdict comments show the verdict as the script posted it on this pull request in each round, under its fixed first line, and the two status files show cross-model-review set on the commit that round judged: pending, then failure with a link to that round's comment. Round 1 judged commit 45a743f and round 2 judged commit cf4b7d2: both are earlier commits of this pull request than the one this manifest names, as the issue's Proof section accepts. The unit tests and the ci run are of the commit this manifest names.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/unit-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-status.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-2-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-2-status.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 6,
+      "shows": "The unit tests of the status decision cover each condition against recorded inputs, passing and failing. The two status files show the decision on a real verdict in each round: a failure whose description gives the reasons, for a verdict that is a fail with blocking findings. Round 1 judged commit 45a743f and round 2 judged commit cf4b7d2: both are earlier commits of this pull request than the one this manifest names, as the issue's Proof section accepts. The unit tests and the ci run are of the commit this manifest names.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/unit-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-status.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-2-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-2-status.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 7,
+      "shows": "The unit tests show that a pull request touching each kind of gate file still gets its verdict, and then a failing status that says the human merges it. This pull request changes gate files: in each round the verdict comment was posted, and the status posted after it, linking to it, begins with 'It changes 42 gate files, so the human merges it by hand.' in round 1 and 'It changes 47 gate files, so the human merges it by hand.' in round 2. Round 1 judged commit 45a743f and round 2 judged commit cf4b7d2: both are earlier commits of this pull request than the one this manifest names, as the issue's Proof section accepts. The unit tests and the ci run are of the commit this manifest names.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/unit-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-status.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-2-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-2-status.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 8,
+      "shows": "The unit tests show the refusal before any review, with a status and local lines that never hold the term, also when a term is a word of the refusal itself, and the message that the check was skipped when the variable is unset. The verdict comments and statuses of the two rounds are those of runs in which nothing was refused, so a review took place; they do not show a refusal, which only the unit tests show. Round 1 judged commit 45a743f and round 2 judged commit cf4b7d2: both are earlier commits of this pull request than the one this manifest names, as the issue's Proof section accepts. The unit tests and the ci run are of the commit this manifest names.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/unit-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-status.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-2-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-2-status.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 9,
+      "shows": "The verdict schema holds exactly the fields of spec 13.5, and the reviewer's instructions say to judge only, to give a failure scenario for every finding and to mark every numbered criterion. The unit test output shows the tests of the script that hands the schema and the instructions to the reviewer. The two verdict comments show a verdict in that shape as the reviewer returned it in each round: verdict, findings each with id, severity, kind, file, claim and failure_scenario, and criteria 1 to 10 each with met, evidence_accepted and note; the two status files show the status set from each. Round 1 judged commit 45a743f and round 2 judged commit cf4b7d2: both are earlier commits of this pull request than the one this manifest names, as the issue's Proof section accepts. The unit tests and the ci run are of the commit this manifest names.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "review/verdict.schema.json"
+        },
+        {
+          "kind": "text",
+          "path": "review/instructions.md"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/unit-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-status.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-2-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-2-status.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 10,
+      "shows": "The preview of this commit shows the heading on the dark ground in Chrome and in Firefox, and its HTML carries the robots meta tag with noindex.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/1/preview-chrome.png",
+          "text_path": "proof/1/preview-chrome.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/1/preview-firefox.png",
+          "text_path": "proof/1/preview-firefox.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/preview-head.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/preview-captures.txt"
+        }
+      ]
+    }
+  ]
+}

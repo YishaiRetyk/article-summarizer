@@ -26,6 +26,7 @@ Three things in this spec are exact text and are copied, not paraphrased: the pa
 16. [Out of scope](#16-out-of-scope)
 17. [To check during the build](#17-to-check-during-the-build)
 18. [Readings the spec took](#18-readings-the-spec-took)
+19. [Changes during the build](#19-changes-during-the-build)
 
 - [Appendix A: prompts and schemas](#appendix-a-prompts-and-schemas)
 - [Appendix B: the LLM call as run](#appendix-b-the-llm-call-as-run)
@@ -817,10 +818,10 @@ What enforces each rule. This table goes into the pipeline doc.
 
 **The review script.** The orchestrator calls it and never types a result.
 
-- The script itself is run from `main`, so a pull request cannot change the script that judges it; the first pull request, which adds the script, is the one exception. It runs the reviewer in a checkout of the pull request's head, read-only, with the user's own Codex configuration ignored and standard input closed. The reviewer's instructions and the verdict schema are read from `main` too.
-- It hands over the **review pack**. The pack carries the diff and the changed-file list, because the reviewer's sandbox cannot run shell commands on the build machine; screenshots are attached as images.
+- The script itself is run from `main`, so a pull request cannot change the script that judges it; the first pull request, which adds the script, is the one exception. It runs the reviewer in a checkout of the pull request's head, read-only, with the user's own Codex configuration ignored, at high reasoning effort, and with the review pack fed on standard input from a file. The reviewer's instructions and the verdict schema are read from `main` too.
+- It hands over the **review pack**. On the build machine the reviewer's sandbox cannot run a shell command, so it cannot open a file: the pack is all it sees. The pack therefore carries the diff, the changed-file list, the text of every spec section the context pack names, the project rules as they are on `main`, and the proof's text evidence; screenshots are attached as images. A generated lockfile is named, not included, and so is a file that is not text, with its size and SHA-256.
 - It posts the verdict unedited as a comment, and sets `cross-model-review` on the exact commit reviewed. A new commit clears the status: every commit needs its own review.
-- The status is a pass only when the verdict is `pass`, no finding is blocking, every criterion is met with its evidence accepted, and rules 5 and 6 hold. It fails closed.
+- The status is a pass only when the verdict is `pass`, no finding is blocking, every criterion is met with its evidence accepted, rules 5 and 6 hold, and nothing else was left out of the pack. It fails closed.
 - **Gate files** are the CI workflow, the review script, the reviewer's instructions, the verdict schema and the ruleset definition. For a pull request that touches one, the script still runs the reviewer and posts the verdict, then posts a failing status regardless, with the reason. So every pull request is reviewed, a gate change cannot auto-merge, and the human merges it with `--admin`.
 - **Private-term check.** Before reviewing, the script refuses a pull request that contains a term from a denylist kept outside the repo. The same check runs over the whole history before the first public push.
 
@@ -1009,6 +1010,13 @@ The decisions behind this spec were silent or loose on these points. Each line i
 14. **A pinned `saved earlier` row stays at the top** for the visit, and a regional refusal from the summary route hides the ask fields too.
 15. **Proof made before a later code change is stale.** The manifest names the commit it was captured against; after that commit only proof files should change. This is a convention the reviewer judges, with no script behind it.
 16. **Names not fixed here** are the builder's: the question functions, the follow-up share's config value, and every environment variable not named in this spec. `.env.example` fixes them.
+
+## 19. Changes during the build
+
+Sections 1 to 18 were written before any code. What the build changed is listed here, newest last, so the difference between the plan and the result can be read in one place.
+
+1. **The reviewer sees only the review pack** (2026-12-11, with the gate). The plan had the reviewer reading the checkout while the pack carried the diff, with standard input closed. On the build machine the reviewer's sandbox cannot run a shell command at all, so it cannot open a file, and a prompt passed as an argument is capped at about 128 KB. The pack is now fed on standard input from a file and carries the spec sections the context pack names; a generated lockfile is named and not included, and so is a file that is not text, with its size and SHA-256; the status fails if anything else is left out. Section 13.4 is edited to match.
+2. **The reviewer runs at high reasoning effort** (2026-12-11). With the user's configuration ignored it ran at none, and raised a false blocking finding in every rehearsal.
 
 ## Appendix A: prompts and schemas
 

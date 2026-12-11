@@ -1,0 +1,143 @@
+Run 48831573011 of workflow "ci"
+URL: https://github.com/YishaiRetyk/article-summarizer/actions/runs/48831573011
+Event: pull_request
+Branch: issue-1-skeleton-and-gate
+Commit: e8700178e5e7d0c81800b4f3b87e3d303ead7fbf
+Started: 2026-12-11T17:01:33Z
+Status: completed
+Conclusion: success
+
+Jobs and steps:
+job "ci": success
+  step 1. Set up job: success
+  step 2. Check out, with the full history for the secret scan: success
+  step 3. Secret scan: success
+  step 4. Set up Node: success
+  step 5. AGENTS.md is a byte copy of CLAUDE.md: success
+  step 6. Install: success
+  step 7. Lint: success
+  step 8. Typecheck: success
+  step 9. Test: success
+  step 17. Post Set up Node: success
+  step 18. Post Check out, with the full history for the secret scan: success
+  step 19. Complete job: success
+
+Lines of the log, by step:
+
+# Secret scan (its own tests on planted secrets, then the scan of this repository)
+Secret scan: ##[group]Test of the scan itself: a secret-shaped string in an ordinary commit
+Secret scan: 5:01PM INF 1 commits scanned.
+Secret scan: 5:01PM INF scanned ~58 bytes (58 bytes) in 23.9ms
+Secret scan: 5:01PM WRN leaks found: 1
+Secret scan: RuleID:      github-pat
+Secret scan: File:        settings.txt
+Secret scan: The scan failed on the planted secret, as it must.
+Secret scan: ##[group]Test of the scan itself: a secret-shaped string only in the resolution of a merge
+Secret scan: RuleID:      github-pat
+Secret scan: File:        settings.txt
+Secret scan: RuleID:      github-pat
+Secret scan: File:        settings.txt
+Secret scan: 5:01PM INF 4 commits scanned.
+Secret scan: 5:01PM INF scanned ~152 bytes (152 bytes) in 25.4ms
+Secret scan: 5:01PM WRN leaks found: 2
+Secret scan: The scan failed on the secret planted in a merge, as it must.
+Secret scan: ##[group]Test of the scan itself: a secret-shaped string in a text file that an attribute marks as binary
+Secret scan: 5:01PM INF 1 commits scanned.
+Secret scan: 5:01PM INF scanned ~71 bytes (71 bytes) in 23.6ms
+Secret scan: 5:01PM WRN leaks found: 1
+Secret scan: RuleID:      github-pat
+Secret scan: File:        settings.txt
+Secret scan: The scan failed on the secret under a binary attribute, as it must.
+Secret scan: ##[group]Test of the scan itself: a secret-shaped string inside a picture, removed again in a later commit
+Secret scan: 5:01PM INF 2 commits scanned.
+Secret scan: 5:01PM INF scanned ~99 bytes (99 bytes) in 23.7ms
+Secret scan: 5:01PM INF no leaks found
+Secret scan: The scan of the patches exited 0 on it: a patch does not hold what is not text.
+Secret scan: not text: shot.png (926e49b8ff9ccafa57e5c2c6cf8a2de0da679d8a)
+Secret scan: Files that are not text, in all their versions: 1
+Secret scan: RuleID:      github-pat
+Secret scan: File:        /target/926e49b8ff9ccafa57e5c2c6cf8a2de0da679d8a.scan
+Secret scan: 5:01PM INF scanned ~127 bytes (127 bytes) in 2.41ms
+Secret scan: 5:01PM WRN leaks found: 1
+Secret scan: The scan of the files failed on the secret planted in a picture, as it must.
+Secret scan: ##[group]Test of the scan itself: a secret-shaped string inside a font
+Secret scan: not text: letters.woff2 (41e726147861918dadeb4c26b23bb5dddea9bba1)
+Secret scan: Files that are not text, in all their versions: 1
+Secret scan: RuleID:      github-pat
+Secret scan: File:        /target/41e726147861918dadeb4c26b23bb5dddea9bba1.scan
+Secret scan: 5:01PM INF scanned ~122 bytes (122 bytes) in 1.83ms
+Secret scan: 5:01PM WRN leaks found: 1
+Secret scan: The scan of the files failed on the secret planted in a font, as it must.
+Secret scan: ##[group]Test of the scan itself: a secret-shaped string in a commit message
+Secret scan: 5:01PM INF 1 commits scanned.
+Secret scan: 5:01PM INF scanned ~13 bytes (13 bytes) in 22.8ms
+Secret scan: 5:01PM INF no leaks found
+Secret scan: The scan of the patches exited 0 on it: a patch does not hold the message.
+Secret scan: Commit messages: 1
+Secret scan: 5:01PM INF scanned ~121 bytes (121 bytes) in 2.26ms
+Secret scan: 5:01PM WRN leaks found: 1
+Secret scan: RuleID:      github-pat
+Secret scan: File:        /target/commit-messages.txt
+Secret scan: The scan of the commit messages failed on the secret planted in one, as it must.
+Secret scan: ##[group]Secret scan of this repository: its history, as patches
+Secret scan: 5:01PM INF 34 commits scanned.
+Secret scan: 5:01PM INF scanned ~1763552 bytes (1.76 MB) in 270ms
+Secret scan: 5:01PM INF no leaks found
+Secret scan: ##[group]Secret scan of this repository: every file that is not text, as files
+Secret scan: not text: docs/prototype/fonts/frank-ruhl-libre-hebrew-400-normal.woff2 (09fd3144b14e514992d2a60a3641199605865d8c)
+Secret scan: not text: docs/prototype/fonts/frank-ruhl-libre-latin-400-normal.woff2 (6b5b63e4d2ca02c6030b61dfb453ad8a7f658e30)
+Secret scan: not text: docs/prototype/fonts/heebo-hebrew-400-normal.woff2 (fb320df4f67845469e67e8aa1f1da236cee71414)
+Secret scan: not text: proof/1/preview-chrome.png (31e9b26c3cf72b2d6a10b79cc9626332729559cb)
+Secret scan: not text: proof/1/preview-firefox.png (b10b21bcfbd4081048a776e8b5b90fcff5990449)
+Secret scan: Files that are not text, in all their versions: 5
+Secret scan: 5:01PM INF scanned ~49833 bytes (49.83 KB) in 9.41ms
+Secret scan: 5:01PM INF no leaks found
+Secret scan: ##[group]Secret scan of this repository: the message of every commit
+Secret scan: Commit messages: 34
+Secret scan: 5:01PM INF scanned ~20448 bytes (20.45 KB) in 8.89ms
+Secret scan: 5:01PM INF no leaks found
+
+# AGENTS.md is a byte copy of CLAUDE.md
+AGENTS.md is a byte copy of CLAUDE.md: ##[group]Run node scripts/check-agents-md.mjs --committed
+AGENTS.md is a byte copy of CLAUDE.md: AGENTS.md is a byte copy of CLAUDE.md.
+
+# Install
+Install: ##[group]Run npm ci
+Install: added 403 packages, and audited 404 packages in 6s
+Install: found 0 vulnerabilities
+
+# Lint
+Lint: ##[group]Run npm run lint
+Lint: > eslint . && prettier --check .
+Lint: Checking formatting...
+Lint: All matched files use Prettier code style!
+
+# Typecheck
+Typecheck: ##[group]Run npm run typecheck
+Typecheck: > next typegen && tsc --noEmit
+Typecheck: ✓ Types generated successfully
+
+# Test
+Test: ##[group]Run npm test
+Test: > vitest run
+Test:  RUN  v5.1.2 <checkout>
+Test:  ✓ review/lib/decide.test.mjs (63 tests) 21ms
+Test:  ✓ review/lib/pack.test.mjs (36 tests) 36ms
+Test:  ✓ review/lib/proof.test.mjs (15 tests) 32ms
+Test:  ✓ review/lib/private-terms.test.mjs (19 tests) 12ms
+Test:  ✓ review/lib/criteria.test.mjs (19 tests) 13ms
+Test:  ✓ review/lib/review.test.mjs (94 tests) 463ms
+Test:  ✓ review/lib/spec.test.mjs (20 tests) 16ms
+Test:  ✓ review/lib/github.test.mjs (10 tests) 7ms
+Test:  ✓ review/lib/comments.test.mjs (12 tests) 6ms
+Test:  ✓ review/lib/git.test.mjs (17 tests) 794ms
+Test:  ✓ review/lib/diff.test.mjs (11 tests) 6ms
+Test:  ✓ scripts/prove/credentials.test.mjs (5 tests) 4ms
+Test:  ✓ review/lib/codex.test.mjs (7 tests) 5ms
+Test:  ✓ review/lib/vercel.test.mjs (4 tests) 5ms
+Test:  ✓ review/lib/exec.test.mjs (10 tests) 274ms
+Test:  ✓ scripts/check-agents-md.test.mjs (12 tests) 728ms
+Test:  ✓ review/lib/gate-files.test.mjs (19 tests) 5ms
+Test:  ✓ app/page.test.tsx (2 tests) 5ms
+Test:  Test Files  18 passed (18)
+Test:       Tests  375 passed (375)

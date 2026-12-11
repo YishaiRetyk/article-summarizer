@@ -1,0 +1,17 @@
+The cross-model-review statuses on commit cf4b7d2a456a5dd25dfd815ffa386116e12e7b65, the head of pull request #10 when round 2 ran.
+Fetched with: gh api repos/YishaiRetyk/article-summarizer/commits/cf4b7d2a456a5dd25dfd815ffa386116e12e7b65/statuses, keeping the context cross-model-review. Newest first.
+
+State: failure
+Description: It changes 47 gate files, so the human merges it by hand. Verdict: fail. 9 blocking findings. Criteria not met: 2, 5, 6, 8. Evidence not ac…
+Context: cross-model-review
+Posted by: YishaiRetyk
+Posted at: 2026-12-11T16:52:49Z
+Link: https://github.com/YishaiRetyk/article-summarizer/pull/10#issuecomment-7627836024
+
+State: pending
+Description: The review is running.
+Context: cross-model-review
+Posted by: YishaiRetyk
+Posted at: 2026-12-11T16:50:02Z
+Link: none
+
