@@ -27,12 +27,14 @@ jobs:
       # The two checks that read the repo as it was committed come first, before anything from
       # the commit is installed or run.
       #
-      # The secret scan reads the repo twice, because a patch leaves out what is not text.
+      # The secret scan reads the repo three times, because a patch leaves out what is not text
+      # and what a commit says about itself.
       #   1. The history, as patches: every commit reachable from the checked-out commit, so
       #      every commit of a pull request is read; with -m a merge commit's own changes are
       #      read too, and with --text an attribute cannot mark a text file as binary.
       #   2. Every file that is not text, in every version the history holds, as files. They are
       #      copied out under another name, because gitleaks skips pictures and fonts by name.
+      #   3. The message of every commit in that history, as one file.
       # The configuration is written here and nowhere else: a .gitleaks.toml, a .gitleaksignore
       # or a gitleaks:allow comment in the repo changes nothing.
       - name: Secret scan
@@ -81,6 +83,15 @@ jobs:
             count="$(find "$files" -type f | wc -l)"
             echo "Files that are not text, in all their versions: $count"
             [ "$count" -eq 0 ] || gitleaks dir "$files"
+          }
+
+          # 3. The message of every commit in the history of the repo in $1.
+          scan_commit_messages() {
+            local messages
+            messages="$(mktemp -d)"
+            git -C "$1" log --format='commit %H%n%B' HEAD > "$messages/commit-messages.txt"
+            echo "Commit messages: $(git -C "$1" rev-list --count HEAD)"
+            gitleaks dir "$messages"
           }
 
           # The scan in $1 must exit 1 on the repo in $2, which holds a secret-shaped string.
@@ -162,6 +173,19 @@ jobs:
           echo "The scan of the files failed on the secret planted in a font, as it must."
           echo "::endgroup::"
 
+          echo "::group::Test of the scan itself: a secret-shaped string in a commit message"
+          spoken="$(new_repo)"
+          echo 'nothing here' > "$spoken/readme.txt"
+          commit "$spoken" "Add a readme
+
+          $(secret)"
+          code=0
+          scan_history "$spoken" || code=$?
+          echo "The scan of the patches exited $code on it: a patch does not hold the message."
+          must_fail scan_commit_messages "$spoken"
+          echo "The scan of the commit messages failed on the secret planted in one, as it must."
+          echo "::endgroup::"
+
           echo "::group::Secret scan of this repository: its history, as patches"
           scan_history "$PWD"
           # gitleaks exits 0 when git could not read the history at all; refuse that.
@@ -175,6 +199,14 @@ jobs:
           scan_files_that_are_not_text "$PWD"
           if grep -Eq ' ERR ' "$log"; then
             echo "::error::The secret scan could not read the files."
+            exit 1
+          fi
+          echo "::endgroup::"
+
+          echo "::group::Secret scan of this repository: the message of every commit"
+          scan_commit_messages "$PWD"
+          if grep -Eq ' ERR |scanned ~0 bytes' "$log"; then
+            echo "::error::The secret scan could not read the commit messages."
             exit 1
           fi
           echo "::endgroup::"
