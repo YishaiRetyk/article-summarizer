@@ -12,10 +12,12 @@ const DESCRIPTION_LIMIT = 140;
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-// Vercel posts one commit status per project, under a context that starts with "Vercel".
+// The context of the commit status that Vercel posts for this project's build.
+export const VERCEL_CONTEXT = 'Vercel';
+
 export function vercelState(statuses) {
   const vercel = (Array.isArray(statuses) ? statuses : []).filter(
-    (status) => typeof status?.context === 'string' && status.context.startsWith('Vercel'),
+    (status) => status?.context === VERCEL_CONTEXT,
   );
   if (vercel.length === 0) return 'missing';
   if (vercel.every((status) => status.state === 'success')) return 'success';
@@ -26,7 +28,14 @@ export function vercelState(statuses) {
 }
 
 // Gate rules 5 and 6: the Vercel preview built, and the pull request comes from the repo itself
-// and links exactly one issue. The script checks these before it spends a review on them.
+// and links exactly one issue.
+// The one issue of this repo that the pull request closes, or null when there is not exactly one.
+export function linkedIssue(pullRequest) {
+  const closes = Array.isArray(pullRequest?.closingIssues) ? pullRequest.closingIssues : [];
+  const one = pullRequest?.closingIssuesTotal === 1 && closes.length === 1;
+  return one && closes[0].sameRepository === true ? closes[0] : null;
+}
+
 export function pullRequestProblems({ pullRequest, statuses }) {
   const problems = [];
   if (pullRequest?.isCrossRepository !== false) {
@@ -38,7 +47,7 @@ export function pullRequestProblems({ pullRequest, statuses }) {
       ? pullRequest.closingIssuesTotal
       : closes.length;
     problems.push(`The pull request closes ${plural(count, 'issue')}, not exactly one.`);
-  } else if (closes[0].sameRepository !== true) {
+  } else if (linkedIssue(pullRequest) === null) {
     problems.push('The issue the pull request closes belongs to another repository.');
   }
   const vercel = vercelState(statuses);
@@ -103,8 +112,9 @@ export function describe(sentences) {
 // A pass only when the verdict is `pass`, no finding is blocking, the verdict marks exactly the
 // issue's criteria with each met and its evidence accepted, rules 5 and 6 hold, no changed file
 // is a gate file, and the reviewer was shown the whole review pack (`notShown` lists what did not
-// fit in the prompt).
+// fit in the prompt). With `reviewed` false there is no verdict to read, and it fails.
 export function decideStatus({
+  reviewed = true,
   verdict,
   criterionNumbers,
   pullRequest,
@@ -113,17 +123,19 @@ export function decideStatus({
   notShown,
 }) {
   const gateFiles = gateFilesIn(Array.isArray(changedFiles) ? changedFiles : []);
-  const problems = [
-    ...pullRequestProblems({ pullRequest, statuses }),
-    ...verdictProblems(verdict, criterionNumbers),
-  ];
+  const problems = pullRequestProblems({ pullRequest, statuses });
   if (!Array.isArray(changedFiles)) problems.push('The changed files are not known.');
-  if (!Array.isArray(notShown)) {
-    problems.push('It is not known what the reviewer was shown.');
-  } else if (notShown.length > 0) {
-    problems.push(
-      `Too large for one prompt: the reviewer was not shown ${plural(notShown.length, 'file')}.`,
-    );
+  if (reviewed !== true) {
+    problems.push('It was not reviewed.');
+  } else {
+    problems.push(...verdictProblems(verdict, criterionNumbers));
+    if (!Array.isArray(notShown)) {
+      problems.push('It is not known what the reviewer was shown.');
+    } else if (notShown.length > 0) {
+      problems.push(
+        `Too large for one prompt: the reviewer was not shown ${plural(notShown.length, 'file')}.`,
+      );
+    }
   }
 
   if (gateFiles.length > 0) {

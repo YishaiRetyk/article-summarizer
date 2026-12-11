@@ -7,13 +7,7 @@ import { join } from 'node:path';
 import { REVIEWER, codexArguments } from './codex.mjs';
 import { nextRound, rulingsIn, verdictComment } from './comments.mjs';
 import { parseCriteria } from './criteria.mjs';
-import {
-  STATUS_CONTEXT,
-  decideStatus,
-  describe,
-  pullRequestProblems,
-  vercelState,
-} from './decide.mjs';
+import { STATUS_CONTEXT, decideStatus, describe, linkedIssue, vercelState } from './decide.mjs';
 import { parseDiff, pathsIn } from './diff.mjs';
 import {
   postComment,
@@ -90,6 +84,32 @@ async function statusesOnceVercelSettles({ exec, repo, sha, sleep, log }) {
   }
 }
 
+// What changed between the commit the proof was captured against and the head. After that
+// commit only proof files should change (spec 18, reading 15); the reviewer judges that, and
+// cannot run git to find out.
+function changesSinceProof({ exec, checkout, proof, sha }) {
+  if (proof.commit === null) {
+    return 'The manifest names no commit, so it cannot be told what changed after the capture.';
+  }
+  try {
+    exec('git', ['-C', checkout, 'merge-base', '--is-ancestor', proof.commit, sha], {
+      quiet: true,
+    });
+  } catch {
+    return `The commit the manifest names (${proof.commit}) is not in the history of this head.`;
+  }
+  const changed = exec('git', ['-C', checkout, 'diff', '--name-only', proof.commit, sha])
+    .split('\n')
+    .filter((name) => name !== '');
+  if (changed.length === 0) return `None: the manifest names this head (${proof.commit}).`;
+  const other = changed.filter((name) => !name.startsWith('proof/'));
+  return [
+    `Files changed between the commit the manifest names (${proof.commit}) and this head:`,
+    ...changed.map((name) => `- ${name}`),
+    other.length === 0 ? 'All of them are proof files.' : `Not proof files: ${other.join(', ')}.`,
+  ].join('\n');
+}
+
 export async function review({ number, bootstrap = false, env, exec, root, log, warn, sleep }) {
   const repo = readRepository(exec);
   const pullRequest = readPullRequest(exec, repo, number);
@@ -99,10 +119,29 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
     log(`${STATUS_CONTEXT} on ${sha}: ${state}. ${description}`);
   };
 
-  // From here on the commit is known, so every way out sets a status on it.
-  let stage = 'starting';
   let scratch = null;
   let checkout = null;
+  const cleanUp = () => {
+    if (checkout !== null) {
+      try {
+        exec('git', ['worktree', 'remove', '--force', checkout], { quiet: true });
+      } catch {
+        warn(`The temporary worktree at ${checkout} could not be removed.`);
+      }
+      checkout = null;
+    }
+    if (scratch !== null) {
+      try {
+        rmSync(scratch, { recursive: true, force: true });
+      } catch {
+        warn(`The temporary directory ${scratch} could not be removed.`);
+      }
+      scratch = null;
+    }
+  };
+
+  // From here on the commit is known, so every way out sets a status on it.
+  let stage = 'starting';
   try {
     // Clears a status left by an earlier run on this commit.
     setStatus('pending', 'The review is running.');
@@ -130,16 +169,19 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
       log('PRIVATE_TERMS_FILE is not set: the private-term check was skipped.');
     }
 
-    stage = 'checking gate rules 5 and 6';
-    const statuses = await statusesOnceVercelSettles({ exec, repo, sha, sleep, log });
-    const problems = pullRequestProblems({ pullRequest, statuses });
-    if (problems.length > 0) {
-      setStatus('failure', describe(problems));
+    stage = 'reading the acceptance criteria';
+    const issue = linkedIssue(pullRequest);
+    if (issue === null) {
+      // Without exactly one issue there are no criteria to judge the pull request against.
+      const unreviewed = decideStatus({
+        reviewed: false,
+        pullRequest,
+        statuses: readStatuses(exec, repo, sha),
+        changedFiles,
+      });
+      setStatus(unreviewed.state, unreviewed.description);
       return EXIT.failed;
     }
-    const issue = pullRequest.closingIssues[0];
-
-    stage = 'reading the acceptance criteria';
     const criteria = parseCriteria(issue.body);
 
     stage = "reading the reviewer's instructions and the verdict schema";
@@ -159,6 +201,9 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
 
     stage = 'assembling the review pack';
     const proof = readProof(checkout, issue.number);
+    if (proof.manifestText !== null) {
+      proof.sinceCommit = changesSinceProof({ exec, checkout, proof, sha });
+    }
     const { prompt, notShown } = fitPack(
       packBlocks({
         instructions: gate.instructions,
@@ -194,6 +239,8 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
     );
     const raw = existsSync(outputPath) ? readFileSync(outputPath, 'utf8') : '';
     if (raw.trim() === '') throw new Error('The reviewer wrote no verdict.');
+    // Nothing below needs the checkout. It goes now, so that the status is the last thing done.
+    cleanUp();
 
     stage = 'posting the verdict';
     const round = nextRound(comments);
@@ -204,6 +251,9 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
       verdictComment({ reviewer: REVIEWER, round, sha, raw }),
     );
     log(`Verdict of round ${round} posted: ${commentUrl}`);
+
+    stage = 'reading the Vercel status';
+    const statuses = await statusesOnceVercelSettles({ exec, repo, sha, sleep, log });
 
     stage = 'deciding the status';
     let verdict = null;
@@ -226,19 +276,12 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
     warn(`The review script failed while ${stage}.`);
     warn(String(error?.stack ?? error));
     try {
-      setStatus('failure', `The review script stopped on an error while ${stage}.`);
+      setStatus('failure', describe([`The review script stopped on an error while ${stage}.`]));
     } catch {
       warn(`The failing status could not be posted either. Do not merge commit ${sha}.`);
     }
     return EXIT.error;
   } finally {
-    if (checkout !== null) {
-      try {
-        exec('git', ['worktree', 'remove', '--force', checkout], { quiet: true });
-      } catch {
-        warn(`The temporary worktree at ${checkout} could not be removed.`);
-      }
-    }
-    if (scratch !== null) rmSync(scratch, { recursive: true, force: true });
+    cleanUp();
   }
 }

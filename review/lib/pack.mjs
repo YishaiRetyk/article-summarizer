@@ -104,6 +104,10 @@ export function packBlocks({
     ].join('\n'),
   );
 
+  if (proof.manifestText !== null) {
+    add("### Changes since the proof's commit", proof.sinceCommit);
+  }
+
   add('## Diff', 'One block per changed file, as git wrote it.');
   for (const section of diffSections) {
     add(`### ${section.path}`, fenced(section.text, 'diff'), {

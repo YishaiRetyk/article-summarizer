@@ -50,6 +50,34 @@ describe('parseCriteria', () => {
     ]);
   });
 
+  test('reads an item that is indented by up to three spaces, as Markdown does', () => {
+    const body = '## Acceptance criteria\n\n1. First.\n 2. Second.\n  3. Third.\n';
+    expect(parseCriteria(body).map((criterion) => criterion.number)).toEqual([1, 2, 3]);
+  });
+
+  test('reads a whole list that is indented', () => {
+    const body = '## Acceptance criteria\n\n  1. First.\n  2. Second.\n';
+    expect(parseCriteria(body).map((criterion) => criterion.number)).toEqual([1, 2]);
+  });
+
+  test('keeps a nested numbered list inside its criterion', () => {
+    const body = [
+      '## Acceptance criteria',
+      '',
+      '1. The script does two things:',
+      '   1. it posts the verdict;',
+      '   2. it sets the status.',
+      '2. Second.',
+    ].join('\n');
+    expect(parseCriteria(body)).toEqual([
+      {
+        number: 1,
+        text: 'The script does two things: 1. it posts the verdict; 2. it sets the status.',
+      },
+      { number: 2, text: 'Second.' },
+    ]);
+  });
+
   test('throws when the heading is missing', () => {
     expect(() => parseCriteria('1. A list with no heading.')).toThrow(/no "Acceptance criteria"/);
   });

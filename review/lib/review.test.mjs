@@ -28,6 +28,8 @@ function world(change = () => {}) {
     verdictRaw: JSON.stringify(passingVerdict(), null, 2),
     main: {}, // files of origin/main, by path
     scriptDiffersFromMain: false,
+    proofCommitInHistory: true,
+    changedSinceProof: ['proof/1/manifest.json', 'proof/1/page-chrome.png'],
     checkoutFiles: {
       'proof/1/manifest.json': text.manifest,
       'proof/1/ci-run.txt': 'ci: all steps passed\n',
@@ -101,6 +103,11 @@ function world(change = () => {}) {
       return '';
     }
     if (line.includes('rev-parse HEAD')) return `${SHA}\n`;
+    if (line.includes('merge-base --is-ancestor')) {
+      if (!state.proofCommitInHistory) throw new Error('not an ancestor');
+      return '';
+    }
+    if (line.includes('diff --name-only')) return `${state.changedSinceProof.join('\n')}\n`;
     if (line.startsWith('git worktree remove')) {
       rmSync(args.at(-1), { recursive: true, force: true });
       state.events.push('worktree removed');
@@ -193,12 +200,13 @@ describe('a pull request that passes (criterion 5)', () => {
     await run();
     expect(state.statuses.every((status) => status.sha === SHA)).toBe(true);
     expect(state.statuses.every((status) => status.context === 'cross-model-review')).toBe(true);
+    // The status is the last thing the script does: the checkout is gone before it.
     expect(state.events).toEqual([
       'status:pending',
       'reviewer',
+      'worktree removed',
       'comment',
       'status:success',
-      'worktree removed',
     ]);
     expect(state.statuses.at(-1)).toEqual({
       sha: SHA,
@@ -213,6 +221,15 @@ describe('a pull request that passes (criterion 5)', () => {
     const { state, run } = world();
     await run();
     expect(existsSync(state.codex[0].directory)).toBe(false);
+  });
+
+  test('a worktree that cannot be removed is a warning, and changes neither status nor exit code', async () => {
+    const { state, run } = world((s) => {
+      s.fail = (line) => line.startsWith('git worktree remove');
+    });
+    expect(await run()).toBe(EXIT.passed);
+    expect(state.statuses.at(-1).state).toBe('success');
+    expect(state.err.join('\n')).toContain('could not be removed');
   });
 
   test('sets a failing status for the recorded verdict, which is a fail', async () => {
@@ -264,6 +281,54 @@ describe('the review pack handed to the reviewer', () => {
     expect(prompt).not.toContain('Posted by a passer-by');
   });
 
+  test('lists what changed since the commit the proof was captured against', async () => {
+    const { state, run } = world();
+    await run();
+    expect(state.calls.map((call) => call.line)).toContain(
+      `git -C ${state.codex[0].directory} diff --name-only ${SHA} ${SHA}`,
+    );
+    expect(state.codex[0].prompt).toContain(
+      [
+        "### Changes since the proof's commit",
+        '',
+        `Files changed between the commit the manifest names (${SHA}) and this head:`,
+        '- proof/1/manifest.json',
+        '- proof/1/page-chrome.png',
+        'All of them are proof files.',
+      ].join('\n'),
+    );
+  });
+
+  test('names the files that are not proof files and changed after the proof was captured', async () => {
+    const { state, run } = world((s) => {
+      s.changedSinceProof = ['proof/1/manifest.json', 'app/page.tsx'];
+    });
+    await run();
+    expect(state.codex[0].prompt).toContain('Not proof files: app/page.tsx.');
+  });
+
+  test('says so when the commit the manifest names is not in the history of the head', async () => {
+    const { state, run } = world((s) => {
+      s.proofCommitInHistory = false;
+    });
+    await run();
+    expect(state.codex[0].prompt).toContain(
+      `The commit the manifest names (${SHA}) is not in the history of this head.`,
+    );
+  });
+
+  test('never passes a manifest commit that is not a commit id to git', async () => {
+    const { state, run } = world((s) => {
+      const manifest = JSON.parse(text.manifest);
+      manifest.commit = '--output=/somewhere/else';
+      s.checkoutFiles['proof/1/manifest.json'] = JSON.stringify(manifest);
+    });
+    await run();
+    const git = state.calls.filter((call) => call.command === 'git');
+    expect(git.some((call) => call.line.includes('--output='))).toBe(false);
+    expect(state.codex[0].prompt).toContain('The manifest names no commit');
+  });
+
   test('says so when there is no proof manifest', async () => {
     const { state, run } = world((s) => {
       s.checkoutFiles = {};
@@ -302,7 +367,7 @@ describe('any error on the way sets a failing status (criterion 5)', () => {
   test.each([
     ['the diff cannot be read', 'gh pr diff', 'reading the diff'],
     ['the changed files cannot be read', '/pulls/2/files', 'reading the diff'],
-    ['the statuses cannot be read', '/status?', 'checking gate rules 5 and 6'],
+    ['the statuses cannot be read', '/status?', 'reading the Vercel status'],
     ['main cannot be fetched', 'git fetch --quiet origin main', "reading the reviewer's"],
     ['the comments cannot be read', 'issues/2/comments?per_page', 'reading the comments'],
     ['the head cannot be checked out', 'git worktree add', 'checking out the head'],
@@ -382,23 +447,23 @@ describe('any error on the way sets a failing status (criterion 5)', () => {
   });
 });
 
-describe('gate rules 5 and 6 are checked before a review is spent (criterion 6)', () => {
-  test('a pull request from a fork is not reviewed', async () => {
+describe('gate rules 5 and 6 decide the status, not whether there is a review (criterion 6)', () => {
+  test('a pull request from a fork is reviewed, and its status fails', async () => {
     const response = recorded.pullRequest();
     response.data.repository.pullRequest.isCrossRepository = true;
     const { state, run } = world((s) => {
       s.pullRequestResponses = [response];
     });
     expect(await run()).toBe(EXIT.failed);
-    expect(state.codex).toEqual([]);
-    expect(state.worktrees).toEqual([]);
+    expect(state.codex).toHaveLength(1);
+    expect(state.comments_posted).toHaveLength(1);
     expect(state.statuses.at(-1)).toMatchObject({
       state: 'failure',
       description: 'The pull request does not come from the repo itself.',
     });
   });
 
-  test('a pull request that closes no issue is not reviewed', async () => {
+  test('a pull request that closes no issue has no criteria to be judged against: it is not reviewed', async () => {
     const response = recorded.pullRequest();
     response.data.repository.pullRequest.closingIssuesReferences = { totalCount: 0, nodes: [] };
     const { state, run } = world((s) => {
@@ -406,25 +471,26 @@ describe('gate rules 5 and 6 are checked before a review is spent (criterion 6)'
     });
     expect(await run()).toBe(EXIT.failed);
     expect(state.codex).toEqual([]);
+    expect(state.worktrees).toEqual([]);
     expect(state.statuses.at(-1).description).toBe(
-      'The pull request closes 0 issues, not exactly one.',
+      'The pull request closes 0 issues, not exactly one. It was not reviewed.',
     );
   });
 
-  test('a failed Vercel preview build is not reviewed', async () => {
+  test('a failed Vercel preview build fails the status of a reviewed pull request', async () => {
     const failed = JSON.parse(text.statuses);
     failed.statuses[0].state = 'failure';
     const { state, run } = world((s) => {
       s.statusResponses = [failed];
     });
     expect(await run()).toBe(EXIT.failed);
-    expect(state.codex).toEqual([]);
+    expect(state.comments_posted).toHaveLength(1);
     expect(state.statuses.at(-1).description).toBe(
       'The Vercel preview build for this commit is failure.',
     );
   });
 
-  test('waits for a Vercel preview build that is still running, then reviews', async () => {
+  test('waits for a Vercel preview build that is still running', async () => {
     const pending = JSON.parse(text.statuses);
     pending.statuses[0].state = 'pending';
     const { state, run } = world((s) => {
@@ -432,7 +498,7 @@ describe('gate rules 5 and 6 are checked before a review is spent (criterion 6)'
     });
     expect(await run()).toBe(EXIT.passed);
     expect(state.sleeps).toBe(2);
-    expect(state.codex).toHaveLength(1);
+    expect(state.statuses.at(-1).state).toBe('success');
   });
 
   test('gives up on a Vercel preview build that never finishes', async () => {
@@ -443,7 +509,6 @@ describe('gate rules 5 and 6 are checked before a review is spent (criterion 6)'
     });
     expect(await run()).toBe(EXIT.failed);
     expect(state.sleeps).toBe(29);
-    expect(state.codex).toEqual([]);
     expect(state.statuses.at(-1).description).toBe(
       'The Vercel preview build for this commit is pending.',
     );
@@ -465,13 +530,41 @@ describe('a pull request that touches a gate file (criterion 7)', () => {
     expect(state.codex).toHaveLength(1);
     expect(state.comments_posted).toHaveLength(1);
     expect(state.comments_posted[0]).toContain(state.verdictRaw);
-    expect(state.events.slice(-3)).toEqual(['comment', 'status:failure', 'worktree removed']);
+    expect(state.events.slice(-2)).toEqual(['comment', 'status:failure']);
     expect(state.statuses.at(-1)).toMatchObject({
       sha: SHA,
       state: 'failure',
       description:
         'It changes 1 gate file, so the human merges it by hand. The verdict itself is a pass.',
     });
+  });
+
+  test('with a failed preview build as well: still a verdict, and the status names the gate files first', async () => {
+    const failed = JSON.parse(text.statuses);
+    failed.statuses[0].state = 'failure';
+    const { state, run } = world((s) => {
+      s.files += `${JSON.stringify({ filename: '.github/workflows/ci.yml', previous_filename: null })}\n`;
+      s.statusResponses = [failed];
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.comments_posted).toHaveLength(1);
+    expect(state.statuses.at(-1).description).toBe(
+      'It changes 1 gate file, so the human merges it by hand. The Vercel preview build for this commit is failure.',
+    );
+  });
+
+  test('with no issue to judge it against: no review, and the status still names the gate files', async () => {
+    const response = recorded.pullRequest();
+    response.data.repository.pullRequest.closingIssuesReferences = { totalCount: 0, nodes: [] };
+    const { state, run } = world((s) => {
+      s.pullRequestResponses = [response];
+      s.files += `${JSON.stringify({ filename: 'review/run.mjs', previous_filename: null })}\n`;
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.codex).toEqual([]);
+    expect(state.statuses.at(-1).description).toBe(
+      'It changes 1 gate file, so the human merges it by hand. The pull request closes 0 issues, not exactly one. It was not reviewed.',
+    );
   });
 
   test('a gate file that only the diff names, as the old name of a rename, counts too', async () => {

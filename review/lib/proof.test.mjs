@@ -45,12 +45,23 @@ describe('readProof', () => {
       'proof/1/page-firefox.png',
     ]);
     expect(proof.problems).toEqual([]);
+    expect(proof.commit).toBe('e32226e3fb3f3c3597a1ea49d8c8e5e856662aea');
+  });
+
+  test('takes the commit from the manifest only when it is a commit id', () => {
+    for (const commit of ['--output=x', 'HEAD', 'main; rm -rf .', 12345678, null, 'E32226E']) {
+      put('proof/1/manifest.json', JSON.stringify({ commit, entries: [] }));
+      expect(readProof(checkout, 1).commit).toBeNull();
+    }
+    put('proof/1/manifest.json', JSON.stringify({ commit: 'e32226e', entries: [] }));
+    expect(readProof(checkout, 1).commit).toBe('e32226e');
   });
 
   test('reports no manifest when the issue has no proof directory', () => {
     expect(readProof(checkout, 1)).toEqual({
       manifestPath: 'proof/1/manifest.json',
       manifestText: null,
+      commit: null,
       texts: [],
       images: [],
       problems: [],

@@ -24,7 +24,14 @@ function inside(checkout, path) {
 
 export function readProof(checkout, issueNumber) {
   const manifestPath = `proof/${issueNumber}/manifest.json`;
-  const proof = { manifestPath, manifestText: null, texts: [], images: [], problems: [] };
+  const proof = {
+    manifestPath,
+    manifestText: null,
+    commit: null, // the commit the manifest says the proof was captured against
+    texts: [],
+    images: [],
+    problems: [],
+  };
 
   const manifestFile = inside(checkout, manifestPath);
   if (manifestFile === null) return proof;
@@ -36,6 +43,10 @@ export function readProof(checkout, issueNumber) {
   } catch {
     proof.problems.push('The manifest is not valid JSON, so no evidence file was read.');
     return proof;
+  }
+
+  if (typeof manifest?.commit === 'string' && /^[0-9a-f]{7,40}$/.test(manifest.commit)) {
+    proof.commit = manifest.commit;
   }
 
   const seen = new Set();

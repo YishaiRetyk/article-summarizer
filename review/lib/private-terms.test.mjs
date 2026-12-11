@@ -20,6 +20,10 @@ describe('parseTerms', () => {
       { term: 'zeta', line: 5 },
     ]);
   });
+
+  test('reads a term that starts with # when it is written with a backslash', () => {
+    expect(parseTerms('#comment\n\\#launch-day\n')).toEqual([{ term: '#launch-day', line: 2 }]);
+  });
 });
 
 describe('findPrivateTerms', () => {

@@ -4,11 +4,25 @@
 //   node review/run.mjs <pull request number> [--bootstrap]
 //
 // Run it from a checkout of main, so that a pull request cannot change the script that judges
-// it. It refuses a pull request that holds a private term (when PRIVATE_TERMS_FILE names a
-// denylist), checks gate rules 5 and 6, runs the reviewer read-only in a temporary checkout of
-// the pull request's head, posts the verdict unedited as a comment, and sets the
-// `cross-model-review` status on the exact commit reviewed. Any error once that commit is known
-// sets a failing status.
+// it. What it does, in order:
+//
+//   1. Reads the pull request with gh, and sets `cross-model-review` to pending on its head
+//      commit. From here on, any error sets a failing status on that commit.
+//   2. Refuses, without reviewing, a pull request whose added lines or changed file names hold a
+//      private term. PRIVATE_TERMS_FILE names the denylist: one term per line, case ignored;
+//      a line that starts with # is a comment, and \#term is a term that starts with #. With the
+//      variable unset it says that the check was skipped.
+//   3. Runs the reviewer read-only in a temporary checkout of the head commit, with standard
+//      input closed and the user's Codex configuration ignored, on a review pack that carries
+//      the diff. A pull request that does not close exactly one issue has no criteria to be
+//      judged against: it gets a failing status and no review.
+//   4. Posts the verdict unedited as a comment.
+//   5. Sets `cross-model-review` on the commit reviewed. It passes only when the verdict is
+//      `pass`, no finding is blocking, every criterion of the issue is met with its evidence
+//      accepted, the pull request comes from the repo itself and closes exactly one issue, the
+//      Vercel preview for the commit built, the whole pack fitted in the prompt, and no gate
+//      file is changed. A pull request that changes a gate file is still reviewed; its status
+//      fails and says that the human merges it.
 //
 // The reviewer's instructions and the verdict schema are read from origin/main. --bootstrap
 // reads them from the working tree instead. That flag exists only for the pull request that adds

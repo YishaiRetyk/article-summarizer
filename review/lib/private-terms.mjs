@@ -7,13 +7,15 @@ export const PRIVATE_TERM_DESCRIPTION =
 
 const fold = (text) => String(text).normalize('NFKC').toLowerCase();
 
-// One term per line. Blank lines and lines that start with # are skipped. Case is ignored.
+// One term per line; case is ignored. Blank lines and lines that start with # are skipped. A
+// term that itself starts with # is written with a backslash before it: \#launch.
 export function parseTerms(text) {
   return String(text)
     .replace(/\r\n?/g, '\n')
     .split('\n')
-    .map((raw, index) => ({ term: fold(raw.trim()), line: index + 1 }))
-    .filter(({ term }) => term !== '' && !term.startsWith('#'));
+    .map((raw, index) => ({ raw: raw.trim(), line: index + 1 }))
+    .filter(({ raw }) => raw !== '' && !raw.startsWith('#'))
+    .map(({ raw, line }) => ({ term: fold(raw.startsWith('\\#') ? raw.slice(1) : raw), line }));
 }
 
 // `paths` is every changed file name; `sections` is the parsed diff.

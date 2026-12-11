@@ -4,7 +4,8 @@
 
 const HEADING = /^#{1,6}\s+acceptance criteria\s*$/i;
 const ANY_HEADING = /^#{1,6}\s/;
-const ITEM = /^(\d+)[.)]\s+(.*)$/;
+// A list item as Markdown reads it: up to three spaces, a number, a full stop or a bracket.
+const ITEM = /^( {0,3})(\d{1,9})[.)]\s+(.*)$/;
 
 export function parseCriteria(issueBody) {
   const lines = String(issueBody ?? '')
@@ -17,11 +18,13 @@ export function parseCriteria(issueBody) {
 
   const criteria = [];
   let open = false; // true while lines still belong to the last item
+  let nestedFrom = 0; // a numbered line indented this far belongs to the last item
   for (const line of lines.slice(start + 1)) {
     if (ANY_HEADING.test(line)) break;
     const item = ITEM.exec(line);
-    if (item) {
-      criteria.push({ number: Number(item[1]), text: item[2].trim() });
+    if (item && (criteria.length === 0 || item[1].length < nestedFrom)) {
+      criteria.push({ number: Number(item[2]), text: item[3].trim() });
+      nestedFrom = item[1].length + item[2].length + 2;
       open = true;
     } else if (line.trim() === '') {
       open = false;

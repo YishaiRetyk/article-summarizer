@@ -90,6 +90,7 @@ describe('the review pack', () => {
         proof: {
           manifestPath: 'proof/1/manifest.json',
           manifestText: '{"issue":1}',
+          sinceCommit: 'None: the manifest names this head (abc1234).',
           texts: [
             { path: 'proof/1/a.txt', text: 'Article summaries\n' },
             {
@@ -107,6 +108,9 @@ describe('the review pack', () => {
     expect(prompt).toContain('### Text evidence: proof/1/b.txt\n\nThe manifest names this file');
     expect(prompt).toContain('Attached to this prompt as images, in this order:\n1. proof/1/a.png');
     expect(prompt).toContain('The screenshot proof/1/c.png has no text version.');
+    expect(prompt).toContain(
+      "### Changes since the proof's commit\n\nNone: the manifest names this head (abc1234).",
+    );
   });
 });
 
@@ -175,6 +179,7 @@ describe('fitPack', () => {
       proof: {
         manifestPath: 'proof/1/manifest.json',
         manifestText: '{}',
+        sinceCommit: 'None: the manifest names this head (abc1234).',
         texts: [{ path: 'proof/1/log.txt', text: 'x'.repeat(5000) }],
         images: [],
         problems: [],
