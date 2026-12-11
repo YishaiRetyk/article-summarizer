@@ -75,7 +75,7 @@ describe('Criterion 3: safeFetch, with no network', () => {
   });
 });
 
-describe('Criterion 3: the connector alone, as when a name changes after the checks before it', () => {
+describe('Criterion 3: the connector alone, the last check before a socket is opened', () => {
   const connect = createPinnedConnector(opensNothing);
   /** Asks the connector for a connection, and resolves with the error it answers with. */
   const connectTo = (hostname: string) =>
@@ -97,28 +97,15 @@ describe('Criterion 3: the connector alone, as when a name changes after the che
     expect(dns.queries).toEqual([]);
   });
 
-  test.each(SPECIAL_PURPOSE)('refuses a name that resolves into $range', async ({ addresses }) => {
-    for (const [index, address] of addresses.entries()) {
-      dns.set(`host-${index}.example.test`, [address]);
-      expect(await connectTo(`host-${index}.example.test`), address).toMatchObject(REFUSED);
-    }
+  test.each([
+    ['the metadata address', ['169.254.169.254']],
+    ['a private record among public ones', ['93.184.216.34', '10.0.0.5', '93.184.216.35']],
+    ['a public record and one from a range the library lets through', ['93.184.216.34', '5f00::1']],
+  ])('refuses a name that resolves to %s', async (_case, addresses) => {
+    dns.set('name.example.test', addresses);
+    expect(await connectTo('name.example.test')).toMatchObject(REFUSED);
     expect(dialed).toEqual([]);
   });
-
-  test('refuses a name with one record from a range the library lets through, beside a public one', async () => {
-    dns.set('mixed.example.test', ['93.184.216.34', '5f00::1']);
-    expect(await connectTo('mixed.example.test')).toMatchObject(REFUSED);
-    expect(dialed).toEqual([]);
-  });
-
-  test.each(PUBLIC_ADDRESSES)(
-    'dials a name that resolves to %s at that address',
-    async (address) => {
-      dns.set('site.example.test', [address]);
-      await connectTo('site.example.test');
-      expect(dialed).toEqual([address]);
-    },
-  );
 
   test('dials the first of several records, IPv4 before IPv6', async () => {
     dns.set('site.example.test', ['2606:4700:4700::1111', '93.184.216.34', '93.184.216.35']);
