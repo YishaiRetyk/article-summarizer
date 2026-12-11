@@ -14,7 +14,7 @@ export type Connector = buildConnector.connector;
  * 1. A host that is already an IP literal is refused. The URL rules refuse every IP literal
  *    before this; here nothing can skip them.
  * 2. A name is resolved and validated by `guarded-fetch`'s own lookup, which asks for every A
- *    and AAAA record and fails if one of them is unsafe by its classifier.
+ *    and AAAA record and fails if its classifier calls one of them unsafe.
  * 3. Every record must also pass `isPublicAddress`, which closes what that classifier leaves
  *    open.
  * 4. The socket is opened to the first validated record, passed on as an IP literal. Nothing
@@ -24,39 +24,25 @@ export type Connector = buildConnector.connector;
  */
 export function createPinnedConnector(openSocket: Connector = buildConnector({})): Connector {
   const lookup = createGuardedLookup();
+  const refusal = (host: string) =>
+    // The library's own error for an unsafe host, so that one code covers its refusals and ours.
+    new GuardedFetchError(GuardedFetchErrorCode.HOSTNAME_UNSAFE, `Not a public address: ${host}`, {
+      hostname: host,
+    });
 
   return function pinnedConnect(options, callback) {
-    const host = options.hostname.replace(/^\[/, '').replace(/\]$/, '');
-    if (isIP(host) !== 0) {
-      callback(refusal(host), null);
-      return;
-    }
+    const host = options.hostname.replace(/^\[|\]$/g, '');
+    if (isIP(host) !== 0) return callback(refusal(host), null);
 
     lookup(host, { all: true }, (error, addresses) => {
-      if (error) {
-        callback(error, null);
-        return;
-      }
+      if (error) return callback(error, null);
       const records = Array.isArray(addresses) ? addresses : [];
-      const [first] = records;
-      if (first === undefined || !records.every((record) => isPublicAddress(record.address))) {
-        callback(refusal(host), null);
-        return;
+      if (records.length === 0 || !records.every((record) => isPublicAddress(record.address))) {
+        return callback(refusal(host), null);
       }
       // TLS still checks the certificate against the name: `servername` carries it.
-      openSocket(
-        { ...options, hostname: first.address, servername: options.servername ?? host },
-        callback,
-      );
+      const servername = options.servername ?? host;
+      openSocket({ ...options, hostname: records[0].address, servername }, callback);
     });
   };
-}
-
-/** The library's own error for an unsafe host, so its callers and ours read one code. */
-function refusal(host: string): GuardedFetchError {
-  return new GuardedFetchError(
-    GuardedFetchErrorCode.HOSTNAME_UNSAFE,
-    `Refusing to connect to "${host}": not a public address.`,
-    { hostname: host },
-  );
 }

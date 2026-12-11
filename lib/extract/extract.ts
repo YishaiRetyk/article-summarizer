@@ -6,13 +6,8 @@ import { countCharacters, firstCharacters } from '../characters';
 import { MAX_TEXT_CHARS, MAX_TITLE_CHARS, MIN_TEXT_CHARS } from '../limits';
 import { isOverTheElementCap } from './document-size';
 
-/**
- * Extraction, spec 6.6: from a page's HTML to the article's title and text. Only those two are
- * used; the HTML is never stored or rendered.
- */
-
+/** Extraction, spec 6.6. `chars` is the length of `text` in characters, after any cut. */
 export type Extraction =
-  /** `chars` is the length of `text` in characters, after any cut. */
   | { ok: true; title: string; text: string; truncated: boolean; chars: number }
   | { ok: false; kind: 'unreadable' };
 
@@ -21,56 +16,21 @@ const UNREADABLE: Extraction = { ok: false, kind: 'unreadable' };
 /** What stands between two paragraphs of the text. */
 const PARAGRAPH_BREAK = '\n\n';
 
-/** Elements that start a paragraph of their own. Everything else is part of the text around it. */
-const BLOCK_ELEMENTS = new Set([
-  'address',
-  'article',
-  'aside',
-  'blockquote',
-  'caption',
-  'dd',
-  'details',
-  'div',
-  'dl',
-  'dt',
-  'fieldset',
-  'figcaption',
-  'figure',
-  'footer',
-  'form',
-  'h1',
-  'h2',
-  'h3',
-  'h4',
-  'h5',
-  'h6',
-  'header',
-  'hr',
-  'li',
-  'main',
-  'nav',
-  'ol',
-  'p',
-  'pre',
-  'section',
-  'summary',
-  'table',
-  'tbody',
-  'td',
-  'tfoot',
-  'th',
-  'thead',
-  'tr',
-  'ul',
-]);
-
+/** Elements that start a paragraph of their own. The rest are part of the text around them. */
+const BLOCK_ELEMENTS = new Set(
+  (
+    'address article aside blockquote caption dd details div dl dt fieldset figcaption figure ' +
+    'footer form h1 h2 h3 h4 h5 h6 header hr li main nav ol p pre section summary table tbody ' +
+    'td tfoot th thead tr ul'
+  ).split(' '),
+);
 /** Elements whose text is not the article's. */
 const SKIPPED_ELEMENTS = new Set(['script', 'style', 'template']);
 
-const ELEMENT_NODE = 1;
-const TEXT_NODE = 3;
-
-/** `url` is the URL the page was fetched for; its host stands in for an empty title. */
+/**
+ * From a page's HTML to the article's title and text; the HTML itself is used for nothing
+ * else. `url` is the URL the page was fetched for: its host stands in for an empty title.
+ */
 export function extractArticle(html: string, url: string): Extraction {
   const host = new URL(url).hostname;
   if (isOverTheElementCap(html)) return UNREADABLE;
@@ -88,13 +48,12 @@ export function extractArticle(html: string, url: string): Extraction {
   const { text, truncated } = fitToLimit(paragraphsOf(article.content));
   const chars = countCharacters(text);
   if (chars < MIN_TEXT_CHARS) return UNREADABLE;
-
   return { ok: true, title: titleFrom(article.title, host), text, truncated, chars };
 }
 
 /**
  * Rebuilds the paragraphs from the block elements of Readability's output: the text directly
- * inside each block, with inline elements read through and whitespace collapsed.
+ * inside each block, inline elements read through, whitespace collapsed.
  */
 function paragraphsOf(content: Node): string[] {
   const paragraphs: string[] = [];
@@ -104,31 +63,22 @@ function paragraphsOf(content: Node): string[] {
     if (paragraph !== '') paragraphs.push(paragraph);
     open = '';
   };
-
   const walk = (node: Node) => {
-    if (node.nodeType === TEXT_NODE) {
-      open += node.nodeValue ?? '';
-      return;
-    }
-    if (node.nodeType !== ELEMENT_NODE) return;
     const name = node.nodeName.toLowerCase();
-    if (SKIPPED_ELEMENTS.has(name)) return;
-    if (name === 'br') {
-      open += ' ';
-      return;
-    }
+    if (name === '#text') open += node.nodeValue ?? '';
+    else if (name === 'br') open += ' ';
+    if (node.nodeType !== 1 || SKIPPED_ELEMENTS.has(name)) return;
     const isBlock = BLOCK_ELEMENTS.has(name);
     if (isBlock) close();
     node.childNodes.forEach(walk);
     if (isBlock) close();
   };
-
   walk(content);
   close();
   return paragraphs;
 }
 
-/** One space for any run of whitespace, and none at the ends. U+0000 goes: Postgres cannot store it. */
+/** One space for any run of whitespace, none at the ends. U+0000 goes: Postgres cannot store it. */
 function collapse(text: string): string {
   return text.replaceAll('\u0000', '').replace(/\s+/g, ' ').trim();
 }
@@ -144,16 +94,16 @@ function fitToLimit(paragraphs: string[]): { text: string; truncated: boolean } 
 
   const kept: string[] = [];
   let chars = 0;
-  const roomFor = () => MAX_TEXT_CHARS - chars - (kept.length > 0 ? PARAGRAPH_BREAK.length : 0);
+  const separator = () => (kept.length > 0 ? PARAGRAPH_BREAK.length : 0);
   for (const paragraph of paragraphs) {
-    const length = countCharacters(paragraph);
-    if (length > roomFor()) break;
-    chars += length + (kept.length > 0 ? PARAGRAPH_BREAK.length : 0);
+    const length = separator() + countCharacters(paragraph);
+    if (chars + length > MAX_TEXT_CHARS) break;
+    chars += length;
     kept.push(paragraph);
   }
-
   if (chars < MIN_TEXT_CHARS) {
-    const start = firstCharacters(paragraphs[kept.length], roomFor());
+    const room = MAX_TEXT_CHARS - chars - separator();
+    const start = firstCharacters(paragraphs[kept.length], room);
     const lastSpace = start.lastIndexOf(' ');
     kept.push(lastSpace > 0 ? start.slice(0, lastSpace) : start);
   }
