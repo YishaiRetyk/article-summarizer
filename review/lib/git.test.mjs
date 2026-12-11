@@ -1,7 +1,8 @@
 // The git commands the script relies on, run for real in scratch repositories.
 
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
@@ -12,6 +13,8 @@ import {
   filesTouchedSince,
   headOfPullRequest,
   isAncestor,
+  measureAtCommit,
+  mergeBase,
   readDiff,
   removeWorktree,
   repositoryOfOrigin,
@@ -168,7 +171,18 @@ describe('the second route to a pull request (F1)', () => {
   test('the head commit is asked of the remote by the ref GitHub keeps for the pull request', () => {
     const { exec, calls } = answering(`${'a'.repeat(40)}\trefs/pull/10/head\n`);
     expect(headOfPullRequest(exec, 10)).toBe('a'.repeat(40));
-    expect(calls).toEqual([['git', 'ls-remote', 'origin', 'refs/pull/10/head']]);
+    expect(calls).toEqual([
+      [
+        'git',
+        '-c',
+        'core.hooksPath=/dev/null',
+        '-c',
+        'submodule.recurse=false',
+        'ls-remote',
+        'origin',
+        'refs/pull/10/head',
+      ],
+    ]);
   });
 
   test('no such ref, or an answer that is not a commit id, is an error', () => {
@@ -196,6 +210,51 @@ describe('the second route to a pull request (F1)', () => {
     expect(headOfPullRequest(exec, 7)).toBe(head);
     git('remote', 'set-url', 'origin', 'https://github.com/someone/something.git');
     expect(repositoryOfOrigin(exec)).toBe('someone/something');
+  });
+});
+
+describe('F7: a file that the pull request deletes, as it was at the base', () => {
+  test('is measured byte for byte at the commit the diff starts from', () => {
+    const picture = Buffer.from('89504e470d0a1a0a0000000dff00fe', 'hex');
+    writeFileSync(join(repo, 'shot.png'), picture);
+    write('app.txt', 'base\n');
+    const base = commit('base, with a picture');
+    git('checkout', '--quiet', '-b', 'work');
+    git('rm', '--quiet', 'shot.png');
+    const head = commit('delete the picture');
+    git('checkout', '--quiet', 'main');
+    write('elsewhere.txt', 'main moves on\n');
+    const mainTip = commit('main moves on');
+
+    expect(mergeBase(exec, mainTip, head)).toBe(base);
+    expect(measureAtCommit(exec, base, 'shot.png')).toEqual({
+      bytes: picture.length,
+      sha256: createHash('sha256').update(picture).digest('hex'),
+    });
+    expect(measureAtCommit(exec, head, 'shot.png')).toBeNull();
+    expect(measureAtCommit(exec, base, 'never-there.png')).toBeNull();
+  });
+});
+
+describe('F1: a hook that the pull request brings', () => {
+  test('does not run when the worktree of its head is made', () => {
+    // As in this repo after `npm ci`: hooks are looked for in .githooks of the worktree.
+    git('config', 'core.hooksPath', '.githooks');
+    write('app.txt', 'base\n');
+    commit('base');
+    const marker = join(repo, 'the-hook-ran');
+    mkdirSync(join(repo, '.githooks'));
+    write('.githooks/post-checkout', `#!/bin/sh\ntouch '${marker}'\n`);
+    chmodSync(join(repo, '.githooks/post-checkout'), 0o755);
+    const head = commit('a pull request that brings a post-checkout hook');
+    rmSync(marker, { force: true }); // the commit above did not run it, but be sure
+
+    const directory = join(mkdtempSync(join(tmpdir(), 'review-worktree-')), 'checkout');
+    addWorktree(exec, directory, head);
+    expect(existsSync(join(directory, '.githooks/post-checkout'))).toBe(true);
+    expect(existsSync(marker)).toBe(false);
+    removeWorktree(exec, directory);
+    rmSync(join(directory, '..'), { recursive: true, force: true });
   });
 });
 

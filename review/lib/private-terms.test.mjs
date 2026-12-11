@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { parseDiff, pathsIn } from './diff.mjs';
 import {
+  PRIVATE_TERM_CODE,
   PRIVATE_TERM_DESCRIPTION,
   describeMatch,
   findPrivateTerms,
   parseTerms,
+  sayWithout,
 } from './private-terms.mjs';
 
 const diff = readFileSync(new URL('../fixtures/sample.diff', import.meta.url), 'utf8');
@@ -121,6 +123,38 @@ describe('findPrivateTerms', () => {
   });
 });
 
+describe('F8: what the check says is itself checked against the denylist', () => {
+  test('the usual description, when no term occurs in it', () => {
+    expect(sayWithout(parseTerms('zebra'), PRIVATE_TERM_DESCRIPTION, PRIVATE_TERM_CODE)).toBe(
+      PRIVATE_TERM_DESCRIPTION,
+    );
+  });
+
+  test('a fixed code, when a term is a word of the usual description', () => {
+    for (const word of ['found', 'PRIVATE term', 'Reviewed', 'pull request']) {
+      const said = sayWithout(parseTerms(word), PRIVATE_TERM_DESCRIPTION, PRIVATE_TERM_CODE);
+      expect(said).toBe(PRIVATE_TERM_CODE);
+      expect(said.toLowerCase()).not.toContain(word.toLowerCase());
+    }
+  });
+
+  test('nothing at all, when a term occurs in the code too', () => {
+    const terms = parseTerms(`found\n${PRIVATE_TERM_CODE.slice(0, 2)}`);
+    expect(sayWithout(terms, PRIVATE_TERM_DESCRIPTION, PRIVATE_TERM_CODE)).toBe('');
+  });
+
+  test('the line printed for a match falls back the same way', () => {
+    const match = { kind: 'line', path: 'app/notes.txt', fileNumber: 4, line: 11, termLine: 1 };
+    expect(describeMatch(match, parseTerms('zebra'))).toBe(
+      'Private term (line 1 of the terms file) in app/notes.txt, added line 11.',
+    );
+    const coded = describeMatch(match, parseTerms('added line'));
+    expect(coded.toLowerCase()).not.toContain('added line');
+    expect(coded).toBe(`${PRIVATE_TERM_CODE} 1 4 11`);
+    expect(describeMatch(match, parseTerms('added line\n11'))).toBe('');
+  });
+});
+
 describe('what the check says', () => {
   const termsText = 'notes\nAPPENDED\nfirst added\ncafé\nold-name';
   const terms = parseTerms(termsText).map(({ term }) => term.toLowerCase());
@@ -135,7 +169,7 @@ describe('what the check says', () => {
   test('the lines printed locally give the place and never a term or the line itself', () => {
     const matches = find(termsText);
     expect(matches.length).toBeGreaterThanOrEqual(5);
-    const printed = matches.map(describeMatch);
+    const printed = matches.map((match) => describeMatch(match));
     for (const line of printed) {
       for (const term of terms) expect(line.toLowerCase()).not.toContain(term);
     }

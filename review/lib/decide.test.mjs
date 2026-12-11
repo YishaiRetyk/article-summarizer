@@ -1,6 +1,13 @@
 import { describe, expect, test } from 'vitest';
 import { parseCriteria } from './criteria.mjs';
-import { changesDuringReview, decideStatus, vercelDeploymentId, vercelState } from './decide.mjs';
+import {
+  changesDuringReview,
+  decideStatus,
+  findProofProblems,
+  vercelDeploymentId,
+  vercelState,
+} from './decide.mjs';
+import { text } from './fixtures.mjs';
 import { REPO, passingVerdict, recorded } from './fixtures.mjs';
 import { normalisePullRequest } from './github.mjs';
 
@@ -17,6 +24,7 @@ function inputs(change = () => {}) {
     notShown: [],
     missingSpecSections: [],
     contextPackProblems: [],
+    proofProblems: [],
     changedDuringReview: [],
   };
   change(all);
@@ -379,9 +387,87 @@ describe('decideStatus: the description has its context pack (F6)', () => {
   });
 });
 
+describe('decideStatus: the proof manifest covers every criterion (F4 of round 2)', () => {
+  const numbers = [1, 2, 3];
+  const covering = (criteria) => ({
+    manifestPath: 'proof/1/manifest.json',
+    manifestText: JSON.stringify({
+      entries: criteria.map((criterion) => ({
+        criterion,
+        shows: 'x',
+        evidence: [{ kind: 'text', path: 'proof/1/a.txt' }],
+      })),
+    }),
+  });
+
+  test('no problem when the manifest has an entry for each criterion', () => {
+    expect(
+      findProofProblems({ proof: covering([1, 2, 3]), criterionNumbers: numbers, proofAsked: 'x' }),
+    ).toEqual([]);
+  });
+
+  test('the recorded manifest covers the ten criteria of the recorded issue', () => {
+    const proof = { manifestPath: 'proof/1/manifest.json', manifestText: text.manifest };
+    const all = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    expect(findProofProblems({ proof, criterionNumbers: all, proofAsked: 'x' })).toEqual([]);
+  });
+
+  test('names the criteria that have no entry', () => {
+    expect(
+      findProofProblems({ proof: covering([1]), criterionNumbers: numbers, proofAsked: 'x' }),
+    ).toEqual(['The proof manifest has no entry for criteria: 2, 3.']);
+  });
+
+  test('an entry that names no evidence is not an entry', () => {
+    const proof = covering([1, 2, 3]);
+    const manifest = JSON.parse(proof.manifestText);
+    manifest.entries[1].evidence = [];
+    proof.manifestText = JSON.stringify(manifest);
+    expect(findProofProblems({ proof, criterionNumbers: numbers, proofAsked: 'x' })).toEqual([
+      'The proof manifest has no entry for criteria: 2.',
+    ]);
+  });
+
+  test('says so when there is no manifest, or it cannot be read', () => {
+    const none = { manifestPath: 'proof/1/manifest.json', manifestText: null };
+    const broken = { manifestPath: 'proof/1/manifest.json', manifestText: '{ not json' };
+    expect(findProofProblems({ proof: none, criterionNumbers: numbers, proofAsked: 'x' })).toEqual([
+      'There is no proof manifest at proof/1/manifest.json.',
+    ]);
+    expect(
+      findProofProblems({ proof: broken, criterionNumbers: numbers, proofAsked: 'x' }),
+    ).toEqual(['The proof manifest has no entry for criteria: 1, 2, 3.']);
+  });
+
+  test('F5: says so when the linked issue has no Proof section', () => {
+    expect(
+      findProofProblems({
+        proof: covering([1, 2, 3]),
+        criterionNumbers: numbers,
+        proofAsked: null,
+      }),
+    ).toEqual(['The linked issue has no Proof section.']);
+  });
+
+  test('a problem with the proof fails the status, and an unknown one too', () => {
+    const missing = decide((all) => {
+      all.proofProblems = ['The proof manifest has no entry for criteria: 2, 3.'];
+    });
+    const unknown = decide((all) => {
+      delete all.proofProblems;
+    });
+    expect(missing).toEqual({
+      state: 'failure',
+      description: 'The proof manifest has no entry for criteria: 2, 3.',
+    });
+    expect(unknown.state).toBe('failure');
+  });
+});
+
 describe('decideStatus: the pull request did not change while it was reviewed (F3)', () => {
   const reviewed = {
     headSha: 'a'.repeat(40),
+    body: 'The description.',
     closes: { total: 1, issues: [[1, true]] },
     criteria: [{ number: 1, text: 'One.' }],
   };
@@ -401,6 +487,13 @@ describe('decideStatus: the pull request did not change while it was reviewed (F
     const now = { ...reviewed, criteria: [{ number: 1, text: 'One, edited.' }] };
     expect(changesDuringReview(reviewed, now)).toEqual([
       'The criteria of the linked issue changed during the review.',
+    ]);
+  });
+
+  test('F6 of round 2: the description was edited', () => {
+    const now = { ...reviewed, body: 'The description, with one more spec section.' };
+    expect(changesDuringReview(reviewed, now)).toEqual([
+      'The description of the pull request changed during the review.',
     ]);
   });
 
@@ -464,7 +557,7 @@ describe('decideStatus: nothing was left out of the review pack', () => {
     });
     expect(decision).toEqual({
       state: 'failure',
-      description: 'The reviewer was not shown 2 files: too large for the pack.',
+      description: '2 files left out of the review pack.',
     });
   });
 

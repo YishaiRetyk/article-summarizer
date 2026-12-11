@@ -165,14 +165,44 @@ export function describe(sentences) {
   return text.length <= DESCRIPTION_LIMIT ? text : `${text.slice(0, DESCRIPTION_LIMIT - 1)}…`;
 }
 
+// What is wrong with the proof, as far as a count can tell: the issue must say what proof it
+// asks for, and the manifest must have an entry, with evidence, for each criterion. Whether the
+// evidence shows what a criterion says is the reviewer's to judge, not this function's.
+export function findProofProblems({ proof, criterionNumbers, proofAsked }) {
+  if (!isObject(proof) || proof.manifestPath === null) return []; // no linked issue to prove
+  const problems = [];
+  if (proofAsked === null) problems.push('The linked issue has no Proof section.');
+  if (proof.manifestText === null) {
+    problems.push(`There is no proof manifest at ${proof.manifestPath}.`);
+    return problems;
+  }
+  let entries = [];
+  try {
+    entries = JSON.parse(proof.manifestText).entries;
+  } catch {
+    // not JSON: no entry can be read from it
+  }
+  const covered = (Array.isArray(entries) ? entries : [])
+    .filter((entry) => Array.isArray(entry?.evidence) && entry.evidence.length > 0)
+    .map((entry) => entry.criterion);
+  const missing = criterionNumbers.filter((number) => !covered.includes(number));
+  if (missing.length > 0) {
+    problems.push(`The proof manifest has no entry for criteria: ${missing.join(', ')}.`);
+  }
+  return problems;
+}
+
 // What changed on the pull request between the read that was reviewed and a read made just
-// before the status is set. Each snapshot holds the head commit, the issues the pull request
-// closes and the criteria of the linked issue.
+// before the status is set. Each snapshot holds the head commit, the description, the issues
+// the pull request closes and the criteria of the linked issue.
 export function changesDuringReview(reviewed, now) {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const changes = [];
   if (now.headSha !== reviewed.headSha) {
     changes.push('The head of the pull request moved during the review.');
+  }
+  if (now.body !== reviewed.body) {
+    changes.push('The description of the pull request changed during the review.');
   }
   if (!same(now.closes, reviewed.closes)) {
     changes.push('The issue the pull request closes changed during the review.');
@@ -186,7 +216,8 @@ export function changesDuringReview(reviewed, now) {
 // issue's criteria with each met and its evidence accepted, rules 5 and 6 hold (`deployment` is
 // Vercel's record of the build, which must be a preview), no changed file
 // is a gate file, the description has its context pack and every spec section it names exists,
-// nothing was left out of the review pack, and the pull request did not change while it was
+// nothing was left out of the review pack, the issue says what proof it asks for and the
+// manifest has an entry for each criterion, and the pull request did not change while it was
 // reviewed. `notShown` lists the files that did not fit; the generated lockfile and files that
 // are not text, which the pack only names, are not among them.
 export function decideStatus({
@@ -199,6 +230,7 @@ export function decideStatus({
   notShown,
   missingSpecSections,
   contextPackProblems,
+  proofProblems,
   changedDuringReview,
 }) {
   const gate = gateReason(changedFiles);
@@ -210,9 +242,12 @@ export function decideStatus({
   if (!Array.isArray(notShown)) {
     problems.push('It is not known what the reviewer was shown.');
   } else if (notShown.length > 0) {
-    problems.push(
-      `The reviewer was not shown ${plural(notShown.length, 'file')}: too large for the pack.`,
-    );
+    problems.push(`${plural(notShown.length, 'file')} left out of the review pack.`);
+  }
+  if (!Array.isArray(proofProblems)) {
+    problems.push('It is not known whether the proof manifest covers the criteria.');
+  } else {
+    problems.push(...proofProblems);
   }
   if (!Array.isArray(contextPackProblems)) {
     problems.push('It is not known whether the description has its context pack.');

@@ -20,31 +20,40 @@ const size = (text) => Buffer.byteLength(text, 'utf8');
 // of the pack.
 const shown = (path) => String(path).replace(/[\u0000-\u001f\u007f]/g, '?');
 
-// The "Context pack" section of a pull request description: from its heading to the next heading
-// of the same or a higher level.
-export function contextPackOf(body) {
-  const lines = String(body ?? '')
+// One section of a Markdown text, by the words of its heading: from that heading to the next
+// heading of the same or a higher level. Null when there is no such section or it is empty.
+function sectionOf(text, title) {
+  const lines = String(text ?? '')
     .replace(/\r\n?/g, '\n')
     .split('\n');
-  const start = lines.findIndex((line) => /^#{1,6}\s+\**context pack\**\s*$/i.test(line.trim()));
+  const heading = new RegExp(`^#{1,6}\\s+\\**${title}\\**\\s*$`, 'i');
+  const start = lines.findIndex((line) => heading.test(line.trim()));
   if (start === -1) return null;
   const level = /^#+/.exec(lines[start].trim())[0].length;
   const section = [];
   let inFence = false;
   for (const line of lines.slice(start + 1)) {
     if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
-    const heading = inFence ? null : /^(#{1,6})\s/.exec(line);
-    if (heading && heading[1].length <= level) break;
+    const next = inFence ? null : /^(#{1,6})\s/.exec(line);
+    if (next && next[1].length <= level) break;
     section.push(line);
   }
-  const text = section.join('\n').trim();
-  return text === '' ? null : text;
+  const body = section.join('\n').trim();
+  return body === '' ? null : body;
 }
+
+// The "Context pack" section of a pull request description.
+export const contextPackOf = (body) => sectionOf(body, 'context pack');
+
+// The "Proof" section of an issue: the evidence that was asked for before work started. The
+// reviewer holds the proof manifest to it.
+export const proofSectionOf = (issueBody) => sectionOf(issueBody, 'proof');
 
 // The blocks of the pack, in order. `issue` is null when the pull request does not close exactly
 // one issue; `noCriteria` then says, as it does for an issue without a numbered list, why there
 // are no criteria. `spec` holds the spec sections the context pack names. `files` gives the size
-// and the SHA-256 of each changed file that is not text. A block with `leftOutAs` may be left out
+// and the SHA-256 of each changed file that is not text, as it is at the head or, for a deleted
+// one, as it was at the base. A block with `leftOutAs` may be left out
 // when the pack is too large, and then that note stands in its place; every other block is
 // always in the pack.
 export function packBlocks({
@@ -107,6 +116,11 @@ export function packBlocks({
       ? `There are none to mark: ${noCriteria} Return an empty \`criteria\` list, and report what you find in the diff.`
       : criteria.map((criterion) => `${criterion.number}. ${criterion.text}`).join('\n'),
   );
+  const proofAsked = issue === null ? null : proofSectionOf(issue.body);
+  add(
+    '## Proof that the linked issue asks for',
+    proofAsked === null ? 'The linked issue has no Proof section.' : fenced(proofAsked, 'markdown'),
+  );
   add(
     '## Rulings so far',
     rulings.length === 0
@@ -167,16 +181,25 @@ export function packBlocks({
       );
     } else if (section.binary) {
       // A file that is not text cannot be put in the pack. It is named, with what identifies
-      // it, and that does not count as left out.
+      // it, and that does not count as left out; one that could not be measured does.
       const file = files.get(section.path);
-      const facts = file
-        ? `Size: ${file.bytes} bytes. SHA-256: ${file.sha256}.`
-        : 'It is not in the checkout: the pull request deletes it.';
+      if (!file) {
+        add(`### ${shown(section.path)}`, '', {
+          path: section.path,
+          always: true,
+          note: 'Not shown: this file is not text, and its size and SHA-256 could not be read. You have not seen it.',
+        });
+        continue;
+      }
+      const facts = `Size: ${file.bytes} bytes. SHA-256: ${file.sha256}.`;
+      const what = attached.has(section.path)
+        ? 'A picture: attached to this pack as an image.'
+        : 'A file that is not text: named, not shown.';
       add(
         `### ${shown(section.path)}`,
-        attached.has(section.path)
-          ? `A picture: attached to this pack as an image. ${facts}`
-          : `A file that is not text: named, not shown. ${facts}`,
+        file.deleted
+          ? `${what} The pull request deletes it. At the base commit: ${facts}`
+          : `${what} ${facts}`,
       );
     } else {
       add(`### ${shown(section.path)}`, fenced(section.text, 'diff'), {

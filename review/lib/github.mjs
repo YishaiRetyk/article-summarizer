@@ -99,7 +99,8 @@ export function readStatuses(exec, repo, sha) {
 }
 
 export function postStatus(exec, repo, sha, { state, description, targetUrl }) {
-  const fields = [`state=${state}`, `context=${STATUS_CONTEXT}`, `description=${description}`];
+  const fields = [`state=${state}`, `context=${STATUS_CONTEXT}`];
+  if (description) fields.push(`description=${description}`);
   if (targetUrl) fields.push(`target_url=${targetUrl}`);
   exec('gh', [
     'api',

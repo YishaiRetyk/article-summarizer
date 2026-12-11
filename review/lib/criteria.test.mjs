@@ -153,6 +153,24 @@ describe('parseCriteria', () => {
     ]);
   });
 
+  test('F3 of round 2: the first item after a deeper heading starts a list, however it is indented', () => {
+    const body = [
+      '## Acceptance criteria',
+      '',
+      '1. First.',
+      '',
+      '### Deployment',
+      '',
+      '   2. Second, indented three spaces.',
+      '',
+      '## Proof',
+    ].join('\n');
+    expect(parseCriteria(body)).toEqual([
+      { number: 1, text: 'First.' },
+      { number: 2, text: 'Second, indented three spaces.' },
+    ]);
+  });
+
   test('a heading of the same level, or of a higher one, ends the list', () => {
     const same = '### Acceptance criteria\n\n1. One.\n\n### Proof\n\n2. Not one.\n';
     const higher = '### Acceptance criteria\n\n1. One.\n\n## Notes\n\n2. Not one.\n';

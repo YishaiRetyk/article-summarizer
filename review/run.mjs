@@ -5,7 +5,8 @@
 //
 // Run it from a checkout of main, so that a pull request cannot change the script that judges
 // it. It needs four tools on the machine: git; gh, logged in to GitHub; codex, logged in, which
-// runs the reviewer; and vercel, logged in, which tells a preview from a production build.
+// runs the reviewer; and vercel, logged in, which tells a preview from a production build. Every
+// git command runs with hooks off, so no hook that a pull request brings can run here.
 // What it does, in order:
 //
 //   1. Reads the pull request with gh, and sets `cross-model-review` to pending on its head
@@ -16,12 +17,14 @@
 //      without reviewing, a pull request whose added lines or changed file names hold a private
 //      term. PRIVATE_TERMS_FILE names the denylist: one term per line, case ignored; a line
 //      that starts with # is a comment, and \#term is a term that starts with #. With the
-//      variable unset it says that the check was skipped.
+//      variable unset it says that the check was skipped. What the refusal posts and prints is
+//      itself checked against the denylist first, and gives way to a code, or to nothing.
 //   3. Runs the reviewer read-only in a temporary checkout of the head commit, at high
 //      reasoning effort, with the user's Codex configuration ignored. The reviewer cannot open
 //      a file there, so the review pack is all it sees: the reviewer's instructions, the project
 //      rules, the context pack, the text of every spec section the context pack names, the
-//      issue's criteria, the rulings so far, the changed files, the proof and the diff. The pack
+//      issue's criteria and its Proof section, the rulings so far, the changed files, the proof
+//      and the diff. The pack
 //      is fed on standard input from a file. The generated lockfile is named in it, with its
 //      line counts, and not included; so is a changed file that is not text, with its size and
 //      SHA-256. A screenshot that the proof manifest names is attached as an image.
@@ -31,10 +34,11 @@
 //      its evidence accepted; the pull request comes from the repo itself and closes exactly one
 //      issue; Vercel's own status says the build for the commit succeeded, and Vercel's record
 //      of that deployment says it is a preview; the description has its context pack, and every
-//      spec section it names exists; nothing was left out of the pack; the issue link and its
-//      criteria, read again just before, are still what was reviewed; and no gate file is
-//      changed. Every pull request is reviewed, also one that changes a gate file or fails a
-//      rule: only its status says so.
+//      spec section it names exists; the issue says what proof it asks for, and the proof
+//      manifest has an entry for each criterion; nothing was left out of the pack; the head, the
+//      description, the issue link and its criteria, read again just before, are still what
+//      was reviewed; and no gate file is changed. Every pull request is reviewed, also one that
+//      changes a gate file or fails a rule: only its status says so.
 //
 // The reviewer's instructions, the verdict schema and the project rules shown to the reviewer
 // (AGENTS.md) are read from origin/main. --bootstrap reads them from the working tree instead.

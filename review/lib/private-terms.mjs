@@ -5,6 +5,10 @@
 export const PRIVATE_TERM_DESCRIPTION =
   'A private term was found in this pull request; it was not reviewed.';
 
+// What is said instead when a term is itself a word of the sentence above, or of a line that
+// would be printed: a code with no word in it.
+export const PRIVATE_TERM_CODE = 'R17';
+
 // Case is ignored by comparing in capitals, made from lower case. Lower case alone depends on
 // where a letter stands in its word (a Greek sigma at the end of one); capitals alone keep a
 // capital sharp S apart from the two letters it stands for.
@@ -31,13 +35,26 @@ export function parseTerms(text) {
     .map(({ raw, line }) => ({ term: raw.startsWith('\\#') ? raw.slice(1) : raw, line }));
 }
 
-// `paths` is every changed file name; `sections` is the parsed diff.
-export function findPrivateTerms({ terms, paths, sections }) {
+// A function that finds the first of `terms` that occurs in a text, or nothing.
+function finder(terms) {
   const known = terms.map(({ term, line }) => ({ line, readings: readings(term) }));
-  const termIn = (text) => {
+  return (text) => {
     const read = readings(text);
     return known.find((term) => read.some((reading, way) => reading.includes(term.readings[way])));
   };
+}
+
+// The first of the candidate texts in which no term occurs, or the empty string when a term
+// occurs in every one. Whatever the refusal posts or prints goes through here, so even its own
+// fixed words cannot repeat a term.
+export function sayWithout(terms, ...candidates) {
+  const termIn = finder(terms);
+  return candidates.find((candidate) => !termIn(candidate)) ?? '';
+}
+
+// `paths` is every changed file name; `sections` is the parsed diff.
+export function findPrivateTerms({ terms, paths, sections }) {
+  const termIn = finder(terms);
   const matches = [];
 
   paths.forEach((path, index) => {
@@ -59,9 +76,20 @@ export function findPrivateTerms({ terms, paths, sections }) {
   return matches;
 }
 
-// One line for the person running the script. It says where, never what.
-export function describeMatch(match) {
+// One line for the person running the script. It says where, never what: in words, or, when a
+// term is one of those words, as the code and the same numbers (the line of the terms file, the
+// number of the changed file, the added line), or not at all.
+export function describeMatch(match, terms = []) {
   const file = match.path ?? `changed file number ${match.fileNumber} (its name is private)`;
   const where = match.kind === 'name' ? `the name of ${file}` : `${file}, added line ${match.line}`;
-  return `Private term (line ${match.termLine} of the terms file) in ${where}.`;
+  const numbers = [
+    match.termLine,
+    match.fileNumber,
+    ...(match.kind === 'name' ? [] : [match.line]),
+  ];
+  return sayWithout(
+    terms,
+    `Private term (line ${match.termLine} of the terms file) in ${where}.`,
+    `${PRIVATE_TERM_CODE} ${numbers.join(' ')}`,
+  );
 }

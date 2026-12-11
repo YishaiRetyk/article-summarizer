@@ -12,6 +12,7 @@ import {
   changesDuringReview,
   decideStatus,
   describe,
+  findProofProblems,
   gateReason,
   linkedIssue,
   vercelDeploymentId,
@@ -22,8 +23,11 @@ import {
   addWorktree,
   fetchCommits,
   filesTouchedSince,
+  git,
   headOfPullRequest,
   isAncestor,
+  measureAtCommit,
+  mergeBase,
   readDiff,
   removeWorktree,
   repositoryOfOrigin,
@@ -36,12 +40,14 @@ import {
   readRepository,
   readStatuses,
 } from './github.mjs';
-import { contextPackOf, fitPack, packBlocks } from './pack.mjs';
+import { contextPackOf, fitPack, packBlocks, proofSectionOf } from './pack.mjs';
 import {
+  PRIVATE_TERM_CODE,
   PRIVATE_TERM_DESCRIPTION,
   describeMatch,
   findPrivateTerms,
   parseTerms,
+  sayWithout,
 } from './private-terms.mjs';
 import { measureInside, readInside, readProof } from './proof.mjs';
 import { contextPackProblems, namedSections, readSections } from './spec.mjs';
@@ -62,10 +68,10 @@ export const EXIT = { passed: 0, failed: 1, error: 2 };
 // come from main, so a pull request cannot change what judges it. With `bootstrap` they come
 // from the working tree, and only while main has no gate yet.
 function readGate({ exec, root, bootstrap }) {
-  exec('git', ['fetch', '--quiet', 'origin', 'main']);
+  git(exec, ['fetch', '--quiet', 'origin', 'main']);
   const onMain = (path) => {
     try {
-      return exec('git', ['show', `origin/main:${path}`], { quiet: true });
+      return git(exec, ['show', `origin/main:${path}`], { quiet: true });
     } catch {
       return null;
     }
@@ -88,7 +94,7 @@ function readGate({ exec, root, bootstrap }) {
     throw new Error('origin/main has no gate yet. The pull request that adds it uses --bootstrap.');
   }
   try {
-    exec('git', ['diff', '--quiet', 'origin/main', '--', 'review']);
+    git(exec, ['diff', '--quiet', 'origin/main', '--', 'review']);
   } catch {
     throw new Error(
       'review/ here differs from origin/main. Run the script from a checkout of main.',
@@ -115,11 +121,12 @@ function readCriteria(pullRequest) {
   }
 }
 
-// What the status rests on that can change without a new commit: the head, the issues the pull
-// request closes, and the criteria of the linked issue.
+// What the status rests on that can change without a new commit: the description, the issues
+// the pull request closes and the criteria of the linked issue; and the head itself.
 function snapshot(pullRequest) {
   return {
     headSha: pullRequest.headSha,
+    body: pullRequest.body,
     closes: {
       total: pullRequest.closingIssuesTotal,
       issues: pullRequest.closingIssues.map((issue) => [issue.number, issue.sameRepository]),
@@ -223,8 +230,20 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
       const terms = parseTerms(readFileSync(env.PRIVATE_TERMS_FILE, 'utf8'));
       const matches = findPrivateTerms({ terms, paths: changedFiles, sections: diffSections });
       if (matches.length > 0) {
-        for (const match of matches) warn(describeMatch(match));
-        setStatus('failure', PRIVATE_TERM_DESCRIPTION);
+        // Nothing said here may repeat a term, not even a word of the fixed message: each text
+        // is checked against the denylist, and gives way to a code, or to nothing.
+        for (const match of matches) {
+          const line = describeMatch(match, terms);
+          if (line !== '') warn(line);
+        }
+        const description = sayWithout(terms, PRIVATE_TERM_DESCRIPTION, PRIVATE_TERM_CODE);
+        postStatus(exec, repo, sha, { state: 'failure', description });
+        const said = sayWithout(
+          terms,
+          `${STATUS_CONTEXT} on ${sha}: failure. ${description}`,
+          PRIVATE_TERM_CODE,
+        );
+        if (said !== '') log(said);
         return EXIT.failed;
       }
       log(`Private-term check: none of the ${terms.length} terms found.`);
@@ -255,13 +274,17 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
     const named = namedSections(contextPack);
     const specText = named.length === 0 ? null : readInside(checkout, SPEC);
     const spec = { named, ...readSections(specText, named) };
-    // A file that is not text is named in the pack by its size and its SHA-256.
-    const files = new Map(
-      diffSections
-        .filter((section) => section.binary)
-        .map((section) => [section.path, measureInside(checkout, section.path)])
-        .filter(([, measured]) => measured !== null),
-    );
+    // A file that is not text is named in the pack by its size and its SHA-256: as it is at the
+    // head, or, when the pull request deletes it, as it was at the commit the diff starts from.
+    const files = new Map();
+    const binary = diffSections.filter((section) => section.binary);
+    const base = binary.length > 0 ? mergeBase(exec, pullRequest.baseSha, sha) : null;
+    for (const { path } of binary) {
+      const atHead = measureInside(checkout, path);
+      const atBase = atHead === null ? measureAtCommit(exec, base, path) : null;
+      if (atHead !== null) files.set(path, atHead);
+      else if (atBase !== null) files.set(path, { ...atBase, deleted: true });
+    }
     const { pack, notShown } = fitPack(
       packBlocks({
         instructions: gate.instructions,
@@ -361,6 +384,11 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
       notShown,
       missingSpecSections: spec.missing,
       contextPackProblems: contextPackProblems(contextPack),
+      proofProblems: findProofProblems({
+        proof,
+        criterionNumbers: criteria.map((criterion) => criterion.number),
+        proofAsked: issue === null ? null : proofSectionOf(issue.body),
+      }),
       changedDuringReview: changesDuringReview(snapshot(pullRequest), snapshot(now)),
     });
     setStatus(decision.state, decision.description, commentUrl);

@@ -49,6 +49,14 @@ describe('exec', () => {
     expect(exec(node, ['-e', "console.log('out')"])).toBe('out\n');
   });
 
+  test('returns it byte for byte when asked for bytes', () => {
+    const output = exec(node, ['-e', 'process.stdout.write(Buffer.from([0x89, 0x00, 0xff]))'], {
+      bytes: true,
+    });
+    expect(Buffer.isBuffer(output)).toBe(true);
+    expect([...output]).toEqual([0x89, 0x00, 0xff]);
+  });
+
   test('throws when the command exits with an error', () => {
     expect(() => exec(node, ['-e', 'process.exit(3)'])).toThrow(/exited with 3/);
   });

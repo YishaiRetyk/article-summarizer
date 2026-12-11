@@ -17,6 +17,86 @@
       ]
     },
     {
+      "criterion": 2,
+      "shows": "The ci job shows what criterion 2 says.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/ci-run.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "The ci job shows what criterion 3 says.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/ci-run.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "The ci job shows what criterion 4 says.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/ci-run.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 5,
+      "shows": "The ci job shows what criterion 5 says.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/ci-run.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 6,
+      "shows": "The ci job shows what criterion 6 says.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/ci-run.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 7,
+      "shows": "The ci job shows what criterion 7 says.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/ci-run.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 8,
+      "shows": "The ci job shows what criterion 8 says.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/ci-run.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 9,
+      "shows": "The ci job shows what criterion 9 says.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/1/ci-run.txt"
+        }
+      ]
+    },
+    {
       "criterion": 10,
       "shows": "The page opens without a login and shows the heading.",
       "evidence": [

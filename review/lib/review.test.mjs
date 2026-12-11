@@ -22,6 +22,7 @@ const adding = (path, line = 'added') =>
   `diff --git a/${path} b/${path}\n--- /dev/null\n+++ b/${path}\n@@ -0,0 +1,1 @@\n+${line}\n`;
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
+const HARDENED = ['-c', 'core.hooksPath=/dev/null', '-c', 'submodule.recurse=false'];
 const SPEC = readFileSync(join(root, 'docs/spec.md'), 'utf8');
 
 const scratch = [];
@@ -39,6 +40,7 @@ function world(change = () => {}) {
     verdictRaw: JSON.stringify(passingVerdict(), null, 2),
     main: {}, // files of origin/main, by path
     scriptDiffersFromMain: false,
+    baseFiles: {}, // files of the base commit, by path, as bytes
     proofCommitInHistory: true,
     touchedSinceProof: ['proof/1/manifest.json', 'proof/1/page-chrome.png'],
     checkoutFiles: {
@@ -65,9 +67,15 @@ function world(change = () => {}) {
   change(state);
 
   const next = (list) => (list.length > 1 ? list.shift() : list[0]);
-  const exec = (command, args, options = {}) => {
+  const exec = (command, given, options = {}) => {
+    // Every git command must come with hooks off; the rest of the world reads it without them.
+    const hardened = given.slice(0, HARDENED.length).join(' ') === HARDENED.join(' ');
+    if (command === 'git' && !hardened) {
+      throw new Error(`A git command was run with hooks on: git ${given.join(' ')}`);
+    }
+    const args = command === 'git' ? given.slice(HARDENED.length) : given;
     const line = [command, ...args].join(' ');
-    state.calls.push({ command, args, options, line });
+    state.calls.push({ command, args, given, options, line });
     if (state.fail(line)) throw new Error(`${command} failed`);
 
     if (line.startsWith('gh repo view')) return `${REPO}\n`;
@@ -123,6 +131,12 @@ function world(change = () => {}) {
       return '';
     }
     if (line.includes('rev-parse HEAD')) return `${SHA}\n`;
+    if (args.includes('merge-base') && !args.includes('--is-ancestor')) return `${BASE}\n`;
+    if (args.includes('cat-file')) {
+      const path = args.at(-1).slice(`${BASE}:`.length);
+      if (!(path in state.baseFiles)) throw new Error('not at the base');
+      return state.baseFiles[path];
+    }
     if (line.includes('merge-base --is-ancestor')) {
       if (!state.proofCommitInHistory) throw new Error('not an ancestor');
       return '';
@@ -447,7 +461,7 @@ describe('the review pack handed to the reviewer', () => {
     expect(state.comments_posted).toHaveLength(1);
     expect(state.statuses.at(-1)).toMatchObject({
       state: 'failure',
-      description: 'The reviewer was not shown 1 file: too large for the pack.',
+      description: '1 file left out of the review pack.',
     });
     expect(state.err.join('\n')).toContain('Not shown to the reviewer: app/big.ts.');
   });
@@ -499,7 +513,8 @@ describe('any error on the way sets a failing status (criterion 5)', () => {
 
   test('when the linked issue has no numbered criteria: reviewed, with none to mark, and the status fails', async () => {
     const response = recorded.pullRequest();
-    response.data.repository.pullRequest.closingIssuesReferences.nodes[0].body = 'No list here.';
+    response.data.repository.pullRequest.closingIssuesReferences.nodes[0].body =
+      'No list here.\n\n## Proof\n\nA screenshot.\n';
     const { state, run } = world((s) => {
       s.pullRequestResponses = [response];
       s.verdictRaw = JSON.stringify({ verdict: 'pass', findings: [], criteria: [] });
@@ -982,7 +997,7 @@ describe('F5: proof text that is too large to hand over', () => {
     expect(state.codex[0].prompt).toContain('### Text evidence: proof/1/ci-run.txt\n\nNot shown:');
     expect(state.statuses.at(-1)).toMatchObject({
       state: 'failure',
-      description: 'The reviewer was not shown 1 file: too large for the pack.',
+      description: '1 file left out of the review pack.',
     });
     expect(state.err.join('\n')).toContain('Not shown to the reviewer: proof/1/ci-run.txt.');
   });
@@ -1114,5 +1129,168 @@ describe('F2: rule 5 counts only a preview', () => {
     });
     expect(await run()).toBe(EXIT.failed);
     expect(state.vercel).toEqual([]);
+  });
+});
+
+describe('round 2, F4: the proof manifest covers every criterion', () => {
+  const without = (...numbers) => {
+    const manifest = JSON.parse(text.manifest);
+    manifest.entries = manifest.entries.filter((entry) => !numbers.includes(entry.criterion));
+    return JSON.stringify(manifest);
+  };
+
+  test('the recorded manifest has an entry for each of the ten criteria', () => {
+    const entries = JSON.parse(text.manifest).entries.map((entry) => entry.criterion);
+    expect(entries).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  });
+
+  test('a passing verdict does not pass a manifest that lacks entries: the status says which', async () => {
+    const { state, run } = world((s) => {
+      s.checkoutFiles['proof/1/manifest.json'] = without(2, 3, 4, 5, 6, 7, 8, 9);
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.comments_posted).toHaveLength(1);
+    expect(state.statuses.at(-1)).toMatchObject({
+      state: 'failure',
+      description: 'The proof manifest has no entry for criteria: 2, 3, 4, 5, 6, 7, 8, 9.',
+    });
+  });
+
+  test('nor a pull request with no manifest at all', async () => {
+    const { state, run } = world((s) => {
+      delete s.checkoutFiles['proof/1/manifest.json'];
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.statuses.at(-1).description).toBe(
+      'There is no proof manifest at proof/1/manifest.json.',
+    );
+  });
+});
+
+describe("round 2, F5: the linked issue's Proof section", () => {
+  test('is carried in the pack under its own heading', async () => {
+    const { state, run } = world();
+    expect(await run()).toBe(EXIT.passed);
+    const { prompt } = state.codex[0];
+    expect(prompt).toContain('## Proof that the linked issue asks for');
+    expect(prompt).toContain(
+      '- Criterion 10: a screenshot of the preview in Chrome and in Firefox, each with its text version',
+    );
+    const asked = prompt.indexOf('## Proof that the linked issue asks for');
+    expect(asked).toBeGreaterThan(prompt.indexOf('## Acceptance criteria of the linked issue'));
+    expect(asked).toBeLessThan(prompt.indexOf('## Proof manifest'));
+  });
+
+  test('an issue without one fails the status, which says so', async () => {
+    const response = recorded.pullRequest();
+    const issue = response.data.repository.pullRequest.closingIssuesReferences.nodes[0];
+    issue.body = issue.body.replace('## Proof', '## Evidence');
+    const { state, run } = world((s) => {
+      s.pullRequestResponses = [response];
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.codex[0].prompt).toContain('The linked issue has no Proof section.');
+    expect(state.statuses.at(-1)).toMatchObject({
+      state: 'failure',
+      description: 'The linked issue has no Proof section.',
+    });
+  });
+});
+
+describe('round 2, F6: the description changes while the reviewer runs', () => {
+  test('a spec section added to the context pack fails the status with its own sentence', async () => {
+    const edited = recorded.pullRequest();
+    const pullRequest = edited.data.repository.pullRequest;
+    pullRequest.body = pullRequest.body.replace('18 (item 11) and 19.', '18 (item 11), 19 and 6.');
+    const { state, run } = world((s) => {
+      s.pullRequestResponses = [recorded.pullRequest(), edited];
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.codex[0].prompt).not.toContain('### Spec section 6');
+    expect(state.statuses.at(-1)).toMatchObject({
+      state: 'failure',
+      description: 'The description of the pull request changed during the review.',
+    });
+  });
+});
+
+describe('round 2, F7: a deleted file that is not text', () => {
+  const OLD = Buffer.from('89504e470d0a1a0a00000001', 'hex');
+  const deletion = `diff --git a/proof/1/old-shot.png b/proof/1/old-shot.png\ndeleted file mode 100644\n--- a/proof/1/old-shot.png\n+++ /dev/null\n@@ -1,1 +0,0 @@\n-\u0089PNG\u0000\n`;
+
+  test('is named with the size and SHA-256 it had at the base commit', async () => {
+    const { state, run } = world((s) => {
+      s.diff += deletion;
+      s.baseFiles['proof/1/old-shot.png'] = OLD;
+    });
+    expect(await run()).toBe(EXIT.passed);
+    expect(state.calls.map((call) => call.line)).toContain(
+      `git cat-file blob ${BASE}:proof/1/old-shot.png`,
+    );
+    expect(state.codex[0].prompt).toContain(
+      `### proof/1/old-shot.png\n\nA file that is not text: named, not shown. The pull request deletes it. At the base commit: Size: 12 bytes. SHA-256: ${createHash('sha256').update(OLD).digest('hex')}.`,
+    );
+  });
+
+  test('counts as left out when it cannot be measured at the base either', async () => {
+    const { state, run } = world((s) => {
+      s.diff += deletion;
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.statuses.at(-1).description).toBe('1 file left out of the review pack.');
+  });
+});
+
+describe('round 2, F8: the refusal cannot repeat a term', () => {
+  const everything = (state) =>
+    JSON.stringify([state.out, state.err, state.statuses]).toLowerCase();
+
+  test('a term that is a word of the usual message: a fixed code is posted and printed instead', async () => {
+    const { state, run } = world();
+    // "found" is in the usual description; "Article summaries" is in an added line of the diff.
+    const path = termsFile('found\nArticle Summaries\n');
+    expect(await run({ env: { PRIVATE_TERMS_FILE: path } })).toBe(EXIT.failed);
+    expect(state.codex).toEqual([]);
+    expect(state.statuses.at(-1)).toEqual({
+      sha: SHA,
+      state: 'failure',
+      context: 'cross-model-review',
+      description: 'R17',
+    });
+    expect(everything(state)).not.toContain('found');
+    expect(everything(state)).not.toContain('article summaries');
+  });
+
+  test('a term that is a word of the printed line: the line is printed as the code and numbers', async () => {
+    const { state, run } = world();
+    const path = termsFile('added line\nArticle Summaries\n');
+    expect(await run({ env: { PRIVATE_TERMS_FILE: path } })).toBe(EXIT.failed);
+    expect(everything(state)).not.toContain('added line');
+    expect(state.err).toContain('R17 2 4 2');
+  });
+
+  test('a term that occurs in the code too: the status is posted with no description at all', async () => {
+    const { state, run } = world();
+    const path = termsFile('found\nR1\nArticle Summaries\n');
+    expect(await run({ env: { PRIVATE_TERMS_FILE: path } })).toBe(EXIT.failed);
+    const last = state.calls.findLast((call) => call.line.includes('/statuses/'));
+    expect(last.args.some((arg) => arg.startsWith('description='))).toBe(false);
+    expect(last.args).toContain('state=failure');
+    expect(everything(state)).not.toContain('r1');
+    expect(everything(state)).not.toContain('found');
+  });
+});
+
+describe('round 2, F1: no hook of the pull request runs', () => {
+  test('every git command of a run comes with hooks off and without going into submodules', async () => {
+    const { state, run } = world();
+    expect(await run()).toBe(EXIT.passed);
+    const commands = state.calls.filter((call) => call.command === 'git');
+    expect(commands.length).toBeGreaterThan(5);
+    for (const { given } of commands) {
+      expect(given.slice(0, 4)).toEqual(HARDENED);
+      expect(given).not.toContain('--recurse-submodules');
+    }
+    expect(commands.map((call) => call.args[0])).toContain('worktree');
   });
 });

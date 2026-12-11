@@ -53,7 +53,9 @@ export function parseCriteria(issueBody) {
     const heading = code ? null : ANY_HEADING.exec(text);
     if (heading && (criteria.length === 0 || heading[1].length < nestedFrom)) {
       if (heading[2].length <= level) break;
+      // What follows the subheading is a new list: the item before it nests nothing any more.
       open = false;
+      nestedFrom = Infinity;
       continue;
     }
     const item = code ? null : ITEM.exec(text);

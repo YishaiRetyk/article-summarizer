@@ -3,7 +3,14 @@ import { describe, expect, test } from 'vitest';
 import { parseDiff } from './diff.mjs';
 import { NUMBER, REPO, recorded, text } from './fixtures.mjs';
 import { normalisePullRequest } from './github.mjs';
-import { PACK_LIMIT_BYTES, contextPackOf, fitPack, packBlocks, renderPack } from './pack.mjs';
+import {
+  PACK_LIMIT_BYTES,
+  contextPackOf,
+  fitPack,
+  packBlocks,
+  proofSectionOf,
+  renderPack,
+} from './pack.mjs';
 import { namedSections, readSections } from './spec.mjs';
 
 const pullRequest = normalisePullRequest(recorded.pullRequest(), REPO);
@@ -50,6 +57,29 @@ describe('contextPackOf', () => {
   });
 });
 
+describe('proofSectionOf (F5)', () => {
+  const issueBody = pullRequest.closingIssues[0].body;
+
+  test('takes the Proof section of the recorded issue, and only it', () => {
+    const section = proofSectionOf(issueBody);
+    expect(section).toMatch(/^- Criteria 1 to 4: the text of a green `ci` run/);
+    expect(section).toContain(
+      '- Criterion 10: a screenshot of the preview in Chrome and in Firefox',
+    );
+    expect(section).not.toContain('## Blocked by');
+    expect(section).not.toContain('1. `npm ci && npm run lint');
+  });
+
+  test('is null when the issue has no Proof section', () => {
+    expect(proofSectionOf(issueBody.replace('## Proof', '## Evidence'))).toBeNull();
+    expect(proofSectionOf('## Acceptance criteria\n\n1. One.\n')).toBeNull();
+  });
+
+  test('a word that only starts with Proof is not that heading', () => {
+    expect(proofSectionOf('## Proof of concept\n\nNot it.\n')).toBeNull();
+  });
+});
+
 function blocks(change = {}) {
   return packBlocks({
     instructions: 'Judge only.\n',
@@ -85,6 +115,7 @@ describe('the review pack', () => {
       '### Spec section 4\n\n```markdown\n## 4. Stack and limits',
       '### Spec section 13.4\n\n```markdown\n### 13.4 The gate',
       '## Acceptance criteria of the linked issue\n\n1. First.\n2. Second.',
+      '## Proof that the linked issue asks for\n\n```markdown\n- Criteria 1 to 4: the text of a green `ci` run',
       '## Rulings so far\n\nNone.',
       '## Changed files\n\n- app/page.tsx',
       '## Proof manifest\n\nThere is no proof manifest in the checkout at proof/1/manifest.json.',
@@ -145,6 +176,13 @@ describe('the review pack', () => {
     expect(pack).toContain('The pull request description has no Context pack section.');
   });
 
+  test('F5: says so when the linked issue has no Proof section', () => {
+    const issue = { ...pullRequest.closingIssues[0], body: '## Acceptance criteria\n\n1. One.\n' };
+    expect(renderPack(blocks({ issue }))).toContain(
+      '## Proof that the linked issue asks for\n\nThe linked issue has no Proof section.',
+    );
+  });
+
   test('says so when there is no single issue, and asks for an empty list of criteria', () => {
     const pack = renderPack(
       blocks({
@@ -201,15 +239,25 @@ describe('the review pack', () => {
     expect(notShown).toEqual([]);
   });
 
-  test('a deleted file that was not text is named as deleted', () => {
+  test('F7: a deleted file that was not text is named with the size and SHA-256 it had at the base', () => {
+    const deleted = parseDiff(
+      'diff --git a/app/old.png b/app/old.png\ndeleted file mode 100644\n--- a/app/old.png\n+++ /dev/null\n@@ -1,1 +0,0 @@\n-\u0089PNG\u0000',
+    );
+    const files = new Map([['app/old.png', { bytes: 9, sha256: '12'.repeat(32), deleted: true }]]);
+    const { pack, notShown } = fitPack(blocks({ files, diffSections: deleted }));
+    expect(notShown).toEqual([]);
+    expect(pack).toContain(
+      `### app/old.png\n\nA file that is not text: named, not shown. The pull request deletes it. At the base commit: Size: 9 bytes. SHA-256: ${'12'.repeat(32)}.`,
+    );
+  });
+
+  test('a file that is not text and could not be measured counts as left out', () => {
     const deleted = parseDiff(
       'diff --git a/app/old.png b/app/old.png\ndeleted file mode 100644\n--- a/app/old.png\n+++ /dev/null\n@@ -1,1 +0,0 @@\n-\u0089PNG\u0000',
     );
     const { pack, notShown } = fitPack(blocks({ diffSections: deleted }));
-    expect(notShown).toEqual([]);
-    expect(pack).toContain(
-      '### app/old.png\n\nA file that is not text: named, not shown. It is not in the checkout: the pull request deletes it.',
-    );
+    expect(notShown).toEqual(['app/old.png']);
+    expect(pack).toContain('### app/old.png\n\nNot shown: this file is not text');
   });
 
   test('a text evidence file too large to hand over counts as left out, whatever the room', () => {
