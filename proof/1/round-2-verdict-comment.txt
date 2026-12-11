@@ -1,0 +1,153 @@
+The comment that the review script posted on pull request #10 in round 2, at commit cf4b7d2a456a5dd25dfd815ffa386116e12e7b65.
+Fetched with: gh api repos/YishaiRetyk/article-summarizer/issues/comments/7627836024
+
+URL: https://github.com/YishaiRetyk/article-summarizer/pull/10#issuecomment-7627836024
+Posted by: YishaiRetyk (OWNER)
+Posted at: 2026-12-11T16:52:46Z
+
+The body of the comment, from its first line to its last:
+
+**Verdict** (reviewer: gpt-6.2-sol, run by the orchestrator), round 2, commit cf4b7d2a456a5dd25dfd815ffa386116e12e7b65
+
+```json
+{
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocking",
+      "kind": "security",
+      "file": "review/lib/git.mjs",
+      "claim": "Creating the worktree can run hooks supplied by the pull request before the read-only reviewer starts. The repository's install script sets the relative hook path to `.githooks`, which Git resolves in the new worktree for `post-checkout`.",
+      "failure_scenario": "The orchestrator has run `npm ci`, and the pull request contains an executable `.githooks/post-checkout`. Creating the review worktree runs that hook with the orchestrator's permissions and inherited environment, outside the reviewer's sandbox."
+    },
+    {
+      "id": "F2",
+      "severity": "blocking",
+      "kind": "security",
+      "file": ".github/workflows/ci.yml",
+      "claim": "The secret scan covers patch additions and selected file blobs. It leaves commit messages unchecked.",
+      "failure_scenario": "A developer accidentally pastes a GitHub token into a commit message. The changed files contain no token, so both scans can finish clean and the `ci` job can pass."
+    },
+    {
+      "id": "F3",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/criteria.mjs",
+      "claim": "A deeper heading closes the current criterion but leaves its indentation threshold active. The first item in a new list can then be mistaken for a nested item under the previous criterion.",
+      "failure_scenario": "An issue has an unindented criterion 1 under `## Acceptance criteria`, followed by `### Deployment`, a blank line, and criterion 2 indented three spaces. The parser returns only criterion 1. A verdict that marks both criteria is rejected, while one that omits criterion 2 can pass."
+    },
+    {
+      "id": "F4",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/review.mjs",
+      "claim": "The status decision never checks whether the proof manifest covers the issue's criteria. A passing verdict can therefore satisfy the gate when the proof manifest is incomplete.",
+      "failure_scenario": "The passing integration test uses an issue with ten criteria and a recorded manifest with entries for criteria 1 and 10 only. Its simulated reviewer accepts all ten, and the script posts success despite eight missing manifest entries."
+    },
+    {
+      "id": "F5",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/review.mjs",
+      "claim": "The pack omits the linked issue's Proof section, which defines the evidence the reviewer is supposed to assess. It supplies the extracted criteria and the author's manifest without that independent requirement.",
+      "failure_scenario": "An issue requires a Firefox capture in its Proof section, while its numbered criterion specifies only the visible behavior. The author supplies a Chrome capture. The pack omits the Firefox requirement, so the reviewer can accept the substitute and the script can post success."
+    },
+    {
+      "id": "F6",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/review.mjs",
+      "claim": "The final pull request lookup fetches the description again, but the script still uses the original context pack and ignores description changes when comparing the two reads.",
+      "failure_scenario": "During review, the orchestrator adds an applicable spec section to the Context pack without changing the head or linked issue. The reviewer never sees that section, yet the script can post success under the updated description."
+    },
+    {
+      "id": "F7",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/pack.mjs",
+      "claim": "Deleted non-text files are omitted without the size and SHA-256 required by sections 13.4 and 19. The omission is exempted from the pack-completeness check.",
+      "failure_scenario": "A pull request deletes a tracked screenshot. The head checkout has no file to measure, so the generated pack names the deletion without its size or hash and leaves `notShown` empty."
+    },
+    {
+      "id": "F8",
+      "severity": "blocking",
+      "kind": "security",
+      "file": "review/lib/private-terms.mjs",
+      "claim": "The refusal messages are never checked against the denylist. A term can appear in the fixed diagnostic even when the matching line and filename are suppressed.",
+      "failure_scenario": "The denylist contains `found` and an added line matches it. The script stops before review, then posts and prints the status description containing `found`."
+    },
+    {
+      "id": "F9",
+      "severity": "blocking",
+      "kind": "scope",
+      "file": "proof/1/manifest.json",
+      "claim": "The live review artifacts for criteria 5 through 9 come from an earlier implementation than the one the manifest names.",
+      "failure_scenario": "The manifest names `09d8367`, but its only live verdict and status are from `45a743f`, before the gate fixes. The current unit tests exercise simulated commands. The pack carries no verdict and status posted by the implementation at the manifest's commit."
+    }
+  ],
+  "criteria": [
+    {
+      "number": 1,
+      "met": true,
+      "evidence_accepted": true,
+      "note": ""
+    },
+    {
+      "number": 2,
+      "met": false,
+      "evidence_accepted": true,
+      "note": "The supplied tests demonstrate the requested mismatch and planted-secret failures. The workflow still misses a secret committed in a commit message."
+    },
+    {
+      "number": 3,
+      "met": true,
+      "evidence_accepted": true,
+      "note": ""
+    },
+    {
+      "number": 4,
+      "met": true,
+      "evidence_accepted": true,
+      "note": ""
+    },
+    {
+      "number": 5,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "Preparing the review checkout can execute a pull request hook outside the sandbox. The live verdict and status predate the implementation named in the manifest."
+    },
+    {
+      "number": 6,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "The gate can pass with a criterion omitted by the parser, missing manifest entries, or a spec section added during review that the reviewer never received. The live status predates the implementation named in the manifest."
+    },
+    {
+      "number": 7,
+      "met": true,
+      "evidence_accepted": false,
+      "note": "The current tests cover posting the verdict before a gate-file failure. The live comment and status come from the earlier implementation."
+    },
+    {
+      "number": 8,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "The refusal diagnostic can repeat a denylisted term. The historical verdict and status show a completed review on the earlier implementation."
+    },
+    {
+      "number": 9,
+      "met": true,
+      "evidence_accepted": false,
+      "note": "The schema and instructions satisfy the text requirements. The live verdict comes from the earlier implementation, and this manifest entry does not link the required status or test output."
+    },
+    {
+      "number": 10,
+      "met": true,
+      "evidence_accepted": true,
+      "note": ""
+    }
+  ]
+}
+```
+
