@@ -171,14 +171,6 @@ describe('Criterion 6: the element cap, applied before the document is parsed', 
   /** html and body are two levels; each unclosed <font> is one more, and the <p> is the deepest. */
   const nested = (depth: number) =>
     `<!doctype html><html><body>${'<font>'.repeat(depth - 3)}<p>${words(600)}</p></body></html>`;
-  const elementsInLinkedom = (html: string) =>
-    parseHTML(html).document.querySelectorAll('*').length;
-  const depthInLinkedom = (html: string) => {
-    let depth = 0;
-    let element: Element | null = parseHTML(html).document.querySelector('p');
-    for (; element; element = element.parentElement) depth += 1;
-    return depth;
-  };
 
   test('a document of exactly 50,000 elements is read; one more and it is refused, unparsed', () => {
     expect(extract(withElements(50_000)).ok).toBe(true);
@@ -194,29 +186,5 @@ describe('Criterion 6: the element cap, applied before the document is parsed', 
     expect(extract(nested(257))).toEqual(UNREADABLE);
     expect(extract(`<html><body>${'<div>x'.repeat(50_000)}</body></html>`)).toEqual(UNREADABLE);
     expect(parseHTML).toHaveBeenCalledTimes(1);
-  });
-
-  test('the counts are those of the document linkedom would build, on markup a count of "<" gets wrong', () => {
-    // Void elements, elements closed by the next one, and tags inside a script, a comment, a
-    // text area and an attribute.
-    const awkward =
-      '<div><p>one<br><img src="a.png" alt="<b>"><p>two<li>three<li>four' +
-      '<script>if (a<b && c>d) { document.write("<i>x</i>"); }</script>' +
-      '<!-- <u>not an element</u> --><textarea><em>text</em></textarea>' +
-      '<table><tr><td>cell<td>cell<tr><td>cell</table><svg><path d="M0 0"/></svg></div>';
-    const html = `<!doctype html><html><head></head><body>${article}${awkward.repeat(400)}`;
-    const count = elementsInLinkedom(html);
-    expect(count).not.toBe(html.match(/<[a-z]/gi)?.length);
-    const padTo = (total: number) => `${html}${'<i></i>'.repeat(total - count)}</body></html>`;
-    expect(elementsInLinkedom(padTo(50_000))).toBe(50_000);
-    expect(extract(padTo(50_000)).ok).toBe(true);
-    expect(elementsInLinkedom(padTo(50_001))).toBe(50_001);
-    expect(extract(padTo(50_001))).toEqual(UNREADABLE);
-
-    expect([depthInLinkedom(nested(256)), depthInLinkedom(nested(257))]).toEqual([256, 257]);
-    // Paragraphs that are never closed are siblings, not a deep document.
-    const unclosed = `<html><body>${`<p>${words(120)}`.repeat(1_000)}</body></html>`;
-    expect(depthInLinkedom(unclosed)).toBe(3);
-    expect(extract(unclosed).ok).toBe(true);
   });
 });

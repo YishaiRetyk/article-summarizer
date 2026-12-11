@@ -11,12 +11,10 @@ export type Connector = buildConnector.connector;
 /**
  * The connector behind `safeFetch`: it decides which address a socket is opened to.
  *
- * 1. A host that is already an IP literal is refused. The URL rules refuse every IP literal
- *    before this; here nothing can skip them.
+ * 1. A host that is already an IP literal is refused, whatever let it come this far.
  * 2. A name is resolved and validated by `guarded-fetch`'s own lookup, which asks for every A
  *    and AAAA record and fails if its classifier calls one of them unsafe.
- * 3. Every record must also pass `isPublicAddress`, which closes what that classifier leaves
- *    open.
+ * 3. Every record must also pass `isPublicAddress`.
  * 4. The socket is opened to the first validated record, passed on as an IP literal. Nothing
  *    resolves the name again, so the address validated is the address dialed.
  *

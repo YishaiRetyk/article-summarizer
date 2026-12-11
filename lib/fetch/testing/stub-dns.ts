@@ -5,8 +5,8 @@ import { afterAll, beforeAll, beforeEach, vi } from 'vitest';
 /**
  * Stubbed DNS. `guarded-fetch` takes no resolver: it asks Node's own `dns.promises.Resolver`
  * for A and AAAA records, by `resolve4` and `resolve6`. A test file replaces those two methods
- * with a table, so nothing leaves the process and the rest of the library's resolving and
- * validating runs as in production, on the records of the table.
+ * with a table, so nothing leaves the process, and the library resolves and validates as in
+ * production, on the records of the table.
  */
 export type StubDns = {
   /**

@@ -33,8 +33,8 @@ export function validateUrl(typed: string): { ok: true; url: URL } | UrlRefusal 
   if (url.port !== '' || url.username !== '' || url.password !== '') return BLOCKED;
 
   // The parser has lower-cased the host, turned it to punycode, and rewritten every spelling of
-  // an IPv4 address (one number, octal, hex, short forms, encoded or full-width digits) as four
-  // decimal octets. So an IP literal is a bracketed host or four such octets.
+  // an IPv4 address (one number, octal, hex, short forms, encoded digits) as four decimal
+  // octets. So an IP literal is a bracketed host or four such octets.
   const name = withoutTrailingDots(url.hostname);
   if (name.startsWith('[') || isIP(name) !== 0 || !name.includes('.')) return BLOCKED;
   if (BLOCKED_NAMES.some((blocked) => name === blocked || name.endsWith(`.${blocked}`))) {
@@ -68,9 +68,8 @@ export function normalizeUrl(typed: string): { ok: true; url: string } | UrlRefu
 }
 
 /**
- * Removes the tracking parameters and sorts the rest by name. Each parameter stays in the
- * encoding it came in: the URL is also the address fetched, and a site may read `%20` and `+`
- * differently.
+ * Removes the tracking parameters and sorts the rest by name. Each parameter keeps the encoding
+ * it came in: the URL is also the address fetched, and a site may tell `%20` from `+`.
  */
 function normalizeQuery(search: string): string {
   const kept = search
