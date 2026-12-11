@@ -75,12 +75,12 @@ The two briefs, the one-off documents that start the meta-orchestrator and the l
 For this build, a one-day run, the owner delegated three things to the orchestrator:
 
 1. Approving each issue's acceptance criteria and proof.
-2. Merging pull requests that change a gate file, by hand with `--admin`: when the latest verdict is on the head commit, `ci` is green on that commit, and every blocking finding of that verdict is closed by a ruling (overruled, which includes deferred to a tracked issue) or, for a `security` finding, accepted by the human's answer. A fix is a new commit, which needs its own verdict. A verdict of `pass` is the trivial case.
+2. Merging pull requests that change a gate file, by hand with `--admin`, when all of this holds: the latest verdict is on the head commit; `ci` is green on that commit; every blocking finding of that verdict is closed by a ruling (overruled, which includes deferred to a tracked issue) or, for a `security` finding, accepted by the human's answer; and every criterion is marked met with its evidence accepted in that verdict, or a ruling or the human's answer names each mark that is not and accepts it. A fix is a new commit, which needs its own verdict. A verdict of `pass` is the trivial case.
 3. Giving the human's answer where a ruling sends a finding to the human.
 
 So on this build an "Approved" comment signed "orchestrator" is the delegated approval, not the owner's own review; a `**Decision**` comment signed "orchestrator, as the owner's delegate" is the orchestrator's answer, not the owner's; and no line of the app was reviewed by the owner before it merged.
 
-Pull request #10, which added the gate, was merged by hand at the commit of its third round. That round's verdict was a fail: seven blocking findings, criteria 5, 6 and 8 marked not met, and the evidence for criteria 3 and 4 not accepted. `ci` was green on that commit. The ruling overruled five of the findings as deferred to #11, and sent the two `security` findings to the human; the orchestrator, as the owner's delegate, accepted their deferral to #11.
+Pull request #10, which added the gate, was merged by hand at the commit of its third round. That round's verdict was a fail: seven blocking findings, criteria 5, 6 and 8 marked not met, and the evidence for criteria 3 and 4 not accepted. `ci` was green on that commit. The ruling overruled five of the findings as deferred to #11, and sent the two `security` findings to the human; the orchestrator, as the owner's delegate, accepted their deferral to #11. The ruling and that answer both name the criteria left not met and the evidence left not accepted, and say that the seven findings are their only reason.
 
 What was not delegated, and not weakened:
 
