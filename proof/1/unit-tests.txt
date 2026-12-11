@@ -1,87 +1,31 @@
-Output of `npx vitest run --reporter=verbose` at commit c8f9170e6691c4145c652f4edb9942fbb4fd99b7, on the machine that captured this proof.
+Output of `npx vitest run --reporter=verbose` at commit 19ea8ab1ff0b5a3c90be2d73f07de6ed770400ec, on the machine that captured this proof.
 
 
  RUN  v5.1.2 <checkout>
 
- ✓ review/lib/criteria.test.mjs > parseCriteria > reads the ten numbered criteria of the recorded issue 4ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > stops at the next heading, so the Proof section adds nothing 0ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > ignores numbered lists outside the Acceptance criteria section 0ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > reads a body with Windows line endings 0ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > joins a wrapped or indented line to its criterion, and drops a loose paragraph 0ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > reads an item that is indented by up to three spaces, as Markdown does 0ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > reads a whole list that is indented 0ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > keeps a nested numbered list inside its criterion 0ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > does not take a heading or a number inside a fenced example for the real ones 0ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > throws when two headings outside any example say Acceptance criteria 1ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > does not take a line indented as code for the heading 0ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > a heading indented into a criterion belongs to it, and the criteria after it are still read 0ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > throws when the heading is missing 0ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > throws when the section has no numbered item 0ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > throws when two criteria carry the same number 0ms
- ✓ review/lib/criteria.test.mjs > parseCriteria > throws on an empty body 0ms
- ✓ review/lib/codex.test.mjs > the reviewer is gpt-6.2-sol 2ms
- ✓ review/lib/codex.test.mjs > the arguments are the form that was tried 1ms
- ✓ review/lib/codex.test.mjs > it runs read-only, with the user configuration ignored and nothing kept 1ms
- ✓ review/lib/codex.test.mjs > it runs at high reasoning effort 0ms
- ✓ review/lib/codex.test.mjs > the checkout's own AGENTS.md is not loaded as instructions 0ms
- ✓ review/lib/codex.test.mjs > the review pack is read from standard input: the last argument is -, and no argument carries it 0ms
- ✓ review/lib/codex.test.mjs > a flag stands between the images and the end, so - is not taken for one more image 0ms
- ✓ review/lib/private-terms.test.mjs > parseTerms > reads one term per line, skipping comments and blank lines, and keeps the line number 3ms
- ✓ review/lib/private-terms.test.mjs > parseTerms > reads a term that starts with # when it is written with a backslash 0ms
- ✓ review/lib/private-terms.test.mjs > findPrivateTerms > finds a term in an added line, with the file and the line number in the new file 1ms
- ✓ review/lib/private-terms.test.mjs > findPrivateTerms > ignores case in both directions 2ms
- ✓ review/lib/private-terms.test.mjs > findPrivateTerms > ignores case where lower case depends on the place in the word 1ms
- ✓ review/lib/private-terms.test.mjs > findPrivateTerms > does not look at removed lines or context lines 1ms
- ✓ review/lib/private-terms.test.mjs > findPrivateTerms > reads an added line that begins with plus signs as an added line 0ms
- ✓ review/lib/private-terms.test.mjs > findPrivateTerms > finds a term in a changed file name, the old name of a rename included 0ms
- ✓ review/lib/private-terms.test.mjs > findPrivateTerms > finds a term in a file name that git wrote quoted 0ms
- ✓ review/lib/private-terms.test.mjs > findPrivateTerms > never names a file whose own name holds a term 0ms
- ✓ review/lib/private-terms.test.mjs > findPrivateTerms > reads every added line of a file that holds a NUL byte, and its name 1ms
- ✓ review/lib/private-terms.test.mjs > findPrivateTerms > finds nothing with an empty denylist 0ms
- ✓ review/lib/private-terms.test.mjs > what the check says > the failing status description never holds a term, whatever the term is 1ms
- ✓ review/lib/private-terms.test.mjs > what the check says > the lines printed locally give the place and never a term or the line itself 1ms
- ✓ review/lib/proof.test.mjs > readInside > reads a file of the checkout, and nothing outside it 5ms
- ✓ review/lib/proof.test.mjs > readProof > reads the recorded manifest, its text evidence and its screenshots 3ms
- ✓ review/lib/proof.test.mjs > readProof > takes the commit from the manifest only when it is a commit id 2ms
+ ✓ review/lib/proof.test.mjs > readInside > reads a file of the checkout, and nothing outside it 7ms
+ ✓ review/lib/proof.test.mjs > readProof > reads the recorded manifest, its text evidence and its screenshots 5ms
+ ✓ review/lib/proof.test.mjs > readProof > takes the commit from the manifest only when it is a commit id 3ms
  ✓ review/lib/proof.test.mjs > readProof > reports no manifest when the issue has no proof directory 1ms
- ✓ review/lib/proof.test.mjs > readProof > reads nothing when there is no issue to look under 1ms
- ✓ review/lib/proof.test.mjs > readProof > hands over a manifest that is not JSON as it is, and reads no evidence 1ms
- ✓ review/lib/proof.test.mjs > readProof > reports evidence files that the manifest names but the checkout lacks 1ms
+ ✓ review/lib/proof.test.mjs > readProof > reads nothing when there is no issue to look under 2ms
+ ✓ review/lib/proof.test.mjs > readProof > hands over a manifest that is not JSON as it is, and reads no evidence 2ms
+ ✓ review/lib/proof.test.mjs > readProof > reports evidence files that the manifest names but the checkout lacks 2ms
  ✓ review/lib/proof.test.mjs > readProof > reports a screenshot that has no text version 3ms
- ✓ review/lib/proof.test.mjs > readProof > never reads a file outside the checkout: not by .., not by an absolute path, not through a link 2ms
+ ✓ review/lib/proof.test.mjs > readProof > never reads a file outside the checkout: not by .., not by an absolute path, not through a link 3ms
  ✓ review/lib/proof.test.mjs > readProof > does not attach a file that is not an image as a screenshot 2ms
- ✓ review/lib/proof.test.mjs > readProof > reads a file once however often the manifest names it 1ms
+ ✓ review/lib/proof.test.mjs > readProof > reads a file once however often the manifest names it 2ms
  ✓ review/lib/proof.test.mjs > readProof > survives a manifest of the wrong shape 2ms
- ✓ scripts/check-agents-md.test.mjs > exits 0 when AGENTS.md is a byte copy of CLAUDE.md 67ms
- ✓ review/lib/github.test.mjs > normalisePullRequest > reads the recorded response 4ms
- ✓ review/lib/github.test.mjs > normalisePullRequest > compares the repository of the issue without regard to case 0ms
- ✓ review/lib/github.test.mjs > normalisePullRequest > throws when GitHub knows no such pull request 1ms
- ✓ review/lib/github.test.mjs > normalisePullRequest > throws when headRefOid is not a full commit id 0ms
- ✓ review/lib/github.test.mjs > normalisePullRequest > throws when baseRefOid is not a full commit id 0ms
- ✓ review/lib/github.test.mjs > reading > the comments come back with their author association 1ms
- ✓ review/lib/github.test.mjs > reading > the statuses are those of the exact commit, each with who posted it 1ms
- ✓ review/lib/github.test.mjs > reading > a commit without statuses gives an empty list 0ms
- ✓ review/lib/github.test.mjs > writing > a status goes to the commit, under the context cross-model-review 0ms
- ✓ review/lib/github.test.mjs > writing > a comment is sent as JSON on standard input and its URL comes back 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > .github/workflows/ci.yml is a gate file (the CI workflow) 5ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > .github/workflows/nested/other.yaml is a gate file (any workflow, at any depth) 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > review/run.mjs is a gate file (the review script) 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > review/lib/decide.mjs is a gate file (a module of the review script) 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > review/lib/decide.test.mjs is a gate file (a test of the review script) 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > review/instructions.md is a gate file (the reviewer's instructions) 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > review/verdict.schema.json is a gate file (the verdict schema) 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > .github/rulesets/main-gate.json is a gate file (the ruleset definition) 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > ./review/run.mjs is a gate file (a path written with a leading ./) 1ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > app/page.tsx is not a gate file 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > .github/pull_request_template.md is not a gate file 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > docs/review/notes.md is not a gate file 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > reviews/run.mjs is not a gate file 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > review.md is not a gate file 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > scripts/prove/capture.mjs is not a gate file 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > proof/1/manifest.json is not a gate file 0ms
- ✓ review/lib/gate-files.test.mjs > isGateFile > .github/workflows is not a gate file 0ms
- ✓ review/lib/gate-files.test.mjs > gateFilesIn > lists each gate file once, sorted, and nothing else 1ms
- ✓ review/lib/gate-files.test.mjs > gateFilesIn > is empty for a pull request that touches no gate file 0ms
+ ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > makes one section per file, in order 5ms
+ ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > numbers added lines as in the new file, across hunks 0ms
+ ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > counts the removed lines of each file 0ms
+ ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > keeps an added line that looks like a header 0ms
+ ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > records the old name of a renamed file 0ms
+ ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > has no added line for a binary file, a deleted file or a missing final newline 0ms
+ ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > keeps each section as git wrote it, so the sections join back into the diff 0ms
+ ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > marks a file that git reports as binary, and no other 0ms
+ ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > marks a file whose lines hold a NUL byte as binary, and still keeps its added lines 0ms
+ ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > is empty for an empty diff 0ms
+ ✓ review/lib/diff.test.mjs > pathsIn > lists every path once, old names included 0ms
  ✓ review/lib/decide.test.mjs > decideStatus: the one passing case > passes when every condition holds 4ms
  ✓ review/lib/decide.test.mjs > decideStatus: the one passing case > passes with a non-blocking finding 1ms
  ✓ review/lib/decide.test.mjs > decideStatus: the verdict is `pass` > fails when the recorded verdict, a fail, is given as it is 1ms
@@ -94,7 +38,7 @@ Output of `npx vitest run --reporter=verbose` at commit c8f9170e6691c4145c652f4e
  ✓ review/lib/decide.test.mjs > decideStatus: no finding is blocking > fails on a blocking finding, even under a verdict of pass 1ms
  ✓ review/lib/decide.test.mjs > decideStatus: no finding is blocking > counts a finding with an unknown severity as blocking 0ms
  ✓ review/lib/decide.test.mjs > decideStatus: no finding is blocking > fails when the findings are not a list 0ms
- ✓ review/lib/decide.test.mjs > decideStatus: exactly the issue's criteria, each met with its evidence accepted > fails when a criterion of the issue is missing from the verdict 1ms
+ ✓ review/lib/decide.test.mjs > decideStatus: exactly the issue's criteria, each met with its evidence accepted > fails when a criterion of the issue is missing from the verdict 0ms
  ✓ review/lib/decide.test.mjs > decideStatus: exactly the issue's criteria, each met with its evidence accepted > fails when the verdict marks a criterion the issue does not have 0ms
  ✓ review/lib/decide.test.mjs > decideStatus: exactly the issue's criteria, each met with its evidence accepted > fails when a criterion is marked twice 0ms
  ✓ review/lib/decide.test.mjs > decideStatus: exactly the issue's criteria, each met with its evidence accepted > fails when a criterion is not met 0ms
@@ -116,174 +60,231 @@ Output of `npx vitest run --reporter=verbose` at commit c8f9170e6691c4145c652f4e
  ✓ review/lib/decide.test.mjs > decideStatus: the Vercel preview for the commit built > fails when the only success under the name Vercel is not from Vercel 0ms
  ✓ review/lib/decide.test.mjs > decideStatus: the Vercel preview for the commit built > fails when the only successful status belongs to something else 0ms
  ✓ review/lib/decide.test.mjs > decideStatus: the Vercel preview for the commit built > fails when the successful status is that of another Vercel project 0ms
- ✓ review/lib/decide.test.mjs > decideStatus: no changed file is a gate file > fails for a gate file under a passing verdict, and says the human merges it 2ms
+ ✓ review/lib/decide.test.mjs > decideStatus: no changed file is a gate file > fails for a gate file under a passing verdict, and says the human merges it 0ms
  ✓ review/lib/decide.test.mjs > decideStatus: no changed file is a gate file > names the gate files first when the verdict fails too 0ms
- ✓ review/lib/decide.test.mjs > decideStatus: no changed file is a gate file > fails when the changed files are not known 0ms
+ ✓ review/lib/decide.test.mjs > decideStatus: no changed file is a gate file > fails when the changed files are not known 1ms
  ✓ review/lib/decide.test.mjs > decideStatus: nothing was left out of the review pack > fails when a file was left out, under a passing verdict 0ms
  ✓ review/lib/decide.test.mjs > decideStatus: nothing was left out of the review pack > fails when it is not known what the reviewer was shown 0ms
  ✓ review/lib/decide.test.mjs > decideStatus: every spec section the context pack names exists > fails when a named section does not exist, and says which 0ms
  ✓ review/lib/decide.test.mjs > decideStatus: every spec section the context pack names exists > fails when it is not known whether they exist 0ms
  ✓ review/lib/decide.test.mjs > decideStatus: the description > never exceeds the 140 characters GitHub allows 0ms
- ✓ review/lib/comments.test.mjs > nextRound > is 1 on a pull request with no verdict yet 4ms
- ✓ review/lib/comments.test.mjs > nextRound > is one more than the number of earlier verdict comments 1ms
+ ✓ review/lib/private-terms.test.mjs > parseTerms > reads one term per line, skipping comments and blank lines, and keeps the line number 4ms
+ ✓ review/lib/private-terms.test.mjs > parseTerms > reads a term that starts with # when it is written with a backslash 1ms
+ ✓ review/lib/private-terms.test.mjs > findPrivateTerms > finds a term in an added line, with the file and the line number in the new file 1ms
+ ✓ review/lib/private-terms.test.mjs > findPrivateTerms > ignores case in both directions 2ms
+ ✓ review/lib/private-terms.test.mjs > findPrivateTerms > ignores case where lower case depends on the place in the word 2ms
+ ✓ review/lib/private-terms.test.mjs > findPrivateTerms > does not look at removed lines or context lines 1ms
+ ✓ review/lib/private-terms.test.mjs > findPrivateTerms > reads an added line that begins with plus signs as an added line 0ms
+ ✓ review/lib/private-terms.test.mjs > findPrivateTerms > finds a term in a changed file name, the old name of a rename included 1ms
+ ✓ review/lib/private-terms.test.mjs > findPrivateTerms > finds a term in a file name that git wrote quoted 0ms
+ ✓ review/lib/private-terms.test.mjs > findPrivateTerms > never names a file whose own name holds a term 1ms
+ ✓ review/lib/private-terms.test.mjs > findPrivateTerms > reads every added line of a file that holds a NUL byte, and its name 1ms
+ ✓ review/lib/private-terms.test.mjs > findPrivateTerms > finds nothing with an empty denylist 0ms
+ ✓ review/lib/private-terms.test.mjs > what the check says > the failing status description never holds a term, whatever the term is 1ms
+ ✓ review/lib/private-terms.test.mjs > what the check says > the lines printed locally give the place and never a term or the line itself 2ms
+ ✓ review/lib/github.test.mjs > normalisePullRequest > reads the recorded response 5ms
+ ✓ review/lib/github.test.mjs > normalisePullRequest > compares the repository of the issue without regard to case 0ms
+ ✓ review/lib/github.test.mjs > normalisePullRequest > throws when GitHub knows no such pull request 1ms
+ ✓ review/lib/github.test.mjs > normalisePullRequest > throws when headRefOid is not a full commit id 0ms
+ ✓ review/lib/github.test.mjs > normalisePullRequest > throws when baseRefOid is not a full commit id 0ms
+ ✓ review/lib/github.test.mjs > reading > the comments come back with their author association 1ms
+ ✓ review/lib/github.test.mjs > reading > the statuses are those of the exact commit, each with who posted it 1ms
+ ✓ review/lib/github.test.mjs > reading > a commit without statuses gives an empty list 0ms
+ ✓ review/lib/github.test.mjs > writing > a status goes to the commit, under the context cross-model-review 0ms
+ ✓ review/lib/github.test.mjs > writing > a comment is sent as JSON on standard input and its URL comes back 0ms
+ ✓ review/lib/comments.test.mjs > nextRound > is 1 on a pull request with no verdict yet 3ms
+ ✓ review/lib/comments.test.mjs > nextRound > is one more than the number of earlier verdict comments 0ms
  ✓ review/lib/comments.test.mjs > nextRound > does not count a triage, a ruling, or a verdict quoted further down a comment 0ms
  ✓ review/lib/comments.test.mjs > nextRound > does not count a verdict posted by someone without access to the repo 0ms
  ✓ review/lib/comments.test.mjs > rulingsIn > returns the rulings posted by people with access to the repo, in order 1ms
- ✓ review/lib/comments.test.mjs > rulingsIn > accepts the owner and a collaborator, and nobody else 2ms
- ✓ review/lib/comments.test.mjs > the fence around the verdict > is three backticks for text without any 1ms
+ ✓ review/lib/comments.test.mjs > rulingsIn > accepts the owner and a collaborator, and nobody else 1ms
+ ✓ review/lib/comments.test.mjs > the fence around the verdict > is three backticks for text without any 0ms
  ✓ review/lib/comments.test.mjs > the fence around the verdict > is longer than the longest run of backticks in the text 0ms
  ✓ review/lib/comments.test.mjs > the fence around the verdict > ends the text with exactly one newline before the closing fence 0ms
- ✓ review/lib/comments.test.mjs > verdictComment > starts with the fixed first line and carries the output byte for byte 1ms
- ✓ review/lib/comments.test.mjs > verdictComment > a verdict that quotes a code fence cannot close the block early 0ms
+ ✓ review/lib/comments.test.mjs > verdictComment > starts with the fixed first line and carries the output byte for byte 0ms
+ ✓ review/lib/comments.test.mjs > verdictComment > a verdict that quotes a code fence cannot close the block early 1ms
  ✓ review/lib/comments.test.mjs > verdictComment > its own first line is counted as a verdict by nextRound 0ms
- ✓ review/lib/exec.test.mjs > exec > feeds a file as standard input: the child reads all of it, and then it ends 57ms
- ✓ review/lib/exec.test.mjs > exec > that standard input is the file itself, not a pipe that someone must close 56ms
- ✓ app/page.test.tsx > the placeholder page is one heading inside an English document 9ms
- ✓ app/page.test.tsx > the page asks not to be indexed 0ms
- ✓ review/lib/spec.test.mjs > namedSections > reads the line of the recorded pull request 6ms
- ✓ review/lib/spec.test.mjs > namedSections > a whole number is the whole section; what stands in brackets is not read 1ms
+ ✓ review/lib/spec.test.mjs > namedSections > reads the line of the recorded pull request 7ms
+ ✓ review/lib/spec.test.mjs > namedSections > a whole number is the whole section; what stands in brackets is not read 2ms
  ✓ review/lib/spec.test.mjs > namedSections > x.y is that subsection 0ms
- ✓ review/lib/spec.test.mjs > namedSections > a subsection of a section that is named whole is not named again 1ms
- ✓ review/lib/spec.test.mjs > namedSections > "a to b" names every section from a to b 1ms
+ ✓ review/lib/spec.test.mjs > namedSections > a subsection of a section that is named whole is not named again 0ms
+ ✓ review/lib/spec.test.mjs > namedSections > "a to b" names every section from a to b 0ms
  ✓ review/lib/spec.test.mjs > namedSections > an appendix is named by its letter 0ms
  ✓ review/lib/spec.test.mjs > namedSections > reads a line that wraps, and stops at the next field 0ms
  ✓ review/lib/spec.test.mjs > namedSections > names nothing when the line is missing or empty 0ms
- ✓ review/lib/spec.test.mjs > readSections, on the build spec itself > takes a whole section with its subsections, up to the next section 5ms
+ ✓ review/lib/spec.test.mjs > readSections, on the build spec itself > takes a whole section with its subsections, up to the next section 11ms
  ✓ review/lib/spec.test.mjs > readSections, on the build spec itself > takes one subsection, up to the next heading 2ms
  ✓ review/lib/spec.test.mjs > readSections, on the build spec itself > gives the sections in the order of the spec, whatever the order they were named in 2ms
- ✓ review/lib/spec.test.mjs > readSections, on the build spec itself > takes an appendix whole, and a # line inside its fenced prompts ends nothing 4ms
- ✓ review/lib/spec.test.mjs > readSections, on the build spec itself > says which named sections the spec does not have 1ms
+ ✓ review/lib/spec.test.mjs > readSections, on the build spec itself > takes an appendix whole, and a # line inside its fenced prompts ends nothing 1ms
+ ✓ review/lib/spec.test.mjs > readSections, on the build spec itself > says which named sections the spec does not have 3ms
  ✓ review/lib/spec.test.mjs > readSections, on the build spec itself > every named section is missing when there is no spec 0ms
  ✓ review/lib/spec.test.mjs > readSections, on the build spec itself > carries every section the recorded pull request names 1ms
  ✓ review/lib/spec.test.mjs > a heading inside a fenced block of a spec > neither opens nor ends a section 0ms
+ ✓ review/lib/codex.test.mjs > the reviewer is gpt-6.2-sol 3ms
+ ✓ review/lib/codex.test.mjs > the arguments are the form that was tried 2ms
+ ✓ review/lib/codex.test.mjs > it runs read-only, with the user configuration ignored and nothing kept 2ms
+ ✓ review/lib/codex.test.mjs > it runs at high reasoning effort 0ms
+ ✓ review/lib/codex.test.mjs > the checkout's own AGENTS.md is not loaded as instructions 0ms
+ ✓ review/lib/codex.test.mjs > the review pack is read from standard input: the last argument is -, and no argument carries it 0ms
+ ✓ review/lib/codex.test.mjs > a flag stands between the images and the end, so - is not taken for one more image 1ms
+ ✓ review/lib/exec.test.mjs > exec > feeds a file as standard input: the child reads all of it, and then it ends 60ms
+ ✓ review/lib/exec.test.mjs > exec > that standard input is the file itself, not a pipe that someone must close 49ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > reads the ten numbered criteria of the recorded issue 6ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > stops at the next heading, so the Proof section adds nothing 1ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > ignores numbered lists outside the Acceptance criteria section 1ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > reads a body with Windows line endings 0ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > joins a wrapped or indented line to its criterion, and drops a loose paragraph 1ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > reads an item that is indented by up to three spaces, as Markdown does 0ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > reads a whole list that is indented 0ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > keeps a nested numbered list inside its criterion 0ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > does not take a heading or a number inside a fenced example for the real ones 1ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > throws when two headings outside any example say Acceptance criteria 2ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > does not take a line indented as code for the heading 0ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > a heading indented into a criterion belongs to it, and the criteria after it are still read 0ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > throws when the heading is missing 0ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > throws when the section has no numbered item 0ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > throws when two criteria carry the same number 0ms
+ ✓ review/lib/criteria.test.mjs > parseCriteria > throws on an empty body 0ms
  ✓ review/lib/pack.test.mjs > contextPackOf > takes the Context pack section of the recorded description, and only it 4ms
  ✓ review/lib/pack.test.mjs > contextPackOf > keeps a deeper heading and a # line inside a code fence 1ms
  ✓ review/lib/pack.test.mjs > contextPackOf > reads Windows line endings and a bold heading 0ms
- ✓ review/lib/pack.test.mjs > contextPackOf > is null when the section is missing or empty 0ms
- ✓ review/lib/pack.test.mjs > the review pack > puts the instructions first and the diff last, with everything named in between 4ms
- ✓ review/lib/pack.test.mjs > the review pack > carries the whole text of every spec section the recorded pull request names 6ms
- ✓ review/lib/pack.test.mjs > the review pack > a spec section is quoted inside a fence longer than any fence it holds 1ms
+ ✓ review/lib/pack.test.mjs > contextPackOf > is null when the section is missing or empty 1ms
+ ✓ review/lib/pack.test.mjs > the review pack > puts the instructions first and the diff last, with everything named in between 9ms
+ ✓ review/lib/pack.test.mjs > the review pack > carries the whole text of every spec section the recorded pull request names 12ms
+ ✓ review/lib/pack.test.mjs > the review pack > a spec section is quoted inside a fence longer than any fence it holds 2ms
  ✓ review/lib/pack.test.mjs > the review pack > says which named sections the spec does not have 1ms
- ✓ review/lib/pack.test.mjs > the review pack > says so when the context pack names no spec section 0ms
- ✓ review/lib/pack.test.mjs > the review pack > quotes the context pack inside a fence, so a heading in it starts nothing 0ms
+ ✓ review/lib/pack.test.mjs > the review pack > says so when the context pack names no spec section 1ms
+ ✓ review/lib/pack.test.mjs > the review pack > quotes the context pack inside a fence, so a heading in it starts nothing 1ms
  ✓ review/lib/pack.test.mjs > the review pack > shows a file name that holds a line break on one line 0ms
- ✓ review/lib/pack.test.mjs > the review pack > says so when the description has no Context pack section 0ms
+ ✓ review/lib/pack.test.mjs > the review pack > says so when the description has no Context pack section 1ms
  ✓ review/lib/pack.test.mjs > the review pack > says so when there is no single issue, and asks for an empty list of criteria 0ms
  ✓ review/lib/pack.test.mjs > the review pack > a picture that is attached as an image is shown, and its bytes are not carried 1ms
  ✓ review/lib/pack.test.mjs > the review pack > a picture or a font that is not attached counts as not shown 1ms
- ✓ review/lib/pack.test.mjs > the review pack > so does any other file that is not text, however small 0ms
+ ✓ review/lib/pack.test.mjs > the review pack > so does any other file that is not text, however small 1ms
  ✓ review/lib/pack.test.mjs > the review pack > a deleted file that was not text has nothing left to show 0ms
  ✓ review/lib/pack.test.mjs > the review pack > lists what the proof holds: manifest, text evidence, screenshots and problems 0ms
  ✓ review/lib/pack.test.mjs > the generated lockfile > is named with its line counts and never included 0ms
  ✓ review/lib/pack.test.mjs > the generated lockfile > does not count as left out, however large it is 7ms
- ✓ review/lib/pack.test.mjs > the generated lockfile > only the lockfile at the root is the lockfile 0ms
+ ✓ review/lib/pack.test.mjs > the generated lockfile > only the lockfile at the root is the lockfile 1ms
  ✓ review/lib/pack.test.mjs > fitPack > hands everything over when it fits 0ms
  ✓ review/lib/pack.test.mjs > fitPack > a pack of the size of this whole pull request fits 5ms
- ✓ review/lib/pack.test.mjs > fitPack > leaves out tests and their recorded inputs first, the largest first 1ms
- ✓ review/lib/pack.test.mjs > fitPack > then the rest, the largest first, and puts back what fits again 0ms
- ✓ review/lib/pack.test.mjs > fitPack > puts a note where the diff was, and keeps the other diffs 0ms
- ✓ review/lib/pack.test.mjs > fitPack > leaves out a large text evidence file and names it 0ms
- ✓ review/lib/pack.test.mjs > fitPack > never drops the instructions, the spec, the criteria or the changed-file list: it throws instead 2ms
- ✓ review/lib/pack.test.mjs > fitPack > does not change the blocks it was given 0ms
- ✓ scripts/check-agents-md.test.mjs > exits 1 when AGENTS.md differs from CLAUDE.md 61ms
- ✓ scripts/check-agents-md.test.mjs > exits 1 when the only difference is one trailing newline 44ms
- ✓ review/lib/review.test.mjs > a pull request that passes (criterion 5) > runs the reviewer once, read-only, in a checkout of the head, at high effort, with the review pack fed on standard input from a file and the user configuration ignored 28ms
- ✓ review/lib/review.test.mjs > a pull request that passes (criterion 5) > posts the verdict unedited, under the fixed first line 14ms
+ ✓ review/lib/pack.test.mjs > fitPack > leaves out tests and their recorded inputs first, the largest first 2ms
+ ✓ review/lib/pack.test.mjs > fitPack > then the rest, the largest first, and puts back what fits again 1ms
+ ✓ review/lib/pack.test.mjs > fitPack > puts a note where the diff was, and keeps the other diffs 1ms
+ ✓ review/lib/pack.test.mjs > fitPack > leaves out a large text evidence file and names it 1ms
+ ✓ review/lib/pack.test.mjs > fitPack > never drops the instructions, the spec, the criteria or the changed-file list: it throws instead 3ms
+ ✓ review/lib/pack.test.mjs > fitPack > does not change the blocks it was given 1ms
+ ✓ scripts/check-agents-md.test.mjs > exits 0 when AGENTS.md is a byte copy of CLAUDE.md 74ms
+ ✓ app/page.test.tsx > the placeholder page is one heading inside an English document 13ms
+ ✓ app/page.test.tsx > the page asks not to be indexed 0ms
+ ✓ review/lib/review.test.mjs > a pull request that passes (criterion 5) > runs the reviewer once, read-only, in a checkout of the head, at high effort, with the review pack fed on standard input from a file and the user configuration ignored 29ms
+ ✓ review/lib/review.test.mjs > a pull request that passes (criterion 5) > posts the verdict unedited, under the fixed first line 11ms
  ✓ review/lib/review.test.mjs > a pull request that passes (criterion 5) > sets cross-model-review on the exact commit reviewed: pending first, success last, after the comment 7ms
  ✓ review/lib/review.test.mjs > a pull request that passes (criterion 5) > removes the temporary worktree 8ms
  ✓ review/lib/review.test.mjs > a pull request that passes (criterion 5) > sets a failing status for the recorded verdict, which is a fail 8ms
  ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > carries the instructions, the context pack, the criteria, the changed files and the diff 10ms
  ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > reads the diff from git, between the base and the head by their commit ids 7ms
  ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > carries the proof manifest and its text evidence, and attaches each screenshot 6ms
- ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > passes a ruling as settled only when someone with access to the repo posted it 8ms
- ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > makes one section per file, in order 3ms
- ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > numbers added lines as in the new file, across hunks 1ms
- ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > counts the removed lines of each file 0ms
- ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > keeps an added line that looks like a header 0ms
- ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > records the old name of a renamed file 0ms
- ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > has no added line for a binary file, a deleted file or a missing final newline 0ms
- ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > keeps each section as git wrote it, so the sections join back into the diff 0ms
- ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > marks a file that git reports as binary, and no other 0ms
- ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > marks a file whose lines hold a NUL byte as binary, and still keeps its added lines 0ms
- ✓ review/lib/diff.test.mjs > parseDiff, on a diff recorded from git > is empty for an empty diff 0ms
- ✓ review/lib/diff.test.mjs > pathsIn > lists every path once, old names included 0ms
- ✓ review/lib/exec.test.mjs > exec > closes standard input when there is nothing to send, so a child that reads it ends at once 97ms
- ✓ review/lib/exec.test.mjs > exec > sends input when it is given 55ms
- ✓ review/lib/git.test.mjs > readDiff > is the diff from the merge base to the head, with renames 117ms
- ✓ review/lib/git.test.mjs > readDiff > shows the lines of a text file even when an attribute marks it as binary 74ms
+ ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > passes a ruling as settled only when someone with access to the repo posted it 7ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > .github/workflows/ci.yml is a gate file (the CI workflow) 2ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > .github/workflows/nested/other.yaml is a gate file (any workflow, at any depth) 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > review/run.mjs is a gate file (the review script) 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > review/lib/decide.mjs is a gate file (a module of the review script) 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > review/lib/decide.test.mjs is a gate file (a test of the review script) 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > review/instructions.md is a gate file (the reviewer's instructions) 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > review/verdict.schema.json is a gate file (the verdict schema) 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > .github/rulesets/main-gate.json is a gate file (the ruleset definition) 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > ./review/run.mjs is a gate file (a path written with a leading ./) 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > app/page.tsx is not a gate file 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > .github/pull_request_template.md is not a gate file 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > docs/review/notes.md is not a gate file 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > reviews/run.mjs is not a gate file 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > review.md is not a gate file 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > scripts/prove/capture.mjs is not a gate file 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > proof/1/manifest.json is not a gate file 0ms
+ ✓ review/lib/gate-files.test.mjs > isGateFile > .github/workflows is not a gate file 0ms
+ ✓ review/lib/gate-files.test.mjs > gateFilesIn > lists each gate file once, sorted, and nothing else 1ms
+ ✓ review/lib/gate-files.test.mjs > gateFilesIn > is empty for a pull request that touches no gate file 0ms
+ ✓ scripts/check-agents-md.test.mjs > exits 1 when AGENTS.md differs from CLAUDE.md 45ms
+ ✓ scripts/check-agents-md.test.mjs > exits 1 when the only difference is one trailing newline 46ms
+ ✓ review/lib/git.test.mjs > readDiff > is the diff from the merge base to the head, with renames 105ms
+ ✓ review/lib/git.test.mjs > readDiff > shows the lines of a text file even when an attribute marks it as binary 59ms
+ ✓ review/lib/exec.test.mjs > exec > closes standard input when there is nothing to send, so a child that reads it ends at once 98ms
+ ✓ review/lib/exec.test.mjs > exec > sends input when it is given 57ms
  ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > lists what changed since the commit the proof was captured against 8ms
- ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > names the files that are not proof files and changed after the proof was captured 9ms
+ ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > names the files that are not proof files and changed after the proof was captured 8ms
  ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > says so when the commit the manifest names is not in the history of the head 6ms
  ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > never passes a manifest commit that is not a commit id to git 6ms
- ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > says so when there is no proof manifest 2ms
+ ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > says so when there is no proof manifest 3ms
  ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > carries the text of every spec section the context pack names, from the head of the pull request 6ms
  ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > fails the status, and says which, when the context pack names a spec section that does not exist 7ms
- ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > fails the status when the head has no spec to take the named sections from 3ms
+ ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > fails the status when the head has no spec to take the named sections from 4ms
  ✓ review/lib/exec.test.mjs > exec > throws when the file to feed does not exist, before the command runs 2ms
- ✓ review/lib/exec.test.mjs > exec > returns standard output 49ms
+ ✓ review/lib/exec.test.mjs > exec > returns standard output 63ms
  ✓ review/lib/exec.test.mjs > exec > throws when the command exits with an error 41ms
+ ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > names the lockfile and leaves it out, and that alone does not fail the status 90ms
+ ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > leaves out any other file that makes the pack too large, says so to the reviewer, and fails the status 93ms
  ✓ review/lib/exec.test.mjs > exec > throws when the command does not exist 4ms
- ✓ review/lib/exec.test.mjs > exec > runs in the directory it was created for 64ms
- ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > names the lockfile and leaves it out, and that alone does not fail the status 96ms
+ ✓ review/lib/exec.test.mjs > exec > runs in the directory it was created for 50ms
  ✓ review/lib/git.test.mjs > readDiff > keeps the a/ and b/ prefixes whatever the user configured 74ms
- ✓ review/lib/git.test.mjs > readDiff > marks a real binary file as binary 63ms
- ✓ review/lib/git.test.mjs > readDiff > refuses anything that is not a full commit id 12ms
- ✓ scripts/check-agents-md.test.mjs > exits 1 when AGENTS.md is missing 62ms
- ✓ review/lib/review.test.mjs > the review pack handed to the reviewer > leaves out any other file that makes the pack too large, says so to the reviewer, and fails the status 101ms
- ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the commits cannot be fetched 16ms
- ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the diff cannot be read 2ms
- ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the statuses cannot be read 11ms
+ ✓ review/lib/git.test.mjs > readDiff > marks a real binary file as binary 68ms
+ ✓ review/lib/git.test.mjs > readDiff > refuses anything that is not a full commit id 13ms
+ ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the commits cannot be fetched 14ms
+ ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the diff cannot be read 1ms
+ ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the statuses cannot be read 8ms
  ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when main cannot be fetched 1ms
- ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the comments cannot be read 2ms
- ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the head cannot be checked out 2ms
- ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the reviewer fails 8ms
+ ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the comments cannot be read 1ms
+ ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the head cannot be checked out 1ms
+ ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the reviewer fails 6ms
  ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the checkout cannot be removed 7ms
  ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the comment cannot be posted 7ms
  ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the reviewer writes no verdict 7ms
  ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the verdict is not JSON: it is still posted as written, and the status fails 7ms
  ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when the linked issue has no numbered criteria: reviewed, with none to mark, and the status fails 6ms
- ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when even the failing status cannot be posted, it says not to merge 7ms
+ ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > when even the failing status cannot be posted, it says not to merge 6ms
  ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > an error after the verdict was posted ends in a failing status, never a pass, and the verdict stays 7ms
- ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > the worktree is removed after an error too 7ms
- ✓ review/lib/git.test.mjs > filesTouchedSince > lists a file that was changed and then changed back 132ms
- ✓ scripts/check-agents-md.test.mjs > --staged reads what is staged for the commit, not what is on disk 314ms
- ✓ scripts/check-agents-md.test.mjs > --staged exits 1 when one of the two is not staged 91ms
- ✓ scripts/check-agents-md.test.mjs > this repo passes its own check 77ms
+ ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > the temporary directory goes even when git cannot remove the worktree 7ms
+ ✓ review/lib/review.test.mjs > any error on the way sets a failing status (criterion 5) > the worktree is removed after an error too 6ms
  ✓ review/lib/review.test.mjs > gate rules 5 and 6 decide the status, not whether there is a review (criterion 6) > a pull request from a fork is reviewed, and its status fails 7ms
- ✓ review/lib/review.test.mjs > gate rules 5 and 6 decide the status, not whether there is a review (criterion 6) > a pull request that closes no issue is reviewed with no criteria to mark, and its status fails 6ms
- ✓ review/lib/review.test.mjs > gate rules 5 and 6 decide the status, not whether there is a review (criterion 6) > a pull request that closes two issues is reviewed the same way 19ms
- ✓ review/lib/review.test.mjs > gate rules 5 and 6 decide the status, not whether there is a review (criterion 6) > a failed Vercel preview build fails the status of a reviewed pull request 6ms
+ ✓ scripts/check-agents-md.test.mjs > exits 1 when AGENTS.md is missing 62ms
+ ✓ review/lib/git.test.mjs > filesTouchedSince > lists a file that was changed and then changed back 122ms
+ ✓ review/lib/review.test.mjs > gate rules 5 and 6 decide the status, not whether there is a review (criterion 6) > a pull request that closes no issue is reviewed with no criteria to mark, and its status fails 18ms
+ ✓ review/lib/review.test.mjs > gate rules 5 and 6 decide the status, not whether there is a review (criterion 6) > a pull request that closes two issues is reviewed the same way 5ms
+ ✓ review/lib/review.test.mjs > gate rules 5 and 6 decide the status, not whether there is a review (criterion 6) > a failed Vercel preview build fails the status of a reviewed pull request 5ms
  ✓ review/lib/review.test.mjs > gate rules 5 and 6 decide the status, not whether there is a review (criterion 6) > waits for a Vercel preview build that is still running 5ms
- ✓ review/lib/review.test.mjs > gate rules 5 and 6 decide the status, not whether there is a review (criterion 6) > gives up on a Vercel preview build that never finishes 6ms
+ ✓ review/lib/review.test.mjs > gate rules 5 and 6 decide the status, not whether there is a review (criterion 6) > gives up on a Vercel preview build that never finishes 5ms
  ✓ review/lib/review.test.mjs > a pull request that touches a gate file (criterion 7) > the CI workflow: the verdict is still posted, then a failing status says why 6ms
  ✓ review/lib/review.test.mjs > a pull request that touches a gate file (criterion 7) > the review script: the verdict is still posted, then a failing status says why 5ms
  ✓ review/lib/review.test.mjs > a pull request that touches a gate file (criterion 7) > the reviewer's instructions: the verdict is still posted, then a failing status says why 5ms
- ✓ review/lib/review.test.mjs > a pull request that touches a gate file (criterion 7) > the verdict schema: the verdict is still posted, then a failing status says why 5ms
+ ✓ review/lib/review.test.mjs > a pull request that touches a gate file (criterion 7) > the verdict schema: the verdict is still posted, then a failing status says why 6ms
  ✓ review/lib/review.test.mjs > a pull request that touches a gate file (criterion 7) > the ruleset definition: the verdict is still posted, then a failing status says why 5ms
- ✓ review/lib/review.test.mjs > a pull request that touches a gate file (criterion 7) > with a failed preview build as well: still a verdict, and the status names the gate files first 5ms
- ✓ review/lib/review.test.mjs > a pull request that touches a gate file (criterion 7) > with two issues as well: still a verdict, and the status names the gate files first 5ms
- ✓ review/lib/review.test.mjs > a pull request that touches a gate file (criterion 7) > when the script stops on an error after the verdict: the failing status still names the gate files 9ms
+ ✓ review/lib/review.test.mjs > a pull request that touches a gate file (criterion 7) > with a failed preview build as well: still a verdict, and the status names the gate files first 6ms
+ ✓ review/lib/review.test.mjs > a pull request that touches a gate file (criterion 7) > with two issues as well: still a verdict, and the status names the gate files first 6ms
+ ✓ review/lib/review.test.mjs > a pull request that touches a gate file (criterion 7) > when the script stops on an error after the verdict: the failing status still names the gate files 6ms
  ✓ review/lib/review.test.mjs > a pull request that touches a gate file (criterion 7) > a gate file that is renamed out of its place counts by its old name 8ms
  ✓ review/lib/review.test.mjs > the private-term check (criterion 8) > refuses before reviewing, with a status and local lines that never hold the term 2ms
  ✓ review/lib/review.test.mjs > the private-term check (criterion 8) > refuses a private term in a changed file name without naming the file 1ms
  ✓ review/lib/review.test.mjs > the private-term check (criterion 8) > reviews when the denylist is set and no term is found 7ms
- ✓ review/lib/review.test.mjs > the private-term check (criterion 8) > with the variable unset it says the check was skipped, and reviews 7ms
+ ✓ review/lib/review.test.mjs > the private-term check (criterion 8) > with the variable unset it says the check was skipped, and reviews 6ms
  ✓ review/lib/review.test.mjs > the private-term check (criterion 8) > fails closed when the denylist file cannot be read 2ms
  ✓ review/lib/review.test.mjs > where the instructions and the schema come from > from origin/main, not from the working tree 6ms
  ✓ review/lib/review.test.mjs > where the instructions and the schema come from > the pull request's own AGENTS.md is not loaded by the reviewer's tool 6ms
  ✓ review/lib/review.test.mjs > where the instructions and the schema come from > fails when main has the gate but no AGENTS.md 1ms
  ✓ review/lib/review.test.mjs > where the instructions and the schema come from > refuses to run when review/ here differs from origin/main 1ms
  ✓ review/lib/review.test.mjs > where the instructions and the schema come from > without --bootstrap, fails when main has no gate yet 1ms
- ✓ review/lib/review.test.mjs > where the instructions and the schema come from > --bootstrap reads them from the working tree while main has no gate 7ms
+ ✓ review/lib/review.test.mjs > where the instructions and the schema come from > --bootstrap reads them from the working tree while main has no gate 6ms
  ✓ review/lib/review.test.mjs > where the instructions and the schema come from > --bootstrap is refused once main has the gate 1ms
- ✓ review/lib/git.test.mjs > filesTouchedSince > lists what a merge brought in 157ms
- ✓ review/lib/git.test.mjs > filesTouchedSince > is empty when the commit is the head 51ms
- ✓ review/lib/git.test.mjs > filesTouchedSince > gives a name with a space or an accent as it is 70ms
- ✓ review/lib/git.test.mjs > isAncestor > tells a commit in the history of the head from one that is not 120ms
- ✓ review/lib/git.test.mjs > the temporary worktree > is a detached checkout of exactly the commit asked for, and can be removed 103ms
+ ✓ scripts/check-agents-md.test.mjs > --staged reads what is staged for the commit, not what is on disk 334ms
+ ✓ review/lib/git.test.mjs > filesTouchedSince > lists what a merge brought in 130ms
+ ✓ review/lib/git.test.mjs > filesTouchedSince > is empty when the commit is the head 42ms
+ ✓ scripts/check-agents-md.test.mjs > --staged exits 1 when one of the two is not staged 108ms
+ ✓ scripts/check-agents-md.test.mjs > this repo passes its own check 72ms
+ ✓ review/lib/git.test.mjs > filesTouchedSince > gives a name with a space or an accent as it is 66ms
+ ✓ review/lib/git.test.mjs > isAncestor > tells a commit in the history of the head from one that is not 114ms
+ ✓ review/lib/git.test.mjs > the temporary worktree > is a detached checkout of exactly the commit asked for, and can be removed 113ms
 
  Test Files  16 passed (16)
-      Tests  278 passed (278)
-   Start at  18:19:47
-   Duration  1.40s (tests 54%, transform 30%, import 13%, worker 2%)
+      Tests  279 passed (279)
+   Start at  18:25:10
+   Duration  1.25s (tests 68%, transform 16%, import 13%, worker 3%)
 

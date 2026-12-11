@@ -1,4 +1,4 @@
-The page at https://article-summarizer-q3jqlebaq-retyk.vercel.app/ as served, read with curl at 2026-12-11T16:19:18Z.
+The page at https://article-summarizer-1hsm8uu7v-retyk.vercel.app/ as served, read with curl at 2026-12-11T16:25:04Z.
 
 HTTP status: HTTP/2 200 
 
