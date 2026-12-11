@@ -78,6 +78,44 @@ describe('parseCriteria', () => {
     ]);
   });
 
+  test('does not take a heading or a number inside a fenced example for the real ones', () => {
+    const body = [
+      'Write the criteria like this:',
+      '',
+      '```markdown',
+      '## Acceptance criteria',
+      '',
+      '1. An example.',
+      '```',
+      '',
+      '## Acceptance criteria',
+      '',
+      '1. The first real one.',
+      '2. The second real one, with an example:',
+      '   ```',
+      '   # not a heading',
+      '   3. not a criterion',
+      '   ```',
+      '3. The third real one.',
+      '',
+      '## Proof',
+    ].join('\n');
+    expect(parseCriteria(body).map((criterion) => criterion.number)).toEqual([1, 2, 3]);
+    expect(parseCriteria(body)[1].text).toContain('# not a heading');
+  });
+
+  test('throws when two headings outside any example say Acceptance criteria', () => {
+    const body =
+      '## Acceptance criteria\n\n1. One.\n\n## Acceptance criteria\n\n1. One.\n2. Two.\n';
+    expect(() => parseCriteria(body)).toThrow(/more than one/);
+  });
+
+  test('does not take a line indented as code for the heading', () => {
+    expect(() => parseCriteria('    ## Acceptance criteria\n\n1. One.\n')).toThrow(
+      /no "Acceptance criteria"/,
+    );
+  });
+
   test('throws when the heading is missing', () => {
     expect(() => parseCriteria('1. A list with no heading.')).toThrow(/no "Acceptance criteria"/);
   });

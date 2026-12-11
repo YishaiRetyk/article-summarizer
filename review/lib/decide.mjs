@@ -12,24 +12,26 @@ const DESCRIPTION_LIMIT = 140;
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-// The commit status that Vercel posts for a build of this project: its context, and where its
-// link points.
+// The commit status that Vercel posts for a build of this project: who posts it, under which
+// context, and where its link points. A status that anyone else posts under that name is not
+// read.
 export const VERCEL_CONTEXT = 'Vercel';
+export const VERCEL_BOT = 'vercel[bot]';
 export const VERCEL_PROJECT = 'https://vercel.com/retyk/article-summarizer/';
 
+// The state of the newest such status: success, pending, failure, or missing.
 export function vercelState(statuses) {
-  const vercel = (Array.isArray(statuses) ? statuses : []).filter(
+  const fromVercel = (Array.isArray(statuses) ? statuses : []).filter(
     (status) =>
       status?.context === VERCEL_CONTEXT &&
+      status.creator === VERCEL_BOT &&
       typeof status.target_url === 'string' &&
       status.target_url.startsWith(VERCEL_PROJECT),
   );
-  if (vercel.length === 0) return 'missing';
-  if (vercel.every((status) => status.state === 'success')) return 'success';
-  if (vercel.some((status) => status.state !== 'success' && status.state !== 'pending')) {
-    return 'failure';
-  }
-  return 'pending';
+  if (fromVercel.length === 0) return 'missing';
+  const newest = fromVercel.reduce((a, b) => (String(b.created_at) > String(a.created_at) ? b : a));
+  if (newest.state === 'success' || newest.state === 'pending') return newest.state;
+  return 'failure';
 }
 
 // The one issue of this repo that the pull request closes, or null when there is not exactly one.

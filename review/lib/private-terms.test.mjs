@@ -67,13 +67,16 @@ describe('findPrivateTerms', () => {
     ]);
   });
 
-  test('does not read the bytes of a binary file as lines, but still reads its name', () => {
+  test('reads every added line of a file that holds a NUL byte, and its name', () => {
     const blob = parseDiff(
-      'diff --git a/app/blob.bin b/app/blob.bin\n--- /dev/null\n+++ b/app/blob.bin\n@@ -0,0 +1,1 @@\n+zebra\u0000crossing',
+      'diff --git a/app/blob.bin b/app/blob.bin\n--- /dev/null\n+++ b/app/blob.bin\n@@ -0,0 +1,2 @@\n+\u0000\u0001\u0002\n+zebra crossing',
     );
     const inBlob = (termsText) =>
       findPrivateTerms({ terms: parseTerms(termsText), paths: pathsIn(blob), sections: blob });
-    expect(inBlob('zebra')).toEqual([]);
+    expect(blob[0].binary).toBe(true);
+    expect(inBlob('zebra')).toEqual([
+      { kind: 'line', path: 'app/blob.bin', fileNumber: 1, line: 2, termLine: 1 },
+    ]);
     expect(inBlob('blob.bin')).toEqual([{ kind: 'name', path: null, fileNumber: 1, termLine: 1 }]);
   });
 

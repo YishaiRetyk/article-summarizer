@@ -36,6 +36,7 @@ import { readProof } from './proof.mjs';
 
 const INSTRUCTIONS = 'review/instructions.md';
 const SCHEMA = 'review/verdict.schema.json';
+const RULES = 'AGENTS.md';
 
 // How long to wait for a Vercel preview build that is still running: 30 reads, 10 s apart.
 const VERCEL_READS = 30;
@@ -43,9 +44,9 @@ const VERCEL_PAUSE_MS = 10_000;
 
 export const EXIT = { passed: 0, failed: 1, error: 2 };
 
-// The reviewer's instructions and the verdict schema come from main, so a pull request cannot
-// change what judges it. With `bootstrap` they come from the working tree, and only while main
-// has no gate yet.
+// The reviewer's instructions, the verdict schema and the project rules the reviewer is shown
+// come from main, so a pull request cannot change what judges it. With `bootstrap` they come
+// from the working tree, and only while main has no gate yet.
 function readGate({ exec, root, bootstrap }) {
   exec('git', ['fetch', '--quiet', 'origin', 'main']);
   const onMain = (path) => {
@@ -65,9 +66,11 @@ function readGate({ exec, root, bootstrap }) {
     return {
       instructions: readFileSync(join(root, INSTRUCTIONS), 'utf8'),
       schema: readFileSync(join(root, SCHEMA), 'utf8'),
+      rules: readFileSync(join(root, RULES), 'utf8'),
     };
   }
-  if (instructions === null || schema === null) {
+  const rules = onMain(RULES);
+  if (instructions === null || schema === null || rules === null) {
     throw new Error('origin/main has no gate yet. The pull request that adds it uses --bootstrap.');
   }
   try {
@@ -77,7 +80,7 @@ function readGate({ exec, root, bootstrap }) {
       'review/ here differs from origin/main. Run the script from a checkout of main.',
     );
   }
-  return { instructions, schema };
+  return { instructions, schema, rules };
 }
 
 // The criteria the reviewer marks. A pull request without exactly one issue, or an issue without
@@ -193,6 +196,7 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
     const { prompt, notShown } = fitPack(
       packBlocks({
         instructions: gate.instructions,
+        rules: gate.rules,
         repo,
         pullRequest,
         issue,

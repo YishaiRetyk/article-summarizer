@@ -65,15 +65,21 @@ describe('reading', () => {
     expect(calls[0].args).toContain('--paginate');
   });
 
-  test('the statuses are those of the exact commit', () => {
+  test('the statuses are those of the exact commit, each with who posted it', () => {
     const { exec, calls } = answering(text.statuses);
     expect(readStatuses(exec, REPO, SHA)).toEqual(recorded.statuses());
-    expect(calls[0].args).toEqual(['api', `repos/${REPO}/commits/${SHA}/status?per_page=100`]);
+    expect(calls[0].args).toEqual([
+      'api',
+      '--paginate',
+      `repos/${REPO}/commits/${SHA}/statuses?per_page=100`,
+      '--jq',
+      '.[] | {context, state, target_url, creator: .creator.login, created_at}',
+    ]);
   });
 
-  test('a response without statuses is an error, not an empty list', () => {
-    const { exec } = answering('{"message":"Not Found"}');
-    expect(() => readStatuses(exec, REPO, SHA)).toThrow();
+  test('a commit without statuses gives an empty list', () => {
+    const { exec } = answering('');
+    expect(readStatuses(exec, REPO, SHA)).toEqual([]);
   });
 });
 

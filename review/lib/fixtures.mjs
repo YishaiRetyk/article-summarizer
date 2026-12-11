@@ -1,8 +1,8 @@
 // The recorded inputs the tests run against, and where each came from.
 //
 // Recorded from the real thing:
-//   statuses.json      GitHub's combined status of the first commit pushed for issue 1, with
-//                      Vercel's status on it.
+//   statuses.ndjson    The statuses of the first commit pushed for issue 1, as the script's own
+//                      `gh api` call printed them: Vercel's two, pending and then success.
 //   issue.json         Issue 1 of this repo, read through GitHub's GraphQL API.
 //   verdict.json       The reviewer's output, from a run of this script's own review pack for
 //                      issue 1 before any proof existed.
@@ -22,7 +22,7 @@ export const REPO = 'YishaiRetyk/article-summarizer';
 export const text = {
   pullRequest: read('pull-request.json'),
   issue: read('issue.json'),
-  statuses: read('statuses.json'),
+  statuses: read('statuses.ndjson'),
   verdict: read('verdict.json'),
   comments: read('comments.ndjson'),
   manifest: read('manifest.json'),
@@ -32,7 +32,11 @@ export const text = {
 
 export const recorded = {
   pullRequest: () => JSON.parse(text.pullRequest),
-  statuses: () => JSON.parse(text.statuses).statuses,
+  statuses: () =>
+    text.statuses
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line)),
   verdict: () => JSON.parse(text.verdict),
 };
 

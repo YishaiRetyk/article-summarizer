@@ -2,34 +2,60 @@
 // "Acceptance criteria". The reviewer marks each number, and the status is a pass only when the
 // verdict carries exactly these numbers.
 
-const HEADING = /^#{1,6}\s+acceptance criteria\s*$/i;
-const ANY_HEADING = /^#{1,6}\s/;
-// A list item as Markdown reads it: up to three spaces, a number, a full stop or a bracket.
+// Headings and list items as Markdown reads them: indented by at most three spaces.
+const HEADING = /^ {0,3}#{1,6}\s+acceptance criteria\s*#*\s*$/i;
+const ANY_HEADING = /^ {0,3}#{1,6}\s/;
 const ITEM = /^( {0,3})(\d{1,9})[.)]\s+(.*)$/;
+const FENCE = /^ {0,3}(`{3,}|~{3,})/;
+
+// The lines of the body, each marked as code when it is inside a fenced block. A heading or a
+// number in an example is not the issue's own.
+function readLines(body) {
+  let fence = null; // the marker that opened the block we are in
+  return String(body ?? '')
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((text) => {
+      const marker = FENCE.exec(text)?.[1];
+      if (fence === null && marker) {
+        fence = marker;
+        return { text, code: true };
+      }
+      if (fence !== null) {
+        const closes = marker && marker[0] === fence[0] && marker.length >= fence.length;
+        if (closes && text.trim() === marker) fence = null;
+        return { text, code: true };
+      }
+      return { text, code: false };
+    });
+}
 
 export function parseCriteria(issueBody) {
-  const lines = String(issueBody ?? '')
-    .replace(/\r\n?/g, '\n')
-    .split('\n');
-  const start = lines.findIndex((line) => HEADING.test(line.trim()));
-  if (start === -1) {
+  const lines = readLines(issueBody);
+  const headings = lines.flatMap((line, index) =>
+    !line.code && HEADING.test(line.text) ? [index] : [],
+  );
+  if (headings.length === 0) {
     throw new Error('The linked issue has no "Acceptance criteria" heading.');
+  }
+  if (headings.length > 1) {
+    throw new Error('The linked issue has more than one "Acceptance criteria" heading.');
   }
 
   const criteria = [];
   let open = false; // true while lines still belong to the last item
   let nestedFrom = 0; // a numbered line indented this far belongs to the last item
-  for (const line of lines.slice(start + 1)) {
-    if (ANY_HEADING.test(line)) break;
-    const item = ITEM.exec(line);
+  for (const { text, code } of lines.slice(headings[0] + 1)) {
+    if (!code && ANY_HEADING.test(text)) break;
+    const item = code ? null : ITEM.exec(text);
     if (item && (criteria.length === 0 || item[1].length < nestedFrom)) {
       criteria.push({ number: Number(item[2]), text: item[3].trim() });
       nestedFrom = item[1].length + item[2].length + 2;
       open = true;
-    } else if (line.trim() === '') {
+    } else if (text.trim() === '') {
       open = false;
-    } else if (criteria.length > 0 && (open || /^\s/.test(line))) {
-      criteria.at(-1).text += ` ${line.trim()}`;
+    } else if (criteria.length > 0 && (open || code || /^\s/.test(text))) {
+      criteria.at(-1).text += ` ${text.trim()}`;
     }
   }
 

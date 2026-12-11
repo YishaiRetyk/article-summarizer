@@ -202,21 +202,37 @@ describe('decideStatus: the pull request closes exactly one issue', () => {
 });
 
 describe('decideStatus: the Vercel preview for the commit built', () => {
-  test('the recorded statuses hold a successful status whose context is "Vercel"', () => {
+  const LATER = '2026-12-11T16:00:00Z';
+
+  test('the recorded statuses are the two Vercel posted, and the newer one, a success, decides', () => {
     const statuses = recorded.statuses();
-    expect(statuses.map(({ context, state }) => [context, state])).toEqual([['Vercel', 'success']]);
+    expect(statuses.map(({ context, creator, state }) => [context, creator, state])).toEqual([
+      ['Vercel', 'vercel[bot]', 'success'],
+      ['Vercel', 'vercel[bot]', 'pending'],
+    ]);
     expect(vercelState(statuses)).toBe('success');
+    expect(vercelState([...statuses].reverse())).toBe('success');
   });
 
   test.each([
     ['pending', 'The Vercel preview build for this commit is pending.'],
     ['failure', 'The Vercel preview build for this commit is failure.'],
     ['error', 'The Vercel preview build for this commit is failure.'],
-  ])('fails when the Vercel status is %s', (state, description) => {
+  ])('fails when the newest Vercel status is %s', (state, description) => {
     const decision = decide(({ statuses }) => {
       statuses[0].state = state;
     });
     expect(decision).toEqual({ state: 'failure', description });
+  });
+
+  test('fails when a newer status from Vercel says the build failed', () => {
+    const decision = decide(({ statuses }) => {
+      statuses.push({ ...statuses[0], state: 'failure', created_at: LATER });
+    });
+    expect(decision).toEqual({
+      state: 'failure',
+      description: 'The Vercel preview build for this commit is failure.',
+    });
   });
 
   test('fails when the commit has no status at all', () => {
@@ -229,38 +245,47 @@ describe('decideStatus: the Vercel preview for the commit built', () => {
     });
   });
 
-  test('fails when the only successful status belongs to something else', () => {
+  test('does not read a success that someone other than Vercel posted under its name', () => {
     const decision = decide(({ statuses }) => {
-      statuses[0].context = 'ci/other';
-    });
-    expect(decision.state).toBe('failure');
-  });
-
-  test('fails when the successful status is that of another Vercel project', () => {
-    const decision = decide(({ statuses }) => {
-      statuses[0].context = 'Vercel – another-project';
+      statuses[0].state = 'failure';
+      statuses.push({ ...statuses[0], state: 'success', creator: 'someone', created_at: LATER });
     });
     expect(decision).toEqual({
       state: 'failure',
-      description: 'This commit has no Vercel status, so its preview build is not known.',
+      description: 'The Vercel preview build for this commit is failure.',
     });
   });
 
-  test('fails when the status named Vercel points at another project', () => {
-    const decision = decide(({ statuses }) => {
-      statuses[0].target_url = 'https://vercel.com/someone-else/article-summarizer/B5eLLtb6';
+  test('fails when the only success under the name Vercel is not from Vercel', () => {
+    const decision = decide((all) => {
+      all.statuses = [{ ...all.statuses[0], creator: 'someone' }];
     });
-    expect(decision.state).toBe('failure');
     expect(decision.description).toBe(
       'This commit has no Vercel status, so its preview build is not known.',
     );
   });
 
-  test('fails when a second status under the same context is not a success', () => {
-    const decision = decide(({ statuses }) => {
-      statuses.push({ ...statuses[0], state: 'pending' });
+  test('fails when the only successful status belongs to something else', () => {
+    const decision = decide((all) => {
+      all.statuses = [{ ...all.statuses[0], context: 'ci/other' }];
     });
     expect(decision.state).toBe('failure');
+  });
+
+  test('fails when the successful status is that of another Vercel project', () => {
+    const byContext = decide((all) => {
+      all.statuses = [{ ...all.statuses[0], context: 'Vercel – another-project' }];
+    });
+    const byLink = decide((all) => {
+      const target_url = 'https://vercel.com/someone-else/article-summarizer/B5eLLtb6';
+      all.statuses = [{ ...all.statuses[0], target_url }];
+    });
+    for (const decision of [byContext, byLink]) {
+      expect(decision).toEqual({
+        state: 'failure',
+        description: 'This commit has no Vercel status, so its preview build is not known.',
+      });
+    }
   });
 });
 

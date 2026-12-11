@@ -35,6 +35,7 @@ describe('contextPackOf', () => {
 function blocks(change = {}) {
   return packBlocks({
     instructions: 'Judge only.\n',
+    rules: '# Article summarizer\n\nNo secret in the client.\n',
     repo: REPO,
     pullRequest,
     issue: pullRequest.closingIssues[0],
@@ -65,6 +66,7 @@ describe('the review pack', () => {
       `Pull request #2 of ${REPO}, at commit ${pullRequest.headSha}.`,
       'It closes issue #1: Skeleton and gate',
       "## The reviewer's instructions\n\nJudge only.",
+      '## Project rules: AGENTS.md as it is on main\n\n```markdown\n# Article summarizer\n\nNo secret in the client.\n```',
       '## Context pack, from the pull request description',
       '## Acceptance criteria of the linked issue\n\n1. First.\n2. Second.',
       '## Rulings so far\n\nNone.',
@@ -109,12 +111,24 @@ describe('the review pack', () => {
     );
   });
 
-  test('names a binary file without carrying its bytes', () => {
-    const prompt = renderPack(blocks({ diffSections: parseDiff(text.sampleDiff) }));
-    expect(prompt).toContain(
-      '### app/shot.png\n\nA binary file: its content is not shown as text.',
-    );
+  test('names a picture without carrying its bytes, and does not count it as not shown', () => {
+    const all = blocks({ diffSections: parseDiff(text.sampleDiff) });
+    const { prompt, notShown } = fitPack(all);
+    expect(prompt).toContain('### app/shot.png\n\nA picture or a font: its bytes are not shown.');
     expect(prompt).not.toContain('Binary files /dev/null and b/app/shot.png differ');
+    expect(notShown).toEqual([]);
+  });
+
+  test('counts any other file that is not text as not shown, however small', () => {
+    const blob = parseDiff(
+      'diff --git a/app/page.tsx b/app/page.tsx\n--- /dev/null\n+++ b/app/page.tsx\n@@ -0,0 +1,2 @@\n+export default 1;\u0000\n+// more',
+    );
+    const { prompt, notShown } = fitPack(blocks({ diffSections: blob }));
+    expect(notShown).toEqual(['app/page.tsx']);
+    expect(prompt).toContain(
+      '### app/page.tsx\n\nNot shown: this file holds bytes that are not text. You have not seen it.',
+    );
+    expect(prompt).not.toContain('export default 1;');
   });
 
   test('lists what the proof holds: manifest, text evidence, screenshots and problems', () => {

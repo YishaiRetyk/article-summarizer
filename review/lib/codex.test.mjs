@@ -21,6 +21,8 @@ test('the arguments are the form that was tried: read-only, ephemeral, user conf
     'read-only',
     '--ephemeral',
     '--ignore-user-config',
+    '-c',
+    'project_doc_max_bytes=0',
     '--output-schema',
     '/scratch/verdict.schema.json',
     '-o',
@@ -33,6 +35,17 @@ test('the arguments are the form that was tried: read-only, ephemeral, user conf
     '/scratch/checkout',
     '# Review pack',
   ]);
+});
+
+test("the checkout's own AGENTS.md is not loaded as instructions", () => {
+  const args = codexArguments({
+    schemaPath: 's',
+    outputPath: 'o',
+    directory: 'd',
+    images: [],
+    prompt: 'p',
+  });
+  expect(args[args.indexOf('project_doc_max_bytes=0') - 1]).toBe('-c');
 });
 
 test('the prompt is the last argument, and a flag stands between it and any image', () => {

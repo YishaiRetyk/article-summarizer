@@ -87,11 +87,12 @@ export function parseDiff(diff) {
     }
   }
 
-  return sections.map(({ lines, added, ...rest }) => {
+  return sections.map(({ lines, ...rest }) => {
     const text = lines.join('\n');
-    // A file with a NUL byte is not text, whatever its name; its lines are not read as lines.
+    // A file with a NUL byte is not text to show a reader. Its added lines are kept all the same:
+    // the private-term check reads every one.
     const binary = text.includes('\0') || lines.some((line) => BINARY_NOTE.test(line));
-    return { ...rest, binary, added: binary ? [] : added, text };
+    return { ...rest, binary, text };
   });
 }
 

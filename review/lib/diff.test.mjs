@@ -52,7 +52,7 @@ describe('parseDiff, on a diff recorded from git', () => {
     ]);
   });
 
-  test('marks a file whose lines hold a NUL byte as binary, and reads no line of it', () => {
+  test('marks a file whose lines hold a NUL byte as binary, and still keeps its added lines', () => {
     const withNul = [
       'diff --git a/app/blob.bin b/app/blob.bin',
       '--- /dev/null',
@@ -63,7 +63,7 @@ describe('parseDiff, on a diff recorded from git', () => {
     ].join('\n');
     const [blob] = parseDiff(withNul);
     expect(blob.binary).toBe(true);
-    expect(blob.added).toEqual([]);
+    expect(blob.added.at(-1)).toEqual({ line: 2, text: 'more bytes' });
   });
 
   test('is empty for an empty diff', () => {

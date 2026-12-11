@@ -86,11 +86,16 @@ export function readComments(exec, repo, number) {
   return lines(output);
 }
 
+// Every status posted on the commit, with who posted it.
 export function readStatuses(exec, repo, sha) {
-  const output = exec('gh', ['api', `repos/${repo}/commits/${sha}/status?per_page=100`]);
-  const statuses = JSON.parse(output).statuses;
-  if (!Array.isArray(statuses)) throw new Error('GitHub returned no statuses for the commit.');
-  return statuses;
+  const output = exec('gh', [
+    'api',
+    '--paginate',
+    `repos/${repo}/commits/${sha}/statuses?per_page=100`,
+    '--jq',
+    '.[] | {context, state, target_url, creator: .creator.login, created_at}',
+  ]);
+  return lines(output);
 }
 
 export function postStatus(exec, repo, sha, { state, description, targetUrl }) {

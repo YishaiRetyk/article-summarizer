@@ -81,7 +81,7 @@ describe('readDiff', () => {
     writeFileSync(join(repo, 'shot.png'), Buffer.from('89504e470d0a1a0a0000000d49484452', 'hex'));
     const head = commit('add a picture');
     const [shot] = parseDiff(readDiff(exec, base, head));
-    expect(shot).toMatchObject({ path: 'shot.png', binary: true, added: [] });
+    expect(shot).toMatchObject({ path: 'shot.png', binary: true });
   });
 
   test('refuses anything that is not a full commit id', () => {

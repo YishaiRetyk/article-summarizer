@@ -15,19 +15,20 @@
 //      variable unset it says that the check was skipped.
 //   3. Runs the reviewer read-only in a temporary checkout of the head commit, with standard
 //      input closed and the user's Codex configuration ignored. The review pack is the prompt:
-//      the reviewer's instructions, the context pack, the issue's criteria, the rulings so far,
-//      the changed files, the proof and the diff.
+//      the reviewer's instructions, the project rules, the context pack, the issue's criteria,
+//      the rulings so far, the changed files, the proof and the diff.
 //   4. Posts the verdict unedited as a comment.
 //   5. Sets `cross-model-review` on the commit reviewed. It passes only when the verdict is
 //      `pass`, no finding is blocking, every criterion of the issue is met with its evidence
-//      accepted, the pull request comes from the repo itself and closes exactly one issue, the
-//      Vercel preview for the commit built, the whole pack fitted in the prompt, and no gate
-//      file is changed. Every pull request is reviewed, also one that changes a gate file or
+//      accepted, the pull request comes from the repo itself and closes exactly one issue,
+//      Vercel's own status says the preview for the commit built, the whole pack fitted in the
+//      prompt, and no gate file is changed. Every pull request is reviewed, also one that changes a gate file or
 //      fails a rule: only its status says so.
 //
-// The reviewer's instructions and the verdict schema are read from origin/main. --bootstrap
-// reads them from the working tree instead. That flag exists only for the pull request that adds
-// the gate, which has nothing on main to read; the script refuses it once main has the gate.
+// The reviewer's instructions, the verdict schema and the project rules shown to the reviewer
+// (AGENTS.md) are read from origin/main. --bootstrap reads them from the working tree instead.
+// That flag exists only for the pull request that adds the gate, which has nothing on main to
+// read; the script refuses it once main has the gate.
 //
 // Exit codes: 0, a passing status was set; 1, a failing status was set; 2, the script stopped on
 // an error (and set a failing status if it knew the commit).

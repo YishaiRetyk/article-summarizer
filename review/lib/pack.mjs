@@ -38,6 +38,7 @@ export function contextPackOf(body) {
 // the prompt.
 export function packBlocks({
   instructions,
+  rules,
   repo,
   pullRequest,
   issue,
@@ -63,6 +64,7 @@ export function packBlocks({
     ].join('\n'),
   );
   add("## The reviewer's instructions", instructions.trim());
+  add('## Project rules: AGENTS.md as it is on main', fenced(rules.trim(), 'markdown'));
   add(
     '## Context pack, from the pull request description',
     contextPackOf(pullRequest.body) ?? 'The pull request description has no Context pack section.',
@@ -117,8 +119,15 @@ export function packBlocks({
 
   add('## Diff', 'One block per changed file, as git wrote it.');
   for (const section of diffSections) {
-    if (section.binary) {
-      add(`### ${section.path}`, 'A binary file: its content is not shown as text.');
+    if (section.binary && PICTURE_OR_FONT.test(section.path)) {
+      add(`### ${section.path}`, 'A picture or a font: its bytes are not shown.');
+    } else if (section.binary) {
+      // Not text, and not a kind of file that is expected to be binary: it counts as not shown.
+      add(`### ${section.path}`, fenced(section.text, 'diff'), {
+        path: section.path,
+        always: true,
+        note: 'Not shown: this file holds bytes that are not text. You have not seen it.',
+      });
     } else {
       add(`### ${section.path}`, fenced(section.text, 'diff'), {
         path: section.path,
@@ -133,6 +142,10 @@ export function renderPack(blocks) {
   return `${blocks.map((block) => `${block.heading}\n\n${block.body}`).join('\n\n')}\n`;
 }
 
+// Binary files that a reviewer is not expected to read. Screenshots of the proof are attached to
+// the prompt as images.
+const PICTURE_OR_FONT = /\.(png|jpe?g|gif|webp|avif|ico|woff2?)$/i;
+
 // What is left out first: the lockfile, then tests and their recorded inputs, then the rest.
 function rank(path) {
   if (path === 'package-lock.json') return 0;
@@ -146,6 +159,12 @@ function rank(path) {
 export function fitPack(blocks, limit = PROMPT_LIMIT_BYTES) {
   const fitted = blocks.map((block) => ({ ...block }));
   const notShown = [];
+  const leaveOut = (block) => {
+    notShown.push(block.leftOutAs.path);
+    block.body = block.leftOutAs.note;
+    block.leftOutAs = undefined;
+  };
+  for (const block of fitted.filter((candidate) => candidate.leftOutAs?.always)) leaveOut(block);
   const before = (a, b) =>
     rank(a.leftOutAs.path) - rank(b.leftOutAs.path) || size(b.body) - size(a.body);
   while (size(renderPack(fitted)) > limit) {
@@ -153,9 +172,7 @@ export function fitPack(blocks, limit = PROMPT_LIMIT_BYTES) {
       .filter((block) => block.leftOutAs && size(block.body) > size(block.leftOutAs.note))
       .sort(before);
     if (!next) throw new Error('The review pack does not fit in one prompt.');
-    notShown.push(next.leftOutAs.path);
-    next.body = next.leftOutAs.note;
-    next.leftOutAs = undefined;
+    leaveOut(next);
   }
   return { prompt: renderPack(fitted), notShown };
 }
