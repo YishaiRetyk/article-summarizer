@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { text } from './fixtures.mjs';
-import { readProof } from './proof.mjs';
+import { readInside, readProof } from './proof.mjs';
 
 let outside;
 let checkout;
@@ -22,6 +22,17 @@ beforeEach(() => {
 });
 afterEach(() => {
   rmSync(outside, { recursive: true, force: true });
+});
+
+describe('readInside', () => {
+  test('reads a file of the checkout, and nothing outside it', () => {
+    put('docs/spec.md', '## 1. One\n');
+    symlinkSync(join(outside, 'secret.txt'), join(checkout, 'docs', 'link.md'));
+    expect(readInside(checkout, 'docs/spec.md')).toBe('## 1. One\n');
+    expect(readInside(checkout, 'docs/missing.md')).toBeNull();
+    expect(readInside(checkout, 'docs/link.md')).toBeNull();
+    expect(readInside(checkout, '../secret.txt')).toBeNull();
+  });
 });
 
 describe('readProof', () => {
@@ -45,7 +56,8 @@ describe('readProof', () => {
       'proof/1/page-firefox.png',
     ]);
     expect(proof.problems).toEqual([]);
-    expect(proof.commit).toBe('e32226e3fb3f3c3597a1ea49d8c8e5e856662aea');
+    expect(proof.commit).toBe(JSON.parse(text.manifest).commit);
+    expect(proof.commit).toMatch(/^[0-9a-f]{40}$/);
   });
 
   test('takes the commit from the manifest only when it is a commit id', () => {

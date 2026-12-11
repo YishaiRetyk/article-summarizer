@@ -22,6 +22,12 @@ function inside(checkout, path) {
   }
 }
 
+// The text of one file of the checkout, or null when `inside` refuses it.
+export function readInside(checkout, path) {
+  const file = inside(checkout, path);
+  return file === null ? null : readFileSync(file, 'utf8');
+}
+
 export function readProof(checkout, issueNumber) {
   const manifestPath = Number.isInteger(issueNumber) ? `proof/${issueNumber}/manifest.json` : null;
   const proof = {

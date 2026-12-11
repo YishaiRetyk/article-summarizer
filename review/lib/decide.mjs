@@ -128,8 +128,9 @@ export function describe(sentences) {
 
 // A pass only when the verdict is `pass`, no finding is blocking, the verdict marks exactly the
 // issue's criteria with each met and its evidence accepted, rules 5 and 6 hold, no changed file
-// is a gate file, and the reviewer was shown the whole review pack (`notShown` lists the files
-// that did not fit in the prompt or are not text).
+// is a gate file, every spec section the context pack names exists, and nothing was left out of
+// the review pack (`notShown` lists the files that did not fit or are not text; the generated
+// lockfile, which the pack only names, is not among them).
 export function decideStatus({
   verdict,
   criterionNumbers,
@@ -137,6 +138,7 @@ export function decideStatus({
   statuses,
   changedFiles,
   notShown,
+  missingSpecSections,
 }) {
   const gate = gateReason(changedFiles);
   const problems = [
@@ -148,7 +150,14 @@ export function decideStatus({
     problems.push('It is not known what the reviewer was shown.');
   } else if (notShown.length > 0) {
     problems.push(
-      `The reviewer was not shown ${plural(notShown.length, 'file')}: too large for one prompt, or not text.`,
+      `The reviewer was not shown ${plural(notShown.length, 'file')}: too large for the pack, or not text.`,
+    );
+  }
+  if (!Array.isArray(missingSpecSections)) {
+    problems.push('It is not known whether the spec sections the context pack names exist.');
+  } else if (missingSpecSections.length > 0) {
+    problems.push(
+      `The context pack names spec sections that do not exist: ${missingSpecSections.join(', ')}.`,
     );
   }
 

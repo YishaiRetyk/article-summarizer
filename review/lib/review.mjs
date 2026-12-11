@@ -32,18 +32,20 @@ import {
   readRepository,
   readStatuses,
 } from './github.mjs';
-import { fitPack, packBlocks } from './pack.mjs';
+import { contextPackOf, fitPack, packBlocks } from './pack.mjs';
 import {
   PRIVATE_TERM_DESCRIPTION,
   describeMatch,
   findPrivateTerms,
   parseTerms,
 } from './private-terms.mjs';
-import { readProof } from './proof.mjs';
+import { readInside, readProof } from './proof.mjs';
+import { namedSections, readSections } from './spec.mjs';
 
 const INSTRUCTIONS = 'review/instructions.md';
 const SCHEMA = 'review/verdict.schema.json';
 const RULES = 'AGENTS.md';
+const SPEC = 'docs/spec.md';
 
 // How long to wait for a Vercel preview build that is still running: 30 reads, 10 s apart.
 const VERCEL_READS = 30;
@@ -201,10 +203,16 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
     if (proof.manifestText !== null) {
       proof.sinceCommit = changesSinceProof({ exec, checkout, proof, sha });
     }
-    const { prompt, notShown } = fitPack(
+    // The reviewer cannot open the spec, so the pack carries the sections the context pack names,
+    // as they are at the head of the pull request.
+    const named = namedSections(contextPackOf(pullRequest.body));
+    const specText = named.length === 0 ? null : readInside(checkout, SPEC);
+    const spec = { named, ...readSections(specText, named) };
+    const { pack, notShown } = fitPack(
       packBlocks({
         instructions: gate.instructions,
         rules: gate.rules,
+        spec,
         repo,
         pullRequest,
         issue,
@@ -216,15 +224,20 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
         diffSections,
       }),
     );
-    if (notShown.length > 0) {
-      warn(`Too large for one prompt. Not shown to the reviewer: ${notShown.join(', ')}.`);
+    log(`The review pack is ${Buffer.byteLength(pack)} bytes.`);
+    if (notShown.length > 0) warn(`Not shown to the reviewer: ${notShown.join(', ')}.`);
+    if (spec.missing.length > 0) {
+      warn(`The spec has no section for: ${spec.missing.join(', ')}.`);
     }
+    const packPath = join(scratch, 'review-pack.md');
     const schemaPath = join(scratch, 'verdict.schema.json');
     const outputPath = join(scratch, 'verdict.json');
+    writeFileSync(packPath, pack);
     writeFileSync(schemaPath, gate.schema);
 
     stage = 'running the reviewer';
     log(`Running the reviewer (${REVIEWER}) on ${sha}.`);
+    // The pack is the reviewer's standard input, from a file: it ends, so nothing can wait on it.
     exec(
       'codex',
       codexArguments({
@@ -232,9 +245,8 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
         outputPath,
         directory: checkout,
         images: proof.images.map((image) => image.file),
-        prompt,
       }),
-      { show: true },
+      { stdinFile: packPath, show: true },
     );
     const raw = existsSync(outputPath) ? readFileSync(outputPath, 'utf8') : '';
     if (raw.trim() === '') throw new Error('The reviewer wrote no verdict.');
@@ -271,6 +283,7 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
       statuses,
       changedFiles,
       notShown,
+      missingSpecSections: spec.missing,
     });
     setStatus(decision.state, decision.description, commentUrl);
     return decision.state === 'success' ? EXIT.passed : EXIT.failed;

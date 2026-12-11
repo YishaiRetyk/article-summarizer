@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
-import { REPO, passingVerdict, recorded, text } from './fixtures.mjs';
+import { NUMBER, REPO, passingVerdict, recorded, text } from './fixtures.mjs';
 import { EXIT, review } from './review.mjs';
 
 const SHA = recorded.pullRequest().data.repository.pullRequest.headRefOid;
@@ -21,6 +21,7 @@ const adding = (path, line = 'added') =>
   `diff --git a/${path} b/${path}\n--- /dev/null\n+++ b/${path}\n@@ -0,0 +1,1 @@\n+${line}\n`;
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const PNG = Buffer.from('89504e470d0a1a0a', 'hex');
+const SPEC = readFileSync(join(root, 'docs/spec.md'), 'utf8');
 
 const scratch = [];
 afterEach(() => {
@@ -39,6 +40,7 @@ function world(change = () => {}) {
     proofCommitInHistory: true,
     touchedSinceProof: ['proof/1/manifest.json', 'proof/1/page-chrome.png'],
     checkoutFiles: {
+      'docs/spec.md': SPEC,
       'proof/1/manifest.json': text.manifest,
       'proof/1/ci-run.txt': 'ci: all steps passed\n',
       'proof/1/page-chrome.png': PNG,
@@ -80,12 +82,14 @@ function world(change = () => {}) {
       state.events.push(`status:${fields.state}`);
       return '{}';
     }
-    if (args.includes('POST') && line.includes(`repos/${REPO}/issues/2/comments`)) {
+    if (args.includes('POST') && line.includes(`repos/${REPO}/issues/${NUMBER}/comments`)) {
       state.comments_posted.push(JSON.parse(options.input).body);
       state.events.push('comment');
-      return JSON.stringify({ html_url: `https://github.com/${REPO}/pull/2#issuecomment-2001` });
+      return JSON.stringify({
+        html_url: `https://github.com/${REPO}/pull/${NUMBER}#issuecomment-2001`,
+      });
     }
-    if (line.includes(`repos/${REPO}/issues/2/comments`)) return state.comments;
+    if (line.includes(`repos/${REPO}/issues/${NUMBER}/comments`)) return state.comments;
 
     if (line.startsWith('git fetch')) return '';
     if (args.includes('diff') && args.at(-1) === `${BASE}...${SHA}`) return state.diff;
@@ -124,7 +128,8 @@ function world(change = () => {}) {
       const run = {
         args,
         options,
-        prompt: args.at(-1),
+        prompt: readFileSync(options.stdinFile, 'utf8'), // the pack, read where codex reads it
+        packPath: options.stdinFile,
         directory: value('-C'),
         schema: readFileSync(value('--output-schema'), 'utf8'),
         images: args.flatMap((arg, index) => (arg === '-i' ? [args[index + 1]] : [])),
@@ -140,7 +145,7 @@ function world(change = () => {}) {
 
   const run = (options = {}) =>
     review({
-      number: 2,
+      number: NUMBER,
       bootstrap: true,
       env: {},
       exec,
@@ -164,7 +169,7 @@ function termsFile(content) {
 }
 
 describe('a pull request that passes (criterion 5)', () => {
-  test('runs the reviewer once, read-only, in a checkout of the head, with standard input closed and the user configuration ignored', async () => {
+  test('runs the reviewer once, read-only, in a checkout of the head, at high effort, with the review pack fed on standard input from a file and the user configuration ignored', async () => {
     const { state, run } = world();
     expect(await run()).toBe(EXIT.passed);
 
@@ -179,8 +184,14 @@ describe('a pull request that passes (criterion 5)', () => {
       '--ephemeral',
       '--ignore-user-config',
     ]);
-    // Nothing is sent on standard input, and the real exec closes it then (see exec.test.mjs).
+    expect(codex.args).toContain('model_reasoning_effort="high"');
+    // The review pack is fed on standard input from a file (see exec.test.mjs), and no argument
+    // carries it: the last one is `-`.
+    expect(codex.args.at(-1)).toBe('-');
     expect(codex.options.input).toBeUndefined();
+    expect(codex.packPath).toMatch(/review-pack\.md$/);
+    expect(codex.prompt).toMatch(/^# Review pack\n/);
+    expect(existsSync(codex.packPath)).toBe(false); // gone with the temporary directory
     // The directory it runs in is a detached worktree of exactly the head commit.
     expect(state.worktrees).toEqual([{ directory: codex.directory, sha: SHA, detached: true }]);
     expect(codex.directoryExisted).toBe(true);
@@ -218,7 +229,7 @@ describe('a pull request that passes (criterion 5)', () => {
       state: 'success',
       context: 'cross-model-review',
       description: 'Verdict pass: all 10 criteria met, evidence accepted.',
-      target_url: `https://github.com/${REPO}/pull/2#issuecomment-2001`,
+      target_url: `https://github.com/${REPO}/pull/${NUMBER}#issuecomment-2001`,
     });
   });
 
@@ -245,9 +256,11 @@ describe('the review pack handed to the reviewer', () => {
     await run();
     const { prompt } = state.codex[0];
     expect(prompt).toContain(readFileSync(join(root, 'review/instructions.md'), 'utf8').trim());
-    expect(prompt).toContain('**Spec sections that bind this pull request:** 4, 12, 13');
-    expect(prompt).not.toContain('**Commands run, with exit codes:**'); // the Handoff is not in it
-    expect(prompt).toContain('10. The production URL opens without a login');
+    expect(prompt).toContain(
+      '**Spec sections that bind this pull request:** `docs/spec.md` sections 4, 12, 13',
+    );
+    expect(prompt).not.toContain('To be filled by the author'); // neither Proof nor Handoff is in it
+    expect(prompt).toContain("10. This pull request's preview shows the placeholder page");
     expect(prompt).toContain('- app/page.test.tsx');
     for (const line of text.appDiff.trim().split('\n')) expect(prompt).toContain(line);
   });
@@ -274,8 +287,8 @@ describe('the review pack handed to the reviewer', () => {
       join(directory, 'proof/1/page-chrome.png'),
       join(directory, 'proof/1/page-firefox.png'),
     ]);
-    // -C follows the images, so the prompt is not taken for one more image.
-    expect(state.codex[0].args.at(-3)).toBe('-C');
+    // -C follows the images, so the final `-` is not taken for one more image.
+    expect(state.codex[0].args.slice(-3)).toEqual(['-C', directory, '-']);
   });
 
   test('passes a ruling as settled only when someone with access to the repo posted it', async () => {
@@ -343,21 +356,83 @@ describe('the review pack handed to the reviewer', () => {
     expect(state.codex[0].images).toEqual([]);
   });
 
-  test('leaves out what does not fit in one prompt, says so to the reviewer, and fails the status', async () => {
-    const big = Array.from({ length: 4000 }, (_, index) => `+line ${index} ${'x'.repeat(40)}`);
+  test('carries the text of every spec section the context pack names, from the head of the pull request', async () => {
     const { state, run } = world((s) => {
-      s.diff = `${text.appDiff}diff --git a/app/big.ts b/app/big.ts\n--- /dev/null\n+++ b/app/big.ts\n@@ -0,0 +1,4000 @@\n${big.join('\n')}\n`;
+      s.checkoutFiles['docs/spec.md'] = SPEC.replace(
+        '## 19. Changes during the build',
+        '## 19. Changes during the build\n\nA LINE THAT ONLY THE HEAD HAS.',
+      );
+    });
+    expect(await run()).toBe(EXIT.passed);
+    const { prompt } = state.codex[0];
+    expect(prompt).toContain('From docs/spec.md at this commit: 4, 12, 13, 17, 18, 19.');
+    expect(prompt).toContain('### Spec section 13\n\n```markdown\n## 13. The pipeline');
+    expect(prompt).toContain('### 13.4 The gate');
+    expect(prompt).toContain('A LINE THAT ONLY THE HEAD HAS.');
+    expect(prompt).not.toContain('## 6. The summary route');
+  });
+
+  test('fails the status, and says which, when the context pack names a spec section that does not exist', async () => {
+    const response = recorded.pullRequest();
+    const pullRequest = response.data.repository.pullRequest;
+    pullRequest.body = pullRequest.body.replace('18 (item 11) and 19.', '18 (item 11), 19 and 27.');
+    const { state, run } = world((s) => {
+      s.pullRequestResponses = [response];
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.codex[0].prompt).toContain('The spec has no section for: 27.');
+    expect(state.comments_posted).toHaveLength(1);
+    expect(state.statuses.at(-1)).toMatchObject({
+      state: 'failure',
+      description: 'The context pack names spec sections that do not exist: 27.',
+    });
+  });
+
+  test('fails the status when the head has no spec to take the named sections from', async () => {
+    const { state, run } = world((s) => {
+      delete s.checkoutFiles['docs/spec.md'];
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.statuses.at(-1).description).toBe(
+      'The context pack names spec sections that do not exist: 4, 12, 13, 17, 18, 19.',
+    );
+  });
+
+  test('names the lockfile and leaves it out, and that alone does not fail the status', async () => {
+    const lines = Array.from(
+      { length: 40_000 },
+      (_, index) => `+  "line ${index}": "${'x'.repeat(40)}",`,
+    );
+    const { state, run } = world((s) => {
+      s.diff = `${text.appDiff}diff --git a/package-lock.json b/package-lock.json\n--- /dev/null\n+++ b/package-lock.json\n@@ -0,0 +1,40000 @@\n${lines.join('\n')}\n`;
+    });
+    expect(await run()).toBe(EXIT.passed);
+    const { prompt } = state.codex[0];
+    expect(prompt).toContain(
+      '### package-lock.json\n\nA generated lockfile: named, not included. Lines added: 40000. Lines removed: 0.',
+    );
+    expect(prompt).toContain('- package-lock.json'); // still in the changed-file list
+    expect(prompt).not.toContain('"line 7":');
+    expect(state.statuses.at(-1).state).toBe('success');
+  });
+
+  test('leaves out any other file that makes the pack too large, says so to the reviewer, and fails the status', async () => {
+    const big = Array.from({ length: 40_000 }, (_, index) => `+line ${index} ${'x'.repeat(40)}`);
+    const { state, run } = world((s) => {
+      s.diff = `${text.appDiff}diff --git a/app/big.ts b/app/big.ts\n--- /dev/null\n+++ b/app/big.ts\n@@ -0,0 +1,40000 @@\n${big.join('\n')}\n`;
     });
     expect(await run()).toBe(EXIT.failed);
     const { prompt } = state.codex[0];
-    expect(Buffer.byteLength(prompt)).toBeLessThanOrEqual(128_000);
-    expect(prompt).toContain('### app/big.ts\n\nNot shown: the pack is too large for one prompt');
+    expect(Buffer.byteLength(prompt)).toBeLessThanOrEqual(1_500_000);
+    expect(prompt).toContain(
+      '### app/big.ts\n\nNot shown: the pack is too large to hand over whole',
+    );
     expect(prompt).toContain('- app/big.ts'); // still in the changed-file list
     expect(prompt).toContain('+export default function Page() {'); // the small diffs stay
     expect(state.comments_posted).toHaveLength(1);
     expect(state.statuses.at(-1)).toMatchObject({
       state: 'failure',
-      description: 'The reviewer was not shown 1 file: too large for one prompt, or not text.',
+      description: 'The reviewer was not shown 1 file: too large for the pack, or not text.',
     });
     expect(state.err.join('\n')).toContain('Not shown to the reviewer: app/big.ts.');
   });
@@ -369,11 +444,11 @@ describe('any error on the way sets a failing status (criterion 5)', () => {
     ['the diff cannot be read', `${BASE}...${SHA}`, 'reading the diff'],
     ['the statuses cannot be read', '/statuses?', 'reading the Vercel status'],
     ['main cannot be fetched', 'git fetch --quiet origin main', "reading the reviewer's"],
-    ['the comments cannot be read', 'issues/2/comments?per_page', 'reading the comments'],
+    ['the comments cannot be read', `issues/${NUMBER}/comments?per_page`, 'reading the comments'],
     ['the head cannot be checked out', 'git worktree add', 'checking out the head'],
     ['the reviewer fails', 'codex exec', 'running the reviewer'],
     ['the checkout cannot be removed', 'git worktree remove', 'removing the temporary checkout'],
-    ['the comment cannot be posted', 'issues/2/comments --input', 'posting the verdict'],
+    ['the comment cannot be posted', `issues/${NUMBER}/comments --input`, 'posting the verdict'],
   ])('when %s', async (_name, fragment, stage) => {
     const { state, run } = world((s) => {
       s.fail = (line) => line.includes(fragment);

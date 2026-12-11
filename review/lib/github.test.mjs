@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { REPO, recorded, text } from './fixtures.mjs';
+import { NUMBER, REPO, recorded, text } from './fixtures.mjs';
 import {
   normalisePullRequest,
   postComment,
@@ -8,7 +8,7 @@ import {
   readStatuses,
 } from './github.mjs';
 
-const SHA = 'e32226e3fb3f3c3597a1ea49d8c8e5e856662aea';
+const SHA = recorded.pullRequest().data.repository.pullRequest.headRefOid;
 
 function answering(output) {
   const calls = [];
@@ -23,7 +23,7 @@ describe('normalisePullRequest', () => {
   test('reads the recorded response', () => {
     const pullRequest = normalisePullRequest(recorded.pullRequest(), REPO);
     expect(pullRequest).toMatchObject({
-      number: 2,
+      number: NUMBER,
       headSha: SHA,
       baseSha: '6c0f396580b1510c9559ab33ced7d07429823e8d',
       isCrossRepository: false,
@@ -59,7 +59,7 @@ describe('normalisePullRequest', () => {
 describe('reading', () => {
   test('the comments come back with their author association', () => {
     const { exec, calls } = answering(text.comments);
-    const comments = readComments(exec, REPO, 2);
+    const comments = readComments(exec, REPO, NUMBER);
     expect(comments).toHaveLength(5);
     expect(comments[3].authorAssociation).toBe('NONE');
     expect(calls[0].args).toContain('--paginate');
@@ -103,14 +103,14 @@ describe('writing', () => {
 
   test('a comment is sent as JSON on standard input and its URL comes back', () => {
     const { exec, calls } = answering('{"html_url":"https://example.invalid/comment"}');
-    expect(postComment(exec, REPO, 2, 'a body with `backticks` and "quotes"')).toBe(
+    expect(postComment(exec, REPO, NUMBER, 'a body with `backticks` and "quotes"')).toBe(
       'https://example.invalid/comment',
     );
     expect(calls[0].args).toEqual([
       'api',
       '--method',
       'POST',
-      `repos/${REPO}/issues/2/comments`,
+      `repos/${REPO}/issues/${NUMBER}/comments`,
       '--input',
       '-',
     ]);

@@ -1,26 +1,48 @@
-import { describe, expect, test } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, describe, expect, test } from 'vitest';
 import { createExec } from './exec.mjs';
 
 const exec = createExec(process.cwd());
 const node = process.execPath;
 const echoInput =
   "let seen = ''; process.stdin.on('data', (chunk) => (seen += chunk)); process.stdin.on('end', () => console.log(`end of input after ${seen.length} characters`));";
+const whereFromStdin =
+  "const fs = require('node:fs'); console.log(fs.readlinkSync('/proc/self/fd/0'), fs.fstatSync(0).isFile());";
+
+const directory = mkdtempSync(join(tmpdir(), 'exec-test-'));
+const pack = join(directory, 'review-pack.md');
+const content = '# Review pack\n\nEverything the reviewer sees.\n';
+writeFileSync(pack, content);
+afterAll(() => rmSync(directory, { recursive: true, force: true }));
 
 describe('exec', () => {
-  test('closes standard input when there is nothing to send, so a child that reads it ends at once', () => {
-    expect(exec(node, ['-e', echoInput])).toBe('end of input after 0 characters\n');
+  test('feeds a file as standard input: the child reads all of it, and then it ends', () => {
+    expect(exec(node, ['-e', echoInput], { stdinFile: pack })).toBe(
+      `end of input after ${content.length} characters\n`,
+    );
   });
 
-  test('gives the child /dev/null as its standard input, as `< /dev/null` does', () => {
-    const whereFromStdin = "console.log(require('node:fs').readlinkSync('/proc/self/fd/0'))";
-    expect(exec(node, ['-e', whereFromStdin])).toBe('/dev/null\n');
-    expect(exec(node, ['-e', whereFromStdin], { input: 'x' })).not.toBe('/dev/null\n');
+  test('that standard input is the file itself, not a pipe that someone must close', () => {
+    expect(exec(node, ['-e', whereFromStdin], { stdinFile: pack })).toBe(`${pack} true\n`);
+  });
+
+  test('closes standard input when there is nothing to send, so a child that reads it ends at once', () => {
+    expect(exec(node, ['-e', echoInput])).toBe('end of input after 0 characters\n');
+    expect(exec(node, ['-e', whereFromStdin])).toBe('/dev/null false\n');
   });
 
   test('sends input when it is given', () => {
     expect(exec(node, ['-e', echoInput], { input: 'verdict' })).toBe(
       'end of input after 7 characters\n',
     );
+  });
+
+  test('throws when the file to feed does not exist, before the command runs', () => {
+    expect(() =>
+      exec(node, ['-e', echoInput], { stdinFile: join(directory, 'missing') }),
+    ).toThrow();
   });
 
   test('returns standard output', () => {

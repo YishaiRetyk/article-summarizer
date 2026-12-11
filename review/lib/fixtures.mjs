@@ -1,17 +1,19 @@
 // The recorded inputs the tests run against, and where each came from.
 //
 // Recorded from the real thing:
-//   statuses.ndjson    The statuses of the first commit pushed for issue 1, as the script's own
+//   pull-request.json  Pull request 10 of this repo, which closes issue 1: the answer to the
+//                      script's own GraphQL query.
+//   issue.json         Issue 1, as that answer carries it.
+//   statuses.ndjson    The statuses of that pull request's head commit, as the script's own
 //                      `gh api` call printed them: Vercel's two, pending and then success.
-//   issue.json         Issue 1 of this repo, read through GitHub's GraphQL API.
 //   verdict.json       The reviewer's output, from a run of this script's own review pack for
 //                      issue 1 before any proof existed.
 //   sample.diff        `git diff` of a scratch repo: an added, a renamed, a changed, a binary,
 //                      a quoted-name and a deleted file.
 //   app.diff           `git diff` of this repo's first commit of the app.
-// Written by hand in the shape the tools return, because no pull request existed yet:
-//   pull-request.json  The GraphQL response for a pull request that closes issue 1.
-//   comments.ndjson    The REST list, one object per line as `gh --jq` prints it.
+// Written by hand in the shape the tools return:
+//   comments.ndjson    A verdict, a triage and two rulings, one object per line as `gh --jq`
+//                      prints the REST list.
 //   manifest.json      A proof manifest with the fields of spec 13.6.
 
 import { readFileSync } from 'node:fs';
@@ -19,6 +21,7 @@ import { readFileSync } from 'node:fs';
 const read = (name) => readFileSync(new URL(`../fixtures/${name}`, import.meta.url), 'utf8');
 
 export const REPO = 'YishaiRetyk/article-summarizer';
+export const NUMBER = 10; // the recorded pull request
 export const text = {
   pullRequest: read('pull-request.json'),
   issue: read('issue.json'),

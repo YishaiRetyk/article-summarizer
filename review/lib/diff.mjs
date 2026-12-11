@@ -1,5 +1,5 @@
 // Reads a unified diff in git's format: one section per file, with each added line and its line
-// number in the new file. The reviewer cannot run git, so the diff is carried to it as text.
+// number in the new file, and the number of removed lines. The reviewer cannot run git, so the diff is carried to it as text.
 
 // git quotes a path that holds special or non-ASCII bytes: "a/caf\303\251.txt".
 function unquote(path) {
@@ -55,7 +55,13 @@ export function parseDiff(diff) {
 
   for (const line of String(diff ?? '').split('\n')) {
     if (line.startsWith('diff --git ')) {
-      section = { path: headerPath(line), previousPath: null, added: [], lines: [line] };
+      section = {
+        path: headerPath(line),
+        previousPath: null,
+        added: [],
+        removed: 0,
+        lines: [line],
+      };
       sections.push(section);
       inHunk = false;
       continue;
@@ -71,7 +77,9 @@ export function parseDiff(diff) {
       if (line.startsWith('+')) {
         section.added.push({ line: newLine, text: line.slice(1) });
         newLine += 1;
-      } else if (!line.startsWith('-') && !line.startsWith('\\')) {
+      } else if (line.startsWith('-')) {
+        section.removed += 1;
+      } else if (!line.startsWith('\\')) {
         newLine += 1;
       }
     } else if (line.startsWith('rename from ')) {

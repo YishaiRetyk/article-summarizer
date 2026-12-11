@@ -13,17 +13,21 @@
 //      term. PRIVATE_TERMS_FILE names the denylist: one term per line, case ignored; a line
 //      that starts with # is a comment, and \#term is a term that starts with #. With the
 //      variable unset it says that the check was skipped.
-//   3. Runs the reviewer read-only in a temporary checkout of the head commit, with standard
-//      input closed and the user's Codex configuration ignored. The review pack is the prompt:
-//      the reviewer's instructions, the project rules, the context pack, the issue's criteria,
-//      the rulings so far, the changed files, the proof and the diff.
+//   3. Runs the reviewer read-only in a temporary checkout of the head commit, at high
+//      reasoning effort, with the user's Codex configuration ignored. The reviewer cannot open
+//      a file there, so the review pack is all it sees: the reviewer's instructions, the project
+//      rules, the context pack, the text of every spec section the context pack names, the
+//      issue's criteria, the rulings so far, the changed files, the proof and the diff. The pack
+//      is fed on standard input from a file. The generated lockfile is named in it, with its
+//      line counts, and not included.
 //   4. Posts the verdict unedited as a comment.
 //   5. Sets `cross-model-review` on the commit reviewed. It passes only when the verdict is
 //      `pass`, no finding is blocking, every criterion of the issue is met with its evidence
 //      accepted, the pull request comes from the repo itself and closes exactly one issue,
-//      Vercel's own status says the preview for the commit built, the whole pack fitted in the
-//      prompt, and no gate file is changed. Every pull request is reviewed, also one that changes a gate file or
-//      fails a rule: only its status says so.
+//      Vercel's own status says the preview for the commit built, every spec section the
+//      context pack names exists, nothing but the lockfile was left out of the pack, and no
+//      gate file is changed. Every pull request is reviewed, also one that changes a gate file
+//      or fails a rule: only its status says so.
 //
 // The reviewer's instructions, the verdict schema and the project rules shown to the reviewer
 // (AGENTS.md) are read from origin/main. --bootstrap reads them from the working tree instead.

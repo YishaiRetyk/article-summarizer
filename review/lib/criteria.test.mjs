@@ -10,7 +10,7 @@ describe('parseCriteria', () => {
     expect(criteria.map((criterion) => criterion.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(criteria[0].text).toMatch(/^`npm ci && npm run lint/);
     expect(criteria[9].text).toBe(
-      'The production URL opens without a login and shows the placeholder page.',
+      "This pull request's preview shows the placeholder page: the heading, the dark ground, and `noindex`.",
     );
   });
 

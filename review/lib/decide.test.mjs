@@ -14,6 +14,7 @@ function inputs(change = () => {}) {
     statuses: recorded.statuses(),
     changedFiles: ['app/layout.tsx', 'app/page.tsx'],
     notShown: [],
+    missingSpecSections: [],
   };
   change(all);
   return all;
@@ -320,20 +321,39 @@ describe('decideStatus: no changed file is a gate file', () => {
   });
 });
 
-describe('decideStatus: the reviewer was shown the whole review pack', () => {
-  test('fails when a file did not fit in the prompt, under a passing verdict', () => {
+describe('decideStatus: nothing was left out of the review pack', () => {
+  test('fails when a file was left out, under a passing verdict', () => {
     const decision = decide((all) => {
-      all.notShown = ['package-lock.json', 'app/big.ts'];
+      all.notShown = ['app/big.ts', 'app/blob.bin'];
     });
     expect(decision).toEqual({
       state: 'failure',
-      description: 'The reviewer was not shown 2 files: too large for one prompt, or not text.',
+      description: 'The reviewer was not shown 2 files: too large for the pack, or not text.',
     });
   });
 
   test('fails when it is not known what the reviewer was shown', () => {
     const decision = decide((all) => {
       delete all.notShown;
+    });
+    expect(decision.state).toBe('failure');
+  });
+});
+
+describe('decideStatus: every spec section the context pack names exists', () => {
+  test('fails when a named section does not exist, and says which', () => {
+    const decision = decide((all) => {
+      all.missingSpecSections = ['27', '13.9'];
+    });
+    expect(decision).toEqual({
+      state: 'failure',
+      description: 'The context pack names spec sections that do not exist: 27, 13.9.',
+    });
+  });
+
+  test('fails when it is not known whether they exist', () => {
+    const decision = decide((all) => {
+      delete all.missingSpecSections;
     });
     expect(decision.state).toBe('failure');
   });

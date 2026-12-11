@@ -27,6 +27,18 @@ describe('parseDiff, on a diff recorded from git', () => {
     ]);
   });
 
+  test('counts the removed lines of each file', () => {
+    expect(sections.map((candidate) => [candidate.path, candidate.removed])).toEqual([
+      ['app/added.txt', 0],
+      ['app/new-name.mjs', 1],
+      ['app/notes.txt', 2],
+      ['app/shot.png', 0],
+      ['docs/café menu.md', 0],
+      ['docs/plain.txt', 0],
+      ['docs/removed.md', 1],
+    ]);
+  });
+
   test('keeps an added line that looks like a header', () => {
     expect(section('app/added.txt').added.at(-1)).toEqual({ line: 3, text: '+++ not a header' });
   });
