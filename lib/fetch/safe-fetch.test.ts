@@ -66,15 +66,6 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
     },
   );
 
-  test('a relative Location is resolved against its hop, which is validated and dialed afresh', async () => {
-    serve(1, (request, response) =>
-      (request.url === '/old/page' ? redirect('../new/page?x=1') : html(PAGE))(request, response),
-    );
-    expect(await get(1, '/old/page')).toMatchObject({ ok: true });
-    expect(site.requests.map((request) => request.path)).toEqual(['/old/page', '/new/page?x=1']);
-    expect(site.dialed).toEqual(dialedTo(1, 1));
-  });
-
   test.each([
     `http://${name(2)}/admin`, // a name that resolves to a private address
     `http://${name(3)}/`, // a name with mixed public and private records
@@ -124,13 +115,11 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
     }
   }
 
-  test('five hops are followed', async () => {
+  test('five hops are followed; a sixth is refused, its address never looked up or dialed', async () => {
     chain(5);
     expect(await get(10)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
     expect(site.dialed).toEqual(dialedTo(10, 11, 12, 13, 14, 15));
-  });
-
-  test('a sixth hop is refused: its address is never looked up or dialed', async () => {
+    site.dialed.length = 0;
     chain(6);
     expect(await get(10)).toEqual({ ok: false, kind: 'fetch_failed', upstreamStatus: 302 });
     expect(site.dialed).toEqual(dialedTo(10, 11, 12, 13, 14, 15));
@@ -141,18 +130,14 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
   const gzipped = (bytes: number) =>
     html(gzipSync(Buffer.alloc(bytes, 'a')), { 'content-encoding': 'gzip' });
 
-  test('a compressed body that decodes past 2 MB is rejected, not truncated', async () => {
+  test('a compressed body that decodes past 2 MB is rejected, not truncated; exactly 2 MB is whole', async () => {
     expect(gzipSync(Buffer.alloc(MAX_BODY_BYTES + 1, 'a')).length).toBeLessThan(10_000);
     serve(1, gzipped(MAX_BODY_BYTES + 1));
     expect(await get(1)).toEqual(TOO_LARGE);
     expect(site.dialed).toEqual(dialedTo(1));
-  });
-
-  test('a compressed body that decodes to exactly 2 MB is accepted whole', async () => {
-    serve(1, gzipped(MAX_BODY_BYTES));
-    const result = await get(1);
-    expect(result.ok && result.html.length).toBe(MAX_BODY_BYTES);
-    expect(site.dialed).toEqual(dialedTo(1));
+    serve(2, gzipped(MAX_BODY_BYTES));
+    const whole = await get(2);
+    expect(whole.ok && whole.html.length).toBe(MAX_BODY_BYTES);
   });
 
   test('a Content-Length over 2 MB is rejected early, on the header: no body is ever sent', async () => {

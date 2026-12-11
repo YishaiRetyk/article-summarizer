@@ -58,6 +58,12 @@ describe('Criterion 3: safeFetch, with no network', () => {
     expect(dialed).toEqual([]);
   });
 
+  test('refuses a name with a public record and one from a range the library lets through', async () => {
+    dns.set('mixed.example.test', ['93.184.216.34', '5f00::1']);
+    expect(await get('http://mixed.example.test/')).toEqual(BLOCKED);
+    expect(dialed).toEqual([]);
+  });
+
   test('refuses a name that is public at the check and the metadata address at the connection', async () => {
     dns.set('rebind.example.test', ['93.184.216.34'], ['169.254.169.254']);
     expect(await get('http://rebind.example.test/')).toEqual(BLOCKED);
@@ -66,8 +72,8 @@ describe('Criterion 3: safeFetch, with no network', () => {
     expect(dialed).toEqual([]);
   });
 
-  test('does not refuse everything: a public name is dialed, an unknown name is a failed fetch', async () => {
-    dns.set('site.example.test', ['93.184.216.34']);
+  test('does not refuse everything: a public name is dialed, at its first record, IPv4 before IPv6', async () => {
+    dns.set('site.example.test', ['2606:4700:4700::1111', '93.184.216.34', '93.184.216.35']);
     // The test's connector opens nothing, so the fetch fails, but only after the dial.
     expect(await get('http://site.example.test/')).toEqual({ ok: false, kind: 'fetch_failed' });
     expect(await get('http://nowhere.example.test/')).toEqual({ ok: false, kind: 'fetch_failed' });
@@ -77,41 +83,19 @@ describe('Criterion 3: safeFetch, with no network', () => {
 
 describe('Criterion 3: the connector alone, the last check before a socket is opened', () => {
   const connect = createPinnedConnector(opensNothing);
-  /** Asks the connector for a connection, and resolves with the error it answers with. */
-  const connectTo = (hostname: string) =>
-    new Promise<Error | null>((resolve) => {
+
+  test.each(['127.0.0.1', '[::1]', '[::ffff:7f00:1]', '93.184.216.34', '[2606:4700:4700::1111]'])(
+    'refuses a host that is an IP literal, even a public one: %s',
+    async (hostname) => {
       const options = { hostname, host: hostname, protocol: 'http:', port: '' };
-      connect(options, (...result) => resolve(result[0]));
-    });
-  const REFUSED = { name: 'GuardedFetchError', code: 'hostname_unsafe' };
-
-  test.each([
-    '127.0.0.1',
-    '[::1]',
-    '[::ffff:127.0.0.1]',
-    '93.184.216.34',
-    '[2606:4700:4700::1111]',
-  ])('refuses a host that is an IP literal, even a public one: %s', async (hostname) => {
-    expect(await connectTo(hostname)).toMatchObject(REFUSED);
-    expect(dialed).toEqual([]);
-    expect(dns.queries).toEqual([]);
-  });
-
-  test.each([
-    ['the metadata address', ['169.254.169.254']],
-    ['a private record among public ones', ['93.184.216.34', '10.0.0.5', '93.184.216.35']],
-    ['a public record and one from a range the library lets through', ['93.184.216.34', '5f00::1']],
-  ])('refuses a name that resolves to %s', async (_case, addresses) => {
-    dns.set('name.example.test', addresses);
-    expect(await connectTo('name.example.test')).toMatchObject(REFUSED);
-    expect(dialed).toEqual([]);
-  });
-
-  test('dials the first of several records, IPv4 before IPv6', async () => {
-    dns.set('site.example.test', ['2606:4700:4700::1111', '93.184.216.34', '93.184.216.35']);
-    await connectTo('site.example.test');
-    expect(dialed).toEqual(['93.184.216.34']);
-  });
+      const error = await new Promise((resolve) =>
+        connect(options, (...result) => resolve(result[0])),
+      );
+      expect(error).toMatchObject({ name: 'GuardedFetchError', code: 'hostname_unsafe' });
+      expect(dialed).toEqual([]);
+      expect(dns.queries).toEqual([]);
+    },
+  );
 });
 
 describe('Criterion 3: the rule for a resolved address, by itself', () => {

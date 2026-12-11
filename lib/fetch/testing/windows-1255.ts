@@ -3,10 +3,10 @@
  * the Hebrew letters alef to tav (U+05D0 to U+05EA) are the bytes 0xE0 to 0xFA.
  */
 export function windows1255(text: string): Uint8Array {
-  return Uint8Array.from(Array.from(text), (character) => {
-    const code = character.codePointAt(0) ?? 0;
-    if (code < 0x80) return code;
-    if (code >= 0x05d0 && code <= 0x05ea) return code - 0x05d0 + 0xe0;
-    throw new Error(`windows1255: this helper has no byte for ${JSON.stringify(character)}`);
+  return Uint8Array.from(text, (character) => {
+    const code = character.charCodeAt(0);
+    if (code >= 0x80 && (code < 0x05d0 || code > 0x05ea))
+      throw new Error(`no byte for ${character}`);
+    return code < 0x80 ? code : code - 0x05d0 + 0xe0;
   });
 }

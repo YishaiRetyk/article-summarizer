@@ -77,7 +77,7 @@ export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
 
       // One dispatcher for one hop, destroyed with it. So every hop is resolved, validated and
       // dialed afresh, no connection outlives the call, and undici cannot dial again on its own
-      // for a response dropped here (it does: one request, two dials).
+      // for a response dropped here, which it otherwise does.
       const dispatcher = new Agent({ connect });
       try {
         const fetched = await throughTheGuard(validated.url, dispatcher, headers, deadline);
@@ -179,9 +179,8 @@ async function readPage(response: Response, deadline: AbortSignal): Promise<Safe
 
 /**
  * Reads the decoded body as bytes, or returns null once it passes 2 MB. Spec 6.5 names
- * `guardedFetchText` for this cap, but it decodes as UTF-8 whatever the page's charset
- * (`new TextDecoder('utf-8')` in its `readBodyAsText`), so the bytes are counted here. The
- * deadline reaches this read through the signal the response was fetched with.
+ * `guardedFetchText` for this cap, but it decodes as UTF-8 whatever the page's charset, so the
+ * bytes are counted here. The deadline reaches this read through the fetch's signal.
  */
 async function readBody(response: Response): Promise<Uint8Array | null> {
   if (response.body === null) return new Uint8Array(0);

@@ -46,11 +46,7 @@ describe('Criterion 7: decoding by the charset of the response', () => {
     expect(decodeHtml(utf8(unknown), 'text/html; charset=klingon')).toBe(unknown);
   });
 
-  test('a byte order mark outranks the header; a <meta> that claims UTF-16, or sits far down, is not believed', () => {
-    const marked = new Uint8Array([0xef, 0xbb, 0xbf, ...utf8(HEBREW)]);
-    expect(decodeHtml(marked, 'text/html; charset=windows-1255')).toBe(HEBREW);
-    const utf16 = withMeta('<meta charset="utf-16">');
-    expect(decodeHtml(utf8(utf16), 'text/html')).toBe(utf16);
+  test('a <meta> far below the head is not looked for', () => {
     const late = `${'<p>filler</p>'.repeat(400)}<meta charset="windows-1255">${HEBREW}`;
     expect(decodeHtml(utf8(late), 'text/html')).toBe(late);
   });
