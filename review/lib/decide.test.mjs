@@ -1,0 +1,290 @@
+import { describe, expect, test } from 'vitest';
+import { parseCriteria } from './criteria.mjs';
+import { decideStatus, vercelState } from './decide.mjs';
+import { REPO, passingVerdict, recorded } from './fixtures.mjs';
+import { normalisePullRequest } from './github.mjs';
+
+// Every input is a recorded one; each test changes exactly one thing in it.
+function inputs(change = () => {}) {
+  const pullRequest = normalisePullRequest(recorded.pullRequest(), REPO);
+  const all = {
+    verdict: passingVerdict(),
+    criterionNumbers: parseCriteria(pullRequest.closingIssues[0].body).map(({ number }) => number),
+    pullRequest,
+    statuses: recorded.statuses(),
+    changedFiles: ['app/layout.tsx', 'app/page.tsx'],
+  };
+  change(all);
+  return all;
+}
+const decide = (change) => decideStatus(inputs(change));
+
+describe('decideStatus: the one passing case', () => {
+  test('passes when every condition holds', () => {
+    expect(decide()).toEqual({
+      state: 'success',
+      description: 'Verdict pass: all 10 criteria met, evidence accepted.',
+    });
+  });
+
+  test('passes with a non-blocking finding', () => {
+    const decision = decide(({ verdict }) => {
+      verdict.findings.push({ ...recorded.verdict().findings[0], severity: 'non-blocking' });
+    });
+    expect(decision.state).toBe('success');
+  });
+});
+
+describe('decideStatus: the verdict is `pass`', () => {
+  test('fails when the recorded verdict, a fail, is given as it is', () => {
+    const decision = decide((all) => {
+      all.verdict = recorded.verdict();
+    });
+    expect(decision.state).toBe('failure');
+    expect(decision.description).toContain('Verdict: fail.');
+  });
+
+  test('fails when only the verdict word is fail', () => {
+    const decision = decide(({ verdict }) => {
+      verdict.verdict = 'fail';
+    });
+    expect(decision).toEqual({ state: 'failure', description: 'Verdict: fail.' });
+  });
+
+  test.each([[null], [undefined], ['pass'], [[]], [{}]])('fails closed on %j', (verdict) => {
+    const decision = decide((all) => {
+      all.verdict = verdict;
+    });
+    expect(decision.state).toBe('failure');
+  });
+});
+
+describe('decideStatus: no finding is blocking', () => {
+  test('fails on a blocking finding, even under a verdict of pass', () => {
+    const decision = decide(({ verdict }) => {
+      verdict.findings.push({ ...recorded.verdict().findings[0], severity: 'blocking' });
+    });
+    expect(decision).toEqual({ state: 'failure', description: '1 blocking finding.' });
+  });
+
+  test('counts a finding with an unknown severity as blocking', () => {
+    const decision = decide(({ verdict }) => {
+      verdict.findings.push({ ...recorded.verdict().findings[0], severity: 'minor' });
+    });
+    expect(decision.state).toBe('failure');
+  });
+
+  test('fails when the findings are not a list', () => {
+    const decision = decide(({ verdict }) => {
+      delete verdict.findings;
+    });
+    expect(decision.state).toBe('failure');
+  });
+});
+
+describe("decideStatus: exactly the issue's criteria, each met with its evidence accepted", () => {
+  test('fails when a criterion of the issue is missing from the verdict', () => {
+    const decision = decide(({ verdict }) => {
+      verdict.criteria = verdict.criteria.filter((criterion) => criterion.number !== 7);
+    });
+    expect(decision).toEqual({
+      state: 'failure',
+      description: 'Criteria missing from the verdict: 7.',
+    });
+  });
+
+  test('fails when the verdict marks a criterion the issue does not have', () => {
+    const decision = decide(({ verdict }) => {
+      verdict.criteria.push({ number: 11, met: true, evidence_accepted: true, note: '' });
+    });
+    expect(decision).toEqual({
+      state: 'failure',
+      description: 'Criteria that are not in the issue: 11.',
+    });
+  });
+
+  test('fails when a criterion is marked twice', () => {
+    const decision = decide(({ verdict }) => {
+      verdict.criteria.push({ ...verdict.criteria[2] });
+    });
+    expect(decision).toEqual({ state: 'failure', description: 'Criteria marked twice: 3.' });
+  });
+
+  test('fails when a criterion is not met', () => {
+    const decision = decide(({ verdict }) => {
+      verdict.criteria[4].met = false;
+    });
+    expect(decision).toEqual({ state: 'failure', description: 'Criteria not met: 5.' });
+  });
+
+  test('fails when the evidence of a criterion is not accepted', () => {
+    const decision = decide(({ verdict }) => {
+      verdict.criteria[9].evidence_accepted = false;
+    });
+    expect(decision).toEqual({ state: 'failure', description: 'Evidence not accepted for: 10.' });
+  });
+
+  test('fails when `met` is not the boolean true', () => {
+    const decision = decide(({ verdict }) => {
+      verdict.criteria[0].met = 'true';
+    });
+    expect(decision.state).toBe('failure');
+  });
+
+  test('fails when the verdict has no criteria, or the issue has none to mark', () => {
+    expect(
+      decide(({ verdict }) => {
+        verdict.criteria = [];
+      }).state,
+    ).toBe('failure');
+    expect(
+      decide((all) => {
+        all.criterionNumbers = [];
+        all.verdict.criteria = [];
+      }).state,
+    ).toBe('failure');
+  });
+});
+
+describe('decideStatus: the pull request comes from the repo itself', () => {
+  test('fails for a pull request from a fork', () => {
+    const decision = decide(({ pullRequest }) => {
+      pullRequest.isCrossRepository = true;
+    });
+    expect(decision).toEqual({
+      state: 'failure',
+      description: 'The pull request does not come from the repo itself.',
+    });
+  });
+
+  test('fails when it is not known where the pull request comes from', () => {
+    const decision = decide(({ pullRequest }) => {
+      delete pullRequest.isCrossRepository;
+    });
+    expect(decision.state).toBe('failure');
+  });
+});
+
+describe('decideStatus: the pull request closes exactly one issue', () => {
+  test('fails when it closes none', () => {
+    const decision = decide(({ pullRequest }) => {
+      pullRequest.closingIssues = [];
+      pullRequest.closingIssuesTotal = 0;
+    });
+    expect(decision.state).toBe('failure');
+    expect(decision.description).toContain('The pull request closes 0 issues, not exactly one.');
+  });
+
+  test('fails when it closes two', () => {
+    const decision = decide(({ pullRequest }) => {
+      pullRequest.closingIssues.push({ ...pullRequest.closingIssues[0], number: 3 });
+      pullRequest.closingIssuesTotal = 2;
+    });
+    expect(decision).toEqual({
+      state: 'failure',
+      description: 'The pull request closes 2 issues, not exactly one.',
+    });
+  });
+
+  test('fails when the one issue belongs to another repository', () => {
+    const response = recorded.pullRequest();
+    const issue = response.data.repository.pullRequest.closingIssuesReferences.nodes[0];
+    issue.repository.nameWithOwner = 'someone-else/article-summarizer';
+    const decision = decide((all) => {
+      all.pullRequest = normalisePullRequest(response, REPO);
+    });
+    expect(decision).toEqual({
+      state: 'failure',
+      description: 'The issue the pull request closes belongs to another repository.',
+    });
+  });
+});
+
+describe('decideStatus: the Vercel preview for the commit built', () => {
+  test('the recorded statuses hold a successful status whose context is "Vercel"', () => {
+    const statuses = recorded.statuses();
+    expect(statuses.map(({ context, state }) => [context, state])).toEqual([['Vercel', 'success']]);
+    expect(vercelState(statuses)).toBe('success');
+  });
+
+  test.each([
+    ['pending', 'The Vercel preview build for this commit is pending.'],
+    ['failure', 'The Vercel preview build for this commit is failure.'],
+    ['error', 'The Vercel preview build for this commit is failure.'],
+  ])('fails when the Vercel status is %s', (state, description) => {
+    const decision = decide(({ statuses }) => {
+      statuses[0].state = state;
+    });
+    expect(decision).toEqual({ state: 'failure', description });
+  });
+
+  test('fails when the commit has no status at all', () => {
+    const decision = decide((all) => {
+      all.statuses = [];
+    });
+    expect(decision).toEqual({
+      state: 'failure',
+      description: 'This commit has no Vercel status, so its preview build is not known.',
+    });
+  });
+
+  test('fails when the only successful status belongs to something else', () => {
+    const decision = decide(({ statuses }) => {
+      statuses[0].context = 'ci/other';
+    });
+    expect(decision.state).toBe('failure');
+  });
+
+  test('fails when one of two Vercel statuses is not a success', () => {
+    const decision = decide(({ statuses }) => {
+      statuses.push({ ...statuses[0], context: 'Vercel – docs', state: 'pending' });
+    });
+    expect(decision.state).toBe('failure');
+  });
+});
+
+describe('decideStatus: no changed file is a gate file', () => {
+  test('fails for a gate file under a passing verdict, and says the human merges it', () => {
+    const decision = decide((all) => {
+      all.changedFiles = ['app/page.tsx', 'review/instructions.md', '.github/workflows/ci.yml'];
+    });
+    expect(decision).toEqual({
+      state: 'failure',
+      description:
+        'It changes 2 gate files, so the human merges it by hand. The verdict itself is a pass.',
+    });
+  });
+
+  test('names the gate files first when the verdict fails too', () => {
+    const decision = decide((all) => {
+      all.changedFiles = ['.github/rulesets/main-gate.json'];
+      all.verdict.verdict = 'fail';
+    });
+    expect(decision).toEqual({
+      state: 'failure',
+      description: 'It changes 1 gate file, so the human merges it by hand. Verdict: fail.',
+    });
+  });
+
+  test('fails when the changed files are not known', () => {
+    const decision = decide((all) => {
+      all.changedFiles = undefined;
+    });
+    expect(decision.state).toBe('failure');
+  });
+});
+
+describe('decideStatus: the description', () => {
+  test('never exceeds the 140 characters GitHub allows', () => {
+    const decision = decide((all) => {
+      all.verdict = recorded.verdict();
+      all.verdict.criteria = [];
+      all.pullRequest.isCrossRepository = true;
+      all.statuses = [];
+      all.changedFiles = ['review/run.mjs'];
+    });
+    expect(decision.state).toBe('failure');
+    expect(decision.description.length).toBeLessThanOrEqual(140);
+    expect(decision.description).toMatch(/^It changes 1 gate file/);
+  });
+});

@@ -1,0 +1,99 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
+import { parseDiff, pathsIn } from './diff.mjs';
+import {
+  PRIVATE_TERM_DESCRIPTION,
+  describeMatch,
+  findPrivateTerms,
+  parseTerms,
+} from './private-terms.mjs';
+
+const diff = readFileSync(new URL('../fixtures/sample.diff', import.meta.url), 'utf8');
+const sections = parseDiff(diff);
+const paths = pathsIn(sections);
+const find = (termsText) => findPrivateTerms({ terms: parseTerms(termsText), paths, sections });
+
+describe('parseTerms', () => {
+  test('reads one term per line, skipping comments and blank lines, and keeps the line number', () => {
+    expect(parseTerms('# people\nAcme Corp\n\n  # indented comment\n  Zeta  \r\n')).toEqual([
+      { term: 'acme corp', line: 2 },
+      { term: 'zeta', line: 5 },
+    ]);
+  });
+});
+
+describe('findPrivateTerms', () => {
+  test('finds a term in an added line, with the file and the line number in the new file', () => {
+    expect(find('ELEVEN, CHANGED')).toEqual([
+      { kind: 'line', path: 'app/notes.txt', fileNumber: 4, line: 11, termLine: 1 },
+    ]);
+  });
+
+  test('ignores case in both directions', () => {
+    expect(find('Second Added LINE')).toHaveLength(1);
+    expect(find('bonjour')).toHaveLength(1);
+  });
+
+  test('does not look at removed lines or context lines', () => {
+    expect(find('gone')).toEqual([]);
+    expect(find('line seven')).toEqual([]);
+    expect(find('export const b = 2;')).toEqual([]);
+  });
+
+  test('reads an added line that begins with plus signs as an added line', () => {
+    expect(find('not a header')).toEqual([
+      { kind: 'line', path: 'app/added.txt', fileNumber: 1, line: 3, termLine: 1 },
+    ]);
+  });
+
+  test('finds a term in a changed file name, the old name of a rename included', () => {
+    expect(find('old-name')).toEqual([{ kind: 'name', path: null, fileNumber: 3, termLine: 1 }]);
+    expect(find('shot.png')).toEqual([{ kind: 'name', path: null, fileNumber: 5, termLine: 1 }]);
+  });
+
+  test('finds a term in a file name that git wrote quoted', () => {
+    expect(find('café')).toEqual([{ kind: 'name', path: null, fileNumber: 6, termLine: 1 }]);
+  });
+
+  test('never names a file whose own name holds a term', () => {
+    const matches = find('notes\nappended');
+    expect(matches).toEqual([
+      { kind: 'name', path: null, fileNumber: 4, termLine: 1 },
+      { kind: 'line', path: null, fileNumber: 4, line: 13, termLine: 2 },
+    ]);
+  });
+
+  test('finds nothing with an empty denylist', () => {
+    expect(find('# only a comment\n\n')).toEqual([]);
+  });
+});
+
+describe('what the check says', () => {
+  const termsText = 'notes\nAPPENDED\nfirst added\ncafé\nold-name';
+  const terms = parseTerms(termsText).map(({ term }) => term);
+
+  test('the failing status description never holds a term, whatever the term is', () => {
+    expect(PRIVATE_TERM_DESCRIPTION).toBe(
+      'A private term was found in this pull request; it was not reviewed.',
+    );
+    for (const term of terms) expect(PRIVATE_TERM_DESCRIPTION.toLowerCase()).not.toContain(term);
+  });
+
+  test('the lines printed locally give the place and never a term or the line itself', () => {
+    const matches = find(termsText);
+    expect(matches.length).toBeGreaterThanOrEqual(5);
+    const printed = matches.map(describeMatch);
+    for (const line of printed) {
+      for (const term of terms) expect(line.toLowerCase()).not.toContain(term);
+    }
+    expect(printed).toContain(
+      'Private term (line 3 of the terms file) in app/added.txt, added line 1.',
+    );
+    expect(printed).toContain(
+      'Private term (line 1 of the terms file) in the name of changed file number 4 (its name is private).',
+    );
+    expect(printed).toContain(
+      'Private term (line 2 of the terms file) in changed file number 4 (its name is private), added line 13.',
+    );
+  });
+});

@@ -1,0 +1,33 @@
+{
+  "issue": 1,
+  "pull_request": 2,
+  "commit": "e32226e3fb3f3c3597a1ea49d8c8e5e856662aea",
+  "target": "https://preview.example.invalid",
+  "environment": "preview",
+  "captured_at": "2026-12-11T15:20:00Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "The ci job ran install, lint, typecheck and tests, and passed.",
+      "evidence": [{ "kind": "text", "path": "proof/1/ci-run.txt" }]
+    },
+    {
+      "criterion": 10,
+      "shows": "The page opens without a login and shows the heading.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/1/page-chrome.png",
+          "text_path": "proof/1/page-chrome.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/1/page-firefox.png",
+          "text_path": "proof/1/page-firefox.txt",
+          "browser": "firefox"
+        }
+      ]
+    }
+  ]
+}

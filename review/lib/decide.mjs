@@ -1,0 +1,128 @@
+// The one place that decides the `cross-model-review` status (spec 13.4). Pure: it reads what it
+// is given and returns the state with a description that says why. Anything it cannot read is a
+// failure.
+
+import { gateFilesIn } from './gate-files.mjs';
+
+export const STATUS_CONTEXT = 'cross-model-review';
+
+// GitHub refuses a status description longer than this.
+const DESCRIPTION_LIMIT = 140;
+
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+// Vercel posts one commit status per project, under a context that starts with "Vercel".
+export function vercelState(statuses) {
+  const vercel = (Array.isArray(statuses) ? statuses : []).filter(
+    (status) => typeof status?.context === 'string' && status.context.startsWith('Vercel'),
+  );
+  if (vercel.length === 0) return 'missing';
+  if (vercel.every((status) => status.state === 'success')) return 'success';
+  if (vercel.some((status) => status.state !== 'success' && status.state !== 'pending')) {
+    return 'failure';
+  }
+  return 'pending';
+}
+
+// Gate rules 5 and 6: the Vercel preview built, and the pull request comes from the repo itself
+// and links exactly one issue. The script checks these before it spends a review on them.
+export function pullRequestProblems({ pullRequest, statuses }) {
+  const problems = [];
+  if (pullRequest?.isCrossRepository !== false) {
+    problems.push('The pull request does not come from the repo itself.');
+  }
+  const closes = Array.isArray(pullRequest?.closingIssues) ? pullRequest.closingIssues : [];
+  if (pullRequest?.closingIssuesTotal !== 1 || closes.length !== 1) {
+    const count = Number.isInteger(pullRequest?.closingIssuesTotal)
+      ? pullRequest.closingIssuesTotal
+      : closes.length;
+    problems.push(`The pull request closes ${plural(count, 'issue')}, not exactly one.`);
+  } else if (closes[0].sameRepository !== true) {
+    problems.push('The issue the pull request closes belongs to another repository.');
+  }
+  const vercel = vercelState(statuses);
+  if (vercel === 'missing') {
+    problems.push('This commit has no Vercel status, so its preview build is not known.');
+  } else if (vercel !== 'success') {
+    problems.push(`The Vercel preview build for this commit is ${vercel}.`);
+  }
+  return problems;
+}
+
+// Gate rules 2, 3 and 7, read from the reviewer's verdict.
+export function verdictProblems(verdict, criterionNumbers) {
+  if (!isObject(verdict)) return ['The reviewer gave no verdict that can be read.'];
+  const problems = [];
+
+  if (verdict.verdict !== 'pass') {
+    problems.push(
+      verdict.verdict === 'fail' ? 'Verdict: fail.' : 'The verdict is not pass or fail.',
+    );
+  }
+
+  if (!Array.isArray(verdict.findings)) {
+    problems.push('The verdict has no list of findings.');
+  } else {
+    const blocking = verdict.findings.filter((finding) => finding?.severity !== 'non-blocking');
+    if (blocking.length > 0) problems.push(`${plural(blocking.length, 'blocking finding')}.`);
+  }
+
+  if (!Array.isArray(criterionNumbers) || criterionNumbers.length === 0) {
+    problems.push('The linked issue has no numbered criteria.');
+  } else if (!Array.isArray(verdict.criteria)) {
+    problems.push('The verdict has no list of criteria.');
+  } else {
+    const marked = verdict.criteria.map((criterion) => criterion?.number);
+    const list = (numbers) => [...new Set(numbers)].join(', ');
+    const missing = criterionNumbers.filter((number) => !marked.includes(number));
+    const unknown = marked.filter((number) => !criterionNumbers.includes(number));
+    const twice = marked.filter((number, index) => marked.indexOf(number) !== index);
+    const unmet = verdict.criteria.filter((criterion) => criterion?.met !== true);
+    const refused = verdict.criteria.filter((criterion) => criterion?.evidence_accepted !== true);
+    if (missing.length > 0) problems.push(`Criteria missing from the verdict: ${list(missing)}.`);
+    if (unknown.length > 0) problems.push(`Criteria that are not in the issue: ${list(unknown)}.`);
+    if (twice.length > 0) problems.push(`Criteria marked twice: ${list(twice)}.`);
+    if (unmet.length > 0) {
+      problems.push(`Criteria not met: ${list(unmet.map((criterion) => criterion?.number))}.`);
+    }
+    if (refused.length > 0) {
+      problems.push(
+        `Evidence not accepted for: ${list(refused.map((criterion) => criterion?.number))}.`,
+      );
+    }
+  }
+  return problems;
+}
+
+export function describe(sentences) {
+  const text = sentences.join(' ');
+  return text.length <= DESCRIPTION_LIMIT ? text : `${text.slice(0, DESCRIPTION_LIMIT - 1)}…`;
+}
+
+// A pass only when the verdict is `pass`, no finding is blocking, the verdict marks exactly the
+// issue's criteria with each met and its evidence accepted, rules 5 and 6 hold, and no changed
+// file is a gate file.
+export function decideStatus({ verdict, criterionNumbers, pullRequest, statuses, changedFiles }) {
+  const gateFiles = gateFilesIn(Array.isArray(changedFiles) ? changedFiles : []);
+  const fromVerdict = verdictProblems(verdict, criterionNumbers);
+  const problems = [...pullRequestProblems({ pullRequest, statuses }), ...fromVerdict];
+
+  if (gateFiles.length > 0) {
+    const reason = `It changes ${plural(gateFiles.length, 'gate file')}, so the human merges it by hand.`;
+    const rest = problems.length > 0 ? problems : ['The verdict itself is a pass.'];
+    return { state: 'failure', description: describe([reason, ...rest]) };
+  }
+  if (!Array.isArray(changedFiles) || problems.length > 0) {
+    return {
+      state: 'failure',
+      description: describe(problems.length > 0 ? problems : ['The changed files are not known.']),
+    };
+  }
+  return {
+    state: 'success',
+    description: describe([
+      `Verdict pass: all ${criterionNumbers.length} criteria met, evidence accepted.`,
+    ]),
+  };
+}

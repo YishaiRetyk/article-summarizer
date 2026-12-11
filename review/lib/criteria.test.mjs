@@ -1,0 +1,70 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
+import { parseCriteria } from './criteria.mjs';
+
+const issue = JSON.parse(readFileSync(new URL('../fixtures/issue.json', import.meta.url), 'utf8'));
+
+describe('parseCriteria', () => {
+  test('reads the ten numbered criteria of the recorded issue', () => {
+    const criteria = parseCriteria(issue.body);
+    expect(criteria.map((criterion) => criterion.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(criteria[0].text).toMatch(/^`npm ci && npm run lint/);
+    expect(criteria[9].text).toBe(
+      'The production URL opens without a login and shows the placeholder page.',
+    );
+  });
+
+  test('stops at the next heading, so the Proof section adds nothing', () => {
+    const criteria = parseCriteria(issue.body);
+    expect(criteria.at(-1).text).not.toMatch(/Criteria 1 to 4/);
+  });
+
+  test('ignores numbered lists outside the Acceptance criteria section', () => {
+    const body = '## Steps\n\n1. Not a criterion.\n\n## Acceptance criteria\n\n1. The only one.\n';
+    expect(parseCriteria(body)).toEqual([{ number: 1, text: 'The only one.' }]);
+  });
+
+  test('reads a body with Windows line endings', () => {
+    const body = '## Acceptance criteria\r\n\r\n1. First.\r\n2. Second.\r\n\r\n## Proof\r\n';
+    expect(parseCriteria(body)).toEqual([
+      { number: 1, text: 'First.' },
+      { number: 2, text: 'Second.' },
+    ]);
+  });
+
+  test('joins a wrapped or indented line to its criterion, and drops a loose paragraph', () => {
+    const body = [
+      '## Acceptance criteria',
+      '',
+      '1. First,',
+      'wrapped.',
+      '',
+      '   Still the first.',
+      '2. Second.',
+      '',
+      'A note that is not a criterion.',
+    ].join('\n');
+    expect(parseCriteria(body)).toEqual([
+      { number: 1, text: 'First, wrapped. Still the first.' },
+      { number: 2, text: 'Second.' },
+    ]);
+  });
+
+  test('throws when the heading is missing', () => {
+    expect(() => parseCriteria('1. A list with no heading.')).toThrow(/no "Acceptance criteria"/);
+  });
+
+  test('throws when the section has no numbered item', () => {
+    expect(() => parseCriteria('## Acceptance criteria\n\n- A bullet.\n')).toThrow(/no numbered/);
+  });
+
+  test('throws when two criteria carry the same number', () => {
+    expect(() => parseCriteria('## Acceptance criteria\n\n1. One.\n1. One again.\n')).toThrow(
+      /alike/,
+    );
+  });
+
+  test('throws on an empty body', () => {
+    expect(() => parseCriteria(null)).toThrow();
+  });
+});

@@ -1,0 +1,67 @@
+diff --git a/app/added.txt b/app/added.txt
+new file mode 100644
+index 0000000..76f5e1d
+--- /dev/null
++++ b/app/added.txt
+@@ -0,0 +1,3 @@
++first added line
++second added line
+++++ not a header
+diff --git a/review/old-name.mjs b/app/new-name.mjs
+similarity index 74%
+rename from review/old-name.mjs
+rename to app/new-name.mjs
+index 66d165f..59a0460 100644
+--- a/review/old-name.mjs
++++ b/app/new-name.mjs
+@@ -1,4 +1,4 @@
+ export const a = 1;
+-export const b = 2;
++export const b = 20;
+ export const c = 3;
+ export const d = 4;
+diff --git a/app/notes.txt b/app/notes.txt
+index d0bc50e..e20aeb6 100644
+--- a/app/notes.txt
++++ b/app/notes.txt
+@@ -1,5 +1,5 @@
+ line one
+-line two
++line two, changed
+ line three
+ line four
+ line five
+@@ -8,5 +8,6 @@ line seven
+ line eight
+ line nine
+ line ten
+-line eleven
++line eleven, changed
+ line twelve
++appended
+diff --git a/app/shot.png b/app/shot.png
+new file mode 100644
+index 0000000..c9576d5
+Binary files /dev/null and b/app/shot.png differ
+diff --git "a/docs/caf\303\251 menu.md" "b/docs/caf\303\251 menu.md"
+new file mode 100644
+index 0000000..1cd909e
+--- /dev/null
++++ "b/docs/caf\303\251 menu.md"	
+@@ -0,0 +1 @@
++bonjour
+diff --git a/docs/plain.txt b/docs/plain.txt
+new file mode 100644
+index 0000000..2802503
+--- /dev/null
++++ b/docs/plain.txt
+@@ -0,0 +1 @@
++no newline at end
+\ No newline at end of file
+diff --git a/docs/removed.md b/docs/removed.md
+deleted file mode 100644
+index 286c5f5..0000000
+--- a/docs/removed.md
++++ /dev/null
+@@ -1 +0,0 @@
+-gone
