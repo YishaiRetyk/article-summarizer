@@ -1,0 +1,192 @@
+import { describe, expect, test, vi } from 'vitest';
+
+vi.mock('server-only', () => ({}));
+
+import { normalizeUrl, validateUrl } from './url-rules';
+
+/** `https://example.com/` padded in the path to exactly `length` characters. */
+const padded = (length: number) => 'https://example.com/'.padEnd(length, 'a');
+
+describe('Criterion 1: validation, every row of spec 6.3', () => {
+  // Each refused form must be refused, with the row's code, by both entry points: validateUrl,
+  // which also runs on every redirect hop, and normalizeUrl, the door.
+  const refused: Record<string, Record<string, string[]>> = {
+    invalid_url: {
+      'over 2,048 characters': [padded(2_049), `https://example.com/#${'a'.repeat(2_100)}`],
+      unparseable: [
+        ...['', 'not a link', 'example.com/article', 'https://', 'https://exa mple.com/'],
+        ...['http://256.1.1.1/', 'http://1.2.3.4.5/', 'http://0x100000000/'], // not IP literals
+      ],
+      'not http or https': [
+        ...['ftp://example.com/a.html', 'file:///etc/passwd', 'javascript:alert(1)'],
+        ...['data:text/html,<p>hi</p>', 'mailto:someone@example.com'],
+        'ftp://127.0.0.1/', // although the address is blocked too
+      ],
+    },
+    blocked_address: {
+      'an explicit non-default port': [
+        ...['https://example.com:8443/', 'http://example.com:8080/', 'http://example.com:22/'],
+        ...['http://example.com:443/', 'https://example.com:80/', 'http://example.com:0/'],
+      ],
+      'a username or password': [
+        ...['https://someone@example.com/', 'https://someone:secret@example.com/'],
+        'https://:secret@example.com/',
+      ],
+      'an IP literal in any spelling': [
+        ...['http://127.0.0.1/', 'http://10.0.0.1/', 'http://169.254.169.254/latest/meta-data/'],
+        ...['http://93.184.216.34/', 'http://127.0.0.1./'], // a public one; a trailing dot
+        ...['http://2130706433/', 'http://017700000001/', 'http://0x7f000001/'], // one number
+        ...['http://0X7F.0.0.1/', 'http://0177.0.0.1/', 'http://0x7f.0x0.0x0.0x1/'], // octets
+        ...['http://127.1/', 'http://127.0.1/', 'http://0x7f.1/'], // short forms
+        ...['http://%31%32%37.0.0.1/', 'http://１２７.０.０.１/', 'http://①②⑦.0.0.1/'], // digits
+        ...['http://[::1]/', 'http://[0:0:0:0:0:0:0:1]/', 'https://[2606:4700:4700::1111]/'],
+        ...['http://[fd00::1]/', 'http://[::ffff:127.0.0.1]/', 'http://[::ffff:7f00:1]/'],
+        'http://[::127.0.0.1]/',
+      ],
+      'a host with no dot': ['http://intranet/', 'http://intranet./', 'https://com/'],
+      localhost: ['http://localhost/', 'http://LOCALHOST/', 'http://localhost./'],
+      '*.localhost': ['http://app.localhost/', 'http://a.b.localhost/'],
+      '*.local': ['http://printer.local/', 'http://printer.local./'],
+      '*.internal': [
+        'http://db.internal/',
+        'http://metadata.google.internal/',
+        'http://DB.INTERNAL/',
+      ],
+      '*.home.arpa': ['http://router.home.arpa/', 'http://home.arpa/'],
+      'several rules at once': ['http://someone@localhost:8080/'],
+    },
+  };
+  for (const [code, rules] of Object.entries(refused)) {
+    for (const [rule, forms] of Object.entries(rules)) {
+      test.each(forms)(`${code}, ${rule}: %j`, (typed) => {
+        expect(validateUrl(typed)).toEqual({ ok: false, code });
+        expect(normalizeUrl(typed)).toEqual({ ok: false, code });
+      });
+    }
+  }
+
+  test.each([
+    ...['https://example.com/', 'http://example.com/article', padded(2_048)],
+    ...['https://example.com:443/', 'http://example.com:80/'], // a default port, written out
+    ...['HTTPS://EXAMPLE.COM/', 'https://www.example.com/a/b?x=1', 'https://news.example.co.il/a'],
+    ...['https://example.com./', 'https://@example.com/'], // a trailing dot; an empty username
+    ...['https://בדיקה.example/', 'https://xn--5dbedt4e.example/'], // internationalized, punycode
+    ...[
+      'https://localhost.example.com/',
+      'https://notlocal.example/',
+      'https://home.arpa.example/',
+    ],
+  ])('accepted: %s', (typed) => {
+    expect(validateUrl(typed).ok).toBe(true);
+    expect(normalizeUrl(typed).ok).toBe(true);
+  });
+});
+
+describe('Criterion 2: normalization, every rule of spec 6.3', () => {
+  const A = 'https://example.com/a';
+  const TRACKING = [
+    'utm_source',
+    'utm_medium',
+    'utm_campaign',
+    'utm_term',
+    'utm_content',
+    'utm_id',
+  ];
+  const changed: Record<string, Array<[typed: string, url: string]>> = {
+    'lower-cased scheme and host': [
+      ['HTTPS://News.Example.COM/Path', 'https://news.example.com/Path'],
+    ],
+    punycode: [
+      ['https://בדיקה.example/a', 'https://xn--5dbedt4e.example/a'],
+      ['https://MÜNCHEN.example/', 'https://xn--mnchen-3ya.example/'],
+    ],
+    'no default port': [
+      ['https://example.com:443/a', A],
+      ['http://example.com:80/a', 'http://example.com/a'],
+    ],
+    'no trailing host dot': [
+      ['https://example.com./a', A],
+      ['https://example.com../a', A],
+    ],
+    'no fragment': [
+      [`${A}#section-2`, A],
+      [`${A}#`, A],
+      [`${A}?id=7#top`, `${A}?id=7`],
+    ],
+    'tracking parameters removed': [
+      ...[...TRACKING, 'fbclid', 'gclid', 'mc_cid', 'mc_eid', 'igshid'].map(
+        (name): [string, string] => [`${A}?${name}=x1`, A],
+      ),
+      [`${A}?utm%5Fsource=mail`, A], // the name, however it is encoded
+      [`${A}?fbclid`, A], // with no value
+      [`${A}?utm_source=mail&id=7&fbclid=x&page=2`, `${A}?id=7&page=2`],
+    ],
+    'remaining parameters sorted': [
+      [`${A}?b=2&c=3&a=1`, `${A}?a=1&b=2&c=3`],
+      [`${A}?b=1&a=2`, `${A}?a=2&b=1`], // by name, not by value
+      [`${A}?b=0&a=2&a=1`, `${A}?a=2&a=1&b=0`], // a repeated name keeps its order
+      [`${A}?b=2&&a=1&`, `${A}?a=1&b=2`], // empty parameters dropped
+      [`${A}?`, A],
+    ],
+    'every rule at once': [
+      [
+        'HTTPS://WWW.Example.COM.:443/Path/?utm_source=x&b=2&a=1#frag',
+        'https://www.example.com/Path/?a=1&b=2',
+      ],
+    ],
+  };
+  for (const [rule, rows] of Object.entries(changed)) {
+    test.each(rows)(`${rule}: %s becomes %s`, (typed, url) => {
+      expect(normalizeUrl(typed)).toEqual({ ok: true, url });
+    });
+  }
+
+  // Each of these is its own URL: none is changed, so none is merged with another.
+  const leftAlone: Record<string, string[]> = {
+    'the path': ['https://example.com/Path/To/Article-7.html', `${A}%2Fb/%e2%9c%93`, `${A}//b`],
+    'the trailing slash': [`${A}/`, A],
+    'www.': ['https://www.example.com/a', A],
+    'http versus https': ['http://example.com/a', A],
+    'a parameter that only looks like tracking': [
+      ...[
+        `${A}?utm=1`,
+        `${A}?utmsource=1`,
+        `${A}?xutm_source=1`,
+        `${A}?fbclid2=1`,
+        `${A}?gclids=1`,
+      ],
+      `${A}?ref=utm_source&via=fbclid`,
+    ],
+    'a parameter in the encoding it came in': [`${A}?q=a%20b+c%2Fd`, `${A}?print`],
+  };
+  for (const [rule, urls] of Object.entries(leftAlone)) {
+    test.each(urls)(`left alone, ${rule}: %s`, (url) => {
+      expect(normalizeUrl(url)).toEqual({ ok: true, url });
+    });
+  }
+
+  test('the URL parser itself writes the empty path as a slash', () => {
+    expect(normalizeUrl('https://example.com')).toEqual({ ok: true, url: 'https://example.com/' });
+  });
+
+  describe('the 2,048 limit is checked again after normalizing', () => {
+    const INVALID = { ok: false, code: 'invalid_url' };
+    // Each Hebrew letter in a path becomes six characters in the URL.
+    const hebrewPath = (letters: number) => `https://example.com/${'א'.repeat(letters)}`;
+
+    test('a URL that percent-encoding lengthens past 2,048 characters is refused', () => {
+      expect(hebrewPath(400)).toHaveLength(420);
+      expect(normalizeUrl(hebrewPath(400))).toEqual(INVALID);
+    });
+
+    test('exactly 2,048 characters after normalizing is accepted, and one more is refused', () => {
+      const exact = normalizeUrl(hebrewPath(338)); // 20 characters and 338 letters of six
+      expect(exact.ok && exact.url).toHaveLength(2_048);
+      expect(normalizeUrl(`${hebrewPath(338)}a`)).toEqual(INVALID);
+    });
+
+    test('a URL over 2,048 characters as typed is refused even if normalizing would shorten it', () => {
+      expect(normalizeUrl(`${A}?utm_source=${'x'.repeat(2_100)}`)).toEqual(INVALID);
+    });
+  });
+});
