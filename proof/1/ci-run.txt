@@ -1,9 +1,9 @@
-Run 48824499914 of workflow "ci"
-URL: https://github.com/YishaiRetyk/article-summarizer/actions/runs/48824499914
+Run 48828592169 of workflow "ci"
+URL: https://github.com/YishaiRetyk/article-summarizer/actions/runs/48828592169
 Event: pull_request
 Branch: issue-1-skeleton-and-gate
-Commit: 19ea8ab1ff0b5a3c90be2d73f07de6ed770400ec
-Started: 2026-12-11T16:24:00Z
+Commit: 09d8367dacd5018c2b7120bd5d225d0ec5ce3b04
+Started: 2026-12-11T16:45:38Z
 Status: completed
 Conclusion: success
 
@@ -24,27 +24,58 @@ job "ci": success
 
 Lines of the log, by step:
 
-# Secret scan (its own two tests, then the scan of this repository's history)
+# Secret scan (its own tests on planted secrets, then the scan of this repository)
 Secret scan: ##[group]Test of the scan itself: a secret-shaped string in an ordinary commit
-Secret scan: 4:24PM INF 1 commits scanned.
-Secret scan: 4:24PM WRN leaks found: 1
 Secret scan: RuleID:      github-pat
 Secret scan: File:        settings.txt
+Secret scan: 4:45PM INF 1 commits scanned.
+Secret scan: 4:45PM WRN leaks found: 1
 Secret scan: The scan failed on the planted secret, as it must.
 Secret scan: ##[group]Test of the scan itself: a secret-shaped string only in the resolution of a merge
 Secret scan: RuleID:      github-pat
 Secret scan: File:        settings.txt
 Secret scan: RuleID:      github-pat
 Secret scan: File:        settings.txt
-Secret scan: 4:24PM INF 4 commits scanned.
-Secret scan: 4:24PM WRN leaks found: 2
+Secret scan: 4:45PM INF 4 commits scanned.
+Secret scan: 4:45PM WRN leaks found: 2
 Secret scan: The scan failed on the secret planted in a merge, as it must.
-Secret scan: ##[group]Secret scan of this repository's history
-Secret scan: 4:24PM INF 26 commits scanned.
-Secret scan: 4:24PM INF no leaks found
+Secret scan: ##[group]Test of the scan itself: a secret-shaped string in a text file that an attribute marks as binary
+Secret scan: RuleID:      github-pat
+Secret scan: File:        settings.txt
+Secret scan: 4:45PM INF 1 commits scanned.
+Secret scan: 4:45PM WRN leaks found: 1
+Secret scan: The scan failed on the secret under a binary attribute, as it must.
+Secret scan: ##[group]Test of the scan itself: a secret-shaped string inside a picture, removed again in a later commit
+Secret scan: 4:45PM INF 2 commits scanned.
+Secret scan: 4:45PM INF no leaks found
+Secret scan: The scan of the patches exited 0 on it: a patch does not hold what is not text.
+Secret scan: not text: shot.png (81a0464b17b1f00cef47bb4afd2c1f6371a4a278)
+Secret scan: Files that are not text, in all their versions: 1
+Secret scan: RuleID:      github-pat
+Secret scan: File:        /target/81a0464b17b1f00cef47bb4afd2c1f6371a4a278.scan
+Secret scan: 4:45PM WRN leaks found: 1
+Secret scan: The scan of the files failed on the secret planted in a picture, as it must.
+Secret scan: ##[group]Test of the scan itself: a secret-shaped string inside a font
+Secret scan: not text: letters.woff2 (342b78c2e9470a0ac456592921b32e8f623dfb90)
+Secret scan: Files that are not text, in all their versions: 1
+Secret scan: RuleID:      github-pat
+Secret scan: File:        /target/342b78c2e9470a0ac456592921b32e8f623dfb90.scan
+Secret scan: 4:45PM WRN leaks found: 1
+Secret scan: The scan of the files failed on the secret planted in a font, as it must.
+Secret scan: ##[group]Secret scan of this repository: its history, as patches
+Secret scan: 4:45PM INF 31 commits scanned.
+Secret scan: 4:45PM INF no leaks found
+Secret scan: ##[group]Secret scan of this repository: every file that is not text, as files
+Secret scan: not text: docs/prototype/fonts/frank-ruhl-libre-hebrew-400-normal.woff2 (09fd3144b14e514992d2a60a3641199605865d8c)
+Secret scan: not text: docs/prototype/fonts/frank-ruhl-libre-latin-400-normal.woff2 (6b5b63e4d2ca02c6030b61dfb453ad8a7f658e30)
+Secret scan: not text: docs/prototype/fonts/heebo-hebrew-400-normal.woff2 (fb320df4f67845469e67e8aa1f1da236cee71414)
+Secret scan: not text: proof/1/preview-chrome.png (31e9b26c3cf72b2d6a10b79cc9626332729559cb)
+Secret scan: not text: proof/1/preview-firefox.png (b10b21bcfbd4081048a776e8b5b90fcff5990449)
+Secret scan: Files that are not text, in all their versions: 5
+Secret scan: 4:45PM INF no leaks found
 
 # AGENTS.md is a byte copy of CLAUDE.md
-AGENTS.md is a byte copy of CLAUDE.md: ##[group]Run node scripts/check-agents-md.mjs
+AGENTS.md is a byte copy of CLAUDE.md: ##[group]Run node scripts/check-agents-md.mjs --committed
 AGENTS.md is a byte copy of CLAUDE.md: AGENTS.md is a byte copy of CLAUDE.md.
 
 # Install
@@ -67,21 +98,23 @@ Typecheck: ✓ Types generated successfully
 Test: ##[group]Run npm test
 Test: > vitest run
 Test:  RUN  v5.1.2 <checkout>
-Test:  ✓ review/lib/decide.test.mjs (42 tests) 20ms
-Test:  ✓ review/lib/pack.test.mjs (29 tests) 41ms
-Test:  ✓ review/lib/proof.test.mjs (12 tests) 43ms
-Test:  ✓ review/lib/private-terms.test.mjs (14 tests) 10ms
-Test:  ✓ review/lib/review.test.mjs (62 tests) 364ms
-Test:  ✓ review/lib/criteria.test.mjs (16 tests) 8ms
-Test:  ✓ review/lib/spec.test.mjs (16 tests) 17ms
+Test:  ✓ review/lib/decide.test.mjs (55 tests) 24ms
+Test:  ✓ review/lib/pack.test.mjs (31 tests) 28ms
+Test:  ✓ review/lib/proof.test.mjs (15 tests) 24ms
+Test:  ✓ review/lib/private-terms.test.mjs (15 tests) 15ms
+Test:  ✓ review/lib/review.test.mjs (82 tests) 420ms
+Test:  ✓ review/lib/criteria.test.mjs (18 tests) 13ms
+Test:  ✓ review/lib/spec.test.mjs (20 tests) 17ms
+Test:  ✓ review/lib/git.test.mjs (15 tests) 434ms
 Test:  ✓ review/lib/github.test.mjs (10 tests) 8ms
 Test:  ✓ review/lib/comments.test.mjs (12 tests) 7ms
 Test:  ✓ review/lib/diff.test.mjs (11 tests) 6ms
-Test:  ✓ review/lib/git.test.mjs (11 tests) 683ms
-Test:  ✓ review/lib/codex.test.mjs (7 tests) 6ms
-Test:  ✓ review/lib/exec.test.mjs (9 tests) 263ms
-Test:  ✓ review/lib/gate-files.test.mjs (19 tests) 6ms
-Test:  ✓ scripts/check-agents-md.test.mjs (7 tests) 405ms
+Test:  ✓ scripts/prove/credentials.test.mjs (5 tests) 6ms
+Test:  ✓ review/lib/codex.test.mjs (7 tests) 4ms
+Test:  ✓ review/lib/exec.test.mjs (9 tests) 231ms
+Test:  ✓ review/lib/vercel.test.mjs (4 tests) 5ms
+Test:  ✓ review/lib/gate-files.test.mjs (19 tests) 7ms
+Test:  ✓ scripts/check-agents-md.test.mjs (12 tests) 637ms
 Test:  ✓ app/page.test.tsx (2 tests) 6ms
-Test:  Test Files  16 passed (16)
-Test:       Tests  279 passed (279)
+Test:  Test Files  18 passed (18)
+Test:       Tests  342 passed (342)

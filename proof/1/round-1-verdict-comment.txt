@@ -1,0 +1,169 @@
+The comment that the review script posted on pull request #10 in round 1, at commit 45a743f2d04c1082e0a396ca2963cd1aba070094.
+Fetched with: gh api repos/YishaiRetyk/article-summarizer/issues/comments/7627240422
+
+URL: https://github.com/YishaiRetyk/article-summarizer/pull/10#issuecomment-7627240422
+Posted by: YishaiRetyk (OWNER)
+Posted at: 2026-12-11T16:30:04Z
+
+The body of the comment, from its first line to its last:
+
+**Verdict** (reviewer: gpt-6.2-sol, run by the orchestrator), round 1, commit 45a743f2d04c1082e0a396ca2963cd1aba070094
+
+```json
+{
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/review.mjs",
+      "claim": "The initial repository and pull request lookups run outside the failure-status handler. An error there can leave an earlier passing status in place.",
+      "failure_scenario": "A pull request already has a passing status on its current head. On a rerun, the GraphQL lookup fails transiently while GitHub's commit status API remains available. The script exits with code 2 and the earlier success stays green."
+    },
+    {
+      "id": "F2",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/decide.mjs",
+      "claim": "The Vercel check verifies the bot and project but accepts a successful status without verifying the deployment environment.",
+      "failure_scenario": "The reviewed SHA has a successful production deployment from the expected Vercel bot and project, and has never had a successful preview. With the other checks satisfied, the script posts a passing review status."
+    },
+    {
+      "id": "F3",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/review.mjs",
+      "claim": "The script uses the issue linkage and criteria from its initial lookup when posting the final status. Both can change during the review while the head SHA stays the same.",
+      "failure_scenario": "The pull request closes one issue when the script starts. While the reviewer runs, the closing link is removed without a new commit. The reviewer returns a pass for the original criteria and the script posts success on the current head even though the pull request now closes zero issues."
+    },
+    {
+      "id": "F4",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/criteria.mjs",
+      "claim": "An unindented subheading ends criteria parsing even when it is nested under the Acceptance criteria heading.",
+      "failure_scenario": "An issue has `## Acceptance criteria`, criterion 1, then `### Deployment` followed by criterion 2, and finally `## Proof`. The parser returns only criterion 1, allowing a verdict that marks only that criterion to pass."
+    },
+    {
+      "id": "F5",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/pack.mjs",
+      "claim": "Proof text rejected by the per-file size limit is represented by a problem message but never counted in `notShown`.",
+      "failure_scenario": "The manifest references an existing 1.1 MB text evidence file. The file is unchanged and has no diff block. The pack omits its contents and leaves `notShown` empty, so an otherwise passing verdict produces a successful status despite the omission."
+    },
+    {
+      "id": "F6",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/review.mjs",
+      "claim": "A missing Context pack becomes an empty spec section list and passes the pack-completeness check.",
+      "failure_scenario": "A pull request closes one issue and supplies proof, but its description lacks the required Context pack. The reviewer returns a pass and the script posts success because the empty section list yields no missing sections."
+    },
+    {
+      "id": "F7",
+      "severity": "blocking",
+      "kind": "security",
+      "file": "review/lib/private-terms.mjs",
+      "claim": "Normalizing a whole added line before substring matching can erase a literal denylisted substring by composing its last character with an adjacent combining mark.",
+      "failure_scenario": "The denylist contains `Cafe` and an added line contains `Cafe` followed by U+0301. The literal substring is present, but normalization produces `CAFÉ` for the line and `CAFE` for the term. The script sends the line to the reviewer."
+    },
+    {
+      "id": "F8",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "scripts/check-agents-md.mjs",
+      "claim": "The CI comparison follows symlinks and compares the resulting working-tree bytes, allowing different committed blobs to pass.",
+      "failure_scenario": "A commit records `AGENTS.md` as a symlink to `CLAUDE.md`. The committed `AGENTS.md` blob contains the link target path, but CI reads the contents of `CLAUDE.md` through both names and reports equality."
+    },
+    {
+      "id": "F9",
+      "severity": "blocking",
+      "kind": "security",
+      "file": ".github/workflows/ci.yml",
+      "claim": "The history scan relies on Git patches, which omit the contents of binary files. The planted-secret checks cover text patches only.",
+      "failure_scenario": "A committed image contains a token matching the scanner's GitHub PAT rule in an uncompressed metadata field. Git reports a binary change without emitting the field, so the repository scan passes even though the token is committed."
+    },
+    {
+      "id": "F10",
+      "severity": "blocking",
+      "kind": "security",
+      "file": "scripts/prove/capture.mjs",
+      "claim": "Both browser implementations install preview credential cookies without the Secure attribute. The initial HTTPS check cannot protect later requests.",
+      "failure_scenario": "A proof capture uses a credential cookie against an HTTPS host without HSTS. A top-level redirect reaches HTTP on the same host, and the browser transmits the cookie over the unencrypted connection."
+    },
+    {
+      "id": "F11",
+      "severity": "blocking",
+      "kind": "scope",
+      "file": "proof/1/manifest.json",
+      "claim": "The manifest omits the verdict comment and commit status required by the issue's proof for criteria 5 through 9.",
+      "failure_scenario": "When the reviewer checks those entries, the named files contain unit-test output or source text. The manifest says the live artifacts will follow, and the pack contains no matching verdict comment and status for this proof."
+    }
+  ],
+  "criteria": [
+    {
+      "number": 1,
+      "met": true,
+      "evidence_accepted": true,
+      "note": ""
+    },
+    {
+      "number": 2,
+      "met": false,
+      "evidence_accepted": true,
+      "note": "The recorded tests demonstrate rejection of an ordinary file mismatch and planted secrets in text. CI still accepts a committed symlink in place of a byte copy and misses secret-shaped strings in binary content."
+    },
+    {
+      "number": 3,
+      "met": true,
+      "evidence_accepted": true,
+      "note": ""
+    },
+    {
+      "number": 4,
+      "met": true,
+      "evidence_accepted": true,
+      "note": ""
+    },
+    {
+      "number": 5,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "An initial lookup error can leave a prior success in place. The required verdict comment and status from this pull request are missing from the proof."
+    },
+    {
+      "number": 6,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "Production statuses can count as preview successes, issue edits can invalidate the initial lookup, and the script can omit required criteria or pack content without failing. The required verdict comment and status are missing."
+    },
+    {
+      "number": 7,
+      "met": true,
+      "evidence_accepted": false,
+      "note": "The tests exercise the verdict and gate-file failure sequence. The issue also requires this pull request's posted verdict and status, which are absent."
+    },
+    {
+      "number": 8,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "Whole-line normalization can miss a literal denylisted substring. The required verdict comment and status are missing."
+    },
+    {
+      "number": 9,
+      "met": true,
+      "evidence_accepted": false,
+      "note": "The schema and instructions satisfy the criterion. The issue also requires the posted verdict and status, which are absent."
+    },
+    {
+      "number": 10,
+      "met": true,
+      "evidence_accepted": true,
+      "note": ""
+    }
+  ]
+}
+```
+

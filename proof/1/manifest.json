@@ -1,10 +1,10 @@
 {
   "issue": 1,
   "pull_request": 10,
-  "commit": "19ea8ab1ff0b5a3c90be2d73f07de6ed770400ec",
-  "target": "https://article-summarizer-1hsm8uu7v-retyk.vercel.app",
+  "commit": "09d8367dacd5018c2b7120bd5d225d0ec5ce3b04",
+  "target": "https://article-summarizer-7k8tj0kd4-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-11T16:25:04Z",
+  "captured_at": "2026-12-11T16:47:17Z",
   "entries": [
     {
       "criterion": 1,
@@ -22,7 +22,7 @@
     },
     {
       "criterion": 2,
-      "shows": "The check's own tests show it exits 1 when AGENTS.md differs from CLAUDE.md, and the ci run shows the secret scan exiting 1 on a planted secret-shaped string, in an ordinary commit and in a merge.",
+      "shows": "The check's own tests show it exits 1 when AGENTS.md differs from CLAUDE.md or is a symbolic link, and the ci run shows the secret scan exiting 1 on a planted secret-shaped string: in an ordinary commit, in a merge, under a binary attribute, in a picture and in a font.",
       "evidence": [
         {
           "kind": "text",
@@ -64,47 +64,79 @@
     },
     {
       "criterion": 5,
-      "shows": "The unit tests run the whole script against recorded inputs: the reviewer read-only in a checkout of the head, the pack on standard input from a file, the user configuration ignored, the verdict posted unedited, the status on the commit reviewed, and a failing status after every error. The verdict comment and the status that the script posts on this pull request follow with the first review run.",
+      "shows": "The unit tests run the whole script against recorded inputs: the reviewer read-only in a checkout of the head, the pack on standard input from a file, the user configuration ignored, the verdict posted unedited, the status on the commit reviewed, and a failing status after every error. The round 1 comment shows the verdict as the script posted it on this pull request, under its fixed first line, and the round 1 statuses show cross-model-review set on that same commit: pending, then failure with a link to the comment. They are from round 1, the script's first run on this pull request, at commit 45a743f; the unit tests and the ci run are of the commit this manifest names.",
       "evidence": [
         {
           "kind": "text",
           "path": "proof/1/unit-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-status.txt"
         }
       ]
     },
     {
       "criterion": 6,
-      "shows": "The unit tests of the status decision cover each condition against recorded inputs, passing and failing. The verdict comment and the status that the script posts on this pull request follow with the first review run.",
+      "shows": "The unit tests of the status decision cover each condition against recorded inputs, passing and failing. The round 1 status shows the decision on a real verdict: a failure whose description gives the reasons, for the verdict of the round 1 comment, which is a fail with blocking findings. They are from round 1, the script's first run on this pull request, at commit 45a743f; the unit tests and the ci run are of the commit this manifest names.",
       "evidence": [
         {
           "kind": "text",
           "path": "proof/1/unit-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-status.txt"
         }
       ]
     },
     {
       "criterion": 7,
-      "shows": "The unit tests show that a pull request touching each kind of gate file still gets its verdict, and then a failing status that says the human merges it. This pull request is one; its own verdict comment and status follow with the first review run.",
+      "shows": "The unit tests show that a pull request touching each kind of gate file still gets its verdict, and then a failing status that says the human merges it. This pull request changes gate files: the round 1 comment is its verdict, and the round 1 status, posted after it and linking to it, begins with 'It changes 42 gate files, so the human merges it by hand.' They are from round 1, the script's first run on this pull request, at commit 45a743f; the unit tests and the ci run are of the commit this manifest names.",
       "evidence": [
         {
           "kind": "text",
           "path": "proof/1/unit-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-status.txt"
         }
       ]
     },
     {
       "criterion": 8,
-      "shows": "The unit tests show the refusal before any review, with a status and local lines that never hold the term, and the message that the check was skipped when the variable is unset. The verdict comment and the status of the first review run follow.",
+      "shows": "The unit tests show the refusal before any review, with a status and local lines that never hold the term, and the message that the check was skipped when the variable is unset. The round 1 comment and statuses are those of a run in which nothing was refused, so a review took place; they do not show a refusal, which only the unit tests show. They are from round 1, the script's first run on this pull request, at commit 45a743f; the unit tests and the ci run are of the commit this manifest names.",
       "evidence": [
         {
           "kind": "text",
           "path": "proof/1/unit-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-status.txt"
         }
       ]
     },
     {
       "criterion": 9,
-      "shows": "The verdict schema holds exactly the fields of spec 13.5, and the reviewer's instructions say to judge only, to give a failure scenario for every finding and to mark every numbered criterion. The verdict of the first review run, in that shape, follows.",
+      "shows": "The verdict schema holds exactly the fields of spec 13.5, and the reviewer's instructions say to judge only, to give a failure scenario for every finding and to mark every numbered criterion. The round 1 comment shows a verdict in that shape as the reviewer returned it: verdict, findings each with id, severity, kind, file, claim and failure_scenario, and criteria 1 to 10 each with met, evidence_accepted and note. It is from round 1, at commit 45a743f.",
       "evidence": [
         {
           "kind": "text",
@@ -113,6 +145,10 @@
         {
           "kind": "text",
           "path": "review/instructions.md"
+        },
+        {
+          "kind": "text",
+          "path": "proof/1/round-1-verdict-comment.txt"
         }
       ]
     },
