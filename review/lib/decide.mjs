@@ -101,24 +101,37 @@ export function describe(sentences) {
 }
 
 // A pass only when the verdict is `pass`, no finding is blocking, the verdict marks exactly the
-// issue's criteria with each met and its evidence accepted, rules 5 and 6 hold, and no changed
-// file is a gate file.
-export function decideStatus({ verdict, criterionNumbers, pullRequest, statuses, changedFiles }) {
+// issue's criteria with each met and its evidence accepted, rules 5 and 6 hold, no changed file
+// is a gate file, and the reviewer was shown the whole review pack (`notShown` lists what did not
+// fit in the prompt).
+export function decideStatus({
+  verdict,
+  criterionNumbers,
+  pullRequest,
+  statuses,
+  changedFiles,
+  notShown,
+}) {
   const gateFiles = gateFilesIn(Array.isArray(changedFiles) ? changedFiles : []);
-  const fromVerdict = verdictProblems(verdict, criterionNumbers);
-  const problems = [...pullRequestProblems({ pullRequest, statuses }), ...fromVerdict];
+  const problems = [
+    ...pullRequestProblems({ pullRequest, statuses }),
+    ...verdictProblems(verdict, criterionNumbers),
+  ];
+  if (!Array.isArray(changedFiles)) problems.push('The changed files are not known.');
+  if (!Array.isArray(notShown)) {
+    problems.push('It is not known what the reviewer was shown.');
+  } else if (notShown.length > 0) {
+    problems.push(
+      `Too large for one prompt: the reviewer was not shown ${plural(notShown.length, 'file')}.`,
+    );
+  }
 
   if (gateFiles.length > 0) {
     const reason = `It changes ${plural(gateFiles.length, 'gate file')}, so the human merges it by hand.`;
     const rest = problems.length > 0 ? problems : ['The verdict itself is a pass.'];
     return { state: 'failure', description: describe([reason, ...rest]) };
   }
-  if (!Array.isArray(changedFiles) || problems.length > 0) {
-    return {
-      state: 'failure',
-      description: describe(problems.length > 0 ? problems : ['The changed files are not known.']),
-    };
-  }
+  if (problems.length > 0) return { state: 'failure', description: describe(problems) };
   return {
     state: 'success',
     description: describe([

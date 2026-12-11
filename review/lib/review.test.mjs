@@ -117,7 +117,6 @@ function world(change = () => {}) {
         schema: readFileSync(value('--output-schema'), 'utf8'),
         images: args.flatMap((arg, index) => (arg === '-i' ? [args[index + 1]] : [])),
         directoryExisted: existsSync(value('-C')),
-        packFiles: existsSync(join(value('-C'), '.review-pack')),
       };
       state.codex.push(run);
       state.events.push('reviewer');
@@ -276,19 +275,26 @@ describe('the review pack handed to the reviewer', () => {
     expect(state.codex[0].images).toEqual([]);
   });
 
-  test('moves a diff that is too large for the prompt into the checkout and points at it', async () => {
+  test('leaves out what does not fit in one prompt, says so to the reviewer, and fails the status', async () => {
     const big = Array.from({ length: 4000 }, (_, index) => `+line ${index} ${'x'.repeat(40)}`);
     const { state, run } = world((s) => {
-      s.diff = `${text.appDiff}diff --git a/package-lock.json b/package-lock.json\n--- a/package-lock.json\n+++ b/package-lock.json\n@@ -0,0 +1,4000 @@\n${big.join('\n')}\n`;
+      s.diff = `${text.appDiff}diff --git a/app/big.ts b/app/big.ts\n--- /dev/null\n+++ b/app/big.ts\n@@ -0,0 +1,4000 @@\n${big.join('\n')}\n`;
     });
-    expect(await run()).toBe(EXIT.passed);
-    const { prompt, packFiles } = state.codex[0];
-    expect(Buffer.byteLength(prompt)).toBeLessThanOrEqual(100_000);
-    expect(prompt).toContain('### package-lock.json');
-    expect(prompt).toContain('It is in the checkout at `.review-pack/diff-0005.diff`');
-    expect(prompt).toContain('- package-lock.json');
-    expect(packFiles).toBe(true);
+    expect(await run()).toBe(EXIT.failed);
+    const { prompt } = state.codex[0];
+    expect(Buffer.byteLength(prompt)).toBeLessThanOrEqual(128_000);
+    expect(prompt).toContain("### app/big.ts\n\nNot shown: this file's diff is too large");
+    expect(prompt).toContain('- app/big.ts'); // still in the changed-file list
     expect(prompt).toContain('+export default function Page() {'); // the small diffs stay
+    expect(state.comments_posted).toHaveLength(1);
+    expect(state.statuses.at(-1)).toMatchObject({
+      state: 'failure',
+      description: 'Too large for one prompt: the reviewer was not shown 2 files.',
+    });
+    // The test goes first, then the largest of the rest.
+    expect(state.err.join('\n')).toContain(
+      'Not shown to the reviewer: app/page.test.tsx, app/big.ts.',
+    );
   });
 });
 

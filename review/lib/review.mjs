@@ -1,9 +1,9 @@
 // One run of the review script on one pull request (spec 13.4). Every effect outside this
 // process goes through `exec`, so the whole run can be tested against recorded inputs.
 
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { REVIEWER, codexArguments } from './codex.mjs';
 import { nextRound, rulingsIn, verdictComment } from './comments.mjs';
 import { parseCriteria } from './criteria.mjs';
@@ -159,7 +159,7 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
 
     stage = 'assembling the review pack';
     const proof = readProof(checkout, issue.number);
-    const { prompt, files } = fitPack(
+    const { prompt, notShown } = fitPack(
       packBlocks({
         instructions: gate.instructions,
         repo,
@@ -172,12 +172,8 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
         diffSections,
       }),
     );
-    if (files.length > 0 && existsSync(join(checkout, '.review-pack'))) {
-      throw new Error('The pull request has its own .review-pack directory.');
-    }
-    for (const file of files) {
-      mkdirSync(dirname(join(checkout, file.path)), { recursive: true });
-      writeFileSync(join(checkout, file.path), file.content);
+    if (notShown.length > 0) {
+      warn(`Too large for one prompt. Not shown to the reviewer: ${notShown.join(', ')}.`);
     }
     const schemaPath = join(scratch, 'verdict.schema.json');
     const outputPath = join(scratch, 'verdict.json');
@@ -222,6 +218,7 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
       pullRequest,
       statuses,
       changedFiles,
+      notShown,
     });
     setStatus(decision.state, decision.description, commentUrl);
     return decision.state === 'success' ? EXIT.passed : EXIT.failed;

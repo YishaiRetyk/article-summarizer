@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { parseDiff } from './diff.mjs';
 import { REPO, recorded, text } from './fixtures.mjs';
 import { normalisePullRequest } from './github.mjs';
-import { contextPackOf, fitPack, packBlocks, renderPack } from './pack.mjs';
+import { PROMPT_LIMIT_BYTES, contextPackOf, fitPack, packBlocks, renderPack } from './pack.mjs';
 
 const pullRequest = normalisePullRequest(recorded.pullRequest(), REPO);
 
@@ -111,31 +111,67 @@ describe('the review pack', () => {
 });
 
 describe('fitPack', () => {
+  // A diff that adds one file of about the given number of bytes.
+  const adding = (path, bytes) =>
+    parseDiff(
+      `diff --git a/${path} b/${path}\n--- /dev/null\n+++ b/${path}\n@@ -0,0 +1,1 @@\n+${'x'.repeat(bytes)}`,
+    )[0];
+  const mixed = () =>
+    blocks({
+      diffSections: [
+        adding('lib/small.mjs', 1000),
+        adding('lib/small.test.mjs', 2000),
+        adding('lib/big.mjs', 5000),
+        adding('package-lock.json', 500),
+        adding('review/fixtures/recorded.json', 3000),
+      ],
+    });
+  const leftOut = (bytesOver) => {
+    const all = mixed();
+    return fitPack(all, Buffer.byteLength(renderPack(all)) - bytesOver).notShown;
+  };
+
   test('sends everything in the prompt when it fits', () => {
-    const { prompt, files } = fitPack(blocks());
-    expect(files).toEqual([]);
+    const { prompt, notShown } = fitPack(blocks());
+    expect(notShown).toEqual([]);
     expect(prompt).toBe(renderPack(blocks()));
   });
 
-  test('moves the largest diffs out first, and only as many as needed', () => {
-    const all = blocks();
-    const whole = Buffer.byteLength(renderPack(all));
-    const { prompt, files } = fitPack(all, whole - 1);
-    expect(files).toHaveLength(1);
-    expect(files[0]).toEqual({
-      path: '.review-pack/diff-0003.diff',
-      content: parseDiff(text.appDiff)[2].text, // app/page.test.tsx, the largest
-    });
-    expect(prompt).toContain(
-      'It is in the checkout at `.review-pack/diff-0003.diff`: read it there.',
-    );
-    expect(prompt).toContain('### app/page.test.tsx');
-    expect(prompt).toContain('+body {'); // the smaller diffs are still carried
-    expect(Buffer.byteLength(prompt)).toBeLessThan(whole);
+  test('leaves out the lockfile first, however small it is', () => {
+    expect(leftOut(1)).toEqual(['package-lock.json']);
   });
 
-  test('points at a large text evidence file in the checkout instead of carrying it', () => {
+  test('then tests and their recorded inputs, the largest first', () => {
+    expect(leftOut(600)).toEqual(['package-lock.json', 'review/fixtures/recorded.json']);
+    expect(leftOut(3700)).toEqual([
+      'package-lock.json',
+      'review/fixtures/recorded.json',
+      'lib/small.test.mjs',
+    ]);
+  });
+
+  test('then the rest, the largest first, and only as many files as needed', () => {
+    expect(leftOut(5800)).toEqual([
+      'package-lock.json',
+      'review/fixtures/recorded.json',
+      'lib/small.test.mjs',
+      'lib/big.mjs',
+    ]);
+  });
+
+  test('puts a note where the diff was, and keeps the other diffs', () => {
+    const all = mixed();
+    const { prompt } = fitPack(all, Buffer.byteLength(renderPack(all)) - 1);
+    expect(prompt).toContain(
+      "### package-lock.json\n\nNot shown: this file's diff is too large for the prompt (",
+    );
+    expect(prompt).toContain('You have not seen it.');
+    expect(prompt).toContain(`+${'x'.repeat(5000)}`);
+  });
+
+  test('leaves out a large text evidence file and names it', () => {
     const all = blocks({
+      diffSections: [],
       proof: {
         manifestPath: 'proof/1/manifest.json',
         manifestText: '{}',
@@ -144,9 +180,11 @@ describe('fitPack', () => {
         problems: [],
       },
     });
-    const { prompt, files } = fitPack(all, Buffer.byteLength(renderPack(all)) - 1);
-    expect(files).toEqual([]);
-    expect(prompt).toContain('Too large to carry here (5000 bytes). Read `proof/1/log.txt`');
+    const { prompt, notShown } = fitPack(all, Buffer.byteLength(renderPack(all)) - 1);
+    expect(notShown).toEqual(['proof/1/log.txt']);
+    expect(prompt).toContain(
+      'Not shown: this file is too large for the prompt (5000 bytes). You have not seen it.',
+    );
   });
 
   test('never drops the instructions, the criteria or the changed-file list: it throws instead', () => {
@@ -154,9 +192,13 @@ describe('fitPack', () => {
   });
 
   test('does not change the blocks it was given', () => {
-    const all = blocks();
+    const all = mixed();
     const before = renderPack(all);
     fitPack(all, Buffer.byteLength(before) - 1);
     expect(renderPack(all)).toBe(before);
+  });
+
+  test('the limit is under what Linux allows for one argument', () => {
+    expect(PROMPT_LIMIT_BYTES).toBeLessThan(131_072);
   });
 });

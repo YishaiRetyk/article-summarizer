@@ -13,6 +13,7 @@ function inputs(change = () => {}) {
     pullRequest,
     statuses: recorded.statuses(),
     changedFiles: ['app/layout.tsx', 'app/page.tsx'],
+    notShown: [],
   };
   change(all);
   return all;
@@ -269,6 +270,25 @@ describe('decideStatus: no changed file is a gate file', () => {
   test('fails when the changed files are not known', () => {
     const decision = decide((all) => {
       all.changedFiles = undefined;
+    });
+    expect(decision.state).toBe('failure');
+  });
+});
+
+describe('decideStatus: the reviewer was shown the whole review pack', () => {
+  test('fails when a file did not fit in the prompt, under a passing verdict', () => {
+    const decision = decide((all) => {
+      all.notShown = ['package-lock.json', 'app/big.ts'];
+    });
+    expect(decision).toEqual({
+      state: 'failure',
+      description: 'Too large for one prompt: the reviewer was not shown 2 files.',
+    });
+  });
+
+  test('fails when it is not known what the reviewer was shown', () => {
+    const decision = decide((all) => {
+      delete all.notShown;
     });
     expect(decision.state).toBe('failure');
   });
