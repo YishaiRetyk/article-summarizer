@@ -1,0 +1,7 @@
+# Written before the build, or recorded from a real run: kept byte for byte.
+docs/
+GLOSSARY.md
+proof/
+review/fixtures/
+package-lock.json
+.github/rulesets/
