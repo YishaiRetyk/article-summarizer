@@ -11,6 +11,12 @@ describe('exec', () => {
     expect(exec(node, ['-e', echoInput])).toBe('end of input after 0 characters\n');
   });
 
+  test('gives the child /dev/null as its standard input, as `< /dev/null` does', () => {
+    const whereFromStdin = "console.log(require('node:fs').readlinkSync('/proc/self/fd/0'))";
+    expect(exec(node, ['-e', whereFromStdin])).toBe('/dev/null\n');
+    expect(exec(node, ['-e', whereFromStdin], { input: 'x' })).not.toBe('/dev/null\n');
+  });
+
   test('sends input when it is given', () => {
     expect(exec(node, ['-e', echoInput], { input: 'verdict' })).toBe(
       'end of input after 7 characters\n',

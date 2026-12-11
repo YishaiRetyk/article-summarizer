@@ -215,9 +215,9 @@ describe('decideStatus: the Vercel preview for the commit built', () => {
   });
 
   test.each([
-    ['pending', 'The Vercel preview build for this commit is pending.'],
-    ['failure', 'The Vercel preview build for this commit is failure.'],
-    ['error', 'The Vercel preview build for this commit is failure.'],
+    ['pending', 'The Vercel preview build for this commit has not finished.'],
+    ['failure', 'The Vercel preview build for this commit failed.'],
+    ['error', 'The Vercel preview build for this commit failed.'],
   ])('fails when the newest Vercel status is %s', (state, description) => {
     const decision = decide(({ statuses }) => {
       statuses[0].state = state;
@@ -231,7 +231,7 @@ describe('decideStatus: the Vercel preview for the commit built', () => {
     });
     expect(decision).toEqual({
       state: 'failure',
-      description: 'The Vercel preview build for this commit is failure.',
+      description: 'The Vercel preview build for this commit failed.',
     });
   });
 
@@ -252,7 +252,7 @@ describe('decideStatus: the Vercel preview for the commit built', () => {
     });
     expect(decision).toEqual({
       state: 'failure',
-      description: 'The Vercel preview build for this commit is failure.',
+      description: 'The Vercel preview build for this commit failed.',
     });
   });
 
@@ -327,7 +327,7 @@ describe('decideStatus: the reviewer was shown the whole review pack', () => {
     });
     expect(decision).toEqual({
       state: 'failure',
-      description: 'Too large for one prompt: the reviewer was not shown 2 files.',
+      description: 'The reviewer was not shown 2 files: too large for one prompt, or not text.',
     });
   });
 

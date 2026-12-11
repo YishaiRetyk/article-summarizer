@@ -60,8 +60,10 @@ export function pullRequestProblems({ pullRequest, statuses }) {
   const vercel = vercelState(statuses);
   if (vercel === 'missing') {
     problems.push('This commit has no Vercel status, so its preview build is not known.');
+  } else if (vercel === 'pending') {
+    problems.push('The Vercel preview build for this commit has not finished.');
   } else if (vercel !== 'success') {
-    problems.push(`The Vercel preview build for this commit is ${vercel}.`);
+    problems.push('The Vercel preview build for this commit failed.');
   }
   return problems;
 }
@@ -126,8 +128,8 @@ export function describe(sentences) {
 
 // A pass only when the verdict is `pass`, no finding is blocking, the verdict marks exactly the
 // issue's criteria with each met and its evidence accepted, rules 5 and 6 hold, no changed file
-// is a gate file, and the reviewer was shown the whole review pack (`notShown` lists what did not
-// fit in the prompt).
+// is a gate file, and the reviewer was shown the whole review pack (`notShown` lists the files
+// that did not fit in the prompt or are not text).
 export function decideStatus({
   verdict,
   criterionNumbers,
@@ -146,7 +148,7 @@ export function decideStatus({
     problems.push('It is not known what the reviewer was shown.');
   } else if (notShown.length > 0) {
     problems.push(
-      `Too large for one prompt: the reviewer was not shown ${plural(notShown.length, 'file')}.`,
+      `The reviewer was not shown ${plural(notShown.length, 'file')}: too large for one prompt, or not text.`,
     );
   }
 

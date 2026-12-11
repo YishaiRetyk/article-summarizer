@@ -357,7 +357,7 @@ describe('the review pack handed to the reviewer', () => {
     expect(state.comments_posted).toHaveLength(1);
     expect(state.statuses.at(-1)).toMatchObject({
       state: 'failure',
-      description: 'Too large for one prompt: the reviewer was not shown 2 files.',
+      description: 'The reviewer was not shown 2 files: too large for one prompt, or not text.',
     });
     // The test goes first, then the largest of the rest.
     expect(state.err.join('\n')).toContain(
@@ -513,7 +513,7 @@ describe('gate rules 5 and 6 decide the status, not whether there is a review (c
     expect(await run()).toBe(EXIT.failed);
     expect(state.comments_posted).toHaveLength(1);
     expect(state.statuses.at(-1).description).toBe(
-      'The Vercel preview build for this commit is failure.',
+      'The Vercel preview build for this commit failed.',
     );
   });
 
@@ -535,7 +535,7 @@ describe('gate rules 5 and 6 decide the status, not whether there is a review (c
     expect(await run()).toBe(EXIT.failed);
     expect(state.sleeps).toBe(29);
     expect(state.statuses.at(-1).description).toBe(
-      'The Vercel preview build for this commit is pending.',
+      'The Vercel preview build for this commit has not finished.',
     );
   });
 });
@@ -573,7 +573,7 @@ describe('a pull request that touches a gate file (criterion 7)', () => {
     expect(await run()).toBe(EXIT.failed);
     expect(state.comments_posted).toHaveLength(1);
     expect(state.statuses.at(-1).description).toBe(
-      'It changes 1 gate file, so the human merges it by hand. The Vercel preview build for this commit is failure.',
+      'It changes 1 gate file, so the human merges it by hand. The Vercel preview build for this commit failed.',
     );
   });
 

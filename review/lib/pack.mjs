@@ -10,6 +10,14 @@ export const PROMPT_LIMIT_BYTES = 128_000;
 
 const size = (text) => Buffer.byteLength(text, 'utf8');
 
+// Binary files that a reviewer is not expected to read. Screenshots of the proof are attached to
+// the prompt as images.
+const PICTURE_OR_FONT = /\.(png|jpe?g|gif|webp|avif|ico|woff2?)$/i;
+
+// A file name as the pack shows it. A name can hold a line break; it must not start a new line
+// of the prompt.
+const shown = (path) => String(path).replace(/[\u0000-\u001f\u007f]/g, '?');
+
 // The "Context pack" section of a pull request description: from its heading to the next heading
 // of the same or a higher level.
 export function contextPackOf(body) {
@@ -33,9 +41,8 @@ export function contextPackOf(body) {
 
 // The blocks of the pack, in order. `issue` is null when the pull request does not close exactly
 // one issue; `noCriteria` then says, as it does for an issue without a numbered list, why there
-// are no criteria. A block with `leftOutAs` may be left out when the pack is too
-// large for one prompt, and then that note stands in its place; every other block is always in
-// the prompt.
+// are no criteria. A block with `leftOutAs` may be left out when the pack is too large for one
+// prompt, and then that note stands in its place; every other block is always in the prompt.
 export function packBlocks({
   instructions,
   rules,
@@ -64,10 +71,13 @@ export function packBlocks({
     ].join('\n'),
   );
   add("## The reviewer's instructions", instructions.trim());
-  add('## Project rules: AGENTS.md as it is on main', fenced(rules.trim(), 'markdown'));
+  add('## Project rules (AGENTS.md)', fenced(rules.trim(), 'markdown'));
+  const contextPack = contextPackOf(pullRequest.body);
   add(
     '## Context pack, from the pull request description',
-    contextPackOf(pullRequest.body) ?? 'The pull request description has no Context pack section.',
+    contextPack === null
+      ? 'The pull request description has no Context pack section.'
+      : fenced(contextPack, 'markdown'),
   );
   add(
     '## Acceptance criteria of the linked issue',
@@ -81,7 +91,7 @@ export function packBlocks({
       ? 'None.'
       : `These are settled. Do not raise these findings again.\n\n${rulings.map((ruling) => fenced(ruling)).join('\n\n')}`,
   );
-  add('## Changed files', changedFiles.map((path) => `- ${path}`).join('\n'));
+  add('## Changed files', changedFiles.map((path) => `- ${shown(path)}`).join('\n'));
 
   add(
     '## Proof manifest',
@@ -91,7 +101,7 @@ export function packBlocks({
   );
   for (const text of proof.texts) {
     add(
-      `### Text evidence: ${text.path}`,
+      `### Text evidence: ${shown(text.path)}`,
       text.problem ?? fenced(text.text),
       text.problem
         ? undefined
@@ -107,9 +117,9 @@ export function packBlocks({
       proof.images.length === 0
         ? 'None attached.'
         : `Attached to this prompt as images, in this order:\n${proof.images
-            .map((image, index) => `${index + 1}. ${image.path}`)
+            .map((image, index) => `${index + 1}. ${shown(image.path)}`)
             .join('\n')}`,
-      ...proof.problems,
+      ...proof.problems.map(shown),
     ].join('\n'),
   );
 
@@ -120,16 +130,16 @@ export function packBlocks({
   add('## Diff', 'One block per changed file, as git wrote it.');
   for (const section of diffSections) {
     if (section.binary && PICTURE_OR_FONT.test(section.path)) {
-      add(`### ${section.path}`, 'A picture or a font: its bytes are not shown.');
+      add(`### ${shown(section.path)}`, 'A picture or a font: its bytes are not shown.');
     } else if (section.binary) {
       // Not text, and not a kind of file that is expected to be binary: it counts as not shown.
-      add(`### ${section.path}`, fenced(section.text, 'diff'), {
+      add(`### ${shown(section.path)}`, fenced(section.text, 'diff'), {
         path: section.path,
         always: true,
         note: 'Not shown: this file holds bytes that are not text. You have not seen it.',
       });
     } else {
-      add(`### ${section.path}`, fenced(section.text, 'diff'), {
+      add(`### ${shown(section.path)}`, fenced(section.text, 'diff'), {
         path: section.path,
         note: `Not shown: this file's diff is too large for the prompt (${size(section.text)} bytes). You have not seen it.`,
       });
@@ -141,10 +151,6 @@ export function packBlocks({
 export function renderPack(blocks) {
   return `${blocks.map((block) => `${block.heading}\n\n${block.body}`).join('\n\n')}\n`;
 }
-
-// Binary files that a reviewer is not expected to read. Screenshots of the proof are attached to
-// the prompt as images.
-const PICTURE_OR_FONT = /\.(png|jpe?g|gif|webp|avif|ico|woff2?)$/i;
 
 // What is left out first: the lockfile, then tests and their recorded inputs, then the rest.
 function rank(path) {
