@@ -10,7 +10,8 @@
 // Writes <out>.png and <out>.txt (document.body.innerText), and prints one line of JSON: the
 // browser, the URL asked for, the URL reached, the HTTP status, the title and the two paths.
 // --header and --cookie open a preview that sits behind a login; give them from the environment,
-// never from a file in the repo.
+// never from a file in the repo. Both go only to the origin of --url: a request the page makes
+// to any other origin carries neither.
 
 import { spawn } from 'node:child_process';
 import { accessSync, constants, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -78,6 +79,14 @@ function findOnPath(names) {
   return fail(`None of these is installed: ${names.join(', ')}.`);
 }
 
+function sameOrigin(url, origin) {
+  try {
+    return new URL(url).origin === origin;
+  } catch {
+    return false;
+  }
+}
+
 async function withChrome(options, capture) {
   const { default: puppeteer } = await import('puppeteer-core');
   const browser = await puppeteer.launch({
@@ -88,12 +97,19 @@ async function withChrome(options, capture) {
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: options.width, height: options.height });
+    const { hostname, origin } = new URL(options.url);
     if (options.headers.length > 0) {
-      await page.setExtraHTTPHeaders(
-        Object.fromEntries(options.headers.map(({ name, value }) => [name, value])),
+      const extra = Object.fromEntries(
+        options.headers.map(({ name, value }) => [name.toLowerCase(), value]),
       );
+      await page.setRequestInterception(true);
+      page.on('request', (request) => {
+        const overrides = sameOrigin(request.url(), origin)
+          ? { headers: { ...request.headers(), ...extra } }
+          : {};
+        request.continue(overrides).catch(() => {});
+      });
     }
-    const { hostname } = new URL(options.url);
     for (const { name, value } of options.cookies) {
       await browser.setCookie({ name, value, domain: hostname, path: '/' });
     }
@@ -136,9 +152,19 @@ async function withFirefox(options, capture) {
       }
     }
 
+    const { hostname, origin } = new URL(options.url);
+    const text = (value) => ({ type: 'string', value });
+    const extra = options.headers.map(({ name, value }) => ({ name, value: text(value) }));
+
     let lastId = 0;
     const waiting = new Map();
     const statusOf = new Map(); // navigation id -> HTTP status
+    const send = (method, params = {}) =>
+      new Promise((done, failed) => {
+        lastId += 1;
+        waiting.set(lastId, { done, failed });
+        socket.send(JSON.stringify({ id: lastId, method, params }));
+      });
     socket.addEventListener('message', (event) => {
       const message = JSON.parse(event.data);
       if (message.id && waiting.has(message.id)) {
@@ -148,14 +174,13 @@ async function withFirefox(options, capture) {
         else done(message.result);
       } else if (message.method === 'network.responseCompleted' && message.params.navigation) {
         statusOf.set(message.params.navigation, message.params.response.status);
+      } else if (message.method === 'network.beforeRequestSent' && message.params.isBlocked) {
+        // Every request waits here; only one to the target's own origin gets the extra headers.
+        const { request, url, headers } = message.params.request;
+        const overrides = sameOrigin(url, origin) ? { headers: [...headers, ...extra] } : {};
+        send('network.continueRequest', { request, ...overrides }).catch(() => {});
       }
     });
-    const send = (method, params = {}) =>
-      new Promise((done, failed) => {
-        lastId += 1;
-        waiting.set(lastId, { done, failed });
-        socket.send(JSON.stringify({ id: lastId, method, params }));
-      });
 
     await send('session.new', { capabilities: {} });
     await send('session.subscribe', { events: ['network.responseCompleted'] });
@@ -164,14 +189,10 @@ async function withFirefox(options, capture) {
       context,
       viewport: { width: options.width, height: options.height },
     });
-    const text = (value) => ({ type: 'string', value });
-    if (options.headers.length > 0) {
-      await send('network.setExtraHeaders', {
-        headers: options.headers.map(({ name, value }) => ({ name, value: text(value) })),
-        contexts: [context],
-      });
+    if (extra.length > 0) {
+      await send('session.subscribe', { events: ['network.beforeRequestSent'] });
+      await send('network.addIntercept', { phases: ['beforeRequestSent'], contexts: [context] });
     }
-    const { hostname } = new URL(options.url);
     for (const { name, value } of options.cookies) {
       await send('storage.setCookie', { cookie: { name, value: text(value), domain: hostname } });
     }
