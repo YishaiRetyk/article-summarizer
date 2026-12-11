@@ -1,0 +1,16 @@
+The timeline of pull request 12, read at 2026-12-11T17:36:51Z. One line per event, as gh printed it. For a
+"committed" event the time is the commit's own committer date, not the time of the push; for
+every other event it is the time GitHub recorded.
+
+$ gh api --paginate repos/YishaiRetyk/article-summarizer/issues/12/timeline --jq '.[] | {event, at: (.created_at // .committer.date), actor: (.actor.login // null), commit: (.sha // .commit_id // null)}'
+
+{"actor":null,"at":"2026-12-11T17:15:27Z","commit":"f7194b2f3230a4c09c2c22ecd95f28b9f8d17e03","event":"committed"}
+{"actor":null,"at":"2026-12-11T17:15:27Z","commit":"f3cbc3fe1e3e5887936c21926535c9a9bc45439e","event":"committed"}
+{"actor":"vercel[bot]","at":"2026-12-11T17:16:10Z","commit":null,"event":"commented"}
+{"actor":null,"at":"2026-12-11T17:25:15Z","commit":"7a4fffc9e18d781a1f8dcf10e12176db26684959","event":"committed"}
+{"actor":null,"at":"2026-12-11T17:25:47Z","commit":"1a53c4343257cb7eaa0501990acfce133adf7a43","event":"committed"}
+{"actor":"YishaiRetyk","at":"2026-12-11T17:27:59Z","commit":null,"event":"ready_for_review"}
+{"actor":"YishaiRetyk","at":"2026-12-11T17:28:00Z","commit":null,"event":"auto_squash_enabled"}
+{"actor":null,"at":"2026-12-11T17:33:10Z","commit":"a34a09f4da72b5aeada90d2dace576c31b9ef32d","event":"committed"}
+{"actor":null,"at":"2026-12-11T17:33:55Z","commit":"27fb58d7911dd299267843aa6a97a42400e471ed","event":"committed"}
+{"actor":null,"at":"2026-12-11T17:35:07Z","commit":"31f956611510beb5c124e7527231a940fddadd4e","event":"committed"}
