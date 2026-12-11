@@ -216,12 +216,13 @@ describe('a pull request that passes (criterion 5)', () => {
     await run();
     expect(state.statuses.every((status) => status.sha === SHA)).toBe(true);
     expect(state.statuses.every((status) => status.context === 'cross-model-review')).toBe(true);
-    // The status is the last thing the script does: the checkout is gone before it.
+    // The verdict is posted as soon as there is one; the status is the last thing the script
+    // does, after the checkout is gone.
     expect(state.events).toEqual([
       'status:pending',
       'reviewer',
-      'worktree removed',
       'comment',
+      'worktree removed',
       'status:success',
     ]);
     expect(state.statuses.at(-1)).toEqual({
@@ -508,13 +509,17 @@ describe('any error on the way sets a failing status (criterion 5)', () => {
     expect(state.err.join('\n')).toContain(`Do not merge commit ${SHA}`);
   });
 
-  test('an error after the verdict was written still ends in a failing status, never a pass', async () => {
+  test('an error after the verdict was posted ends in a failing status, never a pass, and the verdict stays', async () => {
     const { state, run } = world((s) => {
+      s.diff += adding('review/instructions.md');
       s.fail = (line) => line.startsWith('git worktree remove');
     });
     expect(await run()).toBe(EXIT.error);
-    expect(state.comments_posted).toEqual([]);
+    expect(state.comments_posted).toHaveLength(1);
     expect(state.statuses.map((status) => status.state)).toEqual(['pending', 'failure']);
+    expect(state.statuses.at(-1).description).toBe(
+      'It changes 1 gate file, so the human merges it by hand. The review script stopped on an error while removing the temporary checkout.',
+    );
   });
 
   test('the worktree is removed after an error too', async () => {
@@ -627,7 +632,7 @@ describe('a pull request that touches a gate file (criterion 7)', () => {
     expect(state.codex).toHaveLength(1);
     expect(state.comments_posted).toHaveLength(1);
     expect(state.comments_posted[0]).toContain(state.verdictRaw);
-    expect(state.events.slice(-2)).toEqual(['comment', 'status:failure']);
+    expect(state.events.slice(-3)).toEqual(['comment', 'worktree removed', 'status:failure']);
     expect(state.statuses.at(-1)).toMatchObject({
       sha: SHA,
       state: 'failure',

@@ -4,7 +4,7 @@
 
 // Headings and list items as Markdown reads them: indented by at most three spaces.
 const HEADING = /^ {0,3}#{1,6}\s+acceptance criteria\s*#*\s*$/i;
-const ANY_HEADING = /^ {0,3}#{1,6}\s/;
+const ANY_HEADING = /^( {0,3})#{1,6}\s/;
 const ITEM = /^( {0,3})(\d{1,9})[.)]\s+(.*)$/;
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 
@@ -46,7 +46,9 @@ export function parseCriteria(issueBody) {
   let open = false; // true while lines still belong to the last item
   let nestedFrom = 0; // a numbered line indented this far belongs to the last item
   for (const { text, code } of lines.slice(headings[0] + 1)) {
-    if (!code && ANY_HEADING.test(text)) break;
+    // A heading ends the section, unless it is indented far enough to sit inside the last item.
+    const heading = code ? null : ANY_HEADING.exec(text);
+    if (heading && (criteria.length === 0 || heading[1].length < nestedFrom)) break;
     const item = code ? null : ITEM.exec(text);
     if (item && (criteria.length === 0 || item[1].length < nestedFrom)) {
       criteria.push({ number: Number(item[2]), text: item[3].trim() });

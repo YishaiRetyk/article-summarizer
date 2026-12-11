@@ -251,11 +251,7 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
     const raw = existsSync(outputPath) ? readFileSync(outputPath, 'utf8') : '';
     if (raw.trim() === '') throw new Error('The reviewer wrote no verdict.');
 
-    // Nothing below needs the checkout. It goes now, so that setting the status is the last
-    // thing the script does.
-    stage = 'removing the temporary checkout';
-    cleanUp();
-
+    // The verdict is posted first: whatever goes wrong after this, it is on the pull request.
     stage = 'posting the verdict';
     const round = nextRound(comments);
     const commentUrl = postComment(
@@ -265,6 +261,11 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
       verdictComment({ reviewer: REVIEWER, round, sha, raw }),
     );
     log(`Verdict of round ${round} posted: ${commentUrl}`);
+
+    // Nothing below needs the checkout. It goes now, so that setting the status is the last
+    // thing the script does.
+    stage = 'removing the temporary checkout';
+    cleanUp();
 
     stage = 'reading the Vercel status';
     const statuses = await statusesOnceVercelSettles({ exec, repo, sha, sleep, log });

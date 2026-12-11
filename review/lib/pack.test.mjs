@@ -163,24 +163,41 @@ describe('the review pack', () => {
     );
   });
 
-  test('names a picture without carrying its bytes, and does not count it as not shown', () => {
-    const all = blocks({ diffSections: parseDiff(text.sampleDiff) });
-    const { pack, notShown } = fitPack(all);
-    expect(pack).toContain('### app/shot.png\n\nA picture or a font: its bytes are not shown.');
+  test('a picture that is attached as an image is shown, and its bytes are not carried', () => {
+    const proof = {
+      ...noProof,
+      images: [{ path: 'app/shot.png', file: '/checkout/app/shot.png' }],
+    };
+    const { pack, notShown } = fitPack(blocks({ proof, diffSections: parseDiff(text.sampleDiff) }));
+    expect(pack).toContain('### app/shot.png\n\nA picture: attached to this pack as an image.');
     expect(pack).not.toContain('Binary files /dev/null and b/app/shot.png differ');
     expect(notShown).toEqual([]);
   });
 
-  test('counts any other file that is not text as not shown, however small', () => {
+  test('a picture or a font that is not attached counts as not shown', () => {
+    const { pack, notShown } = fitPack(blocks({ diffSections: parseDiff(text.sampleDiff) }));
+    expect(notShown).toEqual(['app/shot.png']);
+    expect(pack).toContain(
+      '### app/shot.png\n\nNot shown: this file is not text, and it is not attached as an image. You have not seen it.',
+    );
+  });
+
+  test('so does any other file that is not text, however small', () => {
     const blob = parseDiff(
       'diff --git a/app/page.tsx b/app/page.tsx\n--- /dev/null\n+++ b/app/page.tsx\n@@ -0,0 +1,2 @@\n+export default 1;\u0000\n+// more',
     );
     const { pack, notShown } = fitPack(blocks({ diffSections: blob }));
     expect(notShown).toEqual(['app/page.tsx']);
-    expect(pack).toContain(
-      '### app/page.tsx\n\nNot shown: this file holds bytes that are not text. You have not seen it.',
-    );
     expect(pack).not.toContain('export default 1;');
+  });
+
+  test('a deleted file that was not text has nothing left to show', () => {
+    const deleted = parseDiff(
+      'diff --git a/app/old.png b/app/old.png\ndeleted file mode 100644\n--- a/app/old.png\n+++ /dev/null\n@@ -1,1 +0,0 @@\n-\u0089PNG\u0000',
+    );
+    const { pack, notShown } = fitPack(blocks({ diffSections: deleted }));
+    expect(notShown).toEqual([]);
+    expect(pack).toContain('### app/old.png\n\nA file that is not text, deleted.');
   });
 
   test('lists what the proof holds: manifest, text evidence, screenshots and problems', () => {

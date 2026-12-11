@@ -12,7 +12,8 @@
 // --header and --cookie open a preview that sits behind a login; give them from the environment,
 // never from a file in the repo. A header goes only to the origin of --url: a request the page
 // makes to any other origin does not carry it. A cookie is set for the host of --url, and a
-// browser sends a cookie to every port of its host.
+// browser sends a cookie to every port of its host. Neither is accepted for a plain http URL,
+// unless it is this machine's.
 
 import { spawn } from 'node:child_process';
 import { accessSync, constants, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -48,6 +49,11 @@ function readArguments() {
   if (!values.out) fail('--out must be the path of the output, without an extension.');
   if (!size) fail('--viewport must look like 1280x900.');
   if (!/^\d+$/.test(values.wait)) fail('--wait must be a number of milliseconds.');
+  const { protocol, hostname } = new URL(values.url);
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(hostname);
+  if (values.header.length + values.cookie.length > 0 && protocol !== 'https:' && !local) {
+    fail('--header and --cookie are sent only over https, or to this machine.');
+  }
   const pair = (text, separator, flag) => {
     const at = text.indexOf(separator);
     if (at < 1) fail(`${flag} must look like name${separator}value.`);

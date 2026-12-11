@@ -15,10 +15,6 @@ export const LOCKFILE = 'package-lock.json';
 
 const size = (text) => Buffer.byteLength(text, 'utf8');
 
-// Binary files that a reviewer is not expected to read. Screenshots of the proof are attached to
-// the pack as images.
-const PICTURE_OR_FONT = /\.(png|jpe?g|gif|webp|avif|ico|woff2?)$/i;
-
 // A file name as the pack shows it. A name can hold a line break; it must not start a new line
 // of the pack.
 const shown = (path) => String(path).replace(/[\u0000-\u001f\u007f]/g, '?');
@@ -151,20 +147,23 @@ export function packBlocks({
   }
 
   add('## Diff', 'One block per changed file, as git wrote it.');
+  const attached = new Set(proof.images.map((image) => image.path));
   for (const section of diffSections) {
     if (section.path === LOCKFILE) {
       add(
         `### ${LOCKFILE}`,
         `A generated lockfile: named, not included. Lines added: ${section.added.length}. Lines removed: ${section.removed}.`,
       );
-    } else if (section.binary && PICTURE_OR_FONT.test(section.path)) {
-      add(`### ${shown(section.path)}`, 'A picture or a font: its bytes are not shown.');
+    } else if (section.binary && attached.has(section.path)) {
+      add(`### ${shown(section.path)}`, 'A picture: attached to this pack as an image.');
+    } else if (section.binary && /^deleted file mode /m.test(section.text)) {
+      add(`### ${shown(section.path)}`, 'A file that is not text, deleted.');
     } else if (section.binary) {
-      // Not text, and not a kind of file that is expected to be binary: it counts as not shown.
-      add(`### ${shown(section.path)}`, fenced(section.text, 'diff'), {
+      // Not text, and not attached: the reviewer cannot see it, so it counts as not shown.
+      add(`### ${shown(section.path)}`, 'A file that is not text.', {
         path: section.path,
         always: true,
-        note: 'Not shown: this file holds bytes that are not text. You have not seen it.',
+        note: 'Not shown: this file is not text, and it is not attached as an image. You have not seen it.',
       });
     } else {
       add(`### ${shown(section.path)}`, fenced(section.text, 'diff'), {

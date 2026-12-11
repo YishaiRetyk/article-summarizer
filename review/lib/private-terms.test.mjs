@@ -47,6 +47,13 @@ describe('findPrivateTerms', () => {
     expect(inGreek('ΟΣ')).toHaveLength(1); // a final sigma in the term, a medial one in the line
     expect(inGreek('ος')).toHaveLength(1);
     expect(inGreek('STRASSE')).toHaveLength(1);
+    expect(inGreek('STRAẞE')).toHaveLength(1); // a capital sharp S in the term
+    const capital = parseDiff(
+      'diff --git a/notes.txt b/notes.txt\n--- /dev/null\n+++ b/notes.txt\n@@ -0,0 +1,1 @@\n+STRAẞE',
+    );
+    expect(
+      findPrivateTerms({ terms: parseTerms('Straße'), paths: pathsIn(capital), sections: capital }),
+    ).toHaveLength(1);
   });
 
   test('does not look at removed lines or context lines', () => {

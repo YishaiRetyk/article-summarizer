@@ -116,6 +116,23 @@ describe('parseCriteria', () => {
     );
   });
 
+  test('a heading indented into a criterion belongs to it, and the criteria after it are still read', () => {
+    const body = [
+      '## Acceptance criteria',
+      '',
+      '1. The page has two parts:',
+      '   ### The form',
+      '   and the list.',
+      '2. Second.',
+      '  ## Proof',
+      '3. Not a criterion: the heading above, indented by less than the item, ended the section.',
+    ].join('\n');
+    expect(parseCriteria(body)).toEqual([
+      { number: 1, text: 'The page has two parts: ### The form and the list.' },
+      { number: 2, text: 'Second.' },
+    ]);
+  });
+
   test('throws when the heading is missing', () => {
     expect(() => parseCriteria('1. A list with no heading.')).toThrow(/no "Acceptance criteria"/);
   });
