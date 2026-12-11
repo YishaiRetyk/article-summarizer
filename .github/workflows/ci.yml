@@ -27,10 +27,14 @@ jobs:
       # The two checks that read the repo as it was committed come first, before anything from
       # the commit is installed or run.
       #
-      # The secret scan reads every commit reachable from the checked-out commit, so every commit
-      # of a pull request is read, and with -m a merge commit's own changes are read too. Its
-      # configuration is written here and nowhere else: a .gitleaks.toml, a .gitleaksignore or a
-      # gitleaks:allow comment in the repo changes nothing.
+      # The secret scan reads the repo twice, because a patch leaves out what is not text.
+      #   1. The history, as patches: every commit reachable from the checked-out commit, so
+      #      every commit of a pull request is read; with -m a merge commit's own changes are
+      #      read too, and with --text an attribute cannot mark a text file as binary.
+      #   2. Every file that is not text, in every version the history holds, as files. They are
+      #      copied out under another name, because gitleaks skips pictures and fonts by name.
+      # The configuration is written here and nowhere else: a .gitleaks.toml, a .gitleaksignore
+      # or a gitleaks:allow comment in the repo changes nothing.
       - name: Secret scan
         shell: bash
         run: |
@@ -38,47 +42,81 @@ jobs:
           printf '[extend]\nuseDefault = true\n' > "$config/gitleaks.toml"
           log="$config/scan.log"
 
-          scan() {
-            local code=0
-            docker run --rm -v "$1:/repo:ro" -v "$config:/config:ro" "$GITLEAKS_IMAGE" git /repo \
+          gitleaks() {
+            local mode="$1" target="$2" code=0
+            shift 2
+            docker run --rm -v "$target:/target:ro" -v "$config:/config:ro" "$GITLEAKS_IMAGE" \
+              "$mode" /target "$@" \
               --config /config/gitleaks.toml --gitleaks-ignore-path /config --ignore-gitleaks-allow \
-              --log-opts="--full-history -m HEAD" --redact --no-banner --no-color --verbose \
+              --redact --no-banner --no-color --verbose \
               > "$log" 2>&1 || code=$?
             cat "$log"
             return "$code"
           }
 
-          # The scan must exit 1 on the repo in $1, which holds a secret-shaped string.
+          # 1. The history of the repo in $1, as patches.
+          scan_history() {
+            gitleaks git "$1" --log-opts="--full-history -m --text HEAD"
+          }
+
+          # 2. Every version of every file that is not text (it holds a NUL byte), anywhere in
+          #    the history of the repo in $1. Each is copied out with a line of text before its
+          #    bytes: gitleaks skips a file that is named, or that starts, like a picture, a font
+          #    or an archive.
+          scan_files_that_are_not_text() {
+            local repo="$1" files raw type id path count
+            files="$(mktemp -d)"
+            raw="$(mktemp)"
+            git -C "$repo" rev-list --objects HEAD |
+              git -C "$repo" cat-file --batch-check='%(objecttype) %(objectname) %(rest)' |
+              while read -r type id path; do
+                [ "$type" = blob ] || continue
+                git -C "$repo" cat-file blob "$id" > "$raw"
+                if grep --quiet --binary-files=text --perl-regexp '\x00' "$raw"; then
+                  { printf 'A copy of %s, for the secret scan.\n' "$path"; cat "$raw"; } > "$files/$id.scan"
+                  echo "not text: $path ($id)"
+                fi
+              done
+            rm -f "$raw"
+            count="$(find "$files" -type f | wc -l)"
+            echo "Files that are not text, in all their versions: $count"
+            [ "$count" -eq 0 ] || gitleaks dir "$files"
+          }
+
+          # The scan in $1 must exit 1 on the repo in $2, which holds a secret-shaped string.
           must_fail() {
             local code=0
-            scan "$1" || code=$?
+            "$1" "$2" || code=$?
             if [ "$code" -ne 1 ]; then
-              echo "::error::The secret scan exited $code on a planted secret; it must exit 1."
+              echo "::error::$1 exited $code on a planted secret; it must exit 1."
               exit 1
             fi
           }
           secret() {
             printf 'github_token = "ghp_%s"\n' "$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 36)"
           }
+          new_repo() {
+            local repo
+            repo="$(mktemp -d)"
+            git -C "$repo" init --quiet --initial-branch=main
+            echo "$repo"
+          }
           commit() {
-            git -C "$1" -c user.name=ci -c user.email=ci@example.invalid commit --quiet --all -m "$2"
+            git -C "$1" add --all
+            git -C "$1" -c user.name=ci -c user.email=ci@example.invalid commit --quiet -m "$2"
           }
 
           echo "::group::Test of the scan itself: a secret-shaped string in an ordinary commit"
-          planted="$(mktemp -d)"
-          git -C "$planted" init --quiet --initial-branch=main
+          planted="$(new_repo)"
           secret > "$planted/settings.txt"
-          git -C "$planted" add settings.txt
           commit "$planted" 'Plant a secret-shaped string'
-          must_fail "$planted"
+          must_fail scan_history "$planted"
           echo "The scan failed on the planted secret, as it must."
           echo "::endgroup::"
 
           echo "::group::Test of the scan itself: a secret-shaped string only in the resolution of a merge"
-          merged="$(mktemp -d)"
-          git -C "$merged" init --quiet --initial-branch=main
+          merged="$(new_repo)"
           echo 'retries = 1' > "$merged/settings.txt"
-          git -C "$merged" add settings.txt
           commit "$merged" 'Base'
           git -C "$merged" checkout --quiet -b side
           echo 'retries = 2' > "$merged/settings.txt"
@@ -89,15 +127,54 @@ jobs:
           git -C "$merged" -c user.name=ci -c user.email=ci@example.invalid merge --quiet side || true
           secret > "$merged/settings.txt"
           commit "$merged" 'Merge side, with a secret-shaped string only in the resolution'
-          must_fail "$merged"
+          must_fail scan_history "$merged"
           echo "The scan failed on the secret planted in a merge, as it must."
           echo "::endgroup::"
 
-          echo "::group::Secret scan of this repository's history"
-          scan "$PWD"
+          echo "::group::Test of the scan itself: a secret-shaped string in a text file that an attribute marks as binary"
+          marked="$(new_repo)"
+          echo '*.txt binary' > "$marked/.gitattributes"
+          secret > "$marked/settings.txt"
+          commit "$marked" 'Plant a secret-shaped string under a binary attribute'
+          must_fail scan_history "$marked"
+          echo "The scan failed on the secret under a binary attribute, as it must."
+          echo "::endgroup::"
+
+          echo "::group::Test of the scan itself: a secret-shaped string inside a picture, removed again in a later commit"
+          picture="$(new_repo)"
+          { printf '\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR\x00\x00\x00\x01'; secret; printf '\x00\x00\x00\x00IEND'; } > "$picture/shot.png"
+          commit "$picture" 'Plant a secret-shaped string in the metadata of a picture'
+          git -C "$picture" rm --quiet shot.png
+          echo 'nothing here' > "$picture/readme.txt"
+          commit "$picture" 'Remove the picture'
+          code=0
+          scan_history "$picture" || code=$?
+          echo "The scan of the patches exited $code on it: a patch does not hold what is not text."
+          must_fail scan_files_that_are_not_text "$picture"
+          echo "The scan of the files failed on the secret planted in a picture, as it must."
+          echo "::endgroup::"
+
+          echo "::group::Test of the scan itself: a secret-shaped string inside a font"
+          font="$(new_repo)"
+          { printf 'wOF2\x00\x01\x00\x00\x00\x00\x13\xdc\x00\x0b'; secret; printf '\x00\x00\x00\x00'; } > "$font/letters.woff2"
+          commit "$font" 'Plant a secret-shaped string in a font'
+          must_fail scan_files_that_are_not_text "$font"
+          echo "The scan of the files failed on the secret planted in a font, as it must."
+          echo "::endgroup::"
+
+          echo "::group::Secret scan of this repository: its history, as patches"
+          scan_history "$PWD"
           # gitleaks exits 0 when git could not read the history at all; refuse that.
           if grep -Eq ' ERR | 0 commits scanned' "$log"; then
             echo "::error::The secret scan did not read the history."
+            exit 1
+          fi
+          echo "::endgroup::"
+
+          echo "::group::Secret scan of this repository: every file that is not text, as files"
+          scan_files_that_are_not_text "$PWD"
+          if grep -Eq ' ERR ' "$log"; then
+            echo "::error::The secret scan could not read the files."
             exit 1
           fi
           echo "::endgroup::"
@@ -109,7 +186,7 @@ jobs:
           cache: npm
 
       - name: AGENTS.md is a byte copy of CLAUDE.md
-        run: node scripts/check-agents-md.mjs
+        run: node scripts/check-agents-md.mjs --committed
 
       - name: Install
         run: npm ci
