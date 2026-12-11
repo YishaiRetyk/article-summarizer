@@ -20,6 +20,7 @@
   "dependencies": {
     "@mozilla/readability": "0.6.0",
     "guarded-fetch": "0.3.0",
+    "htmlparser2": "10.1.0",
     "linkedom": "0.18.15",
     "next": "16.5.1",
     "react": "19.3.1",
