@@ -24,31 +24,13 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Set up Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24.x
-          cache: npm
-
-      - name: Install
-        run: npm ci
-
-      - name: AGENTS.md is a byte copy of CLAUDE.md
-        run: npm run check:agents
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Test
-        run: npm test
-
-      # Scans every commit reachable from the checked-out commit, so every commit of a pull
-      # request is read, and with -m a merge commit's own changes are read too. The configuration
-      # is written here and nowhere else: a .gitleaks.toml, a .gitleaksignore or a gitleaks:allow
-      # comment in the repo changes nothing.
+      # The two checks that read the repo as it was committed come first, before anything from
+      # the commit is installed or run.
+      #
+      # The secret scan reads every commit reachable from the checked-out commit, so every commit
+      # of a pull request is read, and with -m a merge commit's own changes are read too. Its
+      # configuration is written here and nowhere else: a .gitleaks.toml, a .gitleaksignore or a
+      # gitleaks:allow comment in the repo changes nothing.
       - name: Secret scan
         shell: bash
         run: |
@@ -119,3 +101,24 @@ jobs:
             exit 1
           fi
           echo "::endgroup::"
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+          cache: npm
+
+      - name: AGENTS.md is a byte copy of CLAUDE.md
+        run: node scripts/check-agents-md.mjs
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
