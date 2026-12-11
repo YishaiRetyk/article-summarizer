@@ -1,0 +1,171 @@
+import 'server-only';
+
+import { Readability } from '@mozilla/readability';
+import { parseHTML } from 'linkedom';
+import { countCharacters, firstCharacters } from '../characters';
+import { MAX_TEXT_CHARS, MAX_TITLE_CHARS, MIN_TEXT_CHARS } from '../limits';
+import { isOverTheElementCap } from './document-size';
+
+/**
+ * Extraction, spec 6.6: from a page's HTML to the article's title and text. Only those two are
+ * used; the HTML is never stored or rendered.
+ */
+
+export type Extraction =
+  /** `chars` is the length of `text` in characters, after any cut. */
+  | { ok: true; title: string; text: string; truncated: boolean; chars: number }
+  | { ok: false; kind: 'unreadable' };
+
+const UNREADABLE: Extraction = { ok: false, kind: 'unreadable' };
+
+/** What stands between two paragraphs of the text. */
+const PARAGRAPH_BREAK = '\n\n';
+
+/** Elements that start a paragraph of their own. Everything else is part of the text around it. */
+const BLOCK_ELEMENTS = new Set([
+  'address',
+  'article',
+  'aside',
+  'blockquote',
+  'caption',
+  'dd',
+  'details',
+  'div',
+  'dl',
+  'dt',
+  'fieldset',
+  'figcaption',
+  'figure',
+  'footer',
+  'form',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'header',
+  'hr',
+  'li',
+  'main',
+  'nav',
+  'ol',
+  'p',
+  'pre',
+  'section',
+  'summary',
+  'table',
+  'tbody',
+  'td',
+  'tfoot',
+  'th',
+  'thead',
+  'tr',
+  'ul',
+]);
+
+/** Elements whose text is not the article's. */
+const SKIPPED_ELEMENTS = new Set(['script', 'style', 'template']);
+
+const ELEMENT_NODE = 1;
+const TEXT_NODE = 3;
+
+/** `url` is the URL the page was fetched for; its host stands in for an empty title. */
+export function extractArticle(html: string, url: string): Extraction {
+  const host = new URL(url).hostname;
+  if (isOverTheElementCap(html)) return UNREADABLE;
+
+  let article: { title: string | null | undefined; content: Node | null | undefined } | null;
+  try {
+    const { document } = parseHTML(html);
+    article = new Readability<Node>(document, { serializer: (node) => node }).parse();
+  } catch {
+    // Readability gives up on a document by throwing.
+    return UNREADABLE;
+  }
+  if (!article?.content) return UNREADABLE;
+
+  const { text, truncated } = fitToLimit(paragraphsOf(article.content));
+  const chars = countCharacters(text);
+  if (chars < MIN_TEXT_CHARS) return UNREADABLE;
+
+  return { ok: true, title: titleFrom(article.title, host), text, truncated, chars };
+}
+
+/**
+ * Rebuilds the paragraphs from the block elements of Readability's output: the text directly
+ * inside each block, with inline elements read through and whitespace collapsed.
+ */
+function paragraphsOf(content: Node): string[] {
+  const paragraphs: string[] = [];
+  let open = '';
+  const close = () => {
+    const paragraph = collapse(open);
+    if (paragraph !== '') paragraphs.push(paragraph);
+    open = '';
+  };
+
+  const walk = (node: Node) => {
+    if (node.nodeType === TEXT_NODE) {
+      open += node.nodeValue ?? '';
+      return;
+    }
+    if (node.nodeType !== ELEMENT_NODE) return;
+    const name = node.nodeName.toLowerCase();
+    if (SKIPPED_ELEMENTS.has(name)) return;
+    if (name === 'br') {
+      open += ' ';
+      return;
+    }
+    const isBlock = BLOCK_ELEMENTS.has(name);
+    if (isBlock) close();
+    node.childNodes.forEach(walk);
+    if (isBlock) close();
+  };
+
+  walk(content);
+  close();
+  return paragraphs;
+}
+
+/** One space for any run of whitespace, and none at the ends. U+0000 goes: Postgres cannot store it. */
+function collapse(text: string): string {
+  return text.replaceAll('\u0000', '').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Text over 30,000 characters is cut at a paragraph boundary, keeping the start. If the
+ * paragraphs that fit come to less than the floor (the page is one enormous block), the next
+ * paragraph is cut at its last space that fits instead, so the article is not lost.
+ */
+function fitToLimit(paragraphs: string[]): { text: string; truncated: boolean } {
+  const whole = paragraphs.join(PARAGRAPH_BREAK);
+  if (countCharacters(whole) <= MAX_TEXT_CHARS) return { text: whole, truncated: false };
+
+  const kept: string[] = [];
+  let chars = 0;
+  const roomFor = () => MAX_TEXT_CHARS - chars - (kept.length > 0 ? PARAGRAPH_BREAK.length : 0);
+  for (const paragraph of paragraphs) {
+    const length = countCharacters(paragraph);
+    if (length > roomFor()) break;
+    chars += length + (kept.length > 0 ? PARAGRAPH_BREAK.length : 0);
+    kept.push(paragraph);
+  }
+
+  if (chars < MIN_TEXT_CHARS) {
+    const start = firstCharacters(paragraphs[kept.length], roomFor());
+    const lastSpace = start.lastIndexOf(' ');
+    kept.push(lastSpace > 0 ? start.slice(0, lastSpace) : start);
+  }
+  return { text: kept.join(PARAGRAPH_BREAK), truncated: true };
+}
+
+/**
+ * Readability's title, whitespace collapsed, cut to 200 characters with an ellipsis; the URL's
+ * host if empty. Never a reason to refuse the page.
+ */
+function titleFrom(readabilityTitle: string | null | undefined, host: string): string {
+  const title = collapse(readabilityTitle ?? '') || host;
+  if (countCharacters(title) <= MAX_TITLE_CHARS) return title;
+  return `${firstCharacters(title, MAX_TITLE_CHARS - 1).trimEnd()}…`;
+}

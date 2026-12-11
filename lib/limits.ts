@@ -20,10 +20,10 @@ export const MAX_DOCUMENT_ELEMENTS = 50_000;
 
 /**
  * How deep elements may nest before a document is unreadable. Not a number from the spec: it is
- * what makes the element cap bound the time, see `lib/extract/document-size.ts`. A browser does
- * not nest deeper either: Chrome's parser flattens everything below 512 levels.
+ * what makes the element cap bound the time, see `lib/extract/document-size.ts`. Articles nest
+ * a few dozen levels; Chrome's own parser stops nesting at 512.
  */
-export const MAX_DOCUMENT_DEPTH = 512;
+export const MAX_DOCUMENT_DEPTH = 256;
 
 /** Spec 6.6: the floor. Shorter text is unreadable. */
 export const MIN_TEXT_CHARS = 500;
