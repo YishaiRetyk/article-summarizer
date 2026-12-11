@@ -46,8 +46,9 @@ jobs:
         run: npm test
 
       # Scans every commit reachable from the checked-out commit, so every commit of a pull
-      # request is read. The configuration is written here and nowhere else: a .gitleaks.toml,
-      # a .gitleaksignore or a gitleaks:allow comment in the repo changes nothing.
+      # request is read, and with -m a merge commit's own changes are read too. The configuration
+      # is written here and nowhere else: a .gitleaks.toml, a .gitleaksignore or a gitleaks:allow
+      # comment in the repo changes nothing.
       - name: Secret scan
         shell: bash
         run: |
@@ -59,26 +60,55 @@ jobs:
             local code=0
             docker run --rm -v "$1:/repo:ro" -v "$config:/config:ro" "$GITLEAKS_IMAGE" git /repo \
               --config /config/gitleaks.toml --gitleaks-ignore-path /config --ignore-gitleaks-allow \
-              --log-opts="--full-history HEAD" --redact --no-banner --no-color --verbose \
+              --log-opts="--full-history -m HEAD" --redact --no-banner --no-color --verbose \
               > "$log" 2>&1 || code=$?
             cat "$log"
             return "$code"
           }
 
-          echo "::group::Test of the scan itself: it must fail on a commit that holds a secret-shaped string"
+          # The scan must exit 1 on the repo in $1, which holds a secret-shaped string.
+          must_fail() {
+            local code=0
+            scan "$1" || code=$?
+            if [ "$code" -ne 1 ]; then
+              echo "::error::The secret scan exited $code on a planted secret; it must exit 1."
+              exit 1
+            fi
+          }
+          secret() {
+            printf 'github_token = "ghp_%s"\n' "$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 36)"
+          }
+          commit() {
+            git -C "$1" -c user.name=ci -c user.email=ci@example.invalid commit --quiet --all -m "$2"
+          }
+
+          echo "::group::Test of the scan itself: a secret-shaped string in an ordinary commit"
           planted="$(mktemp -d)"
-          git -C "$planted" init --quiet
-          printf 'github_token = "ghp_%s"\n' "$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 36)" \
-            > "$planted/settings.txt"
+          git -C "$planted" init --quiet --initial-branch=main
+          secret > "$planted/settings.txt"
           git -C "$planted" add settings.txt
-          git -C "$planted" -c user.name=ci -c user.email=ci@example.invalid commit --quiet -m 'Plant a secret-shaped string'
-          code=0
-          scan "$planted" || code=$?
-          if [ "$code" -ne 1 ]; then
-            echo "::error::The secret scan exited $code on a planted secret; it must exit 1."
-            exit 1
-          fi
+          commit "$planted" 'Plant a secret-shaped string'
+          must_fail "$planted"
           echo "The scan failed on the planted secret, as it must."
+          echo "::endgroup::"
+
+          echo "::group::Test of the scan itself: a secret-shaped string only in the resolution of a merge"
+          merged="$(mktemp -d)"
+          git -C "$merged" init --quiet --initial-branch=main
+          echo 'retries = 1' > "$merged/settings.txt"
+          git -C "$merged" add settings.txt
+          commit "$merged" 'Base'
+          git -C "$merged" checkout --quiet -b side
+          echo 'retries = 2' > "$merged/settings.txt"
+          commit "$merged" 'Side'
+          git -C "$merged" checkout --quiet main
+          echo 'retries = 3' > "$merged/settings.txt"
+          commit "$merged" 'Main'
+          git -C "$merged" -c user.name=ci -c user.email=ci@example.invalid merge --quiet side || true
+          secret > "$merged/settings.txt"
+          commit "$merged" 'Merge side, with a secret-shaped string only in the resolution'
+          must_fail "$merged"
+          echo "The scan failed on the secret planted in a merge, as it must."
           echo "::endgroup::"
 
           echo "::group::Secret scan of this repository's history"
