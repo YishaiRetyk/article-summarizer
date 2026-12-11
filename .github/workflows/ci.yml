@@ -1,0 +1,91 @@
+# The `ci` check of the gate (spec 13.4, rules 1 and 4). The ruleset requires a check with this
+# exact name, so the job's name must stay `ci`.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # gitleaks v8.30.1
+      GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+    steps:
+      - name: Check out, with the full history for the secret scan
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: AGENTS.md is a byte copy of CLAUDE.md
+        run: npm run check:agents
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      # Scans every commit reachable from the checked-out commit, so every commit of a pull
+      # request is read. The configuration is written here and nowhere else: a .gitleaks.toml,
+      # a .gitleaksignore or a gitleaks:allow comment in the repo changes nothing.
+      - name: Secret scan
+        shell: bash
+        run: |
+          config="$(mktemp -d)"
+          printf '[extend]\nuseDefault = true\n' > "$config/gitleaks.toml"
+          log="$config/scan.log"
+
+          scan() {
+            local code=0
+            docker run --rm -v "$1:/repo:ro" -v "$config:/config:ro" "$GITLEAKS_IMAGE" git /repo \
+              --config /config/gitleaks.toml --gitleaks-ignore-path /config --ignore-gitleaks-allow \
+              --log-opts="--full-history HEAD" --redact --no-banner --no-color --verbose \
+              > "$log" 2>&1 || code=$?
+            cat "$log"
+            return "$code"
+          }
+
+          echo "::group::Test of the scan itself: it must fail on a commit that holds a secret-shaped string"
+          planted="$(mktemp -d)"
+          git -C "$planted" init --quiet
+          printf 'github_token = "ghp_%s"\n' "$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 36)" \
+            > "$planted/settings.txt"
+          git -C "$planted" add settings.txt
+          git -C "$planted" -c user.name=ci -c user.email=ci@example.invalid commit --quiet -m 'Plant a secret-shaped string'
+          code=0
+          scan "$planted" || code=$?
+          if [ "$code" -ne 1 ]; then
+            echo "::error::The secret scan exited $code on a planted secret; it must exit 1."
+            exit 1
+          fi
+          echo "The scan failed on the planted secret, as it must."
+          echo "::endgroup::"
+
+          echo "::group::Secret scan of this repository's history"
+          scan "$PWD"
+          # gitleaks exits 0 when git could not read the history at all; refuse that.
+          if grep -Eq ' ERR | 0 commits scanned' "$log"; then
+            echo "::error::The secret scan did not read the history."
+            exit 1
+          fi
+          echo "::endgroup::"
