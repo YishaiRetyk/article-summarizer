@@ -16,13 +16,13 @@ const find = (termsText) => findPrivateTerms({ terms: parseTerms(termsText), pat
 describe('parseTerms', () => {
   test('reads one term per line, skipping comments and blank lines, and keeps the line number', () => {
     expect(parseTerms('# people\nAcme Corp\n\n  # indented comment\n  Zeta  \r\n')).toEqual([
-      { term: 'acme corp', line: 2 },
-      { term: 'zeta', line: 5 },
+      { term: 'ACME CORP', line: 2 },
+      { term: 'ZETA', line: 5 },
     ]);
   });
 
   test('reads a term that starts with # when it is written with a backslash', () => {
-    expect(parseTerms('#comment\n\\#launch-day\n')).toEqual([{ term: '#launch-day', line: 2 }]);
+    expect(parseTerms('#comment\n\\#launch-day\n')).toEqual([{ term: '#LAUNCH-DAY', line: 2 }]);
   });
 });
 
@@ -36,6 +36,17 @@ describe('findPrivateTerms', () => {
   test('ignores case in both directions', () => {
     expect(find('Second Added LINE')).toHaveLength(1);
     expect(find('bonjour')).toHaveLength(1);
+  });
+
+  test('ignores case where lower case depends on the place in the word', () => {
+    const greek = parseDiff(
+      'diff --git a/notes.txt b/notes.txt\n--- /dev/null\n+++ b/notes.txt\n@@ -0,0 +1,2 @@\n+ΟΣΑ\n+Straße',
+    );
+    const inGreek = (termsText) =>
+      findPrivateTerms({ terms: parseTerms(termsText), paths: pathsIn(greek), sections: greek });
+    expect(inGreek('ΟΣ')).toHaveLength(1); // a final sigma in the term, a medial one in the line
+    expect(inGreek('ος')).toHaveLength(1);
+    expect(inGreek('STRASSE')).toHaveLength(1);
   });
 
   test('does not look at removed lines or context lines', () => {
@@ -87,7 +98,7 @@ describe('findPrivateTerms', () => {
 
 describe('what the check says', () => {
   const termsText = 'notes\nAPPENDED\nfirst added\ncafé\nold-name';
-  const terms = parseTerms(termsText).map(({ term }) => term);
+  const terms = parseTerms(termsText).map(({ term }) => term.toLowerCase());
 
   test('the failing status description never holds a term, whatever the term is', () => {
     expect(PRIVATE_TERM_DESCRIPTION).toBe(

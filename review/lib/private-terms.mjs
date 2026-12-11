@@ -5,7 +5,9 @@
 export const PRIVATE_TERM_DESCRIPTION =
   'A private term was found in this pull request; it was not reviewed.';
 
-const fold = (text) => String(text).normalize('NFKC').toLowerCase();
+// Case is ignored by comparing in capitals: lower case depends on where a letter stands in its
+// word (a Greek sigma at the end of one), and capitals do not.
+const fold = (text) => String(text).normalize('NFKC').toUpperCase();
 
 // One term per line; case is ignored. Blank lines and lines that start with # are skipped. A
 // term that itself starts with # is written with a backslash before it: \#launch.

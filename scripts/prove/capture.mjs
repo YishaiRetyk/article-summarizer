@@ -10,8 +10,9 @@
 // Writes <out>.png and <out>.txt (document.body.innerText), and prints one line of JSON: the
 // browser, the URL asked for, the URL reached, the HTTP status, the title and the two paths.
 // --header and --cookie open a preview that sits behind a login; give them from the environment,
-// never from a file in the repo. Both go only to the origin of --url: a request the page makes
-// to any other origin carries neither.
+// never from a file in the repo. A header goes only to the origin of --url: a request the page
+// makes to any other origin does not carry it. A cookie is set for the host of --url, and a
+// browser sends a cookie to every port of its host.
 
 import { spawn } from 'node:child_process';
 import { accessSync, constants, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';

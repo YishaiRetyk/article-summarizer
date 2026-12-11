@@ -7,7 +7,14 @@ import { join } from 'node:path';
 import { REVIEWER, codexArguments } from './codex.mjs';
 import { nextRound, rulingsIn, verdictComment } from './comments.mjs';
 import { parseCriteria } from './criteria.mjs';
-import { STATUS_CONTEXT, decideStatus, describe, linkedIssue, vercelState } from './decide.mjs';
+import {
+  STATUS_CONTEXT,
+  decideStatus,
+  describe,
+  gateReason,
+  linkedIssue,
+  vercelState,
+} from './decide.mjs';
 import { parseDiff, pathsIn } from './diff.mjs';
 import {
   addWorktree,
@@ -153,6 +160,7 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
 
   // From here on the commit is known, so every way out sets a status on it.
   let stage = 'starting';
+  let changedFiles = null;
   try {
     // Clears a status left by an earlier run on this commit.
     setStatus('pending', 'The review is running.');
@@ -160,7 +168,7 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
     stage = 'reading the diff';
     fetchCommits(exec, pullRequest.baseSha, sha);
     const diffSections = parseDiff(readDiff(exec, pullRequest.baseSha, sha));
-    const changedFiles = pathsIn(diffSections);
+    changedFiles = pathsIn(diffSections);
 
     stage = 'checking for private terms';
     if (env.PRIVATE_TERMS_FILE) {
@@ -270,7 +278,10 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
     warn(`The review script failed while ${stage}.`);
     warn(String(error?.stack ?? error));
     try {
-      setStatus('failure', describe([`The review script stopped on an error while ${stage}.`]));
+      // A pull request that changes a gate file is told so whatever else went wrong.
+      const sentences = [`The review script stopped on an error while ${stage}.`];
+      const gate = gateReason(changedFiles);
+      setStatus('failure', describe(gate === null ? sentences : [gate, ...sentences]));
     } catch {
       warn(`The failing status could not be posted either. Do not merge commit ${sha}.`);
     }

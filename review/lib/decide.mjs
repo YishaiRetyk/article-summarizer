@@ -111,6 +111,14 @@ export function verdictProblems(verdict, criterionNumbers) {
   return problems;
 }
 
+// What the status of a pull request that changes a gate file always says first; null when it
+// changes none.
+export function gateReason(changedFiles) {
+  const gateFiles = gateFilesIn(Array.isArray(changedFiles) ? changedFiles : []);
+  if (gateFiles.length === 0) return null;
+  return `It changes ${plural(gateFiles.length, 'gate file')}, so the human merges it by hand.`;
+}
+
 export function describe(sentences) {
   const text = sentences.join(' ');
   return text.length <= DESCRIPTION_LIMIT ? text : `${text.slice(0, DESCRIPTION_LIMIT - 1)}…`;
@@ -128,7 +136,7 @@ export function decideStatus({
   changedFiles,
   notShown,
 }) {
-  const gateFiles = gateFilesIn(Array.isArray(changedFiles) ? changedFiles : []);
+  const gate = gateReason(changedFiles);
   const problems = [
     ...pullRequestProblems({ pullRequest, statuses }),
     ...verdictProblems(verdict, criterionNumbers),
@@ -142,10 +150,9 @@ export function decideStatus({
     );
   }
 
-  if (gateFiles.length > 0) {
-    const reason = `It changes ${plural(gateFiles.length, 'gate file')}, so the human merges it by hand.`;
+  if (gate !== null) {
     const rest = problems.length > 0 ? problems : ['The verdict itself is a pass.'];
-    return { state: 'failure', description: describe([reason, ...rest]) };
+    return { state: 'failure', description: describe([gate, ...rest]) };
   }
   if (problems.length > 0) return { state: 'failure', description: describe(problems) };
   return {

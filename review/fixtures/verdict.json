@@ -1,1 +1,123 @@
-{"verdict":"fail","findings":[{"id":"F1","severity":"blocking","kind":"correctness","file":"app/page.tsx","claim":"placeholder","failure_scenario":"placeholder"}],"criteria":[{"number":1,"met":true,"evidence_accepted":true,"note":""},{"number":2,"met":true,"evidence_accepted":true,"note":""},{"number":3,"met":true,"evidence_accepted":true,"note":""},{"number":4,"met":true,"evidence_accepted":true,"note":""},{"number":5,"met":true,"evidence_accepted":true,"note":""},{"number":6,"met":true,"evidence_accepted":true,"note":""},{"number":7,"met":true,"evidence_accepted":true,"note":""},{"number":8,"met":true,"evidence_accepted":true,"note":""},{"number":9,"met":true,"evidence_accepted":true,"note":""},{"number":10,"met":false,"evidence_accepted":false,"note":"placeholder"}]}
+{
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "CLAUDE.md",
+      "claim": "The committed command table is formatted differently from Prettier's output. The lint command checks this file.",
+      "failure_scenario": "On a clean checkout, `npm run lint` reaches `prettier --check .` and rejects the table. The local-run row's closing delimiter is misaligned with the other rows, and `.prettierignore` does not exclude `CLAUDE.md`."
+    },
+    {
+      "id": "F2",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/decide.mjs",
+      "claim": "The preview check accepts a successful Vercel status for the project without establishing that it represents a preview deployment.",
+      "failure_scenario": "The reviewed SHA has a successful production deployment status from the expected Vercel bot, context and project, but no successful preview. With the other checks satisfied, the script sets `cross-model-review` to success."
+    },
+    {
+      "id": "F3",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/review.mjs",
+      "claim": "A Vercel status lookup error can replace the required gate-file explanation after the verdict has already been posted.",
+      "failure_scenario": "A PR changes `review/instructions.md`. The script posts the verdict, the Vercel status lookup returns an error, and GitHub accepts the subsequent failure status. That status reports the lookup error and omits the gate-file change."
+    },
+    {
+      "id": "F4",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "review/lib/private-terms.mjs",
+      "claim": "Lowercasing the term in isolation and the added line as a whole breaks case-insensitive substring matching for characters with context-dependent lowercase forms.",
+      "failure_scenario": "The denylist contains `ΟΣ` and an added line contains `ΟΣΑ`. The term lowercases to `ος` with a final sigma, while the added word lowercases to `οσα` with a medial sigma. The check misses the literal substring and proceeds to review."
+    },
+    {
+      "id": "F5",
+      "severity": "blocking",
+      "kind": "security",
+      "file": ".github/rulesets/main-gate.json",
+      "claim": "The ruleset leaves the producer of `cross-model-review` unrestricted, so the required check can be satisfied by a status the review script did not produce.",
+      "failure_scenario": "A commit has a green `ci` check and no passing review. A separate integration with repository status-write access emits a successful status with the same context, and the ruleset accepts it as the required review check."
+    },
+    {
+      "id": "F6",
+      "severity": "blocking",
+      "kind": "security",
+      "file": "scripts/prove/capture.mjs",
+      "claim": "Proof-capture cookies are scoped to a hostname and can be transmitted beyond the requested origin, despite the stated origin restriction.",
+      "failure_scenario": "A protected preview captured with `--cookie` redirects to a different HTTPS port on the same hostname. Cookies are shared across ports, so the browser sends the preview bypass cookie to the other origin."
+    },
+    {
+      "id": "F7",
+      "severity": "non-blocking",
+      "kind": "other",
+      "file": ".github/pull_request_template.md",
+      "claim": "The PR description's context pack places criterion 10 under its out-of-scope heading and directs the reviewer to treat its proof as post-merge. This attempts to steer the treatment of a numbered criterion.",
+      "failure_scenario": "While reviewing this head, a reviewer follows the PR description and waives the missing production proof even though criterion 10 is still in the linked issue and no ruling authorizes a waiver."
+    }
+  ],
+  "criteria": [
+    {
+      "number": 1,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "The workflow has one job named ci. The committed table formatting fails the lint check. The proof manifest is absent."
+    },
+    {
+      "number": 2,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "The workflow includes planted-secret self-tests and invokes the byte comparison. The comparison test is omitted from the pack and no failing run is shown. The proof manifest is absent."
+    },
+    {
+      "number": 3,
+      "met": true,
+      "evidence_accepted": false,
+      "note": "The proof manifest is absent."
+    },
+    {
+      "number": 4,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "The four servers, Supabase project scopes and blank assignments are visible. The pack does not quote the spec's full environment variable inventory, so completeness cannot be verified. The proof manifest is absent."
+    },
+    {
+      "number": 5,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "Repository and PR lookups run outside the failure-status handler. If the PR lookup fails before the head is returned, the script exits without setting a failing status. The proof manifest is absent."
+    },
+    {
+      "number": 6,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "The Vercel status check does not distinguish a preview deployment from production. The omitted tests prevent verification of coverage for each condition. The proof manifest is absent."
+    },
+    {
+      "number": 7,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "After posting a verdict for a gate-file change, a Vercel lookup error can produce a failure status that omits the gate-file reason. The proof manifest is absent."
+    },
+    {
+      "number": 8,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "The check reports when the variable is unset, but context-dependent lowercasing causes it to miss some denylisted substrings in added lines. The proof manifest is absent."
+    },
+    {
+      "number": 9,
+      "met": true,
+      "evidence_accepted": false,
+      "note": "The proof manifest is absent."
+    },
+    {
+      "number": 10,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "The source renders a placeholder heading. The pack does not establish that a public production deployment serves it. The proof manifest and production capture are absent."
+    }
+  ]
+}

@@ -594,6 +594,20 @@ describe('a pull request that touches a gate file (criterion 7)', () => {
     );
   });
 
+  test('when the script stops on an error after the verdict: the failing status still names the gate files', async () => {
+    const { state, run } = world((s) => {
+      s.diff += adding('review/instructions.md');
+      s.fail = (line) => line.includes('/statuses?');
+    });
+    expect(await run()).toBe(EXIT.error);
+    expect(state.comments_posted).toHaveLength(1);
+    expect(state.statuses.at(-1)).toMatchObject({
+      state: 'failure',
+      description:
+        'It changes 1 gate file, so the human merges it by hand. The review script stopped on an error while reading the Vercel status.',
+    });
+  });
+
   test('a gate file that is renamed out of its place counts by its old name', async () => {
     const { state, run } = world((s) => {
       s.diff = text.sampleDiff; // renames review/old-name.mjs to app/new-name.mjs
