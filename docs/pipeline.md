@@ -72,10 +72,10 @@ The two briefs, the one-off documents that start the meta-orchestrator and the l
 
 ## What was delegated for this build
 
-For this build, a one-day run, the owner delegated three things to the orchestrator. Issue #2 names the first two; the third is stated in the first line of the orchestrator's `**Decision**` comment on #10.
+For this build, a one-day run, the owner delegated three things to the orchestrator:
 
 1. Approving each issue's acceptance criteria and proof.
-2. Merging pull requests that change a gate file, by hand with `--admin`: when `ci` is green on the head commit, and every blocking finding of the latest verdict is fixed, or closed by a ruling, or, for a `security` finding, accepted by the human's answer.
+2. Merging pull requests that change a gate file, by hand with `--admin`: when the latest verdict is on the head commit, `ci` is green on that commit, and every blocking finding of that verdict is closed by a ruling (overruled, which includes deferred to a tracked issue) or, for a `security` finding, accepted by the human's answer. A fix is a new commit, which needs its own verdict. A verdict of `pass` is the trivial case.
 3. Giving the human's answer where a ruling sends a finding to the human.
 
 So on this build an "Approved" comment signed "orchestrator" is the delegated approval, not the owner's own review; a `**Decision**` comment signed "orchestrator, as the owner's delegate" is the orchestrator's answer, not the owner's; and no line of the app was reviewed by the owner before it merged.
@@ -152,7 +152,7 @@ A verdict with no finding still gets a triage: the first line, then `No findings
 
 ### Ruling
 
-The meta-orchestrator's decision on one finding. One comment carries the rulings of a round, one bullet per finding, and its first line starts with `**Ruling**`. Free text may stand before the bullets and after them.
+The meta-orchestrator's decision on one finding. One comment carries the rulings of a round, one bullet per finding, and its first line starts with `**Ruling**`. Free text may stand before the bullets and after them. How rulings ran, where spec 13.5 did not say, is recorded in [spec 19](spec.md#19-changes-during-the-build), item 4.
 
 ```
 **Ruling** (meta-orchestrator), on round N, commit <sha>
@@ -169,8 +169,8 @@ The meta-orchestrator's decision on one finding. One comment carries the rulings
 
 A bullet holds the finding's id; `upheld` or `overruled`; the basis, which is `scope`, `moot` or `test`; an answer to the finding's failure scenario; and, for `test`, the passing test of that scenario. A `security` finding that is not upheld gets the fourth form instead. No ruling on #10 has the basis `test`: the `Test:` line is the form the meta-orchestrator's brief gives it.
 
-- The meta-orchestrator rules freely on scope and mootness. Moving a true finding to a tracked issue is a ruling on scope: `overruled, basis: scope`, with the issue named in the answer, where the finding stays open.
-- It overrules a `correctness` finding only when a passing test of the reviewer's failure scenario is attached. As run, that condition binds a ruling that says the failure scenario does not happen, and not a deferral: on #10 the second ruling overruled five `correctness` findings on the basis `scope`, as deferred to #11, with no test, and said that each was true.
+- The meta-orchestrator rules freely on scope and mootness. A deferral it accepts is written `overruled, basis: scope` for the pull request the finding is raised on, and the finding stays open in the issue that carries it; no test is attached, because the finding is not judged wrong, only moved.
+- It overrules a `correctness` finding on its merits only when a passing test of the reviewer's failure scenario is attached. On #10 the second ruling overruled five `correctness` findings as deferred to #11, on the basis `scope` and with no test, and said that each was true.
 - It never overrules a `security` finding: that is fixed, or sent to the human.
 - A ruling is passed to the reviewer as settled in the next run. An overruled finding is closed on this pull request. An upheld finding stays open until it is fixed.
 

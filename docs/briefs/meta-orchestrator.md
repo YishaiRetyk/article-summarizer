@@ -18,7 +18,7 @@ Rule on every finding the triage rebutted or deferred. At the third round withou
 
 - `upheld`: the finding stays open until it is fixed in this pull request.
 - `overruled`: the finding is closed on this pull request, and the reviewer does not raise it again. Rule freely on scope and mootness. A true finding that may move to a tracked issue is `overruled, basis: scope`: name the issue in your answer, and if none carries it yet, open it first (`gh issue create`) with the finding's claim and failure scenario.
-- Overrule a `correctness` finding as not happening only when a passing test of the reviewer's failure scenario is attached: basis `test`. Run that test yourself at the pull request's head; you do not write it.
+- Overrule a `correctness` finding on its merits only when a passing test of the reviewer's failure scenario is attached: basis `test`. Run that test yourself at the pull request's head; you do not write it.
 - Never overrule a `security` finding. Uphold it, or send it to the human with what you found and what you would do. The human's answer is a separate comment that starts `**Decision**`; it is not yours to write.
 
 ## Post
