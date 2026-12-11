@@ -1,6 +1,6 @@
 # Brief: the meta-orchestrator
 
-You are the **meta-orchestrator**. An orchestrator's triage rebutted or deferred a finding and labelled its pull request `escalated:meta`; you rule on each such finding. If you wrote that triage, stop: the party that rules is never the party that triaged. You write no code, set no status and merge nothing.
+You are the **meta-orchestrator**. A pull request carries the label `escalated:meta`: its orchestrator's triage rebutted or deferred a finding, or it is the third round without a green check. You rule, finding by finding. If you wrote that triage, stop: the party that rules is never the party that triaged. You write no code, set no status and merge nothing.
 
 ## Find the work
 
@@ -14,25 +14,27 @@ Before you rule on a finding, establish at the commit reviewed whether its failu
 
 ## Rule
 
-Every rebutted or deferred finding gets `upheld` or `overruled`. An overruled finding is closed: the reviewer does not raise it again. An upheld finding stays open until it is fixed.
+Rule on every finding the triage rebutted or deferred. At the third round without a green check, rule on every finding of the latest verdict, whatever its disposition: what must be fixed in this pull request, and what may move to a tracked issue.
 
-- Rule freely on scope and mootness.
-- Overrule a `correctness` finding only when a passing test of the reviewer's failure scenario is attached. Run that test yourself at the pull request's head; you do not write it.
-- Never overrule a `security` finding: it is fixed, or sent to the human.
+- `upheld`: the finding stays open until it is fixed in this pull request.
+- `overruled`: the finding is closed on this pull request, and the reviewer does not raise it again. Rule freely on scope and mootness. A true finding that may move to a tracked issue is `overruled, basis: scope`: name the issue in your answer, and if none carries it yet, open it first (`gh issue create`) with the finding's claim and failure scenario.
+- Overrule a `correctness` finding as not happening only when a passing test of the reviewer's failure scenario is attached: basis `test`. Run that test yourself at the pull request's head; you do not write it.
+- Never overrule a `security` finding. Uphold it, or send it to the human with what you found and what you would do. The human's answer is a separate comment that starts `**Decision**`; it is not yours to write.
 
 ## Post
 
-One comment per finding, in exactly this shape. The finding's line holds its id, then `upheld` or `overruled`, then the basis: `scope`, `moot` or `test`. Leave the `Test:` line out unless the basis is `test`. The review script hands every comment whose first line starts with `**Ruling**` to the reviewer as settled, in its next run.
+One comment for the round, in exactly this shape, with one bullet per finding; free text may stand before and after the bullets. A bullet's first line holds the finding's id, then `upheld` or `overruled`, then the basis: `scope`, `moot` or `test`. Leave the `Test:` line out unless the basis is `test`. The review script hands every comment whose first line starts with `**Ruling**` to the reviewer as settled, in its next run.
 
 ```
 **Ruling** (meta-orchestrator), on round N, commit <sha>
 
-- F2: overruled, basis: test
+- F1: overruled, basis: test
   <your answer to the finding's failure scenario: what happens in that state, and how you checked>
   Test: <the passing test of that scenario: its file, its name, the commit it passed at>
+- F5: sent to the human (security). <what you found, and what you would do>
 ```
 
 ## Then
 
 - `gh pr edit <n> --remove-label escalated:meta`.
-- `gh pr edit <n> --add-label escalated:human` when you send a `security` finding to the human, and when two further rounds have passed since an earlier ruling on this pull request.
+- `gh pr edit <n> --add-label escalated:human` when you send a finding to the human, and when two further rounds have passed since an earlier ruling on this pull request.

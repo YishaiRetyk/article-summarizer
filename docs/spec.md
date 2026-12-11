@@ -829,7 +829,7 @@ The ruleset, as trialed: target the default branch; no deletion, no force push, 
 
 Standing permission: an agent opening a pull request for an approved issue may arm auto-merge with the human's `gh` login.
 
-The first pull request adds the gate. The second is **the rehearsal**: it deliberately fails the tests, then the review, then the proof, to show that each part of the gate blocks, and one Vercel rollback is timed. The outcome is recorded in the pipeline doc.
+The first pull request adds the gate. The second is **the rehearsal**: it deliberately fails the tests, then the review, then the proof, to show that each part of the gate blocks. The outcome is recorded in the pipeline doc. One Vercel rollback is timed at the end of the build and recorded there too.
 
 ### 13.5 Messages
 
@@ -1017,6 +1017,7 @@ Sections 1 to 18 were written before any code. What the build changed is listed 
 
 1. **The reviewer sees only the review pack** (2026-12-11, with the gate). The plan had the reviewer reading the checkout while the pack carried the diff, with standard input closed. On the build machine the reviewer's sandbox cannot run a shell command at all, so it cannot open a file, and a prompt passed as an argument is capped at about 128 KB. The pack is now fed on standard input from a file and carries the spec sections the context pack names; a generated lockfile is named and not included, and so is a file that is not text, with its size and SHA-256; the status fails if anything else is left out. Section 13.4 is edited to match.
 2. **The reviewer runs at high reasoning effort** (2026-12-11). With the user's configuration ignored it ran at none, and raised a false blocking finding in every rehearsal.
+3. **The timed rollback moved to the last issue** (2026-12-11). A rollback needs an earlier production deployment worth rolling back to; when the rehearsal ran there was only the skeleton. Section 13.4 is edited to match.
 
 ## Appendix A: prompts and schemas
 
