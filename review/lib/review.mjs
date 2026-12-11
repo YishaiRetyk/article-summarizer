@@ -151,13 +151,17 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
 
   let scratch = null;
   let checkout = null;
-  // Removes the temporary checkout. An error here is an error like any other.
+  // Removes the temporary checkout. An error here is an error like any other, but the
+  // directory goes even when git cannot unregister the worktree.
   const cleanUp = () => {
     const [worktree, directory] = [checkout, scratch];
     checkout = null;
     scratch = null;
-    if (worktree !== null) removeWorktree(exec, worktree);
-    if (directory !== null) rmSync(directory, { recursive: true, force: true });
+    try {
+      if (worktree !== null) removeWorktree(exec, worktree);
+    } finally {
+      if (directory !== null) rmSync(directory, { recursive: true, force: true });
+    }
   };
 
   // From here on the commit is known, so every way out sets a status on it.

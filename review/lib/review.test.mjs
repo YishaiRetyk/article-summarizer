@@ -522,6 +522,14 @@ describe('any error on the way sets a failing status (criterion 5)', () => {
     );
   });
 
+  test('the temporary directory goes even when git cannot remove the worktree', async () => {
+    const { state, run } = world((s) => {
+      s.fail = (line) => line.startsWith('git worktree remove');
+    });
+    expect(await run()).toBe(EXIT.error);
+    expect(existsSync(dirname(state.codex[0].packPath))).toBe(false);
+  });
+
   test('the worktree is removed after an error too', async () => {
     const { state, run } = world((s) => {
       s.fail = (line) => line.includes('codex exec');
