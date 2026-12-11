@@ -1,0 +1,18 @@
+{
+  "issue": 4,
+  "pull_request": null,
+  "commit": "73f6fa3628819c0a6d69ba8775e1aba8212906d0",
+  "target": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48837351559",
+  "environment": "preview",
+  "captured_at": "2026-12-11T17:32:55Z",
+  "entries": [
+    { "criterion": 1, "shows": "The ci run passed the 80 tests of the group \"Criterion 1\", one for each refused and accepted form.", "evidence": [{ "kind": "text", "path": "proof/4/tests.txt" }] },
+    { "criterion": 2, "shows": "The ci run passed the 51 tests of the group \"Criterion 2\", a row for each normalization rule.", "evidence": [{ "kind": "text", "path": "proof/4/tests.txt" }] },
+    { "criterion": 3, "shows": "The ci run passed the 118 tests of the groups \"Criterion 3\", which use no network.", "evidence": [{ "kind": "text", "path": "proof/4/tests.txt" }] },
+    { "criterion": 4, "shows": "The ci run passed the 36 tests of the group \"Criterion 4\"; each asserts the address dialed.", "evidence": [{ "kind": "text", "path": "proof/4/tests.txt" }] },
+    { "criterion": 5, "shows": "The ci run passed the 20 tests of the group \"Criterion 5\".", "evidence": [{ "kind": "text", "path": "proof/4/tests.txt" }] },
+    { "criterion": 6, "shows": "The ci run passed the 19 tests of the groups \"Criterion 6\".", "evidence": [{ "kind": "text", "path": "proof/4/tests.txt" }] },
+    { "criterion": 7, "shows": "The ci run passed the 13 tests of the groups \"Criterion 7\".", "evidence": [{ "kind": "text", "path": "proof/4/tests.txt" }] },
+    { "criterion": 8, "shows": "The author's reading of the connect path, and a local build and run that bundled it; Vercel's build is not checked here.", "evidence": [{ "kind": "text", "path": "proof/4/connect-path.txt" }] }
+  ]
+}

@@ -1,0 +1,41 @@
+Issue #4, criterion 8: guarded-fetch 0.3.0's connect path, as read in its dist/index.mjs, and
+whether the build bundles it.
+
+The library does this
+- guardedFetch checks the URL first: http or https only; localhost, *.localhost, *.local and
+  *.internal refused by name; an unsafe IP literal refused; any other name resolved, and
+  refused if any record is unsafe or none comes back.
+- Its undici Agent's connector refuses an unsafe IP-literal host and gives the socket a lookup
+  (createGuardedLookup) that resolves again, validates every A and AAAA record and hands back
+  only those. So the address checked is the address dialed, also when a name changes between
+  the check and the connection.
+- It resolves with c-ares (dns.promises.Resolver) and takes no resolver. Its classifier
+  refuses the private, loopback, link-local (metadata), CGNAT, multicast and reserved ranges,
+  and IPv6 forms that carry such an IPv4 address.
+
+It does not do this
+- Restrict ports, or refuse a public IP literal.
+- Refuse 5f00::/16, 100:0:0:1::/64, or IPv4-mapped, NAT64 and 6to4 addresses that carry a
+  public IPv4 address.
+- Tell a name that does not resolve from an unsafe one by its error code.
+- Decode by charset: guardedFetchText is UTF-8 only. Bare guardedFetch stops its timeout at
+  the headers. Its connector is not exported.
+
+So safeFetch calls guardedFetch (URL check, header sanitizing, brotli block) with redirects
+manual and its own dispatcher: a connector that refuses every IP-literal host, calls
+createGuardedLookup itself, refuses any record outside isPublicAddress (the library's
+classifier, and IPv6 only in 2000::/3 less 2002::/16), and opens the socket to the first
+validated record as an IP literal. The library's lookup and classifier are used; its connector
+is not. The body is read as bytes, counted to 2 MB, under one deadline for chain and body.
+
+Bundling, at commit 73f6fa3628819c0a6d69ba8775e1aba8212906d0, on the author's machine
+- `next build` (Next.js 16.5.1, Turbopack) with a throwaway route that called normalizeUrl,
+  safeFetch and extractArticle: no error, no serverExternalPackages setting. guarded-fetch,
+  undici, linkedom, Readability and htmlparser2 are in the route's server chunk (1.1 MB);
+  only node: builtins are external.
+- `next start`, route called: http://en.wikipedia.org/wiki/Lighthouse followed a real redirect
+  to https, status 200, 390,066 characters of HTML, extracted as "Lighthouse", 29,965
+  characters, truncated. http://169.254.169.254/latest/meta-data/ and http://localtest.me/
+  (a public name that resolves to 127.0.0.1) answered blocked_address.
+- The route was deleted and is not in this branch. Not checked: the build on Vercel, where
+  no route imports these modules yet. That check comes with issue #5.
