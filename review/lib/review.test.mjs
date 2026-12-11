@@ -351,18 +351,15 @@ describe('the review pack handed to the reviewer', () => {
     expect(await run()).toBe(EXIT.failed);
     const { prompt } = state.codex[0];
     expect(Buffer.byteLength(prompt)).toBeLessThanOrEqual(128_000);
-    expect(prompt).toContain("### app/big.ts\n\nNot shown: this file's diff is too large");
+    expect(prompt).toContain('### app/big.ts\n\nNot shown: the pack is too large for one prompt');
     expect(prompt).toContain('- app/big.ts'); // still in the changed-file list
     expect(prompt).toContain('+export default function Page() {'); // the small diffs stay
     expect(state.comments_posted).toHaveLength(1);
     expect(state.statuses.at(-1)).toMatchObject({
       state: 'failure',
-      description: 'The reviewer was not shown 2 files: too large for one prompt, or not text.',
+      description: 'The reviewer was not shown 1 file: too large for one prompt, or not text.',
     });
-    // The test goes first, then the largest of the rest.
-    expect(state.err.join('\n')).toContain(
-      'Not shown to the reviewer: app/page.test.tsx, app/big.ts.',
-    );
+    expect(state.err.join('\n')).toContain('Not shown to the reviewer: app/big.ts.');
   });
 });
 

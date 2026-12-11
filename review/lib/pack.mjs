@@ -107,7 +107,7 @@ export function packBlocks({
         ? undefined
         : {
             path: text.path,
-            note: `Not shown: this file is too large for the prompt (${size(text.text)} bytes). You have not seen it.`,
+            note: `Not shown: the pack is too large for one prompt, and this file (${size(text.text)} bytes) was left out. You have not seen it.`,
           },
     );
   }
@@ -141,7 +141,7 @@ export function packBlocks({
     } else {
       add(`### ${shown(section.path)}`, fenced(section.text, 'diff'), {
         path: section.path,
-        note: `Not shown: this file's diff is too large for the prompt (${size(section.text)} bytes). You have not seen it.`,
+        note: `Not shown: the pack is too large for one prompt, and this file's diff (${size(section.text)} bytes) was left out. You have not seen it.`,
       });
     }
   }
@@ -159,26 +159,39 @@ function rank(path) {
   return 2;
 }
 
-// Leaves blocks out until the prompt fits, the largest first within each rank. Returns the
-// prompt and the paths left out, which the reviewer has therefore not seen. Throws when the part
-// that must always be there is too large by itself.
+// Leaves blocks out until the prompt fits, the largest first within each rank, then puts back
+// whatever still fits, the last one left out first. Returns the prompt and the paths left out,
+// which the reviewer has therefore not seen. Throws when the part that must always be there is
+// too large by itself.
 export function fitPack(blocks, limit = PROMPT_LIMIT_BYTES) {
   const fitted = blocks.map((block) => ({ ...block }));
-  const notShown = [];
+  const tooLarge = () => size(renderPack(fitted)) > limit;
+  const leftOut = [];
   const leaveOut = (block) => {
-    notShown.push(block.leftOutAs.path);
+    leftOut.push({ block, body: block.body, leftOutAs: block.leftOutAs });
     block.body = block.leftOutAs.note;
     block.leftOutAs = undefined;
   };
+
   for (const block of fitted.filter((candidate) => candidate.leftOutAs?.always)) leaveOut(block);
   const before = (a, b) =>
     rank(a.leftOutAs.path) - rank(b.leftOutAs.path) || size(b.body) - size(a.body);
-  while (size(renderPack(fitted)) > limit) {
+  while (tooLarge()) {
     const [next] = fitted
       .filter((block) => block.leftOutAs && size(block.body) > size(block.leftOutAs.note))
       .sort(before);
     if (!next) throw new Error('The review pack does not fit in one prompt.');
     leaveOut(next);
+  }
+
+  const notShown = [];
+  for (const { block, body, leftOutAs } of leftOut.reverse()) {
+    if (!leftOutAs.always) {
+      block.body = body;
+      if (!tooLarge()) continue;
+      block.body = leftOutAs.note;
+    }
+    notShown.unshift(leftOutAs.path);
   }
   return { prompt: renderPack(fitted), notShown };
 }
