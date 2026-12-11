@@ -1,0 +1,21 @@
+Tests of issue #4, criteria 1 to 7, at commit 73f6fa3628819c0a6d69ba8775e1aba8212906d0.
+
+From the Test step (`vitest run`) of the ci run, which passed:
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/48837351559
+
+ ✓ lib/url/url-rules.test.ts (131 tests) 36ms
+ ✓ lib/extract/extract.test.ts (19 tests) 501ms
+ ✓ lib/fetch/safe-fetch.refusals.test.ts (118 tests) 68ms
+ ✓ lib/fetch/charset.test.ts (9 tests) 6ms
+ ✓ lib/fetch/safe-fetch.test.ts (60 tests) 1541ms
+ Test Files  20 passed (20)
+      Tests  576 passed (576)
+
+The ci log names files, not tests. Each file's tests stand in groups named for the criterion
+they prove; counted on the author's machine at the same commit, all passed:
+
+lib/url/url-rules.test.ts: criterion 1, 80 tests, criterion 2, 51 tests
+lib/fetch/safe-fetch.refusals.test.ts: criterion 3, 118 tests
+lib/fetch/safe-fetch.test.ts: criterion 4, 36 tests, criterion 5, 20 tests, criterion 7, 4 tests
+lib/fetch/charset.test.ts: criterion 7, 9 tests
+lib/extract/extract.test.ts: criterion 6, 19 tests
