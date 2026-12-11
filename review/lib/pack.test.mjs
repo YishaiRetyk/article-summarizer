@@ -163,41 +163,78 @@ describe('the review pack', () => {
     );
   });
 
-  test('a picture that is attached as an image is shown, and its bytes are not carried', () => {
-    const proof = {
-      ...noProof,
-      images: [{ path: 'app/shot.png', file: '/checkout/app/shot.png' }],
-    };
-    const { pack, notShown } = fitPack(blocks({ proof, diffSections: parseDiff(text.sampleDiff) }));
-    expect(pack).toContain('### app/shot.png\n\nA picture: attached to this pack as an image.');
+  test('a file that is not text is named with its size and SHA-256, and is not counted as left out', () => {
+    const files = new Map([['app/shot.png', { bytes: 12, sha256: 'ab'.repeat(32) }]]);
+    const { pack, notShown } = fitPack(blocks({ files, diffSections: parseDiff(text.sampleDiff) }));
+    expect(pack).toContain(
+      `### app/shot.png\n\nA file that is not text: named, not shown. Size: 12 bytes. SHA-256: ${'ab'.repeat(32)}.`,
+    );
     expect(pack).not.toContain('Binary files /dev/null and b/app/shot.png differ');
     expect(notShown).toEqual([]);
   });
 
-  test('a picture or a font that is not attached counts as not shown', () => {
-    const { pack, notShown } = fitPack(blocks({ diffSections: parseDiff(text.sampleDiff) }));
-    expect(notShown).toEqual(['app/shot.png']);
-    expect(pack).toContain(
-      '### app/shot.png\n\nNot shown: this file is not text, and it is not attached as an image. You have not seen it.',
+  test('a screenshot that the proof attaches is named the same way, and said to be attached', () => {
+    const files = new Map([['app/shot.png', { bytes: 12, sha256: 'cd'.repeat(32) }]]);
+    const proof = {
+      ...noProof,
+      images: [{ path: 'app/shot.png', file: '/checkout/app/shot.png' }],
+    };
+    const { pack, notShown } = fitPack(
+      blocks({ files, proof, diffSections: parseDiff(text.sampleDiff) }),
     );
+    expect(pack).toContain(
+      `### app/shot.png\n\nA picture: attached to this pack as an image. Size: 12 bytes. SHA-256: ${'cd'.repeat(32)}.`,
+    );
+    expect(notShown).toEqual([]);
   });
 
-  test('so does any other file that is not text, however small', () => {
+  test('so is a file with a NUL byte whatever its name: its bytes are never carried as text', () => {
     const blob = parseDiff(
       'diff --git a/app/page.tsx b/app/page.tsx\n--- /dev/null\n+++ b/app/page.tsx\n@@ -0,0 +1,2 @@\n+export default 1;\u0000\n+// more',
     );
-    const { pack, notShown } = fitPack(blocks({ diffSections: blob }));
-    expect(notShown).toEqual(['app/page.tsx']);
+    const files = new Map([['app/page.tsx', { bytes: 27, sha256: 'ef'.repeat(32) }]]);
+    const { pack, notShown } = fitPack(blocks({ files, diffSections: blob }));
+    expect(pack).toContain(
+      '### app/page.tsx\n\nA file that is not text: named, not shown. Size: 27',
+    );
     expect(pack).not.toContain('export default 1;');
+    expect(notShown).toEqual([]);
   });
 
-  test('a deleted file that was not text has nothing left to show', () => {
+  test('a deleted file that was not text is named as deleted', () => {
     const deleted = parseDiff(
       'diff --git a/app/old.png b/app/old.png\ndeleted file mode 100644\n--- a/app/old.png\n+++ /dev/null\n@@ -1,1 +0,0 @@\n-\u0089PNG\u0000',
     );
     const { pack, notShown } = fitPack(blocks({ diffSections: deleted }));
     expect(notShown).toEqual([]);
-    expect(pack).toContain('### app/old.png\n\nA file that is not text, deleted.');
+    expect(pack).toContain(
+      '### app/old.png\n\nA file that is not text: named, not shown. It is not in the checkout: the pull request deletes it.',
+    );
+  });
+
+  test('a text evidence file too large to hand over counts as left out, whatever the room', () => {
+    const proof = {
+      ...noProof,
+      manifestText: '{}',
+      sinceCommit: 'None.',
+      texts: [{ path: 'proof/1/huge.txt', tooLarge: 2_000_000 }],
+    };
+    const { pack, notShown } = fitPack(blocks({ proof }));
+    expect(notShown).toEqual(['proof/1/huge.txt']);
+    expect(pack).toContain(
+      '### Text evidence: proof/1/huge.txt\n\nNot shown: this file is too large to hand over (2000000 bytes). You have not seen it.',
+    );
+  });
+
+  test('rulings: an overruled finding is closed, an upheld one stays open until it is fixed', () => {
+    const pack = renderPack(
+      blocks({ rulings: ['**Ruling** (meta-orchestrator)\n\n- F2: upheld'] }),
+    );
+    expect(pack).toContain(
+      '## Rulings so far\n\nThese are settled. A finding that a ruling overruled is closed: do not raise it again. A finding that a ruling upheld stays open until it is fixed: raise it again while the defect is still in the diff.',
+    );
+    expect(pack).toContain('- F2: upheld');
+    expect(pack).not.toContain('Do not raise these findings again');
   });
 
   test('lists what the proof holds: manifest, text evidence, screenshots and problems', () => {

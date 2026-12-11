@@ -133,6 +133,33 @@ describe('parseCriteria', () => {
     ]);
   });
 
+  test('F4: a deeper subheading under Acceptance criteria does not end the list', () => {
+    const body = [
+      '## Acceptance criteria',
+      '',
+      '1. First.',
+      '',
+      '### Deployment',
+      '',
+      '2. Second.',
+      '',
+      '## Proof',
+      '',
+      '3. Not a criterion.',
+    ].join('\n');
+    expect(parseCriteria(body)).toEqual([
+      { number: 1, text: 'First.' },
+      { number: 2, text: 'Second.' },
+    ]);
+  });
+
+  test('a heading of the same level, or of a higher one, ends the list', () => {
+    const same = '### Acceptance criteria\n\n1. One.\n\n### Proof\n\n2. Not one.\n';
+    const higher = '### Acceptance criteria\n\n1. One.\n\n## Notes\n\n2. Not one.\n';
+    expect(parseCriteria(same).map((criterion) => criterion.number)).toEqual([1]);
+    expect(parseCriteria(higher).map((criterion) => criterion.number)).toEqual([1]);
+  });
+
   test('throws when the heading is missing', () => {
     expect(() => parseCriteria('1. A list with no heading.')).toThrow(/no "Acceptance criteria"/);
   });

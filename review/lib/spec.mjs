@@ -45,6 +45,20 @@ export function namedSections(contextPack) {
   );
 }
 
+// What a context pack must hold for the pack to be complete: it must be there, and it must have
+// the line that names the spec sections. A line that names none is still that line.
+export function contextPackProblems(contextPack) {
+  if (contextPack === null) return ['The pull request description has no Context pack section.'];
+  if (
+    !String(contextPack)
+      .split(/\r?\n/)
+      .some((line) => LABEL.test(line))
+  ) {
+    return ['The context pack has no "Spec sections that bind this pull request" line.'];
+  }
+  return [];
+}
+
 // Every heading of the spec that opens a numbered section, a subsection or an appendix, with the
 // lines it runs over. A line inside a fenced block is never a heading.
 function sectionsOf(specText) {

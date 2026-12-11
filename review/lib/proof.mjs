@@ -3,10 +3,11 @@
 // inside the checkout; anything else is reported to the reviewer as a problem, not read.
 
 import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { extname, isAbsolute, join, sep } from 'node:path';
+import { PACK_LIMIT_BYTES } from './pack.mjs';
 
 const IMAGE_TYPES = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif']);
-const TEXT_LIMIT_BYTES = 1_000_000;
 
 // The real path of a file named relative to the checkout, or null when it is missing, is not a
 // file, or lies outside the checkout (directly, or through a symbolic link).
@@ -26,6 +27,15 @@ function inside(checkout, path) {
 export function readInside(checkout, path) {
   const file = inside(checkout, path);
   return file === null ? null : readFileSync(file, 'utf8');
+}
+
+// The size and the SHA-256 of one file of the checkout, or null when `inside` refuses it. A
+// file that is not text is named in the pack by these.
+export function measureInside(checkout, path) {
+  const file = inside(checkout, path);
+  if (file === null) return null;
+  const bytes = readFileSync(file);
+  return { bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
 }
 
 export function readProof(checkout, issueNumber) {
@@ -65,8 +75,9 @@ export function readProof(checkout, issueNumber) {
         path,
         problem: 'The manifest names this file, but it is not in the checkout.',
       });
-    } else if (statSync(file).size > TEXT_LIMIT_BYTES) {
-      proof.texts.push({ path, problem: 'This file is too large to hand over as text.' });
+    } else if (statSync(file).size > PACK_LIMIT_BYTES) {
+      // Larger than a whole pack may be: it cannot be handed over, and counts as left out.
+      proof.texts.push({ path, tooLarge: statSync(file).size });
     } else {
       proof.texts.push({ path, text: readFileSync(file, 'utf8') });
     }

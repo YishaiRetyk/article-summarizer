@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { text } from './fixtures.mjs';
-import { readInside, readProof } from './proof.mjs';
+import { createHash } from 'node:crypto';
+import { measureInside, readInside, readProof } from './proof.mjs';
 
 let outside;
 let checkout;
@@ -32,6 +33,19 @@ describe('readInside', () => {
     expect(readInside(checkout, 'docs/missing.md')).toBeNull();
     expect(readInside(checkout, 'docs/link.md')).toBeNull();
     expect(readInside(checkout, '../secret.txt')).toBeNull();
+  });
+});
+
+describe('measureInside', () => {
+  test('gives the size and the SHA-256 of a file of the checkout, and nothing for one outside it', () => {
+    const bytes = Buffer.from('774f463200010000', 'hex');
+    put('app/fonts/heebo.woff2', bytes);
+    expect(measureInside(checkout, 'app/fonts/heebo.woff2')).toEqual({
+      bytes: 8,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    });
+    expect(measureInside(checkout, 'app/fonts/gone.woff2')).toBeNull();
+    expect(measureInside(checkout, '../secret.txt')).toBeNull();
   });
 });
 
@@ -116,6 +130,20 @@ describe('readProof', () => {
     expect(proof.problems).toEqual([
       'The manifest names the screenshot proof/1/missing.png, but no such image is in the checkout.',
     ]);
+  });
+
+  test('F5: a text evidence file larger than a whole pack is marked as too large, not as a problem', () => {
+    put('proof/1/manifest.json', manifest([{ kind: 'text', path: 'proof/1/huge.txt' }]));
+    put('proof/1/huge.txt', 'x'.repeat(1_600_000));
+    expect(readProof(checkout, 1).texts).toEqual([
+      { path: 'proof/1/huge.txt', tooLarge: 1_600_000 },
+    ]);
+  });
+
+  test('one of 1.1 MB is read: whether it fits is for the pack to say', () => {
+    put('proof/1/manifest.json', manifest([{ kind: 'text', path: 'proof/1/large.txt' }]));
+    put('proof/1/large.txt', 'x'.repeat(1_100_000));
+    expect(readProof(checkout, 1).texts[0].text).toHaveLength(1_100_000);
   });
 
   test('reports a screenshot that has no text version', () => {

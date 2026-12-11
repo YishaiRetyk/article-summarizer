@@ -8,7 +8,17 @@ export const PRIVATE_TERM_DESCRIPTION =
 // Case is ignored by comparing in capitals, made from lower case. Lower case alone depends on
 // where a letter stands in its word (a Greek sigma at the end of one); capitals alone keep a
 // capital sharp S apart from the two letters it stands for.
-const fold = (text) => String(text).normalize('NFKC').toLowerCase().toUpperCase();
+const caseless = (text) => String(text).toLowerCase().toUpperCase();
+
+// The same text read three ways: as it is written, composed and decomposed. A term is found
+// when it is found in any of the three, so normalizing can add a match and never hide one: an
+// accent that composes with the last letter of a term in the line leaves the written form.
+const READINGS = [
+  (text) => caseless(text),
+  (text) => caseless(String(text).normalize('NFKC')),
+  (text) => caseless(String(text).normalize('NFKD')),
+];
+const readings = (text) => READINGS.map((read) => read(text));
 
 // One term per line; case is ignored. Blank lines and lines that start with # are skipped. A
 // term that itself starts with # is written with a backslash before it: \#launch.
@@ -18,14 +28,15 @@ export function parseTerms(text) {
     .split('\n')
     .map((raw, index) => ({ raw: raw.trim(), line: index + 1 }))
     .filter(({ raw }) => raw !== '' && !raw.startsWith('#'))
-    .map(({ raw, line }) => ({ term: fold(raw.startsWith('\\#') ? raw.slice(1) : raw), line }));
+    .map(({ raw, line }) => ({ term: raw.startsWith('\\#') ? raw.slice(1) : raw, line }));
 }
 
 // `paths` is every changed file name; `sections` is the parsed diff.
 export function findPrivateTerms({ terms, paths, sections }) {
+  const known = terms.map(({ term, line }) => ({ line, readings: readings(term) }));
   const termIn = (text) => {
-    const folded = fold(text);
-    return terms.find(({ term }) => folded.includes(term));
+    const read = readings(text);
+    return known.find((term) => read.some((reading, way) => reading.includes(term.readings[way])));
   };
   const matches = [];
 

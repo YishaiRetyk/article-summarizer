@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { REPO, recorded } from './fixtures.mjs';
 import { normalisePullRequest } from './github.mjs';
 import { contextPackOf } from './pack.mjs';
-import { namedSections, readSections } from './spec.mjs';
+import { contextPackProblems, namedSections, readSections } from './spec.mjs';
 
 const spec = readFileSync(new URL('../../docs/spec.md', import.meta.url), 'utf8');
 const line = (rest) => `**Spec sections that bind this pull request:** ${rest}`;
@@ -63,6 +63,29 @@ describe('namedSections', () => {
     expect(namedSections('**Issue:** #3\n\nSections 4 and 5 are nice.')).toEqual([]);
     expect(namedSections(line('none.'))).toEqual([]);
     expect(namedSections(null)).toEqual([]);
+  });
+});
+
+describe('contextPackProblems', () => {
+  test('none for the recorded pull request', () => {
+    const contextPack = contextPackOf(normalisePullRequest(recorded.pullRequest(), REPO).body);
+    expect(contextPackProblems(contextPack)).toEqual([]);
+  });
+
+  test('says so when there is no context pack', () => {
+    expect(contextPackProblems(null)).toEqual([
+      'The pull request description has no Context pack section.',
+    ]);
+  });
+
+  test('says so when the line that names the spec sections is missing', () => {
+    expect(contextPackProblems('**Issue:** #3\n\n**Prior rulings that apply:** none.')).toEqual([
+      'The context pack has no "Spec sections that bind this pull request" line.',
+    ]);
+  });
+
+  test('a line that names no section is still that line', () => {
+    expect(contextPackProblems(line('none.'))).toEqual([]);
   });
 });
 

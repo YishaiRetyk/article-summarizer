@@ -9,8 +9,9 @@ import { fenced } from './comments.mjs';
 // not shown, and the status fails.
 export const PACK_LIMIT_BYTES = 1_500_000;
 
-// The lockfile is generated. The pack names it, with its line counts, and never carries it; that
-// is the one thing that may be missing from a pack whose status passes.
+// The lockfile is generated. The pack names it, with its line counts, and never carries it. That,
+// and a file that is not text, which is named with its size and SHA-256, are the only things
+// that may be missing from a pack whose status passes.
 export const LOCKFILE = 'package-lock.json';
 
 const size = (text) => Buffer.byteLength(text, 'utf8');
@@ -42,9 +43,10 @@ export function contextPackOf(body) {
 
 // The blocks of the pack, in order. `issue` is null when the pull request does not close exactly
 // one issue; `noCriteria` then says, as it does for an issue without a numbered list, why there
-// are no criteria. `spec` holds the spec sections the context pack names. A block with
-// `leftOutAs` may be left out when the pack is too large, and then that note stands in its place;
-// every other block is always in the pack.
+// are no criteria. `spec` holds the spec sections the context pack names. `files` gives the size
+// and the SHA-256 of each changed file that is not text. A block with `leftOutAs` may be left out
+// when the pack is too large, and then that note stands in its place; every other block is
+// always in the pack.
 export function packBlocks({
   instructions,
   rules,
@@ -58,6 +60,7 @@ export function packBlocks({
   changedFiles,
   proof,
   diffSections,
+  files = new Map(),
 }) {
   const blocks = [];
   const add = (heading, body, leftOutAs) => blocks.push({ heading, body, leftOutAs });
@@ -108,7 +111,7 @@ export function packBlocks({
     '## Rulings so far',
     rulings.length === 0
       ? 'None.'
-      : `These are settled. Do not raise these findings again.\n\n${rulings.map((ruling) => fenced(ruling)).join('\n\n')}`,
+      : `These are settled. A finding that a ruling overruled is closed: do not raise it again. A finding that a ruling upheld stays open until it is fixed: raise it again while the defect is still in the diff.\n\n${rulings.map((ruling) => fenced(ruling)).join('\n\n')}`,
   );
   add('## Changed files', changedFiles.map((path) => `- ${shown(path)}`).join('\n'));
 
@@ -119,6 +122,14 @@ export function packBlocks({
       : `At ${proof.manifestPath}:\n\n${fenced(proof.manifestText, 'json')}`,
   );
   for (const text of proof.texts) {
+    if (text.tooLarge) {
+      add(`### Text evidence: ${shown(text.path)}`, '', {
+        path: text.path,
+        always: true,
+        note: `Not shown: this file is too large to hand over (${text.tooLarge} bytes). You have not seen it.`,
+      });
+      continue;
+    }
     add(
       `### Text evidence: ${shown(text.path)}`,
       text.problem ?? fenced(text.text),
@@ -154,17 +165,19 @@ export function packBlocks({
         `### ${LOCKFILE}`,
         `A generated lockfile: named, not included. Lines added: ${section.added.length}. Lines removed: ${section.removed}.`,
       );
-    } else if (section.binary && attached.has(section.path)) {
-      add(`### ${shown(section.path)}`, 'A picture: attached to this pack as an image.');
-    } else if (section.binary && /^deleted file mode /m.test(section.text)) {
-      add(`### ${shown(section.path)}`, 'A file that is not text, deleted.');
     } else if (section.binary) {
-      // Not text, and not attached: the reviewer cannot see it, so it counts as not shown.
-      add(`### ${shown(section.path)}`, 'A file that is not text.', {
-        path: section.path,
-        always: true,
-        note: 'Not shown: this file is not text, and it is not attached as an image. You have not seen it.',
-      });
+      // A file that is not text cannot be put in the pack. It is named, with what identifies
+      // it, and that does not count as left out.
+      const file = files.get(section.path);
+      const facts = file
+        ? `Size: ${file.bytes} bytes. SHA-256: ${file.sha256}.`
+        : 'It is not in the checkout: the pull request deletes it.';
+      add(
+        `### ${shown(section.path)}`,
+        attached.has(section.path)
+          ? `A picture: attached to this pack as an image. ${facts}`
+          : `A file that is not text: named, not shown. ${facts}`,
+      );
     } else {
       add(`### ${shown(section.path)}`, fenced(section.text, 'diff'), {
         path: section.path,

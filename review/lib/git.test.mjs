@@ -7,7 +7,15 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { parseDiff, pathsIn } from './diff.mjs';
 import { createExec } from './exec.mjs';
-import { addWorktree, filesTouchedSince, isAncestor, readDiff, removeWorktree } from './git.mjs';
+import {
+  addWorktree,
+  filesTouchedSince,
+  headOfPullRequest,
+  isAncestor,
+  readDiff,
+  removeWorktree,
+  repositoryOfOrigin,
+} from './git.mjs';
 
 let repo;
 let exec;
@@ -148,6 +156,46 @@ describe('isAncestor', () => {
     expect(isAncestor(exec, repo, base, head)).toBe(true);
     expect(isAncestor(exec, repo, side, head)).toBe(false);
     expect(isAncestor(exec, repo, 'f'.repeat(40), head)).toBe(false);
+  });
+});
+
+describe('the second route to a pull request (F1)', () => {
+  const answering = (output) => {
+    const calls = [];
+    return { calls, exec: (command, args) => (calls.push([command, ...args]), output) };
+  };
+
+  test('the head commit is asked of the remote by the ref GitHub keeps for the pull request', () => {
+    const { exec, calls } = answering(`${'a'.repeat(40)}\trefs/pull/10/head\n`);
+    expect(headOfPullRequest(exec, 10)).toBe('a'.repeat(40));
+    expect(calls).toEqual([['git', 'ls-remote', 'origin', 'refs/pull/10/head']]);
+  });
+
+  test('no such ref, or an answer that is not a commit id, is an error', () => {
+    expect(() => headOfPullRequest(answering('').exec, 10)).toThrow(/Not a commit id/);
+    expect(() => headOfPullRequest(answering('fatal: no remote\n').exec, 10)).toThrow();
+  });
+
+  test('the repository is read from the address of the origin, in either form', () => {
+    for (const url of [
+      'https://github.com/YishaiRetyk/article-summarizer.git',
+      'https://github.com/YishaiRetyk/article-summarizer',
+      'git@github.com:YishaiRetyk/article-summarizer.git',
+      'ssh://git@github.com/YishaiRetyk/article-summarizer.git',
+    ]) {
+      expect(repositoryOfOrigin(answering(`${url}\n`).exec)).toBe('YishaiRetyk/article-summarizer');
+    }
+    expect(() => repositoryOfOrigin(answering('https://example.invalid/a/b.git\n').exec)).toThrow();
+  });
+
+  test('git itself answers both, for a real repository with an origin', () => {
+    write('app.txt', 'base\n');
+    const head = commit('base');
+    git('update-ref', 'refs/pull/7/head', head);
+    git('remote', 'add', 'origin', repo);
+    expect(headOfPullRequest(exec, 7)).toBe(head);
+    git('remote', 'set-url', 'origin', 'https://github.com/someone/something.git');
+    expect(repositoryOfOrigin(exec)).toBe('someone/something');
   });
 });
 

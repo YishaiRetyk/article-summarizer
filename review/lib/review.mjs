@@ -9,10 +9,12 @@ import { nextRound, rulingsIn, verdictComment } from './comments.mjs';
 import { parseCriteria } from './criteria.mjs';
 import {
   STATUS_CONTEXT,
+  changesDuringReview,
   decideStatus,
   describe,
   gateReason,
   linkedIssue,
+  vercelDeploymentId,
   vercelState,
 } from './decide.mjs';
 import { parseDiff, pathsIn } from './diff.mjs';
@@ -20,9 +22,11 @@ import {
   addWorktree,
   fetchCommits,
   filesTouchedSince,
+  headOfPullRequest,
   isAncestor,
   readDiff,
   removeWorktree,
+  repositoryOfOrigin,
 } from './git.mjs';
 import {
   postComment,
@@ -39,8 +43,9 @@ import {
   findPrivateTerms,
   parseTerms,
 } from './private-terms.mjs';
-import { readInside, readProof } from './proof.mjs';
-import { namedSections, readSections } from './spec.mjs';
+import { measureInside, readInside, readProof } from './proof.mjs';
+import { contextPackProblems, namedSections, readSections } from './spec.mjs';
+import { readDeployment } from './vercel.mjs';
 
 const INSTRUCTIONS = 'review/instructions.md';
 const SCHEMA = 'review/verdict.schema.json';
@@ -110,6 +115,19 @@ function readCriteria(pullRequest) {
   }
 }
 
+// What the status rests on that can change without a new commit: the head, the issues the pull
+// request closes, and the criteria of the linked issue.
+function snapshot(pullRequest) {
+  return {
+    headSha: pullRequest.headSha,
+    closes: {
+      total: pullRequest.closingIssuesTotal,
+      issues: pullRequest.closingIssues.map((issue) => [issue.number, issue.sameRepository]),
+    },
+    criteria: readCriteria(pullRequest).criteria,
+  };
+}
+
 // What changed after the commit the proof was captured against. After that commit only proof
 // files should change (spec 18, reading 15); the reviewer judges that, and cannot run git to
 // find out.
@@ -140,9 +158,33 @@ async function statusesOnceVercelSettles({ exec, repo, sha, sleep, log }) {
   }
 }
 
+// The pull request could not be read, so its head commit is asked of git instead, and a failing
+// status is set on it: an earlier passing status on that commit must not stand after a run that
+// reviewed nothing. Only when this second route fails too is nothing posted.
+function failWithoutPullRequest({ exec, number, repo, log, warn }) {
+  try {
+    const sha = headOfPullRequest(exec, number);
+    const description = 'The review script could not read the pull request. Nothing was reviewed.';
+    postStatus(exec, repo ?? repositoryOfOrigin(exec), sha, { state: 'failure', description });
+    log(`${STATUS_CONTEXT} on ${sha}: failure. ${description}`);
+  } catch (error) {
+    warn('The head commit could not be learned from git either. No status was set.');
+    warn(String(error?.stack ?? error));
+  }
+}
+
 export async function review({ number, bootstrap = false, env, exec, root, log, warn, sleep }) {
-  const repo = readRepository(exec);
-  const pullRequest = readPullRequest(exec, repo, number);
+  let repo = null;
+  let pullRequest;
+  try {
+    repo = readRepository(exec);
+    pullRequest = readPullRequest(exec, repo, number);
+  } catch (error) {
+    warn('The pull request could not be read.');
+    warn(String(error?.stack ?? error));
+    failWithoutPullRequest({ exec, number, repo, log, warn });
+    return EXIT.error;
+  }
   const sha = pullRequest.headSha;
   const setStatus = (state, description, targetUrl) => {
     postStatus(exec, repo, sha, { state, description, targetUrl });
@@ -209,9 +251,17 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
     }
     // The reviewer cannot open the spec, so the pack carries the sections the context pack names,
     // as they are at the head of the pull request.
-    const named = namedSections(contextPackOf(pullRequest.body));
+    const contextPack = contextPackOf(pullRequest.body);
+    const named = namedSections(contextPack);
     const specText = named.length === 0 ? null : readInside(checkout, SPEC);
     const spec = { named, ...readSections(specText, named) };
+    // A file that is not text is named in the pack by its size and its SHA-256.
+    const files = new Map(
+      diffSections
+        .filter((section) => section.binary)
+        .map((section) => [section.path, measureInside(checkout, section.path)])
+        .filter(([, measured]) => measured !== null),
+    );
     const { pack, notShown } = fitPack(
       packBlocks({
         instructions: gate.instructions,
@@ -226,6 +276,7 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
         changedFiles,
         proof,
         diffSections,
+        files,
       }),
     );
     log(`The review pack is ${Buffer.byteLength(pack)} bytes.`);
@@ -274,6 +325,25 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
     stage = 'reading the Vercel status';
     const statuses = await statusesOnceVercelSettles({ exec, repo, sha, sleep, log });
 
+    // A status does not say whether Vercel built a preview or production, so the deployment it
+    // links to is read from Vercel. When that fails the status fails: nothing is assumed.
+    stage = 'reading the Vercel deployment';
+    let deployment = null;
+    const deploymentId = vercelState(statuses) === 'success' ? vercelDeploymentId(statuses) : null;
+    if (deploymentId !== null) {
+      try {
+        deployment = readDeployment(exec, deploymentId);
+      } catch (error) {
+        warn(`The deployment ${deploymentId} could not be read from Vercel.`);
+        warn(String(error?.message ?? error));
+      }
+    }
+
+    // The issue link and its criteria can change without a new commit, so they are read again
+    // now, just before the status is set.
+    stage = 'reading the pull request again';
+    const now = readPullRequest(exec, repo, number);
+
     stage = 'deciding the status';
     let verdict = null;
     try {
@@ -284,11 +354,14 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
     const decision = decideStatus({
       verdict,
       criterionNumbers: criteria.map((criterion) => criterion.number),
-      pullRequest,
+      pullRequest: now,
       statuses,
+      deployment,
       changedFiles,
       notShown,
       missingSpecSections: spec.missing,
+      contextPackProblems: contextPackProblems(contextPack),
+      changedDuringReview: changesDuringReview(snapshot(pullRequest), snapshot(now)),
     });
     setStatus(decision.state, decision.description, commentUrl);
     return decision.state === 'success' ? EXIT.passed : EXIT.failed;

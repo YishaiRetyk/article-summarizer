@@ -16,13 +16,13 @@ const find = (termsText) => findPrivateTerms({ terms: parseTerms(termsText), pat
 describe('parseTerms', () => {
   test('reads one term per line, skipping comments and blank lines, and keeps the line number', () => {
     expect(parseTerms('# people\nAcme Corp\n\n  # indented comment\n  Zeta  \r\n')).toEqual([
-      { term: 'ACME CORP', line: 2 },
-      { term: 'ZETA', line: 5 },
+      { term: 'Acme Corp', line: 2 },
+      { term: 'Zeta', line: 5 },
     ]);
   });
 
   test('reads a term that starts with # when it is written with a backslash', () => {
-    expect(parseTerms('#comment\n\\#launch-day\n')).toEqual([{ term: '#LAUNCH-DAY', line: 2 }]);
+    expect(parseTerms('#comment\n\\#launch-day\n')).toEqual([{ term: '#launch-day', line: 2 }]);
   });
 });
 
@@ -54,6 +54,24 @@ describe('findPrivateTerms', () => {
     expect(
       findPrivateTerms({ terms: parseTerms('Straße'), paths: pathsIn(capital), sections: capital }),
     ).toHaveLength(1);
+  });
+
+  test('F7: finds a literal match that normalizing the line would hide', () => {
+    // "Cafe" followed by a combining acute accent: normalized, the line reads CAFÉ.
+    const accented = parseDiff(
+      'diff --git a/notes.txt b/notes.txt\n--- /dev/null\n+++ b/notes.txt\n@@ -0,0 +1,1 @@\n+Cafe\u0301 opens at nine',
+    );
+    const inAccented = (termsText) =>
+      findPrivateTerms({
+        terms: parseTerms(termsText),
+        paths: pathsIn(accented),
+        sections: accented,
+      });
+    expect(inAccented('Cafe')).toEqual([
+      { kind: 'line', path: 'notes.txt', fileNumber: 1, line: 1, termLine: 1 },
+    ]);
+    expect(inAccented('café')).toHaveLength(1); // and the composed form still matches
+    expect(inAccented('CAFE\u0301')).toHaveLength(1);
   });
 
   test('does not look at removed lines or context lines', () => {

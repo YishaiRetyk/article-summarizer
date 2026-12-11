@@ -17,10 +17,11 @@ const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 // read.
 export const VERCEL_CONTEXT = 'Vercel';
 export const VERCEL_BOT = 'vercel[bot]';
-export const VERCEL_PROJECT = 'https://vercel.com/retyk/article-summarizer/';
+export const VERCEL_SCOPE = 'retyk';
+export const VERCEL_PROJECT_NAME = 'article-summarizer';
+export const VERCEL_PROJECT = `https://vercel.com/${VERCEL_SCOPE}/${VERCEL_PROJECT_NAME}/`;
 
-// The state of the newest such status: success, pending, failure, or missing.
-export function vercelState(statuses) {
+function newestVercelStatus(statuses) {
   const fromVercel = (Array.isArray(statuses) ? statuses : []).filter(
     (status) =>
       status?.context === VERCEL_CONTEXT &&
@@ -28,10 +29,45 @@ export function vercelState(statuses) {
       typeof status.target_url === 'string' &&
       status.target_url.startsWith(VERCEL_PROJECT),
   );
-  if (fromVercel.length === 0) return 'missing';
-  const newest = fromVercel.reduce((a, b) => (String(b.created_at) > String(a.created_at) ? b : a));
+  if (fromVercel.length === 0) return null;
+  return fromVercel.reduce((a, b) => (String(b.created_at) > String(a.created_at) ? b : a));
+}
+
+// The state of the newest such status: success, pending, failure, or missing.
+export function vercelState(statuses) {
+  const newest = newestVercelStatus(statuses);
+  if (newest === null) return 'missing';
   if (newest.state === 'success' || newest.state === 'pending') return newest.state;
   return 'failure';
+}
+
+// The id of the deployment that the newest such status links to, or null.
+export function vercelDeploymentId(statuses) {
+  const id = newestVercelStatus(statuses)?.target_url.slice(VERCEL_PROJECT.length);
+  return typeof id === 'string' && /^[A-Za-z0-9]+$/.test(id) ? id : null;
+}
+
+// Rule 5 counts only a preview, and a status does not say what was built: Vercel's status for a
+// production build is the same as for a preview. `deployment` is Vercel's own record of the
+// deployment that the status links to. Returns what is wrong with it, or null.
+function deploymentProblem(statuses, deployment) {
+  const id = vercelDeploymentId(statuses);
+  const read =
+    isObject(deployment) &&
+    id !== null &&
+    deployment.id === `dpl_${id}` &&
+    deployment.name === VERCEL_PROJECT_NAME;
+  if (!read) {
+    return 'The deployment that the Vercel status links to could not be read, so it is not known to be a preview.';
+  }
+  if (deployment.target === 'production') {
+    return 'The Vercel build for this commit is a production deployment, not a preview.';
+  }
+  if (deployment.target !== 'preview') {
+    return 'The Vercel build for this commit is not known to be a preview.';
+  }
+  if (deployment.readyState !== 'READY') return 'The Vercel preview for this commit is not ready.';
+  return null;
 }
 
 // The one issue of this repo that the pull request closes, or null when there is not exactly one.
@@ -43,7 +79,7 @@ export function linkedIssue(pullRequest) {
 
 // Gate rules 5 and 6: the Vercel preview built, and the pull request comes from the repo itself
 // and links exactly one issue.
-export function pullRequestProblems({ pullRequest, statuses }) {
+export function pullRequestProblems({ pullRequest, statuses, deployment }) {
   const problems = [];
   if (pullRequest?.isCrossRepository !== false) {
     problems.push('The pull request does not come from the repo itself.');
@@ -64,6 +100,9 @@ export function pullRequestProblems({ pullRequest, statuses }) {
     problems.push('The Vercel preview build for this commit has not finished.');
   } else if (vercel !== 'success') {
     problems.push('The Vercel preview build for this commit failed.');
+  } else {
+    const problem = deploymentProblem(statuses, deployment);
+    if (problem !== null) problems.push(problem);
   }
   return problems;
 }
@@ -126,23 +165,45 @@ export function describe(sentences) {
   return text.length <= DESCRIPTION_LIMIT ? text : `${text.slice(0, DESCRIPTION_LIMIT - 1)}…`;
 }
 
+// What changed on the pull request between the read that was reviewed and a read made just
+// before the status is set. Each snapshot holds the head commit, the issues the pull request
+// closes and the criteria of the linked issue.
+export function changesDuringReview(reviewed, now) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const changes = [];
+  if (now.headSha !== reviewed.headSha) {
+    changes.push('The head of the pull request moved during the review.');
+  }
+  if (!same(now.closes, reviewed.closes)) {
+    changes.push('The issue the pull request closes changed during the review.');
+  } else if (!same(now.criteria, reviewed.criteria)) {
+    changes.push('The criteria of the linked issue changed during the review.');
+  }
+  return changes;
+}
+
 // A pass only when the verdict is `pass`, no finding is blocking, the verdict marks exactly the
-// issue's criteria with each met and its evidence accepted, rules 5 and 6 hold, no changed file
-// is a gate file, every spec section the context pack names exists, and nothing was left out of
-// the review pack (`notShown` lists the files that did not fit or are not text; the generated
-// lockfile, which the pack only names, is not among them).
+// issue's criteria with each met and its evidence accepted, rules 5 and 6 hold (`deployment` is
+// Vercel's record of the build, which must be a preview), no changed file
+// is a gate file, the description has its context pack and every spec section it names exists,
+// nothing was left out of the review pack, and the pull request did not change while it was
+// reviewed. `notShown` lists the files that did not fit; the generated lockfile and files that
+// are not text, which the pack only names, are not among them.
 export function decideStatus({
   verdict,
   criterionNumbers,
   pullRequest,
   statuses,
+  deployment,
   changedFiles,
   notShown,
   missingSpecSections,
+  contextPackProblems,
+  changedDuringReview,
 }) {
   const gate = gateReason(changedFiles);
   const problems = [
-    ...pullRequestProblems({ pullRequest, statuses }),
+    ...pullRequestProblems({ pullRequest, statuses, deployment }),
     ...verdictProblems(verdict, criterionNumbers),
   ];
   if (!Array.isArray(changedFiles)) problems.push('The changed files are not known.');
@@ -150,8 +211,13 @@ export function decideStatus({
     problems.push('It is not known what the reviewer was shown.');
   } else if (notShown.length > 0) {
     problems.push(
-      `The reviewer was not shown ${plural(notShown.length, 'file')}: too large for the pack, or not text.`,
+      `The reviewer was not shown ${plural(notShown.length, 'file')}: too large for the pack.`,
     );
+  }
+  if (!Array.isArray(contextPackProblems)) {
+    problems.push('It is not known whether the description has its context pack.');
+  } else {
+    problems.push(...contextPackProblems);
   }
   if (!Array.isArray(missingSpecSections)) {
     problems.push('It is not known whether the spec sections the context pack names exist.');
@@ -159,6 +225,11 @@ export function decideStatus({
     problems.push(
       `The context pack names spec sections that do not exist: ${missingSpecSections.join(', ')}.`,
     );
+  }
+  if (!Array.isArray(changedDuringReview)) {
+    problems.push('It is not known whether the pull request changed during the review.');
+  } else {
+    problems.push(...changedDuringReview);
   }
 
   if (gate !== null) {

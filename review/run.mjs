@@ -4,10 +4,14 @@
 //   node review/run.mjs <pull request number> [--bootstrap]
 //
 // Run it from a checkout of main, so that a pull request cannot change the script that judges
-// it. What it does, in order:
+// it. It needs four tools on the machine: git; gh, logged in to GitHub; codex, logged in, which
+// runs the reviewer; and vercel, logged in, which tells a preview from a production build.
+// What it does, in order:
 //
 //   1. Reads the pull request with gh, and sets `cross-model-review` to pending on its head
-//      commit. From here on, any error sets a failing status on that commit.
+//      commit. From here on, any error sets a failing status on that commit. When the pull
+//      request cannot be read at all, the head commit is asked of git instead (git ls-remote),
+//      and the failing status is set on that. Only when both routes fail is nothing posted.
 //   2. Reads the diff with git, from the base to that head by their commit ids, and refuses,
 //      without reviewing, a pull request whose added lines or changed file names hold a private
 //      term. PRIVATE_TERMS_FILE names the denylist: one term per line, case ignored; a line
@@ -19,15 +23,18 @@
 //      rules, the context pack, the text of every spec section the context pack names, the
 //      issue's criteria, the rulings so far, the changed files, the proof and the diff. The pack
 //      is fed on standard input from a file. The generated lockfile is named in it, with its
-//      line counts, and not included.
+//      line counts, and not included; so is a changed file that is not text, with its size and
+//      SHA-256. A screenshot that the proof manifest names is attached as an image.
 //   4. Posts the verdict unedited as a comment.
-//   5. Sets `cross-model-review` on the commit reviewed. It passes only when the verdict is
-//      `pass`, no finding is blocking, every criterion of the issue is met with its evidence
-//      accepted, the pull request comes from the repo itself and closes exactly one issue,
-//      Vercel's own status says the preview for the commit built, every spec section the
-//      context pack names exists, nothing but the lockfile was left out of the pack, and no
-//      gate file is changed. Every pull request is reviewed, also one that changes a gate file
-//      or fails a rule: only its status says so.
+//   5. Sets `cross-model-review` on the commit reviewed. It passes only when all of this holds:
+//      the verdict is `pass`; no finding is blocking; every criterion of the issue is met with
+//      its evidence accepted; the pull request comes from the repo itself and closes exactly one
+//      issue; Vercel's own status says the build for the commit succeeded, and Vercel's record
+//      of that deployment says it is a preview; the description has its context pack, and every
+//      spec section it names exists; nothing was left out of the pack; the issue link and its
+//      criteria, read again just before, are still what was reviewed; and no gate file is
+//      changed. Every pull request is reviewed, also one that changes a gate file or fails a
+//      rule: only its status says so.
 //
 // The reviewer's instructions, the verdict schema and the project rules shown to the reviewer
 // (AGENTS.md) are read from origin/main. --bootstrap reads them from the working tree instead.
@@ -35,7 +42,7 @@
 // read; the script refuses it once main has the gate.
 //
 // Exit codes: 0, a passing status was set; 1, a failing status was set; 2, the script stopped on
-// an error (and set a failing status if it knew the commit).
+// an error (and set a failing status, unless it could not learn the commit by either route).
 
 import { dirname, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -69,7 +76,6 @@ try {
     sleep,
   });
 } catch (error) {
-  // Nothing was posted: the pull request or its head commit could not be read.
   console.error(String(error?.stack ?? error));
   process.exitCode = EXIT.error;
 }

@@ -10,6 +10,21 @@ function commits(...ids) {
   return ids;
 }
 
+// The head commit of a pull request and the repository's name, asked of git and not of GitHub's
+// API: the second route to them when the first one fails.
+export function headOfPullRequest(exec, number) {
+  const output = exec('git', ['ls-remote', 'origin', `refs/pull/${number}/head`]);
+  const [id] = output.trim().split(/\s+/);
+  return commits(id)[0];
+}
+
+export function repositoryOfOrigin(exec) {
+  const url = exec('git', ['remote', 'get-url', 'origin']).trim();
+  const match = /github\.com[:/]([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/.exec(url);
+  if (!match) throw new Error('The origin is not a GitHub repository.');
+  return `${match[1]}/${match[2]}`;
+}
+
 export function fetchCommits(exec, ...ids) {
   exec('git', ['fetch', '--quiet', 'origin', ...commits(...ids)]);
 }

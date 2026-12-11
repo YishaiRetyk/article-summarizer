@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { parseCriteria } from './criteria.mjs';
-import { decideStatus, vercelState } from './decide.mjs';
+import { changesDuringReview, decideStatus, vercelDeploymentId, vercelState } from './decide.mjs';
 import { REPO, passingVerdict, recorded } from './fixtures.mjs';
 import { normalisePullRequest } from './github.mjs';
 
@@ -12,9 +12,12 @@ function inputs(change = () => {}) {
     criterionNumbers: parseCriteria(pullRequest.closingIssues[0].body).map(({ number }) => number),
     pullRequest,
     statuses: recorded.statuses(),
+    deployment: recorded.inspectPreview(),
     changedFiles: ['app/layout.tsx', 'app/page.tsx'],
     notShown: [],
     missingSpecSections: [],
+    contextPackProblems: [],
+    changedDuringReview: [],
   };
   change(all);
   return all;
@@ -290,6 +293,139 @@ describe('decideStatus: the Vercel preview for the commit built', () => {
   });
 });
 
+describe('decideStatus: the Vercel build is a preview (F2)', () => {
+  test('the recorded statuses link to the recorded preview deployment', () => {
+    expect(vercelDeploymentId(recorded.statuses())).toBe('TRoevtMFRGBBqdu7H7ix9Xo9sT7P');
+    expect(recorded.inspectPreview()).toMatchObject({
+      id: 'dpl_TRoevtMFRGBBqdu7H7ix9Xo9sT7P',
+      name: 'article-summarizer',
+      target: 'preview',
+      readyState: 'READY',
+    });
+  });
+
+  test('F2: a commit with a successful production build and no preview does not pass', () => {
+    // Commit e32226e of this branch: Vercel built it as production, and its statuses are those
+    // of a preview in everything a status holds.
+    const statuses = recorded.statusesProduction();
+    expect(vercelState(statuses)).toBe('success');
+    expect(recorded.inspectProduction().target).toBe('production');
+    const decision = decide((all) => {
+      all.statuses = statuses;
+      all.deployment = recorded.inspectProduction();
+    });
+    expect(decision).toEqual({
+      state: 'failure',
+      description: 'The Vercel build for this commit is a production deployment, not a preview.',
+    });
+  });
+
+  test('fails closed when the deployment could not be read', () => {
+    for (const deployment of [null, undefined, {}, 'preview']) {
+      const decision = decide((all) => {
+        all.deployment = deployment;
+      });
+      expect(decision).toEqual({
+        state: 'failure',
+        description:
+          'The deployment that the Vercel status links to could not be read, so it is not known to be a preview.',
+      });
+    }
+  });
+
+  test('fails when the deployment read is not the one the status links to', () => {
+    const decision = decide((all) => {
+      all.deployment = { ...recorded.inspectPreview(), id: 'dpl_anotherDeployment' };
+    });
+    expect(decision.state).toBe('failure');
+    expect(decision.description).toMatch(/could not be read/);
+  });
+
+  test('fails when the deployment belongs to another project, or is not ready', () => {
+    const other = decide((all) => {
+      all.deployment = { ...recorded.inspectPreview(), name: 'another-project' };
+    });
+    const building = decide((all) => {
+      all.deployment = { ...recorded.inspectPreview(), readyState: 'ERROR' };
+    });
+    expect(other.state).toBe('failure');
+    expect(building.state).toBe('failure');
+  });
+
+  test('a deployment with no target is not known to be a preview', () => {
+    const decision = decide((all) => {
+      all.deployment = { ...recorded.inspectPreview(), target: null };
+    });
+    expect(decision.state).toBe('failure');
+  });
+});
+
+describe('decideStatus: the description has its context pack (F6)', () => {
+  test('fails with what is missing', () => {
+    const decision = decide((all) => {
+      all.contextPackProblems = ['The pull request description has no Context pack section.'];
+    });
+    expect(decision).toEqual({
+      state: 'failure',
+      description: 'The pull request description has no Context pack section.',
+    });
+  });
+
+  test('fails when it is not known', () => {
+    const decision = decide((all) => {
+      delete all.contextPackProblems;
+    });
+    expect(decision.state).toBe('failure');
+  });
+});
+
+describe('decideStatus: the pull request did not change while it was reviewed (F3)', () => {
+  const reviewed = {
+    headSha: 'a'.repeat(40),
+    closes: { total: 1, issues: [[1, true]] },
+    criteria: [{ number: 1, text: 'One.' }],
+  };
+
+  test('nothing changed', () => {
+    expect(changesDuringReview(reviewed, structuredClone(reviewed))).toEqual([]);
+  });
+
+  test('the closing link was removed', () => {
+    const now = { ...reviewed, closes: { total: 0, issues: [] }, criteria: [] };
+    expect(changesDuringReview(reviewed, now)).toEqual([
+      'The issue the pull request closes changed during the review.',
+    ]);
+  });
+
+  test('the criteria were edited', () => {
+    const now = { ...reviewed, criteria: [{ number: 1, text: 'One, edited.' }] };
+    expect(changesDuringReview(reviewed, now)).toEqual([
+      'The criteria of the linked issue changed during the review.',
+    ]);
+  });
+
+  test('the head moved', () => {
+    const now = { ...reviewed, headSha: 'b'.repeat(40) };
+    expect(changesDuringReview(reviewed, now)).toEqual([
+      'The head of the pull request moved during the review.',
+    ]);
+  });
+
+  test('a change fails the status, and an unknown one too', () => {
+    const changed = decide((all) => {
+      all.changedDuringReview = ['The head of the pull request moved during the review.'];
+    });
+    const unknown = decide((all) => {
+      delete all.changedDuringReview;
+    });
+    expect(changed).toEqual({
+      state: 'failure',
+      description: 'The head of the pull request moved during the review.',
+    });
+    expect(unknown.state).toBe('failure');
+  });
+});
+
 describe('decideStatus: no changed file is a gate file', () => {
   test('fails for a gate file under a passing verdict, and says the human merges it', () => {
     const decision = decide((all) => {
@@ -328,7 +464,7 @@ describe('decideStatus: nothing was left out of the review pack', () => {
     });
     expect(decision).toEqual({
       state: 'failure',
-      description: 'The reviewer was not shown 2 files: too large for the pack, or not text.',
+      description: 'The reviewer was not shown 2 files: too large for the pack.',
     });
   });
 

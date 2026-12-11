@@ -1,6 +1,7 @@
 // The whole run of the review script, against recorded inputs. Only `exec` is replaced: it
 // answers each `gh`, `git` and `codex` command from the fixtures and records what was posted.
 
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -34,6 +35,7 @@ function world(change = () => {}) {
     diff: text.appDiff,
     comments: text.comments,
     statusResponses: [text.statuses],
+    inspect: text.inspectPreview, // what `vercel inspect --json` prints for the deployment
     verdictRaw: JSON.stringify(passingVerdict(), null, 2),
     main: {}, // files of origin/main, by path
     scriptDiffersFromMain: false,
@@ -53,6 +55,7 @@ function world(change = () => {}) {
     statuses: [], // every status posted, in order
     comments_posted: [],
     codex: [],
+    vercel: [],
     worktrees: [],
     events: [], // the order of what was posted and run
     out: [],
@@ -91,6 +94,14 @@ function world(change = () => {}) {
     }
     if (line.includes(`repos/${REPO}/issues/${NUMBER}/comments`)) return state.comments;
 
+    if (command === 'vercel') {
+      state.vercel.push(args);
+      return state.inspect;
+    }
+    if (line.startsWith('git ls-remote origin')) {
+      return `${SHA}\t${args.at(-1)}\n`;
+    }
+    if (line.startsWith('git remote get-url origin')) return `https://github.com/${REPO}.git\n`;
     if (line.startsWith('git fetch')) return '';
     if (args.includes('diff') && args.at(-1) === `${BASE}...${SHA}`) return state.diff;
     if (line.startsWith('git show origin/main:')) {
@@ -296,7 +307,10 @@ describe('the review pack handed to the reviewer', () => {
     const { state, run } = world();
     await run();
     const { prompt } = state.codex[0];
-    expect(prompt).toContain('These are settled. Do not raise these findings again.');
+    expect(prompt).toContain(
+      'A finding that a ruling upheld stays open until it is fixed: raise it again while the defect is still in the diff.',
+    );
+    expect(prompt).not.toContain('Do not raise these findings again');
     expect(prompt).toContain('F1: overruled. Basis: scope. The issue asks for one heading');
     expect(prompt).not.toContain('Posted by a passer-by');
   });
@@ -433,7 +447,7 @@ describe('the review pack handed to the reviewer', () => {
     expect(state.comments_posted).toHaveLength(1);
     expect(state.statuses.at(-1)).toMatchObject({
       state: 'failure',
-      description: 'The reviewer was not shown 1 file: too large for the pack, or not text.',
+      description: 'The reviewer was not shown 1 file: too large for the pack.',
     });
     expect(state.err.join('\n')).toContain('Not shown to the reviewer: app/big.ts.');
   });
@@ -835,5 +849,270 @@ describe('where the instructions and the schema come from', () => {
     expect(await run({ bootstrap: true })).toBe(EXIT.error);
     expect(state.codex).toEqual([]);
     expect(state.statuses.at(-1).state).toBe('failure');
+  });
+});
+
+describe('F1: the pull request cannot be read', () => {
+  test('a failing status is set on the head commit learned from git, so an earlier pass does not stand', async () => {
+    const { state, run } = world((s) => {
+      s.fail = (line) => line.startsWith('gh api graphql');
+    });
+    expect(await run()).toBe(EXIT.error);
+    expect(state.calls.map((call) => call.line)).toContain(
+      `git ls-remote origin refs/pull/${NUMBER}/head`,
+    );
+    expect(state.statuses).toEqual([
+      {
+        sha: SHA,
+        state: 'failure',
+        context: 'cross-model-review',
+        description: 'The review script could not read the pull request. Nothing was reviewed.',
+      },
+    ]);
+    expect(state.codex).toEqual([]);
+  });
+
+  test('also when the repository itself cannot be asked of gh: it is read from the remote', async () => {
+    const { state, run } = world((s) => {
+      s.fail = (line) => line.startsWith('gh repo view');
+    });
+    expect(await run()).toBe(EXIT.error);
+    expect(state.statuses.map((status) => [status.sha, status.state])).toEqual([[SHA, 'failure']]);
+  });
+
+  test('only when the second route fails too is nothing posted, and it says so', async () => {
+    const { state, run } = world((s) => {
+      s.fail = (line) => line.startsWith('gh api graphql') || line.startsWith('git ls-remote');
+    });
+    expect(await run()).toBe(EXIT.error);
+    expect(state.statuses).toEqual([]);
+    expect(state.err.join('\n')).toContain('No status was set');
+  });
+});
+
+describe('F3: the pull request changes while the reviewer runs', () => {
+  const later = (change) => {
+    const response = recorded.pullRequest();
+    change(response.data.repository.pullRequest);
+    return [recorded.pullRequest(), response];
+  };
+
+  test('the closing link is removed: the status fails and says so', async () => {
+    const { state, run } = world((s) => {
+      s.pullRequestResponses = later((pullRequest) => {
+        pullRequest.closingIssuesReferences = { totalCount: 0, nodes: [] };
+      });
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.comments_posted).toHaveLength(1);
+    expect(state.statuses.at(-1)).toMatchObject({
+      state: 'failure',
+      description:
+        'The pull request closes 0 issues, not exactly one. The issue the pull request closes changed during the review.',
+    });
+  });
+
+  test('the link moves to another issue: the status fails and says so', async () => {
+    const { state, run } = world((s) => {
+      s.pullRequestResponses = later((pullRequest) => {
+        pullRequest.closingIssuesReferences.nodes[0].number = 7;
+      });
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.statuses.at(-1).description).toBe(
+      'The issue the pull request closes changed during the review.',
+    );
+  });
+
+  test('the criteria of the issue are edited: the status fails and says so', async () => {
+    const { state, run } = world((s) => {
+      s.pullRequestResponses = later((pullRequest) => {
+        const issue = pullRequest.closingIssuesReferences.nodes[0];
+        issue.body = issue.body.replace('10. This pull request', '10. Changed: this pull request');
+      });
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.statuses.at(-1).description).toBe(
+      'The criteria of the linked issue changed during the review.',
+    );
+  });
+
+  test('the head moves: the status on the commit reviewed fails and says so', async () => {
+    const { state, run } = world((s) => {
+      s.pullRequestResponses = later((pullRequest) => {
+        pullRequest.headRefOid = 'f'.repeat(40);
+      });
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.statuses.at(-1)).toMatchObject({
+      sha: SHA,
+      state: 'failure',
+      description: 'The head of the pull request moved during the review.',
+    });
+  });
+
+  test('nothing changed: the status passes, and the pull request was read again just before', async () => {
+    const { state, run } = world();
+    expect(await run()).toBe(EXIT.passed);
+    const lines = state.calls.map((call) => call.line.slice(0, 14));
+    expect(lines.filter((line) => line === 'gh api graphql')).toHaveLength(2);
+    const lastRead = state.calls.findLastIndex((call) => call.line.startsWith('gh api graphql'));
+    const lastStatus = state.calls.findLastIndex((call) => call.line.includes('/statuses/'));
+    const comment = state.calls.findIndex((call) => call.line.includes('--input -'));
+    expect(lastRead).toBeGreaterThan(comment);
+    expect(lastRead).toBeLessThan(lastStatus);
+  });
+});
+
+describe('F5: proof text that is too large to hand over', () => {
+  test('a text evidence file of 1.1 MB is carried in the pack', async () => {
+    const { state, run } = world((s) => {
+      s.checkoutFiles['proof/1/ci-run.txt'] =
+        `ci: all steps passed\n${'x'.repeat(1_100_000)}\nTHE LAST LINE\n`;
+    });
+    expect(await run()).toBe(EXIT.passed);
+    expect(state.codex[0].prompt).toContain('THE LAST LINE');
+  });
+
+  test('one that cannot be carried counts as left out, and the status fails', async () => {
+    const { state, run } = world((s) => {
+      s.checkoutFiles['proof/1/ci-run.txt'] = 'x'.repeat(2_000_000);
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.codex[0].prompt).toContain('### Text evidence: proof/1/ci-run.txt\n\nNot shown:');
+    expect(state.statuses.at(-1)).toMatchObject({
+      state: 'failure',
+      description: 'The reviewer was not shown 1 file: too large for the pack.',
+    });
+    expect(state.err.join('\n')).toContain('Not shown to the reviewer: proof/1/ci-run.txt.');
+  });
+});
+
+describe('F6: a description without its context pack', () => {
+  const withBody = (change) => {
+    const response = recorded.pullRequest();
+    response.data.repository.pullRequest.body = change(response.data.repository.pullRequest.body);
+    return [response];
+  };
+
+  test('no Context pack section: the status fails and says so', async () => {
+    const { state, run } = world((s) => {
+      s.pullRequestResponses = withBody((body) => body.replace('## Context pack', '## Notes'));
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.comments_posted).toHaveLength(1);
+    expect(state.statuses.at(-1)).toMatchObject({
+      state: 'failure',
+      description: 'The pull request description has no Context pack section.',
+    });
+  });
+
+  test('a Context pack with no line that names the spec sections: the status fails and says so', async () => {
+    const { state, run } = world((s) => {
+      s.pullRequestResponses = withBody((body) =>
+        body.replace('**Spec sections that bind this pull request:**', '**Spec:**'),
+      );
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.statuses.at(-1)).toMatchObject({
+      state: 'failure',
+      description: 'The context pack has no "Spec sections that bind this pull request" line.',
+    });
+  });
+
+  test('a line that names no section is a line: the status can pass', async () => {
+    const { state, run } = world((s) => {
+      s.pullRequestResponses = withBody((body) =>
+        body.replace(/(\*\*Spec sections that bind this pull request:\*\*)[^\n]*/, '$1 none.'),
+      );
+    });
+    expect(await run()).toBe(EXIT.passed);
+    expect(state.codex[0].prompt).toContain('The context pack names no section of the build spec.');
+  });
+});
+
+describe('a changed file that is not text', () => {
+  const FONT = Buffer.from('774f463200010000000000000000', 'hex'); // "wOF2", then NUL bytes
+  const fontDiff = `diff --git a/app/fonts/heebo.woff2 b/app/fonts/heebo.woff2\nnew file mode 100644\n--- /dev/null\n+++ b/app/fonts/heebo.woff2\n@@ -0,0 +1,1 @@\n+wOF2\u0000\u0001\u0000\u0000\n`;
+
+  test('is named with its size and SHA-256, is not shown, and does not fail the status', async () => {
+    const { state, run } = world((s) => {
+      s.diff += fontDiff;
+      s.checkoutFiles['app/fonts/heebo.woff2'] = FONT;
+    });
+    expect(await run()).toBe(EXIT.passed);
+    expect(state.codex[0].prompt).toContain(
+      `### app/fonts/heebo.woff2\n\nA file that is not text: named, not shown. Size: 14 bytes. SHA-256: ${createHash('sha256').update(FONT).digest('hex')}.`,
+    );
+    expect(state.codex[0].prompt).not.toContain('wOF2\u0000');
+    expect(state.statuses.at(-1).state).toBe('success');
+    expect(state.err.join('\n')).not.toContain('Not shown to the reviewer');
+  });
+
+  test('a screenshot that the proof manifest names is attached, and named the same way', async () => {
+    const { state, run } = world((s) => {
+      s.diff += `diff --git a/proof/1/page-chrome.png b/proof/1/page-chrome.png\nnew file mode 100644\n--- /dev/null\n+++ b/proof/1/page-chrome.png\n@@ -0,0 +1,1 @@\n+\u0089PNG\u0000\n`;
+    });
+    expect(await run()).toBe(EXIT.passed);
+    expect(state.codex[0].images).toContain(
+      join(state.codex[0].directory, 'proof/1/page-chrome.png'),
+    );
+    expect(state.codex[0].prompt).toContain(
+      `### proof/1/page-chrome.png\n\nA picture: attached to this pack as an image. Size: 8 bytes. SHA-256: ${createHash('sha256').update(PNG).digest('hex')}.`,
+    );
+  });
+});
+
+describe('F2: rule 5 counts only a preview', () => {
+  test('asks Vercel what the deployment that the status links to is', async () => {
+    const { state, run } = world();
+    expect(await run()).toBe(EXIT.passed);
+    expect(state.vercel).toEqual([
+      ['inspect', 'dpl_TRoevtMFRGBBqdu7H7ix9Xo9sT7P', '--scope', 'retyk', '--json'],
+    ]);
+  });
+
+  test('a commit that Vercel built as production, and never as a preview, fails the status', async () => {
+    const { state, run } = world((s) => {
+      s.statusResponses = [text.statusesProduction];
+      s.inspect = text.inspectProduction;
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.vercel).toEqual([
+      ['inspect', 'dpl_B5eLLtb6RAUdr94zh1HvGu6rjQcz', '--scope', 'retyk', '--json'],
+    ]);
+    expect(state.comments_posted).toHaveLength(1);
+    expect(state.statuses.at(-1)).toMatchObject({
+      state: 'failure',
+      description: 'The Vercel build for this commit is a production deployment, not a preview.',
+    });
+  });
+
+  test('fails closed when Vercel cannot be asked', async () => {
+    const { state, run } = world((s) => {
+      s.fail = (line) => line.startsWith('vercel inspect');
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.statuses.at(-1)).toMatchObject({
+      state: 'failure',
+      description:
+        'The deployment that the Vercel status links to could not be read, so it is not known to be a preview.',
+    });
+  });
+
+  test('fails closed when what Vercel answers cannot be read', async () => {
+    const { state, run } = world((s) => {
+      s.inspect = 'Error: not logged in';
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.statuses.at(-1).description).toMatch(/could not be read/);
+  });
+
+  test('does not ask Vercel about a build that did not succeed', async () => {
+    const { state, run } = world((s) => {
+      s.statusResponses = [statusesWith('failure')];
+    });
+    expect(await run()).toBe(EXIT.failed);
+    expect(state.vercel).toEqual([]);
   });
 });
