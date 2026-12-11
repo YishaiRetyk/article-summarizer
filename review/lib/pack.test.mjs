@@ -42,6 +42,7 @@ function blocks(change = {}) {
       { number: 1, text: 'First.' },
       { number: 2, text: 'Second.' },
     ],
+    noCriteria: null,
     rulings: [],
     changedFiles: ['app/page.tsx'],
     proof: {
@@ -65,10 +66,10 @@ describe('the review pack', () => {
       'It closes issue #1: Skeleton and gate',
       "## The reviewer's instructions\n\nJudge only.",
       '## Context pack, from the pull request description',
-      '## Acceptance criteria of issue #1\n\n1. First.\n2. Second.',
+      '## Acceptance criteria of the linked issue\n\n1. First.\n2. Second.',
       '## Rulings so far\n\nNone.',
       '## Changed files\n\n- app/page.tsx',
-      '## Proof manifest: proof/1/manifest.json\n\nThere is no proof manifest at this path',
+      '## Proof manifest\n\nThere is no proof manifest in the checkout at proof/1/manifest.json.',
       '### Screenshots\n\nNone attached.',
       '## Diff',
       '### app/globals.css',
@@ -82,6 +83,38 @@ describe('the review pack', () => {
   test('says so when the description has no Context pack section', () => {
     const prompt = renderPack(blocks({ pullRequest: { ...pullRequest, body: 'Closes #1' } }));
     expect(prompt).toContain('The pull request description has no Context pack section.');
+  });
+
+  test('says so when there is no single issue, and asks for an empty list of criteria', () => {
+    const prompt = renderPack(
+      blocks({
+        issue: null,
+        criteria: [],
+        noCriteria: 'the pull request does not close exactly one issue.',
+        proof: {
+          manifestPath: null,
+          manifestText: null,
+          texts: [],
+          images: [],
+          problems: [],
+        },
+      }),
+    );
+    expect(prompt).toContain('It does not close exactly one issue of this repo.');
+    expect(prompt).toContain(
+      '## Acceptance criteria of the linked issue\n\nThere are none to mark: the pull request does not close exactly one issue. Return an empty `criteria` list, and report what you find in the diff.',
+    );
+    expect(prompt).toContain(
+      'There is no proof manifest in the checkout at proof/<issue number>/manifest.json.',
+    );
+  });
+
+  test('names a binary file without carrying its bytes', () => {
+    const prompt = renderPack(blocks({ diffSections: parseDiff(text.sampleDiff) }));
+    expect(prompt).toContain(
+      '### app/shot.png\n\nA binary file: its content is not shown as text.',
+    );
+    expect(prompt).not.toContain('Binary files /dev/null and b/app/shot.png differ');
   });
 
   test('lists what the proof holds: manifest, text evidence, screenshots and problems', () => {
@@ -103,7 +136,7 @@ describe('the review pack', () => {
         },
       }),
     );
-    expect(prompt).toContain('```json\n{"issue":1}\n```');
+    expect(prompt).toContain('At proof/1/manifest.json:\n\n```json\n{"issue":1}\n```');
     expect(prompt).toContain('### Text evidence: proof/1/a.txt\n\n```\nArticle summaries\n```');
     expect(prompt).toContain('### Text evidence: proof/1/b.txt\n\nThe manifest names this file');
     expect(prompt).toContain('Attached to this prompt as images, in this order:\n1. proof/1/a.png');

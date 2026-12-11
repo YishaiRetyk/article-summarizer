@@ -45,6 +45,8 @@ function headerPath(line) {
   return rest.replace(/^a\//, '');
 }
 
+const BINARY_NOTE = /^Binary files .* differ$/;
+
 export function parseDiff(diff) {
   const sections = [];
   let section = null;
@@ -85,7 +87,12 @@ export function parseDiff(diff) {
     }
   }
 
-  return sections.map(({ lines, ...rest }) => ({ ...rest, text: lines.join('\n') }));
+  return sections.map(({ lines, added, ...rest }) => {
+    const text = lines.join('\n');
+    // A file with a NUL byte is not text, whatever its name; its lines are not read as lines.
+    const binary = text.includes('\0') || lines.some((line) => BINARY_NOTE.test(line));
+    return { ...rest, binary, added: binary ? [] : added, text };
+  });
 }
 
 // Every path a diff touches, old names included.

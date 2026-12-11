@@ -10,6 +10,7 @@ query($owner: String!, $repo: String!, $number: Int!) {
       number
       url
       headRefOid
+      baseRefOid
       isCrossRepository
       body
       closingIssuesReferences(first: 10) {
@@ -35,7 +36,8 @@ export function readRepository(exec) {
 // The response of the query above, as the rest of the script reads it.
 export function normalisePullRequest(response, repo) {
   const pullRequest = response?.data?.repository?.pullRequest;
-  if (!pullRequest || !/^[0-9a-f]{40}$/.test(pullRequest.headRefOid ?? '')) {
+  const commit = (id) => /^[0-9a-f]{40}$/.test(id ?? '');
+  if (!pullRequest || !commit(pullRequest.headRefOid) || !commit(pullRequest.baseRefOid)) {
     throw new Error('GitHub returned no such pull request.');
   }
   const closing = pullRequest.closingIssuesReferences ?? { totalCount: 0, nodes: [] };
@@ -43,6 +45,7 @@ export function normalisePullRequest(response, repo) {
     number: pullRequest.number,
     url: pullRequest.url,
     headSha: pullRequest.headRefOid,
+    baseSha: pullRequest.baseRefOid,
     isCrossRepository: pullRequest.isCrossRepository,
     body: pullRequest.body ?? '',
     closingIssuesTotal: closing.totalCount,
@@ -72,19 +75,6 @@ export function readPullRequest(exec, repo, number) {
   return normalisePullRequest(JSON.parse(output), repo);
 }
 
-// Every changed file name, with the old name of a renamed file: both count as changed.
-export function readChangedFiles(exec, repo, number) {
-  const output = exec('gh', [
-    'api',
-    '--paginate',
-    `repos/${repo}/pulls/${number}/files?per_page=100`,
-    '--jq',
-    '.[] | {filename, previous_filename}',
-  ]);
-  const names = lines(output).flatMap((file) => [file.filename, file.previous_filename]);
-  return [...new Set(names.filter((name) => typeof name === 'string' && name !== ''))];
-}
-
 export function readComments(exec, repo, number) {
   const output = exec('gh', [
     'api',
@@ -94,10 +84,6 @@ export function readComments(exec, repo, number) {
     '.[] | {body, authorAssociation: .author_association, url: .html_url}',
   ]);
   return lines(output);
-}
-
-export function readDiff(exec, repo, number) {
-  return exec('gh', ['pr', 'diff', String(number), '--repo', repo]);
 }
 
 export function readStatuses(exec, repo, sha) {

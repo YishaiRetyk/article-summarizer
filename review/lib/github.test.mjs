@@ -4,7 +4,6 @@ import {
   normalisePullRequest,
   postComment,
   postStatus,
-  readChangedFiles,
   readComments,
   readStatuses,
 } from './github.mjs';
@@ -26,6 +25,7 @@ describe('normalisePullRequest', () => {
     expect(pullRequest).toMatchObject({
       number: 2,
       headSha: SHA,
+      baseSha: '6c0f396580b1510c9559ab33ced7d07429823e8d',
       isCrossRepository: false,
       closingIssuesTotal: 1,
     });
@@ -49,29 +49,14 @@ describe('normalisePullRequest', () => {
     ).toThrow(/no such pull request/);
   });
 
-  test('throws when the head commit is not a full commit id', () => {
+  test.each(['headRefOid', 'baseRefOid'])('throws when %s is not a full commit id', (field) => {
     const response = recorded.pullRequest();
-    response.data.repository.pullRequest.headRefOid = 'e32226e';
+    response.data.repository.pullRequest[field] = 'e32226e';
     expect(() => normalisePullRequest(response, REPO)).toThrow();
   });
 });
 
 describe('reading', () => {
-  test('the changed files include the old name of a renamed file, each name once', () => {
-    const output = `${text.files}${JSON.stringify({ filename: 'app/new.mjs', previous_filename: 'review/old.mjs' })}\n`;
-    const { exec, calls } = answering(output);
-    expect(readChangedFiles(exec, REPO, 2)).toEqual([
-      'app/globals.css',
-      'app/layout.tsx',
-      'app/page.test.tsx',
-      'app/page.tsx',
-      'app/new.mjs',
-      'review/old.mjs',
-    ]);
-    expect(calls[0].args).toContain('--paginate');
-    expect(calls[0].args).toContain(`repos/${REPO}/pulls/2/files?per_page=100`);
-  });
-
   test('the comments come back with their author association', () => {
     const { exec, calls } = answering(text.comments);
     const comments = readComments(exec, REPO, 2);

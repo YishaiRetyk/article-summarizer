@@ -68,6 +68,16 @@ describe('readProof', () => {
     });
   });
 
+  test('reads nothing when there is no issue to look under', () => {
+    put('proof/1/manifest.json', text.manifest);
+    expect(readProof(checkout, undefined)).toMatchObject({
+      manifestPath: null,
+      manifestText: null,
+      texts: [],
+      images: [],
+    });
+  });
+
   test('hands over a manifest that is not JSON as it is, and reads no evidence', () => {
     put('proof/1/manifest.json', '{ not json');
     const proof = readProof(checkout, 1);

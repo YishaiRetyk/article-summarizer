@@ -23,7 +23,7 @@ function inside(checkout, path) {
 }
 
 export function readProof(checkout, issueNumber) {
-  const manifestPath = `proof/${issueNumber}/manifest.json`;
+  const manifestPath = Number.isInteger(issueNumber) ? `proof/${issueNumber}/manifest.json` : null;
   const proof = {
     manifestPath,
     manifestText: null,
@@ -33,7 +33,7 @@ export function readProof(checkout, issueNumber) {
     problems: [],
   };
 
-  const manifestFile = inside(checkout, manifestPath);
+  const manifestFile = manifestPath === null ? null : inside(checkout, manifestPath);
   if (manifestFile === null) return proof;
   proof.manifestText = readFileSync(manifestFile, 'utf8');
 

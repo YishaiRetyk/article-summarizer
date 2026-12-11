@@ -5,6 +5,7 @@
         "number": 2,
         "url": "https://github.com/YishaiRetyk/article-summarizer/pull/2",
         "headRefOid": "e32226e3fb3f3c3597a1ea49d8c8e5e856662aea",
+        "baseRefOid": "6c0f396580b1510c9559ab33ced7d07429823e8d",
         "isCrossRepository": false,
         "body": "## Issue\n\nCloses #1\n\n## Context pack\n\n**Issue:** #1, Skeleton and gate.\n\n**Acceptance criteria**, copied from the issue:\n\n1. `npm ci && npm run lint && npm run typecheck && npm test` pass on a clean checkout, and the workflow's single job is named `ci`.\n10. The production URL opens without a login and shows the placeholder page.\n\n**Spec sections that bind this pull request:** 4, 12, 13, 17 (items 1 and 2), 18 (item 11).\n\n**Prior rulings that apply:** none.\n\n**Out of scope, and where it is tracked:** the look of the page, in a later issue.\n\n## Proof\n\nManifest: `proof/1/manifest.json`\n\n1. The text of a green `ci` run.\n10. A screenshot of the page, with its text version.\n\n## Handoff\n\n**Done:** the skeleton and the gate.\n\n**Not done:** nothing.\n\n**Commands run, with exit codes:** `npm test`, 0.\n\n**Problems found:** none.\n",
         "closingIssuesReferences": {

@@ -38,6 +38,8 @@ Mark every numbered criterion of the issue, once, under its number:
 - `evidence_accepted`: the evidence for a criterion is the proof manifest's entries for it and the files they name. True only when the manifest has an entry for the criterion, the files it names are in the pack (text) or attached (screenshots), and they show what the criterion says. It is false when the manifest or the entry is missing, when a screenshot has no text version, or when the evidence shows something else. The manifest names the commit the proof was captured against; after that commit only proof files should change, and where the pack shows otherwise the proof is stale and is not accepted.
 - `note`: why, when either is false. Otherwise an empty string.
 
+If the pack says there are no criteria to mark, return an empty `criteria` list and judge the diff by your findings alone.
+
 ## Verdict
 
 `verdict` is `fail` when any finding is `blocking`, when any criterion is not `met`, or when any criterion's evidence is not accepted. Otherwise it is `pass`. A `pass` may carry `non-blocking` findings.

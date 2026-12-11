@@ -46,6 +46,26 @@ describe('parseDiff, on a diff recorded from git', () => {
     expect(sections.map((candidate) => candidate.text).join('\n')).toBe(diff);
   });
 
+  test('marks a file that git reports as binary, and no other', () => {
+    expect(sections.filter((candidate) => candidate.binary).map(({ path }) => path)).toEqual([
+      'app/shot.png',
+    ]);
+  });
+
+  test('marks a file whose lines hold a NUL byte as binary, and reads no line of it', () => {
+    const withNul = [
+      'diff --git a/app/blob.bin b/app/blob.bin',
+      '--- /dev/null',
+      '+++ b/app/blob.bin',
+      '@@ -0,0 +1,2 @@',
+      '+\u0089PNG\u0000\u0000',
+      '+more bytes',
+    ].join('\n');
+    const [blob] = parseDiff(withNul);
+    expect(blob.binary).toBe(true);
+    expect(blob.added).toEqual([]);
+  });
+
   test('is empty for an empty diff', () => {
     expect(parseDiff('')).toEqual([]);
   });

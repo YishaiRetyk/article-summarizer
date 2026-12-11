@@ -246,6 +246,16 @@ describe('decideStatus: the Vercel preview for the commit built', () => {
     });
   });
 
+  test('fails when the status named Vercel points at another project', () => {
+    const decision = decide(({ statuses }) => {
+      statuses[0].target_url = 'https://vercel.com/someone-else/article-summarizer/B5eLLtb6';
+    });
+    expect(decision.state).toBe('failure');
+    expect(decision.description).toBe(
+      'This commit has no Vercel status, so its preview build is not known.',
+    );
+  });
+
   test('fails when a second status under the same context is not a success', () => {
     const decision = decide(({ statuses }) => {
       statuses.push({ ...statuses[0], state: 'pending' });
@@ -301,30 +311,6 @@ describe('decideStatus: the reviewer was shown the whole review pack', () => {
       delete all.notShown;
     });
     expect(decision.state).toBe('failure');
-  });
-});
-
-describe('decideStatus: a pull request that could not be reviewed', () => {
-  test('fails, and says it was not reviewed, whatever else holds', () => {
-    const decision = decide((all) => {
-      all.reviewed = false;
-    });
-    expect(decision).toEqual({ state: 'failure', description: 'It was not reviewed.' });
-  });
-
-  test('says why first: no issue, and gate files when it changes any', () => {
-    const decision = decide((all) => {
-      all.reviewed = false;
-      all.verdict = undefined;
-      all.pullRequest.closingIssues = [];
-      all.pullRequest.closingIssuesTotal = 0;
-      all.changedFiles = ['.github/workflows/ci.yml'];
-    });
-    expect(decision).toEqual({
-      state: 'failure',
-      description:
-        'It changes 1 gate file, so the human merges it by hand. The pull request closes 0 issues, not exactly one. It was not reviewed.',
-    });
   });
 });
 

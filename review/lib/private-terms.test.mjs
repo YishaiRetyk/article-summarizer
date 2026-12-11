@@ -67,6 +67,16 @@ describe('findPrivateTerms', () => {
     ]);
   });
 
+  test('does not read the bytes of a binary file as lines, but still reads its name', () => {
+    const blob = parseDiff(
+      'diff --git a/app/blob.bin b/app/blob.bin\n--- /dev/null\n+++ b/app/blob.bin\n@@ -0,0 +1,1 @@\n+zebra\u0000crossing',
+    );
+    const inBlob = (termsText) =>
+      findPrivateTerms({ terms: parseTerms(termsText), paths: pathsIn(blob), sections: blob });
+    expect(inBlob('zebra')).toEqual([]);
+    expect(inBlob('blob.bin')).toEqual([{ kind: 'name', path: null, fileNumber: 1, termLine: 1 }]);
+  });
+
   test('finds nothing with an empty denylist', () => {
     expect(find('# only a comment\n\n')).toEqual([]);
   });

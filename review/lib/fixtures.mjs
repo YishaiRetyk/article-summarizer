@@ -11,7 +11,7 @@
 //   app.diff           `git diff` of this repo's first commit of the app.
 // Written by hand in the shape the tools return, because no pull request existed yet:
 //   pull-request.json  The GraphQL response for a pull request that closes issue 1.
-//   files.ndjson, comments.ndjson  The REST lists, one object per line as `gh --jq` prints them.
+//   comments.ndjson    The REST list, one object per line as `gh --jq` prints it.
 //   manifest.json      A proof manifest with the fields of spec 13.6.
 
 import { readFileSync } from 'node:fs';
@@ -24,7 +24,6 @@ export const text = {
   issue: read('issue.json'),
   statuses: read('statuses.json'),
   verdict: read('verdict.json'),
-  files: read('files.ndjson'),
   comments: read('comments.ndjson'),
   manifest: read('manifest.json'),
   appDiff: read('app.diff'),
