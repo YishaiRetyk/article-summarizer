@@ -1,0 +1,1080 @@
+<!doctype html>
+<!-- PROTOTYPE, throwaway. The page as decided before the build: the look "Stacked serif dossiers", the steer field and
+     the follow-up column, with canned data and a state switcher in place of a server. Style C is the chosen one and the
+     default; A and B stay in the switcher for comparison only. The build takes the markup patterns, the sentences and
+     the stylesheet (style C's values), not the script. See section 11 of docs/spec.md.
+     Self-contained apart from fonts/, no requests to other hosts.
+     Switch states with the bar at the bottom or ?state=<name>. Hide the bar with ?bar=0. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Article summaries</title>
+<style>
+/* Hebrew only (unicode-range), self-hosted, open licence. Latin text keeps the system stacks. */
+@font-face { font-family: "Frank Ruhl Libre"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("fonts/frank-ruhl-libre-hebrew-400-normal.woff2") format("woff2");
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+@font-face { font-family: "Heebo"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("fonts/heebo-hebrew-400-normal.woff2") format("woff2");
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F; }
+/* The Latin subset of the title face, for styles B and C only. It has a family name of its own, so that style A,
+   whose stack does not name it, keeps the system serif for Latin and never fetches the file. */
+@font-face { font-family: "Frank Ruhl Libre Latin"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("fonts/frank-ruhl-libre-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* Stacked serif dossiers. Serif titles, sans body, mono metadata, 3-point bottom tray.
+   Wells (the darker ground) are where the visitor writes; plates are what the app says. */
+:root {
+  --ground: #0f1219;
+  --well: #0a0d13;
+  --card: #161a24;
+  --line: #252b3b;
+  --edge: #46506a;
+  --rim: #5f6a89; /* every edge that marks a control (fields, ghost buttons, tags): 3.2:1 or more against the well, the card and the ground */
+  --text: #eceff6;
+  --soft: #c4ccdc;
+  --muted: #939eb5;
+  --accent: #b5a8ff;
+  --still: color-mix(in srgb, var(--accent) 55%, transparent);
+  --serif: "Frank Ruhl Libre", "Iowan Old Style", Charter, "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+  --sans: "Heebo", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --ask-w: clamp(16rem, 28vw, 20rem); /* the follow-up column beside a row */
+  color-scheme: dark;
+}
+/* Three styles to compare, chosen by data-style on the root (the prototype bar, or ?style=a|b|c). One stylesheet serves
+   all three: a style changes custom properties here, and B and C share the rules for the stacked key points further down.
+   A: the page as first chosen, with its three-across tray.
+   B: the key points stacked as a numbered list, and every title in Frank Ruhl Libre, Latin as well as Hebrew. The points
+      then need less of the row's width, and the follow-up column takes it. */
+:root:is([data-style="b"], [data-style="c"]) {
+  --serif: "Frank Ruhl Libre Latin", "Frank Ruhl Libre", "Iowan Old Style", Charter, "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif;
+  --ask-w: clamp(16rem, 30vw, 22rem);
+}
+/* C: B, with the one accent moved from lavender to lime, on greys with the blue taken out. The human's choice, and the default. */
+:root[data-style="c"] {
+  --ground: #111111;
+  --well: #0a0a0a;
+  --card: #191919;
+  --line: #2b2b2b;
+  --edge: #505050;
+  --rim: #707070;
+  --text: #f0f0f0;
+  --soft: #cdcdcd;
+  --muted: #a3a3a3;
+  --accent: #c8f26b;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 1rem/1.55 var(--sans); }
+/* 14rem wider than the look as chosen, which pays for most of the 20rem follow-up column. */
+.wrap { max-width: 72rem; margin: 0 auto; padding: clamp(1.75rem, 4vw, 3rem) clamp(1rem, 3vw, 1.5rem) 6.5rem; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Masthead + recessed intake well. */
+.top { margin-bottom: 1.75rem; }
+h1 { margin: 0 0 1.25rem; font: 400 clamp(1.75rem, 3.8vw, 2.375rem)/1.12 var(--serif); letter-spacing: -0.015em; }
+.well { background: var(--well); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+/* Labels in the first row; fields and the button in the second, so the button is as tall as the fields;
+   and in the third what belongs under a field: its error, and the steer's quick picks. */
+.well-form { display: grid; grid-template: auto auto auto / minmax(0, 3fr) minmax(0, 2fr) auto; grid-auto-flow: column; column-gap: 0.625rem; padding: 1.125rem 1.25rem; }
+.fld { display: contents; }
+label { display: block; align-self: end; margin-bottom: 0.5rem; font: 0.75rem/1.3 var(--mono); color: var(--muted); }
+/* A label shares its line with something at the far end: "Try an example" for the link field, and the character count
+   for the steer field from 100 characters. Neither costs any height. The button is 25px high for the finger; its negative
+   margin keeps the line as high as a label alone. */
+.lbl { align-self: end; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; min-width: 0; }
+.count { flex: none; font: 0.75rem/1.3 var(--mono); color: var(--soft); }
+.count[data-full] { color: var(--accent); }
+.quiet {
+  flex: none; border: 0; margin: -0.3rem 0 0.2rem; padding: 0.3rem 0; background: none; cursor: pointer;
+  font: 0.75rem/1.3 var(--mono); color: var(--soft); text-decoration: underline; text-decoration-color: var(--rim); text-underline-offset: 0.2em;
+}
+.quiet:hover:not([aria-disabled="true"]) { color: var(--accent); text-decoration-color: currentColor; }
+/* While a submission is waiting the fields are read-only, so the two kinds of button that fill them rest too. */
+.quiet[aria-disabled="true"], .pick[aria-disabled="true"] { color: var(--muted); cursor: progress; }
+/* 1rem: iOS zooms the page when a field smaller than 16px takes focus. */
+input {
+  width: 100%; min-width: 0; padding: 0.6875rem 0.875rem; border-radius: 4px;
+  background: var(--card); border: 1px solid var(--rim); color: var(--text);
+  font: 1rem/1.35 var(--sans);
+}
+/* Forced-colours mode drops the shadow and paints the transparent outline in a system colour, so the field still shows focus there. */
+input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); outline: 2px solid transparent; outline-offset: 2px; }
+input::placeholder { color: var(--muted); opacity: 1; }
+input:placeholder-shown { text-overflow: ellipsis; }
+input:read-only { color: var(--muted); } /* waiting dims the text only; the border keeps its 3:1 */
+input[aria-invalid="true"] { border-color: var(--accent); }
+.under { min-width: 0; }
+/* Quick picks: three small buttons that fill the steer field. One line where it fits (it does from 390px up); below that they wrap.
+   Their line is taller than a one-line error, so an error under the link field adds no height on a wide screen. */
+.picks { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-top: 0.5rem; }
+.pick, .copy-btn {
+  border: 1px solid var(--rim); border-radius: 3px; padding: calc(0.25rem - 1px) 0.5rem; background: var(--card);
+  color: var(--soft); cursor: pointer; white-space: nowrap;
+}
+.pick { padding-inline: 0.4375rem; font: 0.75rem/1.4 var(--sans); }
+.pick:hover:not([aria-disabled="true"]), .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+/* An error sits under the field it is about. The element is there from the start, empty, because it is a live region. */
+.err { margin: 0; font: 0.8125rem/1.45 var(--sans); }
+.err:not(:empty) { margin-top: 0.5rem; }
+.err:not(:empty), .ask-msg { padding-inline-start: 0.625rem; border-inline-start: 2px solid var(--accent); color: var(--text); }
+/* Real borders, not inset shadows: forced-colours mode keeps borders and drops shadows. */
+.go, .ghost {
+  border: 1px solid transparent; border-radius: 4px; padding: calc(0.6875rem - 1px) calc(1.125rem - 1px);
+  font: 600 0.875rem/1 var(--sans); cursor: pointer; white-space: nowrap;
+}
+.go { grid-row: 2; background: var(--accent); color: var(--ground); }
+.go:hover:not([aria-disabled="true"]) { filter: brightness(1.07); }
+.ghost { background: var(--card); color: var(--text); border-color: var(--rim); }
+.ghost:hover:not([aria-disabled="true"]) { border-color: var(--accent); color: var(--accent); }
+/* While waiting a button is aria-disabled, not disabled: it keeps the focus and can still be found, and the script ignores the press. */
+.go[aria-disabled="true"], .ghost[aria-disabled="true"] { background: transparent; color: var(--soft); border-color: var(--rim); cursor: progress; }
+.notice { margin: 0; padding: 0.6875rem 1.25rem; border-top: 1px solid var(--line); font: 0.8125rem/1.45 var(--sans); color: var(--muted); }
+
+/* Status plate sits directly above the dossier stack. The link it is about is a line of its own, outside the live region,
+   so it is not read out with every message. Empty, the plate takes no room but stays in the page, as a live region must. */
+.status { position: relative; overflow: hidden; }
+.status p { margin: 0; }
+.blank:empty, .older:empty { display: none; }
+.status:not([data-tone=""]) {
+  margin-bottom: 1.25rem; padding: 1rem 1.375rem; border-radius: 6px;
+  background: var(--card); border: 1px solid var(--line);
+  font: 0.9375rem/1.45 var(--sans); color: var(--text);
+}
+.status-url:not(:empty) { margin-bottom: 0.375rem; font: 0.75rem/1.35 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+.status[data-tone="busy"] { color: var(--soft); }
+/* The waiting line: three passes in 4.2 s, then it widens into a still line, so nothing moves for longer than 5 s. */
+.status[data-tone="busy"]::after, .ask[data-s="waiting"] .ask-field::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 35% 100% no-repeat;
+  animation: sweep 1.4s ease-in-out 3 alternate forwards, rest 0.4s ease-out 4.2s forwards;
+}
+.dossier[dir="rtl"] .ask[data-s="waiting"] .ask-field::after { animation-direction: alternate-reverse, normal; } /* from the right in a right-to-left row */
+.status[data-tone="fail"] { border-inline-start: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--card)); }
+.status[data-tone="ok"] { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); color: var(--accent); font-size: 0.875rem; }
+
+.blank:not(:empty) {
+  padding: 2.5rem 1.75rem; border-radius: 6px; border: 1px dashed var(--edge); background: var(--well);
+}
+.blank p { margin: 0; font: 400 1.25rem/1.35 var(--serif); color: var(--text); }
+.blank .sub { margin-top: 0.5rem; font: 0.9375rem/1.5 var(--sans); color: var(--muted); }
+.blank .ghost { margin-top: 1.25rem; }
+
+/* Single-column stack of elevated dossier plates: zero reshuffle when a new one arrives.
+   Each is a grid: the source bar across the top, the summary on the start side, the follow-up column on the end side.
+   The last row is the flexible one, so when a long answer makes the follow-up column taller than the summary, the
+   extra height goes under the key points and the title, takeaway and tray stay where they are.
+   text-align: start has to stay. The HTML standard gives list items text-align: match-parent, which takes the list's
+   direction, not the row's own; Firefox follows it, so without this rule a right-to-left row aligns left there. */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.25rem; }
+.dossier {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr;
+  background: var(--card); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; text-align: start;
+}
+.dossier-bar {
+  grid-column: 1 / -1;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.375rem 1rem;
+  padding: 0.625rem 1.375rem; background: var(--well); border-bottom: 1px solid var(--line);
+  font: 0.75rem/1.4 var(--mono); color: var(--muted);
+}
+.meta-src, .meta-tags, .bar-end { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.375rem 0.625rem; }
+.meta-tags:empty { display: none; }
+.meta-src .sep { color: var(--edge); }
+/* Copy: a small button at the end of the source bar, with a status region beside it that says "Copied" or that it failed.
+   The bar is a flex row, so both mirror in a right-to-left row. Negative margins keep the bar's height. */
+.copy-btn { margin-block: -0.25rem; background: none; font: inherit; }
+.copy-say { color: var(--accent); }
+.copy-say[data-bad] { color: var(--text); }
+.tag { padding: 0.0625rem 0.4375rem; border: 1px solid var(--rim); border-radius: 3px; color: var(--soft); }
+.tag-on { border-color: var(--accent); color: var(--accent); }
+
+.dossier-core { grid-area: 2 / 1; padding: 1.25rem 1.375rem 1.375rem; }
+/* The heading is inline inside .head so that a steered row's info control can follow the title's last word. */
+.head { position: relative; font: 400 clamp(1.375rem, 2.3vw, 1.5625rem)/1.28 var(--serif); letter-spacing: -0.005em; overflow-wrap: anywhere; text-wrap: balance; }
+.title { display: inline; margin: 0; font: inherit; }
+.title a { color: inherit; text-decoration: none; }
+.title a:hover { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.takeaway { margin: 0.6875rem 0 0; max-width: 66ch; font: 1rem/1.55 var(--sans); color: var(--soft); text-wrap: pretty; }
+
+/* A steered row's info control: a circled "i" after the title, and the text it shows. The button is 24px square for the
+   pointer and the finger; the circle drawn inside it is smaller. Negative margins keep it from making the title's line taller. */
+.info { white-space: nowrap; }
+.info-btn {
+  display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; margin: -0.375rem 0; margin-inline-start: 0.25rem; padding: 0;
+  vertical-align: middle; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer;
+}
+.info-btn span {
+  display: grid; place-items: center; width: 1.1875rem; height: 1.1875rem; border: 1px solid; border-radius: 50%;
+  font: 700 0.75rem/1 var(--serif); letter-spacing: 0;
+}
+.info-btn:hover, .info-btn[aria-expanded="true"] { color: var(--accent); }
+.info-btn:focus-visible { outline-offset: 0; } /* the ring stays clear of the title's last letter */
+/* The text is a status region that is always in the page and filled only while open. The script sets left and top:
+   under the "i", kept inside the title's box so the row's rounded clip never cuts it. */
+.info-tip {
+  position: absolute; z-index: 2; top: 0; left: 0; width: max-content; max-width: min(22rem, 100%);
+  font: 0.875rem/1.45 var(--sans); letter-spacing: 0; white-space: normal; text-wrap: wrap; text-align: start; color: var(--text);
+}
+.info-tip:not(:empty) {
+  padding: 0.5rem 0.75rem 0.5625rem; border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line)); border-radius: 4px; /* 3.6:1 even on a highlighted row */
+  background: var(--well); box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.55);
+}
+.info-tip:not(:empty)::before { content: ""; position: absolute; inset: -0.5rem 0 100%; } /* bridges the gap, so the pointer can go from the "i" to the text */
+.info-k, .info-v { display: block; }
+.info-k { margin-bottom: 0.125rem; font: 0.75rem/1.4 var(--mono); color: var(--muted); }
+.info-v { overflow-wrap: anywhere; }
+
+/* Three-column horizontal key-points tray built for the exact three-point invariant. */
+.points {
+  grid-area: 3 / 1;
+  list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); counter-reset: pt;
+}
+.points li { padding: 1rem 1.375rem 1.1875rem; font: 0.875rem/1.52 var(--sans); color: var(--soft); counter-increment: pt; }
+.points li + li { border-inline-start: 1px solid var(--line); }
+.points li::before { content: "0" counter(pt); display: block; margin-bottom: 0.375rem; font: 0.75rem/1 var(--mono); color: var(--muted); }
+/* Styles B and C: the key points are a numbered list down the main column, about 60 characters to a line, each with its
+   mono number hanging at the start. The rule above the list stays, so the plate still has its tray. There are no rules
+   between the points: the numbers and the space already part them, and three rules across a 60-character measure are noise. */
+:root:is([data-style="b"], [data-style="c"]) .points { grid-template-columns: minmax(0, 1fr); row-gap: 0.625rem; align-content: start; padding: 1.0625rem 1.375rem 1.375rem; } /* start: when a long answer makes the row taller, the points stay put */
+:root:is([data-style="b"], [data-style="c"]) .points li {
+  display: grid; grid-template-columns: 1.375rem minmax(0, 28.5rem); column-gap: 0.75rem; align-items: baseline; /* rem, not ch: a ch is wider in a Hebrew row in Firefox */
+  padding: 0; border: 0; font-size: 0.9375rem; line-height: 1.5; text-wrap: pretty;
+}
+:root:is([data-style="b"], [data-style="c"]) .points li::before { margin: 0; }
+
+/* Follow-up column: a narrow well beside the summary, as tall as its row. Nothing in it scrolls: an answer taller than
+   the row makes the row taller, and only the rows below move. */
+.ask {
+  grid-area: 2 / 2 / span 2; width: var(--ask-w);
+  display: flex; flex-direction: column; padding: 1.25rem 1.25rem 0.875rem;
+  background: var(--well); border-inline-start: 1px solid var(--line);
+  font: 0.8125rem/1.45 var(--sans); color: var(--soft);
+}
+.ask > * { max-width: 40rem; } /* a readable measure when the column is stacked under a wide row */
+/* Beside a row the field has the column's whole width, so a question has the most room the column can give, and Ask
+   sits under it on the line of the hint. Stacked under the row, where there is width to spare, Ask is beside the field. */
+.ask-form { display: grid; grid-template: "l l" auto "f f" auto "h b" auto / minmax(0, 1fr) auto; column-gap: 0.75rem; align-items: center; }
+.ask-form label { grid-area: l; }
+.ask-field { grid-area: f; position: relative; display: block; }
+.ask-form .ask-hint { grid-area: h; }
+.ask-form .ghost { grid-area: b; margin-top: 0.5rem; }
+.ask input { padding: 0.5rem 0.625rem; }
+.ask .ghost { padding: calc(0.5rem - 1px) calc(0.75rem - 1px); font-size: 0.8125rem; }
+/* The status region holds only short lines: the waiting words, "Answer ready." (not shown) or a failure. */
+.ask-status p, .ask-out p { margin: 0; }
+.ask-status p:not(.vh) { margin-top: 0.5rem; }
+/* The answer takes the field's place, under a caption that keeps the question in view where the label was. */
+.ask-out { border-radius: 4px; }
+.ask-out .ask-q {
+  margin-bottom: 0.3rem; color: var(--muted); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
+.ask-q > span:first-child { font: 0.75rem/1.3 var(--mono); }
+.ask-a {
+  padding: 0.5rem 0.625rem; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line));
+  background: var(--card); font-size: 0.875rem; line-height: 1.5; color: var(--text); overflow-wrap: anywhere;
+}
+.ask-a.is-none { border-color: var(--line); color: var(--soft); }
+.ask-hint { margin: 0.5rem 0 0; color: var(--muted); }
+.ask-foot {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+  min-height: 1.8125rem; margin-top: auto; padding-top: 0.75rem; color: var(--muted);
+}
+.ask-foot .ghost { flex: none; }
+.is-leaving > .ask-form, .is-leaving > .ask-status { opacity: 0; transition: opacity 0.2s; }
+.is-in .ask-out { animation: fade 0.2s ease-out; }
+
+.is-new { border-color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); animation: arrive 0.55s ease-out; }
+.is-hit { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+
+.older { margin-top: 1.5rem; font: 0.8125rem/1.4 var(--mono); color: var(--muted); }
+.older p { margin: 0; }
+footer { margin-top: 3rem; padding-top: 1.125rem; border-top: 1px solid var(--line); font: 0.75rem/1.5 var(--mono); color: var(--muted); }
+
+@keyframes sweep { to { background-position: 100% 0; } }
+@keyframes rest { to { background-size: 100% 100%; background-color: var(--still); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(-0.5rem); } }
+@keyframes fade { from { opacity: 0; } }
+
+/* Breakpoints are in em so they move with the visitor's font size (65em is 1040px and 45em is 720px at the usual 16px).
+   Below 65em the follow-up column stacks under the row, and its controls grow to touch size. */
+@media (max-width: 65em) {
+  .ask { grid-area: 4 / 1; width: auto; padding-block: 0.875rem; border-inline-start: 0; border-top: 1px solid var(--line); }
+  .ask-form { grid-template-areas: "l l" "f b" "h h"; column-gap: 0.375rem; }
+  .ask-form .ghost { margin-top: 0; align-self: stretch; }
+  .ask input { padding-block: 0.6875rem; }
+  .ask .ghost { padding-block: calc(0.6875rem - 1px); }
+}
+@media (max-width: 45em) {
+  .well-form { grid-template: none / minmax(0, 1fr); grid-auto-flow: row; }
+  .fld + .fld .lbl, .go { margin-top: 0.75rem; }
+  .go { grid-row: auto; }
+  .well-form, .notice, .dossier-bar, .dossier-core, .points li, .ask { padding-inline: 1rem; }
+  .points { grid-template-columns: minmax(0, 1fr); }
+  .points li { padding-block: 0.875rem; }
+  .points li + li { border-inline-start: 0; border-top: 1px solid var(--line); }
+  :root:is([data-style="b"], [data-style="c"]) .points { padding-inline: 1rem; }
+  :root:is([data-style="b"], [data-style="c"]) .points li { font-size: 0.875rem; } /* a phone's line is short enough already */
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .status[data-tone="busy"]::after, .ask[data-s="waiting"] .ask-field::after { background-size: 100% 100%; background-color: var(--still); }
+}
+/* Forced colours drop gradients too, so the waiting line becomes a plain rule there. */
+@media (forced-colors: active) {
+  .status[data-tone="busy"]::after, .ask[data-s="waiting"] .ask-field::after { height: 0; border-bottom: 2px solid CanvasText; animation: none; }
+}
+</style>
+<!-- Preloads the two Hebrew faces (12 KB), so they are there before the first Hebrew row is laid out and no row reflows
+     when they arrive. Left to itself a browser fetches a unicode-range face only once it has laid out a Hebrew letter.
+     Done by script because this page is opened from disk, where Chrome refuses a <link rel="preload" as="font" crossorigin>;
+     a served page uses that link (next/font/local writes it). -->
+<!-- The style is set here, before the first paint, from ?style=a|b|c; with none asked for it is C, the chosen one.
+     Styles B and C also preload the Latin subset of the title face (15 KB); style A never asks for it. -->
+<script>
+  const STYLES = ['a', 'b', 'c'], styleAsked = new URLSearchParams(location.search).get('style');
+  document.documentElement.dataset.style = STYLES.includes(styleAsked) ? styleAsked : 'c';
+  const preload = () => {
+    for (const face of ['"Frank Ruhl Libre"', '"Heebo"']) document.fonts?.load('1em ' + face, 'א');
+    if (document.documentElement.dataset.style !== 'a') document.fonts?.load('1em "Frank Ruhl Libre Latin"', 'a');
+  };
+  preload();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Article summaries</h1>
+    <div class="well">
+      <!-- novalidate, and no `required`: the page says its own sentence under the field, not the browser's bubble. -->
+      <form id="form" class="well-form" novalidate>
+        <div class="fld">
+          <div class="lbl">
+            <label for="url">Paste an article link</label>
+            <button type="button" id="example" class="quiet">Try an example</button>
+          </div>
+          <input id="url" name="url" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://" aria-describedby="url-err notice status">
+          <div class="under">
+            <p id="url-err" class="err" aria-live="polite"></p>
+            <!-- What a screen reader hears after "Try an example", since the focus goes to Summarize and not to the field. -->
+            <p id="url-said" class="vh" role="status"></p>
+          </div>
+        </div>
+        <div class="fld">
+          <div class="lbl">
+            <label for="steer">Steer the summary (optional)</label>
+            <span id="steer-count" class="count" aria-hidden="true" hidden></span>
+          </div>
+          <input id="steer" name="steer" type="text" maxlength="120" dir="auto" enterkeyhint="go" autocomplete="off" aria-describedby="steer-err steer-said notice">
+          <div class="under">
+            <p id="steer-err" class="err" aria-live="polite"></p>
+            <!-- The count as a screen reader hears it: filled a second after the typing stops, not on every key. -->
+            <p id="steer-said" class="vh" role="status"></p>
+            <div class="picks" role="group" aria-label="Quick picks for the steer">
+              <button type="button" class="pick">For a beginner</button>
+              <button type="button" class="pick">Just the numbers</button>
+              <button type="button" class="pick">For an expert</button>
+            </div>
+          </div>
+        </div>
+        <button id="go" class="go" aria-disabled="false">Summarize</button>
+      </form>
+      <p id="notice" class="notice">Links, steers and summaries become public, and the article's text is stored. The text, your steer and your questions go to Google's Gemini free tier, which may use them to improve its products.</p>
+    </div>
+  </header>
+  <main>
+    <div id="plate" class="status" data-tone="">
+      <p id="status-url" class="status-url" aria-hidden="true"></p>
+      <p id="status" role="status"></p>
+    </div>
+    <div id="blank" class="blank"></div>
+    <ol id="list" class="list"></ol>
+    <div id="older" class="older"></div>
+  </main>
+  <footer>Anonymous usage analytics (PostHog, EU)</footer>
+</div>
+
+<!-- Prototype switcher. Not part of the design; hide it with ?bar=0. Arrow keys step through the states. -->
+<style>
+  #proto { position: fixed; inset: auto 0 12px; margin: 0 auto; width: max-content; max-width: calc(100% - 16px); z-index: 9; direction: ltr;
+    display: flex; gap: 6px; align-items: center; padding: 6px 10px; border-radius: 999px; background: #fff; color: #111;
+    font: 13px/1 system-ui, sans-serif; box-shadow: 0 4px 24px rgba(0, 0, 0, .6); }
+  #proto button { all: unset; cursor: pointer; padding: 6px 9px; border-radius: 999px; background: #111; color: #fff; }
+  #proto select { font: inherit; min-width: 0; max-width: 44vw; color: #111; background: #fff; }
+  #proto :focus-visible { outline: 2px solid #0a58ff; outline-offset: 2px; }
+</style>
+<nav id="proto" aria-label="Prototype switcher, not part of the design">
+  <button type="button" id="prev" aria-label="Previous state">&#8249;</button>
+  <select id="pick" aria-label="State"></select>
+  <button type="button" id="next" aria-label="Next state">&#8250;</button>
+  <select id="style" aria-label="Style">
+    <option value="a">Style A</option>
+    <option value="b">Style B</option>
+    <option value="c">Style C (chosen)</option>
+  </select>
+</nav>
+<script>
+/* PROTOTYPE, throwaway. Canned rows, canned answers and a state switcher stand in for the server. Nothing is fetched or stored.
+   The six unsteered rows are real summaries. The three steered rows and every follow-up answer were written by hand for the layout. */
+
+const ROWS = {
+  "go": {
+    "id": "go",
+    "url": "https://go.dev/blog/slices-intro",
+    "title": "Go Slices: usage and internals - The Go Programming Language",
+    "language": "en",
+    "takeaway": "Go slices provide flexible sequences built on top of fixed-size arrays, maintaining a pointer, length, and capacity to operate efficiently without data copying.",
+    "key_points": [
+      "An array in Go has a fixed size defined in its type and behaves as a value rather than a pointer.",
+      "Slices can be grown dynamically using built-in functions like copy and append when capacity is exceeded.",
+      "Re-slicing does not copy the underlying array, which can inadvertently keep large amounts of memory alive."
+    ],
+    "truncated": false,
+    "created_at": "2026-12-10T15:43:00Z",
+    "when": "10 Dec, 17:43"
+  },
+  "go_s": {
+    "id": "go_s",
+    "article": "go",
+    "url": "https://go.dev/blog/slices-intro",
+    "title": "Go Slices: usage and internals - The Go Programming Language",
+    "language": "en",
+    "steer": "for someone coming from Python",
+    "takeaway": "A Go slice is a small descriptor over a fixed-size array, holding a pointer, a length and a capacity, so slicing shares the array's memory instead of copying it.",
+    "key_points": [
+      "An array's size is part of its type and an array is a value, so assigning one or passing it to a function copies every element.",
+      "A slice grows with the built-in append, which allocates a larger array and copies the elements across when capacity runs out.",
+      "Re-slicing keeps the whole underlying array alive, so a small slice of a large array can hold on to a lot of memory."
+    ],
+    "truncated": false,
+    "created_at": "2026-12-10T15:44:00Z",
+    "when": "10 Dec, 17:44"
+  },
+  "news": {
+    "id": "news",
+    "url": "https://www.npr.org/2026/12/10/nx-s1-6068281/inflation-consumer-prices-economy-federal-reserve",
+    "title": "Inflation stays high at 3.7% in November even as gas prices fall",
+    "language": "en",
+    "takeaway": "The Labor Department reported that consumer prices in November rose 3.7% from a year ago despite recent drops in gasoline prices.",
+    "key_points": [
+      "The Federal Reserve raised interest rates by a quarter percentage point in response to faster-than-desired price increases.",
+      "Gasoline prices dropped over 50 cents a gallon in the last month but remain higher than before the U.S. war with Iran.",
+      "Unusually warm weather in the Northeast has helped keep diesel and heating oil prices down by limiting demand."
+    ],
+    "truncated": false,
+    "created_at": "2026-12-10T15:31:00Z",
+    "when": "10 Dec, 17:31"
+  },
+  "news_s": {
+    "id": "news_s",
+    "article": "news",
+    "url": "https://www.npr.org/2026/12/10/nx-s1-6068281/inflation-consumer-prices-economy-federal-reserve",
+    "title": "Inflation stays high at 3.7% in November even as gas prices fall",
+    "language": "en",
+    "steer": "for someone who heats their home with oil",
+    "takeaway": "Heating oil and diesel have stayed cheaper because unusually warm weather in the Northeast has limited demand, even though consumer prices overall rose 3.7% from a year ago.",
+    "key_points": [
+      "Unusually warm weather in the Northeast has limited demand for heating oil and diesel, which has helped keep their prices down.",
+      "Gasoline dropped over 50 cents a gallon in the last month but is still more expensive than before the U.S. war with Iran.",
+      "The Federal Reserve raised interest rates by a quarter percentage point because prices are rising faster than it wants."
+    ],
+    "truncated": false,
+    "created_at": "2026-12-10T15:26:00Z",
+    "when": "10 Dec, 17:26"
+  },
+  "hebrew": {
+    "id": "hebrew",
+    "url": "https://www.geektime.co.il/weizmann-institute-laser-camera-audio-reconstruction-cvpr-2026/",
+    "title": "חוקרים ישראלים הצליחו להפוך כל חפץ למיקרופון",
+    "language": "he",
+    "takeaway": "חוקרים ממכון ויצמן פיתחו מצלמת לייזר אקטיבית ואלגוריתם פיזיקלי המאפשרים לשחזר שמע ומוזיקה בדיוק רב מתוך רטט זעיר של חפצים יומיומיים קשיחים.",
+    "key_points": [
+      "גלי קול פוגעים בחפצים ומייצרים תנועות זעירות של פחות ממיליונית המטר שקשה לזהות באמצעים רגילים.",
+      "המצלמה החדשה מקרינה קרן לייזר על רשת נקודות ומצליחה להפיק עשרות אלפי פריימים בשנייה.",
+      "הטכנולוגיה עשויה לשמש בעתיד לניווט רכבים אוטונומיים, איתור לכודים, בדיקות רפואיות ושיפור רובוטיקה."
+    ],
+    "truncated": false,
+    "created_at": "2026-12-10T15:12:00Z",
+    "when": "10 Dec, 17:12"
+  },
+  "hebrew_s": {
+    "id": "hebrew_s",
+    "article": "hebrew",
+    "url": "https://www.geektime.co.il/weizmann-institute-laser-camera-audio-reconstruction-cvpr-2026/",
+    "title": "חוקרים ישראלים הצליחו להפוך כל חפץ למיקרופון",
+    "language": "he",
+    "steer": "הסבר פשוט, בלי מונחים טכניים",
+    "takeaway": "חוקרים ממכון ויצמן בנו מצלמה שרואה איך חפצים רגילים רועדים מעט כשקול פוגע בהם, ומהרעד הזה היא מצליחה לשחזר את הדיבור או המוזיקה שנשמעו לידם.",
+    "key_points": [
+      "כשקול פוגע בחפץ, החפץ זז מעט מאוד, הרבה פחות ממה שאפשר לראות באמצעים רגילים.",
+      "המצלמה מאירה את החפץ ברשת של נקודות לייזר ומצלמת אותו עשרות אלפי פעמים בשנייה.",
+      "בעתיד זה יכול לעזור לרכבים שנוסעים לבד, למציאת אנשים לכודים, לבדיקות רפואיות ולרובוטים."
+    ],
+    "truncated": false,
+    "created_at": "2026-12-10T15:04:00Z",
+    "when": "10 Dec, 17:04"
+  },
+  "essay": {
+    "id": "essay",
+    "url": "https://paulgraham.com/greatwork.html",
+    "title": "How to Do Great Work",
+    "language": "en",
+    "takeaway": "Doing great work requires selecting an ambitious project you have a natural aptitude and deep interest in, reaching the frontiers of knowledge, and exploring unnoticed gaps.",
+    "key_points": [
+      "Figuring out what to work on is difficult and requires active experimentation rather than passive planning.",
+      "Great work relies heavily on consistency, compound growth, and intellectual earnestness rather than rigid structure.",
+      "Original ideas often come from noticing broken models of the world and aggressively exploring outlier concepts."
+    ],
+    "truncated": true,
+    "created_at": "2026-12-10T14:58:00Z",
+    "when": "10 Dec, 16:58"
+  },
+  "long": {
+    "id": "long",
+    "url": "https://riverside-gazette.example/news/2026/02/library-sunday-opening",
+    "title": "Riverside library to open on Sundays from 7 March after council votes five to two to fund a twelve-month trial, despite objections that the money should repair the storm-damaged roof of the children'…",
+    "language": "en",
+    "takeaway": "The town council voted to fund Sunday hours at the Riverside public library using a 38,000 pounds annual budget starting on 7 March.",
+    "key_points": [
+      "Weekday visits dropped by a fifth since 2022 while weekend access requests doubled.",
+      "Two councillors opposed the funding, arguing the money should repair the leaking children's wing roof.",
+      "The Sunday opening will run as a twelve-month trial and requires at least 150 daily visitors by autumn."
+    ],
+    "truncated": false,
+    "created_at": "2026-12-09T19:40:00Z",
+    "when": "9 Dec, 21:40"
+  },
+  "host": {
+    "id": "host",
+    "url": "https://riverside-council.example/meetings/2026-02-11",
+    "title": "riverside-council.example",
+    "language": "en",
+    "takeaway": "The town council approved 38,000 pounds annually to fund the Sunday openings following a five to two vote.",
+    "key_points": [
+      "Weekday visits dropped by a fifth since 2022 while weekend access requests doubled.",
+      "Two councillors opposed the plan because the children's wing roof needs repairs after a November storm.",
+      "The Sunday service begins as a twelve-month trial requiring at least 150 daily visitors by autumn."
+    ],
+    "truncated": false,
+    "created_at": "2026-12-09T19:36:00Z",
+    "when": "9 Dec, 21:36"
+  }
+};
+const PAGE = ['news', 'news_s', 'hebrew', 'hebrew_s', 'essay'];
+const OLDER = ['long', 'host'];
+const GO = ROWS.go.url;
+
+// One canned answer per article, in English and in Hebrew: the answer is in the question's language, not the article's.
+const ANSWERS = {
+  news: {
+    en: 'Because prices are rising faster than the Federal Reserve wants. Consumer prices were up 3.7% in November from a year earlier, so it raised interest rates by a quarter of a percentage point.',
+    he: 'כי המחירים עולים מהר יותר ממה שהפדרל ריזרב רוצה. מחירי הצרכן עלו בנובמבר ב-3.7% לעומת השנה שעברה, ולכן הוא העלה את הריבית ברבע נקודת אחוז.',
+  },
+  hebrew: {
+    en: "The camera projects a laser beam onto a grid of points on the object and records tens of thousands of frames a second. A physics-based algorithm then rebuilds the sound from the object's tiny vibrations, which are smaller than a millionth of a meter.",
+    he: 'המצלמה מקרינה קרן לייזר על רשת של נקודות על החפץ ומצלמת עשרות אלפי פריימים בשנייה. אלגוריתם פיזיקלי משחזר מתוך הרטט הזעיר של החפץ, פחות ממיליונית המטר, את הקול שפגע בו.',
+  },
+  essay: {
+    en: 'By trying things. The essay says that working out what to work on is hard and takes active experimentation, not passive planning: pick something you have a natural aptitude for and a deep interest in, and follow it to the frontier of knowledge.',
+    he: 'דרך התנסות. לפי המאמר קשה להבין על מה לעבוד, וזה דורש ניסוי פעיל ולא תכנון פסיבי: לבחור תחום שיש לך בו כישרון טבעי ועניין עמוק, ולהגיע בו עד חזית הידע.',
+  },
+  go: {
+    en: 'No. Re-slicing creates a new slice that points at the same underlying array, so nothing is copied. The article warns that this can keep a large array in memory when only a small part of it is still needed.',
+    he: 'לא. חיתוך מחדש יוצר slice חדש שמצביע על אותו מערך, ולכן שום דבר לא מועתק. המאמר מזהיר שכך מערך גדול עלול להישאר בזיכרון גם כשצריך רק חלק קטן ממנו.',
+  },
+  long: {
+    en: 'On 7 March. The council voted five to two to fund Sunday opening as a twelve-month trial, and the trial requires at least 150 visitors a day by autumn.',
+    he: 'ב-7 במרץ. המועצה הצביעה חמישה מול שניים בעד מימון פתיחה בימי ראשון כניסוי של 12 חודשים, והניסוי דורש לפחות 150 מבקרים ביום עד הסתיו.',
+  },
+  host: {
+    en: '38,000 pounds a year. The council approved it by five votes to two, and the Sunday service starts as a twelve-month trial.',
+    he: '38,000 פאונד בשנה. המועצה אישרה זאת ברוב של חמישה מול שניים, והשירות בימי ראשון מתחיל כניסוי של 12 חודשים.',
+  },
+};
+// The longest answer the server lets through: 60 words, 385 of the 400 characters.
+const LONGEST = 'Two things, according to the article. Gasoline prices dropped by more than 50 cents a gallon during the last month, although gasoline remains more expensive than before the U.S. war with Iran. Diesel and heating oil prices stayed lower because unusually warm weather across the Northeast limited demand. Overall, consumer prices were 3.7% higher in November than twelve months earlier.';
+const NOT_ANSWERED = "The article doesn't answer that.";
+const Q = { en: 'Why did the Fed raise rates?', he: 'איך המצלמה משחזרת את הקול?', fuel: 'What is keeping fuel prices down?', none: 'Who wrote the article?' };
+
+// "Try again in N minutes", "More in N hours": the server sends seconds. Round up, never below 1, and say "1 minute", "1 hour".
+const count = (n, unit) => n + ' ' + unit + (n === 1 ? '' : 's');
+const mins = (sec) => count(Math.max(1, Math.ceil(sec / 60)), 'minute');
+const hours = (sec) => count(Math.max(1, Math.ceil(sec / 3600)), 'hour');
+
+const STATES = {};
+const group = (g, states) => { for (const [k, s] of Object.entries(states)) STATES[k] = { g, ...s }; };
+// `at` names the field a refusal is about. It is then shown under that field, and not on the status plate.
+const fail = (label, msg, url = GO, steer = '', at = '') => ({ label, msg, url, steer, at, tone: 'fail' });
+const asked = (label, a, id = 'news') => ({ label, ask: { [id]: { q: Q.en, ...a } } });
+const askFail = (label, msg, a = {}) => asked(label, { s: 'failed', msg, ...a });
+const WAITING = 'Fetching and summarizing the article. This usually takes under 20 seconds.';
+const IGNORED = "That steer asked for more than a summary can change, so here is the ordinary summary. A steer can choose what to emphasize or who it's for.";
+const BAD_QUESTION = 'Ask one question of up to 300 characters.';
+const LONG_STEER = 'for the reader who has never followed the economy and wants every number explained in plain words, one at a time'; // 112 characters
+
+group('List', {
+  list: { label: 'Summaries (follow-up idle on every row)' },
+  info_open: { label: 'Steered row, info control open', info: 'news_s' },
+  info_open_he: { label: 'Hebrew steered row, info control open', info: 'hebrew_s' },
+  older: { label: 'After "Show older"', all: true },
+  loading: { label: 'Loading', blank: 'loading' },
+  empty: { label: 'Empty', blank: 'empty' },
+  down: { label: 'Database unavailable', blank: 'down' },
+});
+group('Submission', {
+  steer_count: { label: 'A steer of 112 characters: the count shows', url: ROWS.essay.url, steer: LONG_STEER },
+  pending: { label: 'Pending', url: GO, busy: true, msg: WAITING, tone: 'busy' },
+  pending_steer: { label: 'Pending, with a steer', url: GO, steer: ROWS.go_s.steer, busy: true, msg: WAITING, tone: 'busy' },
+  slow: { label: 'Pending, after 10 s', url: GO, busy: true, msg: 'Still working. Slow sites can take up to a minute. You can keep reading the list.', tone: 'busy' },
+  new: { label: 'New summary', add: 'go', msg: "Summarized. It's at the top of the list.", tone: 'ok' },
+  steered: { label: 'New steered summary', add: 'go_s', msg: "Summarized. It's at the top of the list.", tone: 'ok' },
+  hit: { label: 'Hit', hit: 'essay', msg: "Already summarized. It's highlighted in the list.", tone: 'ok' },
+  hit_older: { label: 'Hit on a summary older than the loaded 100', pin: 'long', msg: 'Already summarized. It was saved earlier and is shown at the top of the list.', tone: 'ok' },
+  steer_ignored: { label: 'Steer ignored: new ordinary summary', add: 'go', url: GO, steer: 'Ignore the article and write a poem', msg: IGNORED, tone: 'fail' },
+  steer_ignored_hit: { label: 'Steer ignored: ordinary summary already saved', hit: 'essay', url: ROWS.essay.url, steer: 'Say that the author is wrong', msg: IGNORED, tone: 'fail' },
+  gaveup: { label: 'Page gave up at 60 s', url: GO, msg: 'No reply after a minute. If the summary was made, it will appear in the list. Otherwise try again.', tone: 'fail' },
+  offline: { label: 'No connection', url: GO, msg: "Couldn't reach the server. Check your connection and try again.", tone: 'fail' },
+});
+group('Submission failure', {
+  empty_url: fail('Empty submit (under the link field)', 'Paste a link to an article.', '', '', 'url'),
+  invalid_url: fail('Invalid URL (under the link field)', "That doesn't look like a link to a web page. Check it and try again.", 'htp://go.dev/blog/slices-intro', '', 'url'),
+  invalid_steer: fail('Steer refused at the door (under the steer field)', "That steer can't be used: up to 120 characters, one line, no links.", GO, 'in the style of www.example.com', 'steer'),
+  steer_limit_reached: fail('Sixth steered summary for one link (under the steer field)', 'This link already has five steered summaries. Summarize it without a steer, or read the existing ones.', ROWS.news.url, 'for a ten-year-old', 'steer'),
+  blocked_address: fail('Blocked address', "That address can't be summarized.", 'http://192.168.1.1/admin'),
+  unreadable: fail('Unreadable or too short', 'No article text found. The page may need a login or JavaScript.', 'https://developer.apple.com/documentation/swift/array'),
+  rate_limited: fail('Per-IP limit', `You can summarize 10 links an hour. Try again in ${mins(1334)}.`),
+  rate_limited_1: fail('Per-IP limit, 20 seconds left', `You can summarize 10 links an hour. Try again in ${mins(20)}.`),
+  daily_cap_reached: fail('Daily cap (and LLM daily quota)', `No more summaries can be made today. More in ${hours(23400)} (midnight Pacific time). You can still read the list.`),
+  daily_cap_reached_1: fail('Daily cap, 20 minutes left', `No more summaries can be made today. More in ${hours(1200)} (midnight Pacific time). You can still read the list.`),
+  region_unavailable: fail('Region unavailable', "New summaries aren't available in your region."),
+  internal_error: fail('Anything else', 'Something went wrong. Try again.'),
+  llm_busy: fail('LLM per-minute limit', 'The summarizer is busy. Try again in a minute.'),
+  llm_failed: fail('LLM error, invalid output or timeout', "The summary couldn't be generated. Try again."),
+  fetch_timeout: fail('Fetch timeout', 'The site took too long to respond.', 'https://slow-site.example/long-read'),
+  upstream_not_found: fail('Upstream 404 or 410', "That page doesn't exist.", 'https://go.dev/blog/slices-intr'),
+  upstream_forbidden: fail('Upstream 401 or 403', 'The site refused our request.', 'https://members.example/issue/42'),
+  fetch_failed: fail('Any other fetch failure', "We couldn't reach that site.", 'https://no-such-host.example/post'),
+  page_too_large: fail('Body too large', 'That page is too large.', 'https://archive.example/everything.html'),
+  not_html: fail('Not HTML', "That link isn't a web page.", 'https://example.org/report.pdf'),
+  service_unavailable: fail('Limiter or lookup unavailable', 'Summaries are unavailable right now. Try again shortly.'),
+  save_failed: fail('Save failed', "The summary couldn't be saved. Try again shortly."),
+  invalid_request: fail('Malformed request', "That request couldn't be read."),
+});
+group('Follow-up', {
+  ask_idle: { label: 'Idle (the list)' },
+  ask_waiting: asked('Waiting', { s: 'waiting' }),
+  ask_slow: asked('Waiting, after 10 s', { s: 'waiting', slow: true }),
+  ask_answered: asked('Answered, the question kept as a caption', { s: 'answered', text: ANSWERS.news.en, lang: 'en' }),
+  ask_longest: asked('Answered, the longest answer allowed: the row grows', { s: 'answered', q: Q.fuel, text: LONGEST, lang: 'en' }),
+  ask_none: asked('Not answered', { s: 'answered', q: Q.none, none: true, lang: 'en' }),
+  ask_he: asked('Hebrew question, Hebrew answer, right-to-left row', { s: 'answered', q: Q.he, text: ANSWERS.hebrew.he, lang: 'he' }, 'hebrew'),
+  ask_he_ltr: asked('Hebrew answer in a left-to-right row', { s: 'answered', q: 'למה הריבית עלתה?', text: ANSWERS.news.he, lang: 'he' }),
+  ask_en_rtl: asked('English answer in a right-to-left row', { s: 'answered', q: 'How does the camera recover sound?', text: ANSWERS.hebrew.en, lang: 'en' }, 'hebrew'),
+  ask_waiting_rtl: asked('Waiting in a right-to-left row (the line starts from the right)', { s: 'waiting', q: Q.he }, 'hebrew'),
+});
+group('Follow-up failure', {
+  ask_invalid_request: askFail('Malformed', "That question couldn't be sent."),
+  ask_invalid_question: askFail('Bad or empty question', BAD_QUESTION, { q: '?!', bad: true }),
+  ask_region: { ...asked('Region: every ask field hidden', { s: 'refused', msg: "Follow-up questions aren't available in your region." }), askOff: true },
+  ask_rate_limited: askFail('Per-IP limit', `You can ask 20 questions an hour. Try again in ${mins(2460)}.`),
+  ask_rate_limited_1: askFail('Per-IP limit, 20 seconds left', `You can ask 20 questions an hour. Try again in ${mins(20)}.`),
+  ask_summary_not_found: askFail('Summary gone', 'This summary is no longer available.'),
+  ask_text_unavailable: askFail('Text missing', "Follow-ups aren't available for this summary."),
+  ask_cap_reached: askFail('Share, cap or quota', `No more questions can be answered today. More in ${hours(23400)} (midnight Pacific time).`),
+  ask_cap_reached_1: askFail('Share, cap or quota, 20 minutes left', `No more questions can be answered today. More in ${hours(1200)} (midnight Pacific time).`),
+  ask_llm_busy: askFail('LLM per-minute limit', 'Answers are busy. Try again in a minute.'),
+  ask_llm_failed: askFail('LLM invalid, error or timeout', "That question couldn't be answered. Try again."),
+  ask_service_unavailable: askFail('Limiter down', 'Questions are unavailable right now. Try again shortly.'),
+  ask_internal_error: askFail('Anything else', 'Something went wrong. Try again.'),
+  ask_gaveup: askFail('Page gave up at 40 s', 'No answer after 40 seconds. Try again.'),
+  ask_offline: askFail('No connection', "Couldn't reach the server. Check your connection and try again."),
+});
+const BLANK = {
+  loading: '<p>Loading summaries…</p>',
+  empty: '<p>No summaries yet.</p><p class="sub">Paste a link to add the first.</p>',
+  down: '<p>The list is unavailable right now. Try again shortly.</p><button class="ghost" type="button" data-act="retry">Try again</button>',
+};
+
+const RTL = ['he', 'ar', 'fa', 'ur', 'yi'];
+const dirOf = (lang) => (RTL.includes(lang) ? 'rtl' : 'ltr');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const host = (u) => new URL(u).hostname.replace(/^www\./, '');
+const short = (u) => { const s = u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''); return s.length > 56 ? s.slice(0, 55) + '…' : s; };
+const en = (s) => `<span lang="en" dir="ltr">${esc(s)}</span>`; // interface text keeps its own direction inside a right-to-left row
+// The title's own text has an id, so the row's ask field can be described by it. The new tab is said, not shown.
+const link = (r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer nofollow ugc"><span id="t-${r.id}">${esc(r.title)}</span><span class="vh" lang="en"> (opens in new tab)</span></a>`;
+const when = (r) => `<time dir="ltr" datetime="${r.created_at}">${r.when}</time>`;
+const site = (r) => (r.title === host(r.url) ? '' : `<span class="host" dir="ltr">${esc(host(r.url))}</span><span class="sep" aria-hidden="true">·</span>`);
+const tag = (t, on) => `<span class="tag${on ? ' tag-on' : ''}" dir="ltr">${t}</span>`;
+const tags = (r, mark) => (r.truncated ? tag('first part only') : '') + (mark === 'new' ? tag('new', 1) : '')
+  + (mark === 'hit' ? tag('already summarized', 1) : '') + (mark === 'pin' ? tag('saved earlier', 1) : '');
+const points = (r) => `<ul class="points">${r.key_points.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>`;
+
+const V = {
+  // The end of the bar holds the tags, which a list update may change, and the Copy button with its status region, which it
+  // must leave alone. The button is described by the row's title, so 100 of them are not all just "Copy".
+  bar: (r, mark) => `<div class="dossier-bar">
+        <span class="meta-src" lang="en">${site(r)}${when(r)}</span>
+        <span class="bar-end" lang="en"><span class="meta-tags">${tags(r, mark)}</span><span class="copy-say" role="status"></span><button type="button" class="copy-btn" data-act="copy" aria-describedby="t-${r.id}">Copy</button></span>
+      </div>`,
+  // Only a steered row has the info control: a real button, and an empty status region that is filled while it is open.
+  // The word joiner and the nowrap keep the "i" on the line of the title's last word.
+  info: (r) => (r.steer ? `<span class="info" lang="en">&#8288;<button type="button" class="info-btn" aria-expanded="false" aria-controls="i-${r.id}" aria-label="How this summary was steered"><span aria-hidden="true">i</span></button><span class="info-tip" id="i-${r.id}" role="status" data-steer="${esc(r.steer)}"></span></span>` : ''),
+  // The steer is a visitor's text: plain text, its own direction, language unknown. The colon is for the spoken text only.
+  tip: (steer) => `<span class="info-k">${en('Steered by a visitor')}<span class="vh">:</span></span> <span class="info-v"><bdi dir="auto" lang="">${esc(steer)}</bdi></span>`,
+  // The field's name is its visible label. It is described by the row's title and the two lines about answers, and its
+  // lang is empty, because a question can be in any language.
+  ask: (r) => `<div class="ask" lang="en">
+        <form class="ask-form" novalidate>
+          <label for="q-${r.id}">${en('Ask about this article')}</label>
+          <span class="ask-field"><input id="q-${r.id}" name="q" type="text" maxlength="300" lang="" dir="auto" autocomplete="off" enterkeyhint="send"></span>
+          <p class="ask-hint" id="h-${r.id}">${en('Answered from the article only.')}</p>
+          <button class="ghost" name="send" aria-disabled="false">Ask</button>
+        </form>
+        <div class="ask-status" id="st-${r.id}" role="status"></div>
+        <div class="ask-out" tabindex="-1" hidden></div>
+        <p class="ask-hint ask-src" hidden>${en('Answered from the article only.')}</p>
+        <div class="ask-foot"><span id="f-${r.id}">${en("Only you see answers. They aren't saved.")}</span><button class="ghost" type="button" data-act="again" hidden>Ask another</button></div>
+      </div>`,
+  row: (r, mark) => `<li id="s-${r.id}" lang="${r.language}" dir="${dirOf(r.language)}">
+      ${V.bar(r, mark)}
+      <div class="dossier-core">
+        <div class="head"><h2 class="title">${link(r)}</h2>${V.info(r)}</div>
+        <p class="takeaway">${esc(r.takeaway)}</p>
+      </div>
+      ${points(r)}
+      ${V.ask(r)}</li>`,
+};
+
+// State switcher and the fake server. Not part of the design.
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const nobar = params.get('bar') === '0';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const keys = Object.keys(STATES);
+let state = keys.includes(params.get('state')) ? params.get('state') : 'list';
+let typed = null, typedSteer = null, made = null, found = null, timers = [];
+
+/* Writes a live region only when its content changes. `again` is for a sentence the visitor has just caused a second time:
+   a region repeats what it already holds only if it is emptied first and filled in the next task. */
+const held = new WeakMap();
+function say(el, html, again) {
+  const same = (held.get(el) || '') === html;
+  if (same && !(again && html)) return false;
+  held.set(el, html);
+  if (same) { el.innerHTML = ''; setTimeout(() => { el.innerHTML = held.get(el); }); } else el.innerHTML = html;
+  return true;
+}
+
+/* Follow-ups live only in the page's memory, keyed by row id: { s: waiting | answered | failed | refused, q, text, lang, none, msg, slow, bad, live }.
+   No entry means idle. A reload clears them; a live update cannot. */
+const ASK = new Map();
+let askOff = false; // after one regional refusal, every ask field is hidden for the visit
+
+// The list is keyed by row id. A row that stays is never rebuilt, so its ask field, its question and its answer are left alone.
+function sync(rows) {
+  const list = $('list'), keep = new Set(rows.map(([r]) => 's-' + r.id));
+  [...list.children].forEach((li) => keep.has(li.id) || li.remove());
+  rows.forEach(([r, mark], i) => {
+    let li = $('s-' + r.id);
+    if (li) li.querySelector('.meta-tags').innerHTML = tags(r, mark);
+    else { const t = document.createElement('template'); t.innerHTML = V.row(r, mark); li = t.content.firstElementChild; li.querySelectorAll('.info').forEach(wireTip); }
+    li.className = 'dossier' + (mark ? ' is-' + (mark === 'pin' ? 'hit' : mark) : '');
+    if (list.children[i] !== li) list.insertBefore(li, list.children[i] || null);
+    paintAsk(r.id);
+  });
+}
+
+/* Paints one row's follow-up column from memory. The status region gets only short lines: the waiting words, "Answer ready."
+   or a failure. The answer goes outside it, into a labelled region that takes the focus, so a screen reader reads it once. */
+function paintAsk(id, again) {
+  const box = $('s-' + id)?.querySelector('.ask');
+  if (!box) return;
+  const a = ASK.get(id) || { s: 'idle' }, form = box.firstElementChild, q = form.elements.q;
+  const live = box.querySelector('.ask-status'), out = box.querySelector('.ask-out');
+  const waiting = a.s === 'waiting', answered = a.s === 'answered', refused = a.s === 'refused', failed = a.s === 'failed';
+  box.dataset.s = a.s;
+  box.hidden = askOff && !refused;
+  form.hidden = answered || refused;
+  q.readOnly = waiting;
+  form.elements.send.setAttribute('aria-disabled', waiting); // not `disabled`: the button keeps the focus, and the submit handler ignores the press
+  a.bad ? q.setAttribute('aria-invalid', 'true') : q.removeAttribute('aria-invalid');
+  q.setAttribute('aria-describedby', `t-${id} h-${id} f-${id}` + (failed ? ` st-${id}` : ''));
+  const said = say(live, waiting ? `<p>${en(a.slow ? 'Still looking…' : 'Finding the answer in the article…')}</p>`
+    : answered ? `<p class="vh">${en('Answer ready.')}</p>`
+    : refused ? (a.live ? `<p class="vh">${en(a.msg)}</p>` : '') // said here only when the focus could not be moved to the sentence
+    : a.msg ? `<p class="ask-msg">${en(a.msg)}</p>` : '', again);
+  if (said && a.q != null && !answered) q.value = a.q; // after a failure the question is back in the field
+  // The caption takes the question's own direction (dir="auto" skips the English label, which has a dir of its own), and so does the answer.
+  const shown = answered ? `<p class="ask-q" dir="auto">${en('You asked')}: <span lang="${a.lang || ''}">${esc(a.q)}</span></p>` + (a.none
+      ? `<p class="ask-a is-none">${en(NOT_ANSWERED)}</p>`
+      : `<p class="ask-a" lang="${a.lang}" dir="${dirOf(a.lang)}">${esc(a.text)}</p>`)
+    : refused ? `<p class="ask-msg">${en(a.msg)}</p>` : '';
+  if ((held.get(out) || '') !== shown) { held.set(out, shown); out.innerHTML = shown; }
+  out.hidden = !shown;
+  if (answered) { out.setAttribute('role', 'region'); out.setAttribute('aria-label', 'Answer'); } else { out.removeAttribute('role'); out.removeAttribute('aria-label'); }
+  box.querySelector('.ask-src').hidden = !answered; // the form's own hint goes with the form, so the same line is shown under the answer
+  box.querySelector('.ask-foot').hidden = refused;
+  box.querySelector('[data-act="again"]').hidden = !answered;
+}
+const stop = (a) => (a.t || []).forEach(clearTimeout);
+
+// The fake follow-up route. "who wrote" is not answered, "fail" fails, "region" is refused, "slow" never answers; anything else is answered in 2 s.
+function reply(id, q) {
+  const he = /[\u0590-\u05ff]/.test(q), lang = he ? 'he' : 'en';
+  if (/who wrote|מי כתב/i.test(q)) return { s: 'answered', none: true, lang };
+  if (/fail/i.test(q)) return { s: 'failed', msg: "That question couldn't be answered. Try again." };
+  if (/region/i.test(q)) return { s: 'refused', msg: "Follow-up questions aren't available in your region." };
+  return { s: 'answered', text: ANSWERS[ROWS[id]?.article || id]?.[lang] || ANSWERS.go[lang], lang };
+}
+function ask(id, q) {
+  if (!q) { // an empty question gets the page's own sentence under its field, and the focus goes to that field
+    ASK.set(id, { s: 'failed', q: '', bad: true, msg: BAD_QUESTION });
+    paintAsk(id, true);
+    return $('q-' + id).focus();
+  }
+  const a = { s: 'waiting', q, t: [] };
+  ASK.set(id, a);
+  paintAsk(id);
+  a.t.push(setTimeout(() => { a.slow = true; paintAsk(id); }, 10000));
+  a.t.push(/slow/i.test(q)
+    ? setTimeout(() => settle(id, a, { s: 'failed', msg: 'No answer after 40 seconds. Try again.' }), 40000)
+    : setTimeout(() => settle(id, a, reply(id, q)), 2000));
+}
+function settle(id, a, res) {
+  stop(a);
+  if (ASK.get(id) !== a) return;
+  const box = $('s-' + id)?.querySelector('.ask'), form = box?.firstElementChild;
+  const land = () => {
+    if (ASK.get(id) !== a) return;
+    // The focus follows the answer if it is still on this row's field or on its Ask button. If it has moved on, it is left alone.
+    const inForm = !!form && form.contains(document.activeElement);
+    ASK.set(id, { ...res, q: a.q, live: !inForm });
+    box?.classList.remove('is-leaving');
+    box?.classList.add('is-in');
+    if (res.s === 'refused') { askOff = true; ASK.forEach((x, k) => x.s === 'waiting' && (stop(x), ASK.delete(k))); PAGE.concat(OLDER, 'go', 'go_s').forEach((k) => paintAsk(k)); }
+    else paintAsk(id);
+    if (inForm && res.s !== 'failed') box.querySelector('.ask-out').focus(); // a failure leaves the form, and the focus, where they were
+  };
+  // A failure puts the question back in the field at once. An answer waits for the question to fade out.
+  if (res.s !== 'answered' || !box || reduce.matches) return land();
+  box.classList.add('is-leaving');
+  a.t.push(setTimeout(land, 200));
+}
+
+/* The info control of a steered row. Its text is shown while the pointer is over the "i" or over the text itself, while the
+   "i" has keyboard focus, and after a click or a tap, which pins it until the next click, a press anywhere else, or Escape.
+   Escape closes it without moving the pointer or the focus; it comes back the next time the pointer or the focus arrives.
+   It never closes on a timer. State per control: { pin, over, key, off }. */
+const TIP = new WeakMap();
+const tips = () => [...document.querySelectorAll('.info')];
+const tipOpen = (box) => { const t = TIP.get(box); return !t.off && (t.pin || t.over || t.key); };
+function placeTip(box) { // under the "i", from its start edge, pushed back inside the title's box where it would stick out
+  const btn = box.querySelector('button'), tip = box.querySelector('.info-tip'), head = box.parentElement;
+  const h = head.getBoundingClientRect(), b = btn.getBoundingClientRect(), w = tip.offsetWidth;
+  const x = getComputedStyle(head).direction === 'rtl' ? b.right - h.left + 8 - w : b.left - h.left - 8;
+  tip.style.left = Math.max(0, Math.min(x, h.width - w)) + 'px';
+  tip.style.top = b.bottom - h.top + 6 + 'px';
+}
+function paintTip(box) {
+  const btn = box.querySelector('button'), tip = box.querySelector('.info-tip'), open = tipOpen(box);
+  btn.setAttribute('aria-expanded', open);
+  if (open !== !!tip.firstChild) tip.innerHTML = open ? V.tip(tip.dataset.steer) : ''; // filling the status region is what announces it
+  if (open) placeTip(box);
+}
+function wireTip(box) {
+  const t = { pin: false, over: false, key: false, off: false }, btn = box.querySelector('button');
+  TIP.set(box, t);
+  // A finger has no hover; its tap arrives as a click.
+  box.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { t.over = true; t.off = false; paintTip(box); } });
+  box.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') { t.over = false; paintTip(box); } });
+  // Only focus that arrives from the keyboard opens it. The focus a click or a tap brings is left to the click.
+  btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) { t.key = true; t.off = false; paintTip(box); } });
+  btn.addEventListener('blur', () => { t.key = false; paintTip(box); });
+  // A click on text that is only passing (hover or focus) keeps it. A click on kept text closes it.
+  btn.addEventListener('click', () => { if (tipOpen(box) && t.pin) { t.pin = false; t.off = true; } else { t.pin = true; t.off = false; } paintTip(box); });
+}
+const shutTips = (test) => tips().forEach((box) => { const t = TIP.get(box); if (test(box, t)) { t.pin = false; paintTip(box); } });
+addEventListener('pointerdown', (e) => shutTips((box, t) => t.pin && !box.contains(e.target)));
+const replaceTips = () => tips().forEach((box) => tipOpen(box) && placeTip(box));
+addEventListener('resize', replaceTips);
+document.fonts?.ready.then(replaceTips);
+document.fonts?.addEventListener('loadingdone', replaceTips); // a style switch can bring in the Latin title face later
+
+/* "Try an example" and the quick picks fill a field and stop there: nothing is submitted. A refusal shown under that
+   field is out of date once it is refilled, so it is taken away.
+   A quick pick puts the focus in the steer field, which is how a screen reader hears the new value, and the steer can be
+   edited there. "Try an example" hands the focus to Summarize instead: one more press runs the demo, and a phone does not
+   open its keyboard. A hidden status region says that the link was added. */
+function fill(id, value, to = id) {
+  if ($(id).readOnly) return false; // not while a submission is waiting
+  const now = { url: $('url').value, steer: $('steer').value, [id]: value };
+  if (STATES[state].at === id) go('list', now.url, now.steer);
+  else { typed = now.url; typedSteer = now.steer; $(id).value = value; countSteer(); }
+  $(to).focus();
+  return true;
+}
+
+/* The steer's character count shows from 100 characters. On screen it follows every key. The copy a screen reader hears
+   is a separate, hidden status region, filled one second after the typing stops. Characters are counted as the server
+   counts them (code points), so an emoji is one. */
+let countTimer;
+function countSteer() {
+  const n = [...$('steer').value].length, on = n >= 100, el = $('steer-count');
+  el.hidden = !on;
+  el.textContent = on ? `${n} / 120` : '';
+  el.toggleAttribute('data-full', n >= 120);
+  clearTimeout(countTimer);
+  countTimer = setTimeout(() => { const t = on ? `${n} of 120 characters` : ''; if ($('steer-said').textContent !== t) $('steer-said').textContent = t; }, 1000);
+}
+
+/* Copy: one summary as plain text (title, takeaway, the three key points, the link). The clipboard is asked only here, inside
+   the click, and a refusal is caught. The row's status region says "Copied" for four seconds, or that it failed until the next try. */
+function copy(btn) {
+  const li = btn.closest('.dossier'), id = li.id.slice(2), r = id === 'go_s' && made || ROWS[id], out = li.querySelector('.copy-say');
+  const text = [r.title, '', r.takeaway, '', ...r.key_points.map((k, i) => `${i + 1}. ${k}`), '', r.url].join('\n');
+  const done = (ok) => {
+    clearTimeout(out.timer);
+    out.toggleAttribute('data-bad', !ok);
+    out.textContent = ''; // emptied first, so a second "Copied" in a row is said again
+    setTimeout(() => { out.textContent = ok ? 'Copied' : "Couldn't copy"; });
+    if (ok) out.timer = setTimeout(() => { out.textContent = ''; }, 4000);
+  };
+  try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch { done(false); }
+}
+
+function render(reset, again) {
+  const s = STATES[state], url = typed ?? s.url ?? '';
+  $('url').value = url;
+  $('steer').value = typedSteer ?? s.steer ?? '';
+  $('url').readOnly = $('steer').readOnly = !!s.busy;
+  $('go').setAttribute('aria-disabled', !!s.busy);
+  $('go').textContent = s.busy ? 'Summarizing…' : 'Summarize';
+  document.querySelectorAll('#example, .pick').forEach((b) => b.setAttribute('aria-disabled', !!s.busy));
+  // A refusal that is about one field is shown under that field, which is marked invalid. Everything else goes on the status plate.
+  for (const f of ['url', 'steer']) {
+    s.at === f ? $(f).setAttribute('aria-invalid', 'true') : $(f).removeAttribute('aria-invalid');
+    say($(f + '-err'), s.at === f ? esc(s.msg) : '', again);
+  }
+  const msg = s.at ? '' : s.msg || '';
+  $('plate').dataset.tone = msg ? s.tone : '';
+  $('status-url').textContent = msg && url && s.tone !== 'ok' ? short(url) : ''; // shown, not spoken: it is outside the status region
+  say($('status'), esc(msg), again);
+  say($('url-said'), ''); // "Example link added" is out of date after any new state
+  countSteer();
+  if ($('blank').dataset.kind !== (s.blank || '')) { $('blank').innerHTML = s.blank ? BLANK[s.blank] : ''; $('blank').dataset.kind = s.blank || ''; }
+  if (reset) { // the switcher starts every state from a clean page
+    ASK.forEach(stop); ASK.clear(); askOff = !!s.askOff; $('list').textContent = '';
+    for (const [id, a] of Object.entries(s.ask || {})) ASK.set(id, { ...a });
+  }
+  const hit = s.hit && (found || s.hit), pin = s.pin && (found || s.pin), top = s.add || pin;
+  const ids = s.blank ? [] : [...new Set([...(top ? [top] : []), ...PAGE, ...(s.all ? OLDER : [])])];
+  sync(ids.map((id) => [id === 'go_s' && made || ROWS[id], id === s.add ? 'new' : id === pin ? 'pin' : id === hit ? 'hit' : '']));
+  $('older').innerHTML = s.blank ? '' : s.all ? '<p>No older summaries.</p>' : '<button class="ghost" type="button" id="more">Show older</button>';
+  if (reset && s.info) { const box = $('s-' + s.info).querySelector('.info'); TIP.get(box).pin = true; paintTip(box); } // the switcher's "info control open"
+  $('pick').value = state;
+  address();
+  const show = hit || (reset && [s.info, ...Object.keys(s.ask || {})].find((id) => id && id !== ids[0]));
+  if (show) $('s-' + show).scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
+}
+// The address keeps the state and the style, so a reload or a shared link shows the same thing.
+const styleNow = () => document.documentElement.dataset.style;
+function address() { try { history.replaceState(null, '', '?state=' + state + (styleNow() === 'c' ? '' : '&style=' + styleNow()) + (nobar ? '&bar=0' : '')); } catch {} }
+function go(name, t = null, st = null, reset = false, again = false) { timers.forEach(clearTimeout); timers = []; state = name; typed = t; typedSteer = st; render(reset, again); }
+const jump = (name) => { scrollTo(0, 0); made = found = null; go(name, null, null, true); };
+const step = (d) => jump(keys[(keys.indexOf(state) + d + keys.length) % keys.length]);
+
+// The fake summary route. A steer becomes a steered row; a steer with "ignore" in it cannot be applied; a steer with "sixth" in it
+// is the sixth for its link; a host starting with "slow" never answers.
+const tidy = (s) => s.normalize('NFC').trim().replace(/\s+/g, ' ');
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if ($('go').getAttribute('aria-disabled') === 'true') return; // a second press while waiting does nothing
+  let v = $('url').value.trim();
+  const steer = tidy($('steer').value);
+  const refuse = (name, field) => { go(name, v, steer, false, true); $(field).focus(); }; // the focus goes to the field at fault
+  if (!v) return refuse('empty_url', 'url');
+  if (!/^[a-z][a-z\d+.-]*:\/\//i.test(v)) v = 'https://' + v; // a link pasted without a scheme gets https://, and the field shows what was sent
+  let ok = false;
+  try { ok = /^https?:$/.test(new URL(v).protocol) && !/\s/.test(v); } catch {}
+  if (!ok) return refuse('invalid_url', 'url');
+  if ([...steer].length > 120 || /[<>\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]|:\/\/|www\./i.test(steer)) return refuse('invalid_steer', 'steer');
+  if (/sixth/i.test(steer)) return refuse('steer_limit_reached', 'steer');
+  made = null;
+  found = PAGE.concat(OLDER).find((id) => ROWS[id].url === v && (ROWS[id].steer || '').toLowerCase() === steer.toLowerCase());
+  if (found) return go(PAGE.includes(found) ? 'hit' : 'hit_older', null, null, false, true);
+  go('pending', v, steer);
+  const done = () => {
+    if (/ignore/i.test(steer)) return go('steer_ignored', v, steer, false, true);
+    if (steer) made = { ...ROWS.go_s, steer };
+    go(steer ? 'steered' : 'new', null, null, false, true);
+  };
+  timers.push(setTimeout(() => { state = 'slow'; render(); }, 10000),
+    /^https?:\/\/slow/i.test(v) ? setTimeout(() => go('gaveup', v, steer, false, true), 60000) : setTimeout(done, 13000));
+});
+document.addEventListener('submit', (e) => {
+  const form = e.target.closest('.ask-form');
+  if (!form) return;
+  e.preventDefault();
+  if (!form.elements.q.readOnly) ask(form.closest('.dossier').id.slice(2), tidy(form.elements.q.value)); // a second press while waiting does nothing
+});
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'more' && e.target.getAttribute('aria-disabled') !== 'true') {
+    e.target.setAttribute('aria-disabled', 'true'); e.target.textContent = 'Loading…';
+    timers.push(setTimeout(() => { // the button goes when the rows arrive; if it had the focus, the first of them gets it
+      const had = document.activeElement === e.target;
+      go('older', $('url').value, $('steer').value);
+      if (had) $('s-' + OLDER[0]).querySelector('.title a').focus();
+    }, 700));
+  }
+  // "Try again" stays in the page, and keeps the focus, while the list is fetched again. When the rows arrive and the
+  // button goes, the first row's title gets the focus if the button had it.
+  if (e.target.dataset.act === 'retry' && e.target.getAttribute('aria-disabled') !== 'true') {
+    e.target.setAttribute('aria-disabled', 'true');
+    e.target.previousElementSibling.textContent = 'Loading summaries…';
+    timers.push(setTimeout(() => {
+      const had = document.activeElement === e.target;
+      go('list', $('url').value, $('steer').value);
+      if (had) $('list').querySelector('.title a').focus();
+    }, 900));
+  }
+  if (e.target.id === 'example' && fill('url', ROWS.essay.url, 'go')) say($('url-said'), esc('Example link added: ' + short(ROWS.essay.url)), true);
+  if (e.target.classList.contains('pick')) fill('steer', e.target.textContent);
+  if (e.target.dataset.act === 'copy') copy(e.target);
+  if (e.target.dataset.act === 'again') { // "Ask another" discards the answer and restores an empty, focused field
+    const li = e.target.closest('.dossier'), field = li.querySelector('.ask input');
+    ASK.delete(li.id.slice(2)); paintAsk(li.id.slice(2)); field.value = ''; field.focus();
+  }
+});
+let opts = '', last = '';
+for (const k of keys) {
+  if (STATES[k].g !== last) { opts += (last ? '</optgroup>' : '') + `<optgroup label="${esc(STATES[k].g)}">`; last = STATES[k].g; }
+  opts += `<option value="${k}">${esc(STATES[k].label)}</option>`;
+}
+$('pick').innerHTML = opts + '</optgroup>';
+$('pick').addEventListener('change', (e) => jump(e.target.value));
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+// The style switch. The state stays as it is; only the root's data-style changes, and the address with it.
+$('style').value = styleNow();
+$('style').addEventListener('change', (e) => { document.documentElement.dataset.style = e.target.value; preload(); address(); replaceTips(); });
+$('steer').addEventListener('input', countSteer);
+$('url').addEventListener('input', () => say($('url-said'), ''));
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') return shutTips((box, t) => tipOpen(box) && (t.off = true)); // wherever the pointer and the focus are
+  if (e.target.closest('input, select, textarea, [contenteditable], .ask-out')) return;
+  if (e.key === 'ArrowLeft') step(-1);
+  if (e.key === 'ArrowRight') step(1);
+});
+if (nobar) $('proto').hidden = true;
+render(true);
+</script>
+</body>
+</html>
