@@ -9,6 +9,14 @@ const comments = text.comments
 const by = (authorAssociation, body) => ({ authorAssociation, body });
 
 describe('nextRound', () => {
+  test('counts the verdicts of both reviewers in one sequence (issue 25)', () => {
+    const verdicts = [
+      verdictComment({ reviewer: 'gpt-6.2-sol', round: 1, sha: 'a', raw: '{}' }),
+      verdictComment({ reviewer: 'gemini-4-neon-high', round: 2, sha: 'b', raw: '{}' }),
+    ].map((body) => by('OWNER', body));
+    expect(nextRound(verdicts)).toBe(3);
+  });
+
   test('is 1 on a pull request with no verdict yet', () => {
     expect(nextRound([])).toBe(1);
     expect(nextRound([by('OWNER', 'A plain comment.')])).toBe(1);

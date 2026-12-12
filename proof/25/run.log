@@ -1,0 +1,14 @@
+NOT RUN (dry run): gh api --method POST repos/YishaiRetyk/article-summarizer/statuses/1e2817d66cbec0e13b1273097a6682672c51decc -f state=pending -f context=cross-model-review -f description=The review is running.
+cross-model-review on 1e2817d66cbec0e13b1273097a6682672c51decc: pending. The review is running.
+PRIVATE_TERMS_FILE is not set: the private-term check was skipped.
+NOT RUN (dry run): the check that review/ is as on origin/main.
+The review pack is 472582 bytes.
+Running the reviewer (gemini-4-neon-high) on 1e2817d66cbec0e13b1273097a6682672c51decc.
+Command: agy --model gemini-4-neon-high --input-format stream-json --output-format stream-json --json-schema <temporary directory>/verdict.schema.json --print-timeout 50m --sandbox --disable-slash-commands --settings '{"toolPermission":"strict","allowNonWorkspaceAccess":false,"enableTerminalSandbox":true,"permissions":{"deny":["write_file(*)","command(*)","read_file(*)"]}}'
+agy ran for 330.6 s.
+The second reviewer answered in 4 parts, in 325.859811753 s; tokens: {"input_tokens":186646,"output_tokens":41082,"thinking_tokens":40845,"cache_read_tokens":1287086,"total_tokens":227728}.
+NOT RUN (dry run): gh api --method POST repos/YishaiRetyk/article-summarizer/issues/13/comments --input -
+Verdict of round 13 posted: dry-run: no comment was posted
+NOT RUN (dry run): gh api --method POST repos/YishaiRetyk/article-summarizer/statuses/1e2817d66cbec0e13b1273097a6682672c51decc -f state=success -f context=cross-model-review -f description=Verdict pass: all 8 criteria met, evidence accepted. -f target_url=dry-run: no comment was posted
+cross-model-review on 1e2817d66cbec0e13b1273097a6682672c51decc: success. Verdict pass: all 8 criteria met, evidence accepted.
+review() returned 0. Commands caught and not run: 3.

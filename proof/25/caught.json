@@ -1,0 +1,48 @@
+[
+  {
+    "command": "gh",
+    "args": [
+      "api",
+      "--method",
+      "POST",
+      "repos/YishaiRetyk/article-summarizer/statuses/1e2817d66cbec0e13b1273097a6682672c51decc",
+      "-f",
+      "state=pending",
+      "-f",
+      "context=cross-model-review",
+      "-f",
+      "description=The review is running."
+    ],
+    "body": null
+  },
+  {
+    "command": "gh",
+    "args": [
+      "api",
+      "--method",
+      "POST",
+      "repos/YishaiRetyk/article-summarizer/issues/13/comments",
+      "--input",
+      "-"
+    ],
+    "body": "{\"body\":\"**Verdict** (reviewer: gemini-4-neon-high, run by the orchestrator), round 13, commit 1e2817d66cbec0e13b1273097a6682672c51decc\\n\\n```json\\n{\\n  \\\"criteria\\\": [\\n    {\\n      \\\"evidence_accepted\\\": true,\\n      \\\"met\\\": true,\\n      \\\"note\\\": \\\"\\\",\\n      \\\"number\\\": 1\\n    },\\n    {\\n      \\\"evidence_accepted\\\": true,\\n      \\\"met\\\": true,\\n      \\\"note\\\": \\\"\\\",\\n      \\\"number\\\": 2\\n    },\\n    {\\n      \\\"evidence_accepted\\\": true,\\n      \\\"met\\\": true,\\n      \\\"note\\\": \\\"\\\",\\n      \\\"number\\\": 3\\n    },\\n    {\\n      \\\"evidence_accepted\\\": true,\\n      \\\"met\\\": true,\\n      \\\"note\\\": \\\"\\\",\\n      \\\"number\\\": 4\\n    },\\n    {\\n      \\\"evidence_accepted\\\": true,\\n      \\\"met\\\": true,\\n      \\\"note\\\": \\\"\\\",\\n      \\\"number\\\": 5\\n    },\\n    {\\n      \\\"evidence_accepted\\\": true,\\n      \\\"met\\\": true,\\n      \\\"note\\\": \\\"\\\",\\n      \\\"number\\\": 6\\n    },\\n    {\\n      \\\"evidence_accepted\\\": true,\\n      \\\"met\\\": true,\\n      \\\"note\\\": \\\"\\\",\\n      \\\"number\\\": 7\\n    },\\n    {\\n      \\\"evidence_accepted\\\": true,\\n      \\\"met\\\": true,\\n      \\\"note\\\": \\\"\\\",\\n      \\\"number\\\": 8\\n    }\\n  ],\\n  \\\"findings\\\": [],\\n  \\\"verdict\\\": \\\"pass\\\"\\n}\\n```\\n\"}"
+  },
+  {
+    "command": "gh",
+    "args": [
+      "api",
+      "--method",
+      "POST",
+      "repos/YishaiRetyk/article-summarizer/statuses/1e2817d66cbec0e13b1273097a6682672c51decc",
+      "-f",
+      "state=success",
+      "-f",
+      "context=cross-model-review",
+      "-f",
+      "description=Verdict pass: all 8 criteria met, evidence accepted.",
+      "-f",
+      "target_url=dry-run: no comment was posted"
+    ],
+    "body": null
+  }
+]
