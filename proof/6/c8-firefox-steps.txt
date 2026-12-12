@@ -1,4 +1,4 @@
 waited for document.querySelector("button[aria-label='How this summary was steered']")
 press the info control: "pressed"
-info control open: {"row":"How to Do Great Work (opens in new tab)","expanded":"true","infoText":"Steered by a visitor: For a beginner"}
+info control open: {"row":"פיתגורס (opens in new tab)","expanded":"true","infoText":"Steered by a visitor: For a beginner"}
 shot info-open

@@ -6,12 +6,10 @@ Summarizing…
 
 Links, steers and summaries become public, and the article's text is stored. The text, your steer and your questions go to Google's Gemini free tier, which may use them to improve its products.
 
-paulgraham.com/greatwork.html
+paulgraham.com/hwh.html
 
 Fetching and summarizing the article. This usually takes under 20 seconds.
 
-No summaries yet.
-
-Paste a link to add the first.
+Loading summaries…
 
 Anonymous usage analytics (PostHog, EU)

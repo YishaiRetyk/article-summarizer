@@ -715,6 +715,15 @@ describe('The responses and the log line of spec 6.1 and 6.12', () => {
     );
   });
 
+  test("safeFetch's media type reaches extraction: a page served as XHTML is read as XHTML", async () => {
+    const xhtml = createHarness({ mediaType: 'application/xhtml+xml' });
+    await xhtml.submit({ url: ARTICLE });
+    expect(xhtml.extractions.map((e) => e.mediaType)).toEqual(['application/xhtml+xml']);
+    const html = createHarness();
+    await html.submit({ url: ARTICLE });
+    expect(html.extractions.map((e) => e.mediaType)).toEqual(['text/html']);
+  });
+
   test('a lost race is 200 with cached false and outcome lost_race (spec 18 item 6)', async () => {
     const h = createHarness();
     await h.submit({ url: ARTICLE });

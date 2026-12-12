@@ -1,10 +1,10 @@
 {
   "issue": 6,
   "pull_request": 21,
-  "commit": "f85c56673c60cd54a93fd1f28b6e6d815e6fb929",
-  "target": "https://article-summarizer-k87uklilb-retyk.vercel.app",
+  "commit": "3c7e3fd52b9894119fd8f61e0f72711cfc829fc6",
+  "target": "https://article-summarizer-lzscakme4-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T18:40:00Z",
+  "captured_at": "2026-12-12T19:30:00Z",
   "entries": [
     {
       "criterion": 1,
@@ -32,7 +32,7 @@
     },
     {
       "criterion": 3,
-      "shows": "The ci run passed the test that a new steer on a saved URL never calls the fetch or the extraction and logs stored_text_reused true (proof/6/tests.txt), and the preview's log line for the steered essay shows stored_text_reused true with no fetch step (proof/6/c8-preview-run.txt).",
+      "shows": "The ci run passed the test that a new steer on a saved URL never calls the fetch or the extraction and logs stored_text_reused true (proof/6/tests.txt), and the preview's log line for the steered Hebrew article shows stored_text_reused true with no fetch step (proof/6/c8-preview-run.txt).",
       "evidence": [
         {
           "kind": "text",
@@ -116,7 +116,7 @@
     },
     {
       "criterion": 8,
-      "shows": "On the preview the steered submission of the saved essay with \"For a beginner\" returned 201 with the steered row (response and log line in proof/6/c8-preview-run.txt), the row is in the production table read through the Supabase MCP (same file), it appeared at the top with the info control, and the open info control showed \"Steered by a visitor: For a beginner\" in Chrome (c8-chrome-created, c8-chrome-info-open) and Firefox (c8-firefox-info-open).",
+      "shows": "On the preview the steered submission of the saved Hebrew Wikipedia article on Pythagoras with \"For a beginner\" returned 201 with the steered row (response and log line in proof/6/c8-preview-run.txt), the row is in the production table read through the Supabase MCP (same file), it appeared at the top with the info control, and the open info control showed \"Steered by a visitor: For a beginner\" in Chrome (c8-chrome-created, c8-chrome-info-open) and Firefox (c8-firefox-info-open).",
       "evidence": [
         {
           "kind": "text",

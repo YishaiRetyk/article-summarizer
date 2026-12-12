@@ -1,7 +1,6 @@
 listening on 54399, closed to the Data API only
 socket passed /realtime/v1/websocket
 socket carried a postgres_changes message to the page: 
-socket carried a postgres_changes message to the page: 
 refused OPTIONS /rest/v1/summaries
 refused OPTIONS /rest/v1/summaries
 refused OPTIONS /rest/v1/summaries
