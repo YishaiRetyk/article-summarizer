@@ -1,10 +1,10 @@
 {
   "issue": 3,
   "pull_request": 16,
-  "commit": "613b8aef627568f6502b91871473650676beae4c",
-  "target": "https://article-summarizer-1jdagrkxm-retyk.vercel.app",
+  "commit": "3c3e1ef9f70a73c847f362d4c76e769e1aab4dc0",
+  "target": "https://article-summarizer-bb93ydhwp-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T17:52:00Z",
+  "captured_at": "2026-12-12T18:45:00Z",
   "entries": [
     {
       "criterion": 1,
@@ -44,7 +44,7 @@
     },
     {
       "criterion": 3,
-      "shows": "On the preview deployment, a marked row ('Live insert, run 5', URL on proof.example) inserted through the Supabase MCP while the page was open in Chrome and in Firefox appeared at the top of both pages without a reload, as the window marker set before the insert and the single navigation entry show.",
+      "shows": "On the preview deployment, a marked row ('Live insert, run 13', URL on proof.example) inserted through the Supabase MCP while the page was open in Chrome and in Firefox appeared at the top of both pages without a reload, as the window marker set before the insert and the single navigation entry show.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -90,17 +90,21 @@
     },
     {
       "criterion": 4,
-      "shows": "The unit test 'criterion 4: a row that stays keeps its DOM node when another arrives' in components/summary-list.test.tsx passes at the proof commit, asserting with toBe that a row's li and title link are the same nodes after another row is upserted and after a refetch.",
+      "shows": "The unit test 'criterion 4: a row that stays keeps its DOM node when another arrives' in components/summary-list.test.tsx passes at the proof commit, locally and in that commit's ci run, asserting with toBe that a row's li and title link are the same nodes after another row is upserted and after a refetch.",
       "evidence": [
         {
           "kind": "text",
           "path": "proof/3/c4/unit-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c4/ci-run.txt"
         }
       ]
     },
     {
       "criterion": 5,
-      "shows": "On the preview deployment, with 267 rows of which all but one are marked proof rows, the page first shows 100 rows, 'Show older' pressed by keyboard loads the next full 100 (200 shown) by the request whose or= filter is the (created_at, id) cursor of row 100 and hands the focus to row 101, and a second press loads the last 67 (267 shown), focuses row 201 and replaces the button with 'No older summaries.'.",
+      "shows": "On the preview deployment, with 281 rows of which all but one are marked proof.example rows, the page first shows 100 rows, 'Show older' pressed by keyboard loads the next full 100 (200 shown) by the request whose or= filter is the (created_at, id) cursor of row 100 and hands the focus to row 101, and a second press loads the last 81 (281 shown), focuses row 201 and replaces the button with 'No older summaries.'.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -132,7 +136,7 @@
     },
     {
       "criterion": 6,
-      "shows": "The preview deployment says 'Loading summaries…' at page load in Chrome and Firefox, a local build of the proof commit against production's empty table says 'No summaries yet.' and 'Paste a link to add the first.' in both browsers, and a local build behind a local proxy that refuses the Data API says 'The list is unavailable right now. Try again shortly.' in its status region with 'Try again' outside it, keeps both while a row inserted meanwhile reaches it over Realtime (the proxy log records the message), and on 'Try again' after the proxy opens turns aria-disabled, ignores a second press and shows the first page with that row merged at the top, focused, and 'Show older' below.",
+      "shows": "The preview deployment says 'Loading summaries…' at page load in Chrome and Firefox, while local builds of the proof commit show the two states the preview database cannot: with the list read answered by an empty result from the local proxy (production's table has held real summaries since issue 5's proof) it says 'No summaries yet.' and 'Paste a link to add the first.' in both browsers, and against the same proxy refusing the Data API until the page asks again it says 'The list is unavailable right now. Try again shortly.' in its status region with 'Try again' outside it, keeps both with no row shown while a row inserted meanwhile reaches it over Realtime, and on 'Try again' turns aria-disabled, ignores a second press and shows the first page with that row merged at the top, focused, and 'Show older' below.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -160,38 +164,36 @@
         },
         {
           "kind": "screenshot",
-          "path": "proof/3/c6/local-production-empty-chrome-empty.png",
-          "text_path": "proof/3/c6/local-production-empty-chrome-empty.txt",
+          "path": "proof/3/c6/local-empty-chrome-empty.png",
+          "text_path": "proof/3/c6/local-empty-chrome-empty.txt",
           "browser": "chrome"
         },
         {
           "kind": "text",
-          "path": "proof/3/c6/local-production-empty-chrome-steps.txt"
+          "path": "proof/3/c6/local-empty-chrome-steps.txt"
         },
         {
           "kind": "screenshot",
-          "path": "proof/3/c6/local-production-empty-firefox-empty.png",
-          "text_path": "proof/3/c6/local-production-empty-firefox-empty.txt",
+          "path": "proof/3/c6/local-empty-firefox-empty.png",
+          "text_path": "proof/3/c6/local-empty-firefox-empty.txt",
           "browser": "firefox"
         },
         {
           "kind": "text",
-          "path": "proof/3/c6/local-production-empty-firefox-steps.txt"
+          "path": "proof/3/c6/local-empty-firefox-steps.txt"
         },
         {
           "kind": "text",
-          "path": "proof/3/c6/capture-runs-local-production-empty.txt"
+          "path": "proof/3/c6/capture-runs-local-empty.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c6/proxy-log-empty.txt"
         },
         {
           "kind": "screenshot",
           "path": "proof/3/c6/local-unavailable-chrome-unavailable.png",
           "text_path": "proof/3/c6/local-unavailable-chrome-unavailable.txt",
-          "browser": "chrome"
-        },
-        {
-          "kind": "screenshot",
-          "path": "proof/3/c6/local-unavailable-chrome-after-insert.png",
-          "text_path": "proof/3/c6/local-unavailable-chrome-after-insert.txt",
           "browser": "chrome"
         },
         {
@@ -250,7 +252,7 @@
     },
     {
       "criterion": 8,
-      "shows": "On the preview deployment the button named 'How this summary was steered' opens on hover, on keyboard focus by Tab and on a press that keeps it open with the pointer away, Escape closes it each time, it shows 'Steered by a visitor' and the steer as plain text in <bdi dir=\"auto\" lang=\"\">, and at 320 px on a short row with a 120-letter steer of W the popup reaches 24 px past its card with all four corners visible and nothing scrolled or clipped.",
+      "shows": "On the preview deployment the button named 'How this summary was steered' opens on hover, on keyboard focus by Tab and on a press that keeps it open with the pointer moved to the row's takeaway, Escape closes it each time, it shows 'Steered by a visitor' and the steer as plain text in <bdi dir=\"auto\" lang=\"\">, each screenshot shows the open popup on the steered row inside the captured viewport, and at 320 px on a short row with a 120-letter steer of W the popup reaches past its card with all four corners visible and nothing scrolled or clipped.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -312,12 +314,6 @@
       "evidence": [
         {
           "kind": "screenshot",
-          "path": "proof/3/c10/preview-chrome.png",
-          "text_path": "proof/3/c10/preview-chrome.txt",
-          "browser": "chrome"
-        },
-        {
-          "kind": "screenshot",
           "path": "proof/3/c10/preview-chrome-320-long-words.png",
           "text_path": "proof/3/c10/preview-chrome-320-long-words.txt",
           "browser": "chrome"
@@ -325,12 +321,6 @@
         {
           "kind": "text",
           "path": "proof/3/c10/preview-chrome-steps.txt"
-        },
-        {
-          "kind": "screenshot",
-          "path": "proof/3/c10/preview-firefox.png",
-          "text_path": "proof/3/c10/preview-firefox.txt",
-          "browser": "firefox"
         },
         {
           "kind": "screenshot",

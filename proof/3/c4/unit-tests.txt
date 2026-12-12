@@ -2,21 +2,21 @@ $ npx vitest run components lib/summaries app --reporter verbose   (the repo roo
 
  RUN  v5.1.2 <repo root>
 
- ✓ lib/summaries/source.test.ts > the first page: explicit columns without steer_key, newest first, 100 rows 4ms
+ ✓ lib/summaries/source.test.ts > the first page: explicit columns without steer_key, newest first, 100 rows 3ms
  ✓ lib/summaries/source.test.ts > an older page goes below the (created_at, id) cursor 0ms
  ✓ lib/summaries/source.test.ts > a refused read throws 2ms
  ✓ lib/summaries/source.test.ts > it listens for INSERT on public.summaries and hands on the new row 1ms
- ✓ lib/summaries/summary.test.ts > the row parser > accepts a good row and keeps only the listed columns 4ms
- ✓ lib/summaries/summary.test.ts > the row parser > rejects key_points of the wrong length 1ms
- ✓ lib/summaries/summary.test.ts > the row parser > rejects a missing field 1ms
+ ✓ lib/summaries/summary.test.ts > the row parser > accepts a good row and keeps only the listed columns 3ms
+ ✓ lib/summaries/summary.test.ts > the row parser > rejects key_points of the wrong length 0ms
+ ✓ lib/summaries/summary.test.ts > the row parser > rejects a missing field 0ms
  ✓ lib/summaries/summary.test.ts > the row parser > rejects a non-string where a string belongs 0ms
  ✓ lib/summaries/summary.test.ts > the row parser > rejects a key_points array literal string: Realtime sends a JSON array 0ms
  ✓ lib/summaries/summary.test.ts > the row parser > rejects a link that is not http or https, a bad language and a bad time 0ms
- ✓ lib/summaries/summary.test.ts > the row parser > accepts the INSERT payload Realtime really sent on the preview project 2ms
- ✓ lib/summaries/summary.test.ts > the row parser > the observed wire frame: text[] as a JSON array, created_at with microseconds 1ms
- ✓ lib/summaries/summary.test.ts > timeKey > keeps microseconds, which a Date would drop 1ms
- ✓ lib/summaries/summary.test.ts > timeKey > reads Z, an offset and no fraction alike 1ms
- ✓ lib/summaries/summary.test.ts > upsert by id > the first load is ordered newest first 1ms
+ ✓ lib/summaries/summary.test.ts > the row parser > accepts the INSERT payload Realtime really sent on the preview project 1ms
+ ✓ lib/summaries/summary.test.ts > the row parser > the observed wire frame: text[] as a JSON array, created_at with microseconds 0ms
+ ✓ lib/summaries/summary.test.ts > timeKey > keeps microseconds, which a Date would drop 0ms
+ ✓ lib/summaries/summary.test.ts > timeKey > reads Z, an offset and no fraction alike 0ms
+ ✓ lib/summaries/summary.test.ts > upsert by id > the first load is ordered newest first 0ms
  ✓ lib/summaries/summary.test.ts > upsert by id > a new id goes to the top 0ms
  ✓ lib/summaries/summary.test.ts > upsert by id > a repeated id does not duplicate, and the row already held is kept 0ms
  ✓ lib/summaries/summary.test.ts > upsert by id > an older page appends 0ms
@@ -25,49 +25,88 @@ $ npx vitest run components lib/summaries app --reporter verbose   (the repo roo
  ✓ lib/summaries/summary.test.ts > a row > dir is rtl for he, ar, fa, ur and yi only 0ms
  ✓ lib/summaries/summary.test.ts > a row > the host comes from the URL, without www. 0ms
  ✓ lib/summaries/summary.test.ts > a row > Copy: title, takeaway, key points numbered 1 to 3, link, blank lines between 0ms
+ ✓ lib/summaries/summary.test.ts > a first-page read against the rows held (review round 3, F1 and F2) > a page that shares a row with the rows held is merged, with no gap 3ms
+ ✓ lib/summaries/summary.test.ts > a first-page read against the rows held (review round 3, F1 and F2) > a full page that shares no row with the rows held replaces them, keeping newer rows 2ms
+ ✓ lib/summaries/summary.test.ts > a first-page read against the rows held (review round 3, F1 and F2) > in a gap, a row that arrived over Realtime after the read keeps its place 2ms
+ ✓ lib/summaries/summary.test.ts > a first-page read against the rows held (review round 3, F1 and F2) > a page shorter than a full page is the whole table: merged, no gap 0ms
+ ✓ lib/summaries/summary.test.ts > a first-page read against the rows held (review round 3, F1 and F2) > nothing held and a full page: a gap, so older rows may exist 1ms
+ ✓ lib/summaries/summary.test.ts > a first-page read against the rows held (review round 3, F1 and F2) > rows held only from Realtime, older than a full page that does not hold them: a gap 3ms
+ ✓ lib/summaries/summary.test.ts > a first-page read against the rows held (review round 3, F1 and F2) > sharing a row is not enough: the page must reach down to a row held 2ms
+ ✓ lib/summaries/summary.test.ts > a first-page read against the rows held (review round 3, F1 and F2) > a full page whose last row is held joins the rows held: merged, no gap 2ms
  ✓ app/page.test.tsx > the page is an English document with the heading, the list and the footer line 2ms
  ✓ app/page.test.tsx > before the script runs, the list says it is loading 0ms
  ✓ app/page.test.tsx > the header holds the heading only: the form is not part of this page yet 0ms
  ✓ app/page.test.tsx > the page asks not to be indexed and is dark only 0ms
- ✓ components/summary-row.test.tsx > a row (spec 11.3) > lang and dir come from the language: rtl for he, never dir="auto" 29ms
- ✓ components/summary-row.test.tsx > a row (spec 11.3) > an English row is ltr 5ms
- ✓ components/summary-row.test.tsx > a row (spec 11.3) > interface text inside a right-to-left row stays English and left to right 8ms
- ✓ components/summary-row.test.tsx > a row (spec 11.3) > source bar: the host derived from the URL, and the time 5ms
- ✓ components/summary-row.test.tsx > a row (spec 11.3) > the title is a link to a new tab, with rel and a hidden " (opens in new tab)" 6ms
- ✓ components/summary-row.test.tsx > a row (spec 11.3) > the takeaway, then three numbered key points 5ms
- ✓ components/summary-row.test.tsx > a row (spec 11.3) > "first part only" on a truncated row, and on no other 6ms
- ✓ components/summary-row.test.tsx > a row (spec 11.3) > no follow-up column yet 4ms
- ✓ components/summary-list.test.tsx > the list states (spec 11.5) > it subscribes first, says "Loading summaries…", and reads only once SUBSCRIBED 49ms
- ✓ components/summary-list.test.tsx > the list states (spec 11.5) > empty: "No summaries yet." and "Paste a link to add the first." 5ms
- ✓ components/summary-list.test.tsx > the list states (spec 11.5) > a row arriving on an empty list replaces the empty state 7ms
- ✓ components/row-styles.test.tsx > a long unbroken word wraps inside its card (review F4) > title, takeaway, key points, host and steer may break anywhere 144ms
- ✓ components/row-styles.test.tsx > a long unbroken word wraps inside its card (review F4) > no grid item or track in the row can grow past the card 15ms
- ✓ components/row-styles.test.tsx > the steer popup is never cut by its card (review F5) > the card does not clip what overflows it 10ms
- ✓ components/row-styles.test.tsx > the steer popup is never cut by its card (review F5) > the popup sits above the rows that follow 18ms
- ✓ components/summary-row.test.tsx > the info control of a steered row > an unsteered row has none 68ms
- ✓ components/summary-row.test.tsx > the info control of a steered row > hover opens it and leaving closes it; the steer is plain text in <bdi dir="auto"> 29ms
- ✓ components/summary-row.test.tsx > the info control of a steered row > keyboard focus opens it, and leaving closes it 12ms
- ✓ components/summary-row.test.tsx > the info control of a steered row > a press pins it open; a second press, a press elsewhere or Escape closes it 18ms
+ ✓ components/summary-row.test.tsx > a row (spec 11.3) > lang and dir come from the language: rtl for he, never dir="auto" 35ms
+ ✓ components/summary-row.test.tsx > a row (spec 11.3) > an English row is ltr 7ms
+ ✓ components/summary-row.test.tsx > a row (spec 11.3) > interface text inside a right-to-left row stays English and left to right 11ms
+ ✓ components/summary-row.test.tsx > a row (spec 11.3) > source bar: the host derived from the URL, and the time 7ms
+ ✓ components/summary-row.test.tsx > a row (spec 11.3) > the title is a link to a new tab, with rel and a hidden " (opens in new tab)" 8ms
+ ✓ components/summary-row.test.tsx > a row (spec 11.3) > the takeaway, then three numbered key points 6ms
+ ✓ components/summary-row.test.tsx > a row (spec 11.3) > "first part only" on a truncated row, and on no other 7ms
+ ✓ components/summary-row.test.tsx > a row (spec 11.3) > no follow-up column yet 3ms
+ ✓ components/row-styles.test.tsx > a long unbroken word wraps inside its card (review F4) > title, takeaway, key points, host and steer may break anywhere 122ms
+ ✓ components/row-styles.test.tsx > a long unbroken word wraps inside its card (review F4) > no grid item or track in the row can grow past the card 10ms
+ ✓ components/row-styles.test.tsx > the steer popup is never cut by its card (review F5) > the card does not clip what overflows it 7ms
+ ✓ components/row-styles.test.tsx > the steer popup is never cut by its card (review F5) > the popup sits above the rows that follow 13ms
+ ✓ components/row-styles.test.tsx > forced colours (review round 2, F6; spec 11.7) > the title link, Copy, the info button, "Show older" and "Try again" 42ms
+ ✓ components/row-styles.test.tsx > forced colours (review round 2, F6; spec 11.7) > the controls draw their edge with a real border, not a shadow 12ms
+ ✓ components/row-styles.test.tsx > the empty state keeps the prototype's two type sizes > "Paste a link to add the first." is the smaller sans line, not the serif sentence 17ms
+ ✓ components/summary-row.test.tsx > the info control of a steered row > an unsteered row has none 59ms
+ ✓ components/summary-row.test.tsx > the info control of a steered row > hover opens it and leaving closes it; the steer is plain text in <bdi dir="auto"> 28ms
+ ✓ components/summary-row.test.tsx > the info control of a steered row > keyboard focus opens it, and leaving closes it 19ms
+ ✓ components/summary-row.test.tsx > the info control of a steered row > a press pins it open; a second press, a press elsewhere or Escape closes it 19ms
  ✓ components/summary-row.test.tsx > the info control of a steered row > Escape closes it even while the pointer is over it and the focus is on it 13ms
- ✓ components/summary-row.test.tsx > Copy > puts the summary on the clipboard as plain text and says "Copied" for four seconds 12ms
+ ✓ components/summary-row.test.tsx > Copy > puts the summary on the clipboard as plain text and says "Copied" for four seconds 13ms
  ✓ components/summary-row.test.tsx > Copy > says "Couldn't copy" when the clipboard refuses 6ms
- ✓ components/summary-list.test.tsx > the list states (spec 11.5) > unavailable when the read fails, with a working "Try again" 63ms
- ✓ components/summary-list.test.tsx > the list states (spec 11.5) > unavailable when the subscription fails before the first load 4ms
- ✓ components/summary-list.test.tsx > the list states (spec 11.5) > a refetch that fails after the first load leaves the list as it is 9ms
- ✓ components/summary-list.test.tsx > an insert while the first read has failed (review F2) > "Try again" and the unavailable state stay; the insert is kept and merged 191ms
+ ✓ components/summary-list.test.tsx > the list states (spec 11.5) > it subscribes first, says "Loading summaries…", and reads only once SUBSCRIBED 52ms
+ ✓ components/summary-list.test.tsx > the list states (spec 11.5) > empty: "No summaries yet." and "Paste a link to add the first." 6ms
+ ✓ components/summary-list.test.tsx > the list states (spec 11.5) > a row arriving on an empty list replaces the empty state 9ms
+ ✓ components/summary-list.test.tsx > the list states (spec 11.5) > unavailable when the read fails, with a working "Try again" 86ms
+ ✓ components/summary-list.test.tsx > the list states (spec 11.5) > unavailable when the subscription fails before the first load and so does the read 15ms
+ ✓ components/summary-list.test.tsx > the list states (spec 11.5) > a refetch that fails after the first load leaves the list as it is 25ms
+ ✓ components/summary-list.test.tsx > an insert while the first read has failed (review F2) > "Try again" and the unavailable state stay; the insert is kept and merged 296ms
  ✓ components/summary-list.test.tsx > an insert while the first read has failed (review F2) > before any first page, an insert does not stand in for the list while loading 3ms
- ✓ components/summary-list.test.tsx > the list's state is announced (review F3, spec 11.7) > one status region, always in the page, holds each state's sentence and nothing else 5ms
- ✓ components/summary-list.test.tsx > the list's state is announced (review F3, spec 11.7) > with rows on the page the region is empty but still there 4ms
- ✓ components/summary-list.test.tsx > Show older (spec 9.6, 11.6) > pages by the (created_at, id) cursor, hands the focus on, and ends 373ms
- ✓ components/summary-list.test.tsx > Show older (spec 9.6, 11.6) > a first page shorter than 100 rows is already the end 7ms
- ✓ components/summary-list.test.tsx > Realtime and the upsert by id > an insert goes to the top; a repeated id and a bad payload change nothing 7ms
- ✓ components/summary-list.test.tsx > Realtime and the upsert by id > the refetch on every SUBSCRIBED adds what is new and duplicates nothing 7ms
- ✓ components/summary-list.test.tsx > Realtime and the upsert by id > upsertSummary (for the POST response) feeds the same list 5ms
- ✓ components/summary-list.test.tsx > Realtime and the upsert by id > criterion 4: a row that stays keeps its DOM node when another arrives 7ms
+ ✓ components/summary-list.test.tsx > the list's state is announced (review F3, spec 11.7) > one status region, always in the page, holds each state's sentence and nothing else 8ms
+ ✓ components/summary-list.test.tsx > the list's state is announced (review F3, spec 11.7) > with rows on the page the region is empty but still there 8ms
+ ✓ components/summary-list.test.tsx > a subscription that fails before the first page (review round 2, F3) > CLOSED with a failing read: unavailable, never an endless "Loading summaries…" 3ms
+ ✓ components/summary-list.test.tsx > a subscription that fails before the first page (review round 2, F3) > CLOSED during a retry: "Try again" becomes pressable again 10ms
+ ✓ components/summary-list.test.tsx > a subscription that fails before the first page (review round 2, F3) > CLOSED with a working read: the list shows, since reading needs no Realtime 9ms
+ ✓ components/summary-list.test.tsx > a subscription that fails before the first page (review round 2, F3) > CHANNEL_ERROR with a failing read: unavailable, never an endless "Loading summaries…" 3ms
+ ✓ components/summary-list.test.tsx > a subscription that fails before the first page (review round 2, F3) > CHANNEL_ERROR during a retry: "Try again" becomes pressable again 13ms
+ ✓ components/summary-list.test.tsx > a subscription that fails before the first page (review round 2, F3) > CHANNEL_ERROR with a working read: the list shows, since reading needs no Realtime 9ms
+ ✓ components/summary-list.test.tsx > a subscription that fails before the first page (review round 2, F3) > TIMED_OUT with a failing read: unavailable, never an endless "Loading summaries…" 10ms
+ ✓ components/summary-list.test.tsx > a subscription that fails before the first page (review round 2, F3) > TIMED_OUT during a retry: "Try again" becomes pressable again 11ms
+ ✓ components/summary-list.test.tsx > a subscription that fails before the first page (review round 2, F3) > TIMED_OUT with a working read: the list shows, since reading needs no Realtime 15ms
+ ✓ components/summary-list.test.tsx > a subscription that fails before the first page (review round 2, F3) > after the first page, a failing subscription leaves the list as it is 6ms
+ ✓ components/summary-list.test.tsx > a subscription that fails before the first page (review round 2, F3) > a recovery without a press, while "Try again" has the focus, hands it to the first row 9ms
+ ✓ components/summary-list.test.tsx > "Try again" hands the focus to the list as rendered (review round 2, F4) > a row that Realtime delivered during the read gets the focus 7ms
+ ✓ components/summary-list.test.tsx > "Try again" hands the focus to the list as rendered (review round 2, F4) > with nothing to show, the focus goes to the sentence, not to the page 7ms
+ ✓ components/summary-list.test.tsx > the end of the list after a refetch (review round 2, F2) > an empty list, an outage, 101 rows saved, reconnect: "Show older" is offered 379ms
+ ✓ components/summary-list.test.tsx > the end of the list after a refetch (review round 2, F2) > a refetch shorter than a page ends the list again 200ms
+ ✓ components/summary-list.test.tsx > the end of the list after a refetch (review round 2, F2) > a refetch while "Show older" is waiting leaves the paging to decide 194ms
+ ✓ components/summary-list.test.tsx > a reconnect against the rows held (review round 3, F1 and F2) > F1: 101 rows, the end confirmed by paging, a reconnect with no change keeps the end 174ms
+ ✓ components/summary-list.test.tsx > a reconnect against the rows held (review round 3, F1 and F2) > F2: rows 1 to 100 held, 101 to 201 saved during a cut: no row is left unreachable 254ms
+ ✓ components/summary-list.test.tsx > a reconnect against the rows held (review round 3, F1 and F2) > a reconnect with a few new rows merges them and leaves "Show older" as it was 90ms
+ ✓ components/summary-list.test.tsx > a reconnect against the rows held (review round 3, F1 and F2) > a gap while "Show older" is waiting: its answer is dropped, and paging starts again below the page 147ms
+ ✓ components/summary-list.test.tsx > a reconnect against the rows held (review round 3, F1 and F2) > a Realtime insert that lands between the read and the merge keeps its place 136ms
+ ✓ components/summary-list.test.tsx > a reconnect against the rows held (review round 3, F1 and F2) > rows held only from Realtime, older than a full page after a cut: a gap, then paging finds them 113ms
+ ✓ components/summary-list.test.tsx > the focus after a press, by pointer or keyboard (review round 3, F3) > "Show older" with the focus on the button when the page arrives 129ms
+ ✓ components/summary-list.test.tsx > the focus after a press, by pointer or keyboard (review round 3, F3) > "Try again" with the focus on the button when the list arrives 7ms
+ ✓ components/summary-list.test.tsx > the focus after a press, by pointer or keyboard (review round 3, F3) > "Show older" with the focus on the body when the page arrives 106ms
+ ✓ components/summary-list.test.tsx > the focus after a press, by pointer or keyboard (review round 3, F3) > "Try again" with the focus on the body when the list arrives 6ms
+ ✓ components/summary-list.test.tsx > the focus after a press, by pointer or keyboard (review round 3, F3) > "Show older" with the focus on elsewhere when the page arrives 109ms
+ ✓ components/summary-list.test.tsx > the focus after a press, by pointer or keyboard (review round 3, F3) > "Try again" with the focus on elsewhere when the list arrives 5ms
+ ✓ components/summary-list.test.tsx > Show older (spec 9.6, 11.6) > pages by the (created_at, id) cursor, hands the focus on, and ends 243ms
+ ✓ components/summary-list.test.tsx > Show older (spec 9.6, 11.6) > a first page shorter than 100 rows is already the end 14ms
+ ✓ components/summary-list.test.tsx > Realtime and the upsert by id > an insert goes to the top; a repeated id and a bad payload change nothing 4ms
+ ✓ components/summary-list.test.tsx > Realtime and the upsert by id > the refetch on every SUBSCRIBED adds what is new and duplicates nothing 4ms
+ ✓ components/summary-list.test.tsx > Realtime and the upsert by id > upsertSummary (for the POST response) feeds the same list 3ms
+ ✓ components/summary-list.test.tsx > Realtime and the upsert by id > criterion 4: a row that stays keeps its DOM node when another arrives 3ms
 
  Test Files  6 passed (6)
-      Tests  62 passed (62)
-   Start at  19:51:35
-   Duration  1.77s (environment 46%, tests 31%, import 17%, transform 4%, worker 1%)
+      Tests  101 passed (101)
+   Start at  20:45:21
+   Duration  4.07s (tests 56%, environment 28%, import 12%, transform 3%)
 
 exit=0

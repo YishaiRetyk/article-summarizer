@@ -9,7 +9,12 @@
 // through from the start, so a row inserted meanwhile reaches the page while its first read has
 // failed (review F2). Each postgres_changes message the socket carries to the page is logged.
 //
-//   node proof/3/tools/unavailable-proxy.mjs <port> <https://<project>.supabase.co> [rest]
+// With "empty" as the third argument it refuses nothing: the list read of public.summaries is
+// answered with an empty result, as an empty table answers it, and everything else, the Realtime
+// socket included, goes to the real project. It stands in for an empty database for the empty
+// state, now that production holds summaries.
+//
+//   node proof/3/tools/unavailable-proxy.mjs <port> <https://<project>.supabase.co> [rest|empty]
 
 import http from 'node:http';
 import https from 'node:https';
@@ -18,7 +23,9 @@ import tls from 'node:tls';
 const port = Number(process.argv[2]);
 const target = new URL(process.argv[3]);
 let open = false;
-const socketsAlways = process.argv[4] === 'rest';
+const mode = process.argv[4] ?? '';
+const socketsAlways = mode === 'rest' || mode === 'empty';
+if (mode === 'empty') open = true;
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
 
 const server = http.createServer((req, res) => {
@@ -27,6 +34,18 @@ const server = http.createServer((req, res) => {
     console.log('opened');
     res.writeHead(200, cors);
     res.end('open');
+    return;
+  }
+  if (mode === 'empty' && req.url.startsWith('/rest/v1/summaries')) {
+    const preflight = req.method === 'OPTIONS';
+    console.log(`answered ${req.method} ${req.url.split('?')[0]} as an empty table`);
+    res.writeHead(preflight ? 204 : 200, {
+      ...cors,
+      'access-control-allow-methods': 'GET, HEAD, OPTIONS',
+      'content-type': 'application/json; charset=utf-8',
+      'content-range': '*/0',
+    });
+    res.end(preflight ? '' : '[]');
     return;
   }
   if (!open) {
@@ -78,5 +97,9 @@ server.on('upgrade', (req, socket, head) => {
 });
 
 server.listen(port, '127.0.0.1', () =>
-  console.log(`listening on ${port}, closed${socketsAlways ? ' to the Data API only' : ''}`),
+  console.log(
+    mode === 'empty'
+      ? `listening on ${port}, answering the list read as an empty table`
+      : `listening on ${port}, closed${socketsAlways ? ' to the Data API only' : ''}`,
+  ),
 );

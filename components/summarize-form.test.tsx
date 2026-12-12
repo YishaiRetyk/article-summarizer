@@ -34,7 +34,8 @@ function fakeSubmit() {
 }
 
 /** The form, the plate and the list, as on the page, with a source that has `rows` loaded. */
-async function setup(rows: unknown[] = page(1, 3)) {
+async function setup(initial: unknown[] = page(1, 3)) {
+  let rows = initial;
   const store = createSummaryStore();
   const marks = createMarkStore();
   const plate = createPlateStore();
@@ -56,7 +57,18 @@ async function setup(rows: unknown[] = page(1, 3)) {
     </>,
   );
   await act(async () => status('SUBSCRIBED'));
-  return { ...fake, store, marks, plate, older };
+  return {
+    ...fake,
+    store,
+    marks,
+    plate,
+    older,
+    /** The source's next first page, and a rejoin that reads it, as after a cut connection. */
+    rejoin: (next: unknown[]) => {
+      rows = next;
+      return act(async () => status('SUBSCRIBED'));
+    },
+  };
 }
 
 const field = () => screen.getByLabelText('Paste an article link') as HTMLInputElement;
@@ -291,6 +303,19 @@ describe('Success (spec 11.5)', () => {
     await h.answer({ kind: 'success', created: true, summary: rawRow(4) });
     expect(tagsOf(2)).toEqual([]);
     expect(tagsOf(4)).toEqual(['new']);
+  });
+
+  test('a pinned row stays at the top through a rejoin whose first page leaves a gap', async () => {
+    const h = await setup(page(101, 200));
+    await type('https://proof.example/rows/50');
+    await press();
+    await h.answer({ kind: 'success', created: false, summary: rawRow(50) });
+    // A full first page that does not reach the rows held: the list keeps that page only.
+    await h.rejoin(page(301, 400));
+    expect(titles()[0]).toBe('Row 50');
+    expect(titles()[1]).toBe('Row 400');
+    expect(titles()).toHaveLength(101);
+    expect(tagsOf(50)).toEqual(['saved earlier']);
   });
 
   test('200 on a row older than the loaded ones: at the top, tagged saved earlier, for the visit, and not shown twice', async () => {
