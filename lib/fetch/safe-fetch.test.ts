@@ -107,6 +107,32 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
     },
   );
 
+  test.each([
+    [
+      'an absolute one the parser would shorten',
+      `http://${name(2)}/${'a'.repeat(2_100)}/../article`,
+    ],
+    ['a relative one the parser would shorten', `/${'a'.repeat(2_100)}/../article`],
+    ['a relative one that resolves past 2,048', `/${'a'.repeat(2_040)}`],
+  ])(
+    'a redirect whose target is over 2,048 characters (%s) is a failed fetch',
+    async (_case, location) => {
+      serve(1, redirect(location));
+      serve(2, html(PAGE));
+      expect(await get(1)).toEqual({ ok: false, kind: 'fetch_failed', upstreamStatus: 302 });
+      expect(site.dialed).toEqual(dialedTo(1));
+      expect(site.requests).toHaveLength(1);
+    },
+  );
+
+  test('a redirect target of exactly 2,048 characters is followed', async () => {
+    const location = `http://${name(2)}/`.padEnd(2_048, 'a');
+    serve(1, redirect(location));
+    serve(2, html(PAGE));
+    expect(await get(1)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+    expect(site.dialed).toEqual(dialedTo(1, 2));
+  });
+
   /** Site 10 redirects to site 11, and so on; site `10 + pageAfter` serves the page. */
   function chain(pageAfter: number, delayMs = 0) {
     for (let n = 10; n <= 17; n += 1) {

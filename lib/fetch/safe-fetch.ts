@@ -8,7 +8,8 @@ import {
   type UrlBlockedEvent,
 } from 'guarded-fetch';
 import { Agent } from 'undici';
-import { FETCH_TIMEOUT_MS, MAX_BODY_BYTES, MAX_REDIRECT_HOPS } from '../limits';
+import { countCharacters } from '../characters';
+import { FETCH_TIMEOUT_MS, MAX_BODY_BYTES, MAX_REDIRECT_HOPS, MAX_URL_CHARS } from '../limits';
 import { validateUrl } from '../url/url-rules';
 import { decodeHtml } from './charset';
 import { createPinnedConnector, type Connector } from './connector';
@@ -90,17 +91,25 @@ export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
         if (!REDIRECT_STATUSES.includes(response.status)) return await readPage(response, deadline);
 
         // Redirects are followed by hand, so that each target passes the URL rules above. A
-        // sixth hop, or a redirect that names no target, ends the fetch.
+        // sixth hop, or a redirect that names no target, ends the fetch. So does a target over
+        // 2,048 characters, as sent or as resolved: parsing can shorten it (`/../`), so the
+        // length is judged before the parser rewrites it, and again after.
         const location = response.headers.get('location');
         await discard(response);
+        const resolved =
+          location !== null && URL.canParse(location, validated.url)
+            ? new URL(location, validated.url).href
+            : null;
         if (
           hop === MAX_REDIRECT_HOPS ||
           location === null ||
-          !URL.canParse(location, validated.url)
+          resolved === null ||
+          countCharacters(location) > MAX_URL_CHARS ||
+          countCharacters(resolved) > MAX_URL_CHARS
         ) {
           return { ok: false, kind: 'fetch_failed', upstreamStatus: response.status };
         }
-        target = new URL(location, validated.url).href;
+        target = resolved;
       } finally {
         await dispatcher.destroy().catch(() => {});
       }
