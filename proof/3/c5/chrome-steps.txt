@@ -9,7 +9,6 @@ waited for document.querySelectorAll('.list > li').length > 100
 rows after the first Show older: 200
 focus is on (the first row that arrived): "Paging row 19 of 105 (opens in new tab) | row 101"
 request: https://hhbbwibnnoelvajzizfr.supabase.co/rest/v1/summaries?select=id,url,steer,title,language,takeaway,key_points,truncated,created_at&order=created_at.desc,id.desc&limit=100&or=(created_at.lt."2026-12-01T00:20:00+00:00",and(created_at.eq."2026-12-01T00:20:00+00:00",id.lt."58e1dd67-afdf-4e2e-8a93-f28f4b7ebd3b"))
-request: https://hhbbwibnnoelvajzizfr.supabase.co/rest/v1/summaries?select=id,url,steer,title,language,takeaway,key_points,truncated,created_at&order=created_at.desc,id.desc&limit=100&or=(created_at.lt."2026-12-01T00:20:00+00:00",and(created_at.eq."2026-12-01T00:20:00+00:00",id.lt."58e1dd67-afdf-4e2e-8a93-f28f4b7ebd3b"))
 shot after
 focus on: "Show older"
 did {"press":"Enter"}
