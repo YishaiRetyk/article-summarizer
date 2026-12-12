@@ -72,7 +72,14 @@ export async function startBrowserAnalytics(start: BrowserStart): Promise<void> 
   if (start.environment === 'development' && !start.developmentOptIn) return;
   try {
     const { default: posthog } = await start.load();
-    posthog.init(token, { ...BROWSER_CONFIG, api_host: start.host?.trim() || EU_HOST });
+    posthog.init(token, {
+      ...BROWSER_CONFIG,
+      api_host: start.host?.trim() || EU_HOST,
+      // posthog-js drops events from a browser that says it is automated (navigator.webdriver),
+      // and the proof run is one (spec 13.6). Its events are marked is_proof, which both insights
+      // leave out; an ordinary visit keeps the filter.
+      opt_out_useragent_filter: start.isProof,
+    });
     common = { environment: start.environment, is_proof: start.isProof };
     posthog.register(common);
     posthog.capture('$pageview');

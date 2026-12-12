@@ -99,6 +99,18 @@ describe('The browser analytics, as spec 10.5', () => {
     expect(config).toMatchObject(BROWSER_CONFIG);
   });
 
+  test('a proof run turns off the bot filter, so an automated browser is counted; a visit keeps it', async () => {
+    const visit = fakePostHog();
+    await startBrowserAnalytics({ ...START, load: visit.load });
+    expect((visit.calls[0].args[1] as Record<string, unknown>).opt_out_useragent_filter).toBe(
+      false,
+    );
+    resetBrowserAnalytics();
+    const proof = fakePostHog();
+    await startBrowserAnalytics({ ...START, isProof: true, load: proof.load });
+    expect((proof.calls[0].args[1] as Record<string, unknown>).opt_out_useragent_filter).toBe(true);
+  });
+
   test('$pageview is sent once, with environment and is_proof, and identify is never called', async () => {
     const ph = fakePostHog();
     await startBrowserAnalytics({ ...START, isProof: true, load: ph.load });
