@@ -1,0 +1,54 @@
+The live run on the preview of f2461a9fc53e6aad61b5a21625d0f703c67d48ee
+Deployment dpl_AijyrRfeAsJkrUjWMsT3FApAST9F, https://article-summarizer-8vkk3rlv3-retyk.vercel.app
+(alias https://article-summarizer-git-issue-7-follow-up-questions-retyk.vercel.app), opened with
+?proof=1 through the protection-bypass header. This branch's preview uses the PRODUCTION database
+(kxvbsdkkykeuplsagnyr), so the rows asked about are the real public summaries.
+
+Rows asked about:
+  C  45620ade-03ad-4588-825c-4f285bfd8734  How to Do Great Work (paulgraham.com/greatwork.html), unsteered, first part only
+  A  9c55708e-80eb-4f53-9735-88b2d3ff3741  How to Do Great Work, steered "For a beginner"
+  B  99553a91-a33f-49fb-b942-7e7e4ee1de7c  פיתגורס (he.wikipedia.org), Hebrew
+
+THE RESPONSES (recorded in the page by wrapping fetch; proof/7/chrome-steps.txt, firefox-steps.txt)
+
+1. Chrome, row C, "What three qualities should the kind of work you choose have?" (the article answers it)
+   200, Cache-Control: no-store, X-Request-Id e379d3b6-5f12-4069-8e26-eeec49acec20
+   {"answer":{"text":"The work you choose needs to have three qualities: it has to be something you have a natural aptitude for, that you have a deep interest in, and that offers scope to do great work.","answered":true,"language":"en"},"requestId":"e379d3b6-5f12-4069-8e26-eeec49acec20"}
+   The essay's own sentence, in the question's language (en).
+
+2. Chrome, row A, "What did the author eat for breakfast that day?" (the article does not answer it)
+   200, Cache-Control: no-store, X-Request-Id ebbb8e3f-8aec-4efb-bcd0-6ea9100dfbc7
+   {"answer":{"text":"","answered":false,"language":"en"},"requestId":"ebbb8e3f-8aec-4efb-bcd0-6ea9100dfbc7"}
+   The page showed "The article doesn't answer that." under "You asked: What did the author eat
+   for breakfast that day?" (proof/7/chrome-not-answered.txt).
+
+3. Firefox, row B, "באיזה אי נולד פיתגורס?" (Hebrew question on the Hebrew row; the article answers it)
+   200, Cache-Control: no-store, X-Request-Id 9f35b4e7-49f2-4c8c-b0ad-fe9058dc31ea
+   {"answer":{"text":"פיתגורס נולד באי סאמוס.","answered":true,"language":"he"},"requestId":"9f35b4e7-49f2-4c8c-b0ad-fe9058dc31ea"}
+   The answer in Hebrew, lang="he" dir="rtl", text-align start (proof/7/firefox-steps.txt).
+   (The first Firefox run asked the same question, request 68aaefbb-e2a6-428f-a127-c9eb6d1f603c,
+   answered, then stopped on a bug in the capture's own step list before its screenshot; it was
+   run again.)
+
+4. For criterion 7, the page script, outside the form, made one new summary so that a row would
+   arrive while the others held their follow-ups: POST /api/summarize with the saved essay and the
+   quick pick "For an expert". 201, request 28169460-fe82-4f86-bc2b-c81e8f500a15, row
+   1923d1f9-c61d-4b54-8bd0-8ba3cc6be794, steer applied, stored text reused (no fetch). It arrived
+   by Realtime as the fourth row. It is a genuine steered summary and stays.
+
+LLM attempts spent by this proof: 5 (four questions, one summary), one attempt each.
+
+THE LOG LINES (Vercel runtime logs of the deployment, through the Vercel MCP, verbatim)
+19:03:52 POST /api/follow-up {"route":"follow-up","request_id":"e379d3b6-5f12-4069-8e26-eeec49acec20","outcome_code":"answered","status":200,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":true,"durations_ms":{"door":2,"limits":243,"load":184,"llm":983}}
+19:03:53 POST /api/follow-up {"route":"follow-up","request_id":"ebbb8e3f-8aec-4efb-bcd0-6ea9100dfbc7","outcome_code":"not_answered","status":200,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":true,"durations_ms":{"door":1,"limits":45,"load":170,"llm":834}}
+19:03:57 POST /api/summarize {"request_id":"28169460-fe82-4f86-bc2b-c81e8f500a15","outcome_code":"created","status":201,"hit":false,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":true,"extracted_chars":29877,"steer_sent":true,"steer_applied":true,"stored_text_reused":true,"prune_failed":false,"durations_ms":{"door":3,"lookup":173,"steer":110,"limits":85,"text":80,"llm":1321,"save":216,"prune":54}}
+19:04:40 POST /api/follow-up {"route":"follow-up","request_id":"68aaefbb-e2a6-428f-a127-c9eb6d1f603c","outcome_code":"answered","status":200,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":false,"durations_ms":{"door":3,"limits":164,"load":219,"llm":1151}}
+19:04:57 POST /api/follow-up {"route":"follow-up","request_id":"9f35b4e7-49f2-4c8c-b0ad-fe9058dc31ea","outcome_code":"answered","status":200,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":false,"durations_ms":{"door":1,"limits":112,"load":196,"llm":751}}
+No question, answer or summary id in any of them.
+
+THE DATABASE AFTERWARDS (production, select only, through the Supabase MCP)
+  today's counters: day = 8, day:ask = 4   (four questions, each one unit of both)
+  per-IP question counters (ask:<hmac>): 1 row
+  public.summaries: 4 rows (the three above and the "For an expert" row of step 4); nothing of a
+  question or an answer is saved: no column in public or private is named for a question or an
+  answer (count 0).

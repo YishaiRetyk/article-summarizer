@@ -2,7 +2,7 @@
    for the masthead, the list and a row, with style C's values and nothing of styles A and B.
    "Stacked serif dossiers", dark only: one lime accent on neutral greys. Hand-written, custom
    properties, logical properties throughout. The form and the status plate come with issue #5;
-   the steer field and the follow-up column with their issues. */
+   the steer field with issue #6, the follow-up column with issue #7. */
 :root {
   --ground: #111111;
   --well: #0a0a0a;
@@ -23,6 +23,7 @@
     'Book Antiqua', Georgia, 'Times New Roman', serif;
   --sans: 'Heebo', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --ask-w: clamp(16rem, 30vw, 22rem); /* the follow-up column beside a row */
   color-scheme: dark;
 }
 *,
@@ -357,8 +358,9 @@ input[aria-invalid='true'] {
 }
 
 /* Single-column stack of elevated dossier plates: zero reshuffle when a new one arrives.
-   Each is a grid: the source bar across the top, then the summary. The follow-up column (issue #7)
-   is not there yet, and no room is kept for it: the row is full width.
+   Each is a grid: the source bar across the top, the summary on the start side, the follow-up column on the end side.
+   The last row is the flexible one, so when a long answer makes the follow-up column taller than the summary, the
+   extra height goes under the key points and the title, takeaway and tray stay where they are.
    text-align: start has to stay. The HTML standard gives list items text-align: match-parent, which takes the list's
    direction, not the row's own; Firefox follows it, so without this rule a right-to-left row aligns left there. */
 .list {
@@ -371,7 +373,7 @@ input[aria-invalid='true'] {
 }
 .dossier {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   grid-template-rows: auto auto 1fr;
   background: var(--card);
   border: 1px solid var(--line);
@@ -386,7 +388,8 @@ input[aria-invalid='true'] {
 .dossier-bar,
 .dossier-core,
 .points,
-.points li {
+.points li,
+.ask {
   min-width: 0;
 }
 .title a,
@@ -621,6 +624,142 @@ input[aria-invalid='true'] {
   color: var(--muted);
 }
 
+/* Follow-up column (spec 11.4): a narrow well beside the summary, as tall as its row. Nothing in it scrolls: an answer
+   taller than the row makes the row taller, and only the rows below move. */
+.ask {
+  grid-area: 2 / 2 / span 2;
+  inline-size: var(--ask-w);
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.25rem 0.875rem;
+  background: var(--well);
+  border-inline-start: 1px solid var(--line);
+  border-end-end-radius: 5px; /* the card's radius less its border: the card does not clip */
+  font: 0.8125rem/1.45 var(--sans);
+  color: var(--soft);
+}
+.ask > * {
+  max-inline-size: 40rem;
+} /* a readable measure when the column is stacked under a wide row */
+/* Beside a row the field has the column's whole width, and Ask sits under it on the line of the hint. Stacked under the
+   row, where there is width to spare, Ask is beside the field. */
+.ask-form {
+  display: grid;
+  grid-template:
+    'l l' auto
+    'f f' auto
+    'h b' auto / minmax(0, 1fr) auto;
+  column-gap: 0.75rem;
+  align-items: center;
+}
+.ask-form label {
+  grid-area: l;
+  margin-block-end: 0.375rem;
+}
+.ask-field {
+  grid-area: f;
+  position: relative;
+  display: block;
+}
+.ask-form .ask-hint {
+  grid-area: h;
+}
+.ask-form .ghost {
+  grid-area: b;
+  margin-block-start: 0.5rem;
+}
+.ask input {
+  padding: 0.5rem 0.625rem;
+}
+.ask .ghost {
+  padding: calc(0.5rem - 1px) calc(0.75rem - 1px);
+  font-size: 0.8125rem;
+}
+/* The waiting line under the field, as the status plate's: three passes, then still. From the right in a right-to-left
+   row. */
+.ask[data-s='waiting'] .ask-field::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent) 0 0 / 35% 100%
+    no-repeat;
+  animation:
+    sweep 1.4s ease-in-out 3 alternate forwards,
+    rest 0.4s ease-out 4.2s forwards;
+}
+.dossier[dir='rtl'] .ask[data-s='waiting'] .ask-field::after {
+  animation-direction: alternate-reverse, normal;
+}
+/* The status region holds only short lines: the waiting words, "Answer ready." (not shown) or a failure. */
+.ask-status p,
+.ask-out p {
+  margin: 0;
+}
+.ask-status p:not(.vh) {
+  margin-block-start: 0.5rem;
+}
+.ask-msg {
+  padding-inline-start: 0.625rem;
+  border-inline-start: 2px solid var(--accent);
+  color: var(--text);
+}
+/* The answer takes the field's place, under a caption that keeps the question in view where the label was. It grows
+   its row: no height limit and no scrolling box. */
+.ask-out {
+  border-radius: 4px;
+  animation: fade 0.2s ease-out;
+}
+.ask-out .ask-q {
+  margin-block-end: 0.3rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.ask-q > span:first-child {
+  font: 0.75rem/1.3 var(--mono);
+}
+.ask-a {
+  padding: 0.5rem 0.625rem;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--line));
+  background: var(--card);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.ask-a.is-none {
+  border-color: var(--line);
+  color: var(--soft);
+}
+.ask-hint {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+.ask-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 1.8125rem;
+  margin-block-start: auto;
+  padding-block-start: 0.75rem;
+  color: var(--muted);
+}
+.ask-foot .ghost {
+  flex: none;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
 .older {
   margin-block-start: 1.5rem;
   font: 0.8125rem/1.4 var(--mono);
@@ -637,7 +776,35 @@ footer {
   color: var(--muted);
 }
 
-/* Breakpoints are in em so they move with the visitor's font size (45em is 720px at the usual 16px). */
+/* Breakpoints are in em so they move with the visitor's font size (65em is 1040px and 45em is 720px at the usual
+   16px). Below 65em the follow-up column stacks under the row, and its controls grow to touch size. */
+@media (max-width: 65em) {
+  .ask {
+    grid-area: 4 / 1 / auto / -1;
+    inline-size: auto;
+    padding-block: 0.875rem;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+    border-end-start-radius: 5px;
+  }
+  .ask-form {
+    grid-template-areas:
+      'l l'
+      'f b'
+      'h h';
+    column-gap: 0.375rem;
+  }
+  .ask-form .ghost {
+    margin-block-start: 0;
+    align-self: stretch;
+  }
+  .ask input {
+    padding-block: 0.6875rem;
+  }
+  .ask .ghost {
+    padding-block: calc(0.6875rem - 1px);
+  }
+}
 @media (max-width: 45em) {
   .well-form {
     grid-template: none / minmax(0, 1fr);
@@ -656,7 +823,8 @@ footer {
   }
   .dossier-bar,
   .dossier-core,
-  .points {
+  .points,
+  .ask {
     padding-inline: 1rem;
   }
   .points li {
@@ -670,14 +838,16 @@ footer {
     animation: none !important;
     transition: none !important;
   }
-  .status[data-tone='busy']::after {
+  .status[data-tone='busy']::after,
+  .ask[data-s='waiting'] .ask-field::after {
     background-size: 100% 100%;
     background-color: var(--still);
   }
 }
 /* Forced colours drop gradients too, so the waiting line becomes a plain rule there. */
 @media (forced-colors: active) {
-  .status[data-tone='busy']::after {
+  .status[data-tone='busy']::after,
+  .ask[data-s='waiting'] .ask-field::after {
     height: 0;
     border-block-end: 2px solid CanvasText;
     animation: none;

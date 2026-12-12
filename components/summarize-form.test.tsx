@@ -111,7 +111,8 @@ describe('The form (spec 11.2)', () => {
     expect(document.getElementById('notice')!.textContent).toBe(NOTICE);
     expect(input.getAttribute('aria-describedby')).toBe('url-err notice status');
     // Two fields: the link and the steer.
-    expect([...document.querySelectorAll('input')].map((i) => i.id)).toEqual(['url', 'steer']);
+    const form = document.querySelector('.well-form')!;
+    expect([...form.querySelectorAll('input')].map((i) => i.id)).toEqual(['url', 'steer']);
   });
 
   test('"Try an example" fills the field, submits nothing, and hands the focus to Summarize', async () => {

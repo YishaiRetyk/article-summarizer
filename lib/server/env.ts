@@ -4,7 +4,7 @@ import { environmentFrom, type Environment } from '../analytics/events';
 import { DEFAULT_MODEL, DEFAULT_PROVIDER, isKnownProvider } from '../llm/registry';
 
 /**
- * The one module that reads the summary route's environment (names fixed by .env.example). A
+ * The one module that reads the routes' environment (names fixed by .env.example). A
  * missing or malformed server variable makes `readServerConfig` return `null`, and the route
  * answers `service_unavailable`: it fails closed and never shows a crash page.
  */
@@ -15,10 +15,22 @@ export type ServerConfig = {
   llmModel: string;
   geminiApiKey: string | undefined;
   dailyRequestCap: number;
+  /**
+   * `FOLLOWUP_DAILY_SHARE`: the part of the daily cap that follow-up questions may use (spec 7.2).
+   * Null when missing or malformed: only the follow-up route needs it, and it then fails closed.
+   */
+  followUpDailyShare: number | null;
   ipHashSecret: string;
 };
 
 type Env = Record<string, string | undefined>;
+
+/** A whole number, 0 or more, or null. */
+function wholeNumber(value: string | undefined): number | null {
+  if (value === undefined || !/^\d+$/.test(value)) return null;
+  const n = Number(value);
+  return Number.isSafeInteger(n) ? n : null;
+}
 
 function present(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
@@ -39,9 +51,8 @@ export function readServerConfig(env: Env = process.env): ServerConfig | null {
   if (!isKnownProvider(llmProvider)) return null;
   if (llmProvider === 'gemini' && !geminiApiKey) return null;
   // A whole number, 0 or more. 0 is the kill switch (spec 6.8).
-  if (cap === undefined || !/^\d+$/.test(cap)) return null;
-  const dailyRequestCap = Number(cap);
-  if (!Number.isSafeInteger(dailyRequestCap)) return null;
+  const dailyRequestCap = wholeNumber(cap);
+  if (dailyRequestCap === null) return null;
 
   return {
     supabaseUrl,
@@ -50,6 +61,7 @@ export function readServerConfig(env: Env = process.env): ServerConfig | null {
     llmModel,
     geminiApiKey,
     dailyRequestCap,
+    followUpDailyShare: wholeNumber(present(env.FOLLOWUP_DAILY_SHARE)),
     ipHashSecret,
   };
 }

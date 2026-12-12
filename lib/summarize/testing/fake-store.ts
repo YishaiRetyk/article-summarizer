@@ -1,3 +1,4 @@
+import type { FollowUpStore } from '../../follow-up/store';
 import { MAX_STEERED_ROWS } from '../../limits';
 import {
   StoreError,
@@ -27,6 +28,13 @@ const DAY_MS = 24 * HOUR_MS;
  *   existing row with `created: false`;
  * - `pruneArticleTexts` keeps the newest texts.
  *
+ * And like those of 0004_follow_up_limits.sql, for the follow-up route:
+ * - `preflightQuestion` prunes as `preflight` does, charges `ask:<hash>` for the hour (and keeps
+ *   that charge on a refusal), then reads `day` (`cap_reached`) and `day:ask` (`share_reached`);
+ * - `reserveQuestion` charges `day:ask` against the share, then `day` against the cap, and when
+ *   the cap refuses takes the share's charge back, so a refused question charges neither;
+ * - `loadSummaryUrl` reads a row's URL by its id.
+ *
  * The Pacific day is fixed by `dayStart` (a test does not cross midnight); the clock is `now`.
  */
 export function createFakeStore(options: { now: () => number; dayStart?: number }) {
@@ -39,7 +47,8 @@ export function createFakeStore(options: { now: () => number; dayStart?: number 
   const texts = new Map<string, StoredText & { createdAt: number }>();
   const calls: string[] = [];
   /** A method named here throws `StoreError` with the given kind, once per entry. */
-  const failures: Partial<Record<keyof SummaryStore, ('unavailable' | 'rejected')[]>> = {};
+  type Method = keyof SummaryStore | keyof FollowUpStore;
+  const failures: Partial<Record<Method, ('unavailable' | 'rejected')[]>> = {};
   let nextId = 1;
 
   const counterKey = (key: string, windowStart: number) => `${key}@${windowStart}`;
@@ -62,13 +71,13 @@ export function createFakeStore(options: { now: () => number; dayStart?: number 
     return null;
   }
 
-  function step(name: keyof SummaryStore) {
+  function step(name: Method) {
     calls.push(name);
     const kind = failures[name]?.shift();
     if (kind) throw new StoreError(kind);
   }
 
-  const store: SummaryStore = {
+  const store: SummaryStore & FollowUpStore = {
     async lookup(url, steerKey) {
       step('lookup');
       return rows.find((r) => r.url === url && keyOf(r) === steerKey) ?? null;
@@ -150,6 +159,51 @@ export function createFakeStore(options: { now: () => number; dayStart?: number 
       return { row: { ...row }, created: true };
     },
 
+    async preflightQuestion(ipHash, ipLimit, cap, share) {
+      step('preflightQuestion');
+      for (const id of counters.keys()) {
+        if (Number(id.split('@').pop()) < options.now() - 2 * DAY_MS) counters.delete(id);
+      }
+      const hour = hourStart();
+      if (charge(`ask:${ipHash}`, hour, ipLimit) === null) {
+        return { outcome: 'ip_limited', retryAfterSeconds: secondsTo(hour + HOUR_MS) };
+      }
+      const untilTomorrow = secondsTo(dayStart + DAY_MS);
+      const used = counters.get(counterKey('day', dayStart)) ?? 0;
+      if (cap <= 0 || used >= cap)
+        return { outcome: 'cap_reached', retryAfterSeconds: untilTomorrow };
+      const asked = counters.get(counterKey('day:ask', dayStart)) ?? 0;
+      if (share <= 0 || asked >= share) {
+        return { outcome: 'share_reached', retryAfterSeconds: untilTomorrow };
+      }
+      return { outcome: 'ok', retryAfterSeconds: 0 };
+    },
+
+    async loadSummaryUrl(id) {
+      step('loadSummaryUrl');
+      return rows.find((r) => r.id === id)?.url ?? null;
+    },
+
+    async reserveQuestion(cap, share) {
+      step('reserveQuestion');
+      const reservation = {
+        windowStart: new Date(dayStart).toISOString(),
+        retryAfterSeconds: secondsTo(dayStart + DAY_MS),
+      };
+      const before = counters.get(counterKey('day:ask', dayStart));
+      if (charge('day:ask', dayStart, share) === null) {
+        return { outcome: 'share_reached', ...reservation };
+      }
+      if (charge('day', dayStart, cap) === null) {
+        // The block's rollback: the share's charge goes too.
+        const id = counterKey('day:ask', dayStart);
+        if (before === undefined) counters.delete(id);
+        else counters.set(id, before);
+        return { outcome: 'cap_reached', ...reservation };
+      }
+      return { outcome: 'ok', ...reservation };
+    },
+
     async pruneArticleTexts(keep) {
       step('pruneArticleTexts');
       const newest = [...texts.entries()].sort((a, b) => b[1].createdAt - a[1].createdAt);
@@ -165,9 +219,9 @@ export function createFakeStore(options: { now: () => number; dayStart?: number 
     failures,
     /** Every counter charged, by key and window. */
     counters: counters as ReadonlyMap<string, number>,
-    /** The value of a counter in its current window (`day` or `ip:<hash>`). */
+    /** The value of a counter in its current window (`day`, `day:ask`, `ip:<hash>`, `ask:<hash>`). */
     counter(key: string) {
-      const window = key === 'day' ? dayStart : hourStart();
+      const window = key === 'day' || key === 'day:ask' ? dayStart : hourStart();
       return counters.get(counterKey(key, window)) ?? 0;
     },
     dayStart,

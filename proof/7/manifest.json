@@ -1,0 +1,198 @@
+{
+  "issue": 7,
+  "pull_request": 22,
+  "commit": "f2461a9fc53e6aad61b5a21625d0f703c67d48ee",
+  "target": "https://article-summarizer-8vkk3rlv3-retyk.vercel.app",
+  "environment": "preview",
+  "captured_at": "2026-12-12T19:05:00Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "The ci run of the proof commit passed the test of every row of the spec 7.3 error map (status, code, sentence, Retry-After) and 24 route tests that reach each row the issue can reach, as proof/7/tests.txt lists.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/7/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "The ci run passed the answer validation tests rejecting a missing and an extra field, answered true with an empty answer, a 401-character answer and a right-to-left code for a left-to-right question (and the reverse).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/7/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "The ci run passed the tests that the 21st question from one IP in an hour gets 429, that with the daily share used up a question gets followup_cap_reached while a summary over the same store gets 201, and that a question refused at the read or at the reservation charges neither day nor day:ask; the two SQL functions behave so on the preview project (proof/7/migration.txt).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/7/tests.txt"
+        },
+        {
+          "kind": "query",
+          "path": "proof/7/migration.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "The ci run passed the test that a summary whose stored text is gone answers 422 text_unavailable, with every route test checking that the global fetch was never called and the summary route's fetch count unchanged by questions.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/7/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 5,
+      "shows": "The ci run passed the sentinel tests (question, answer, summary id, text, title, URL path, IP) and the no-store checks; on the preview every follow-up response carried Cache-Control: no-store and the five live log lines hold none of the question, the answer or the summary id.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/7/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/7/preview-run.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 6,
+      "shows": "On the preview in Chrome at 1280 and 390 px the answer took the field's place under \"You asked: …\" in a box that does not scroll (scrollHeight equal to clientHeight, overflow visible), \"Ask another\" gave an empty field with the focus, and after a reload every column was idle with no answer; in Firefox a Hebrew question on the Hebrew row was answered in Hebrew, right to left.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-answered.png",
+          "text_path": "proof/7/chrome-answered.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-not-answered.png",
+          "text_path": "proof/7/chrome-not-answered.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-390-answered.png",
+          "text_path": "proof/7/chrome-390-answered.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-after-reload.png",
+          "text_path": "proof/7/chrome-after-reload.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/7/firefox-hebrew-answered.png",
+          "text_path": "proof/7/firefox-hebrew-answered.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/7/chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/7/firefox-steps.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 7,
+      "shows": "On the preview a new summary arrived by Realtime while one row held an answer, one a failure and one a half-typed Hebrew question with the focus in it; afterwards the three rows were the same DOM nodes with the same states, values and focus, at 1280 and at 390 px.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-before-arrival.png",
+          "text_path": "proof/7/chrome-before-arrival.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-after-arrival.png",
+          "text_path": "proof/7/chrome-after-arrival.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-390-failed.png",
+          "text_path": "proof/7/chrome-390-failed.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-390-half-typed.png",
+          "text_path": "proof/7/chrome-390-half-typed.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/7/chrome-steps.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 8,
+      "shows": "On the preview, asked by Enter in the field, Ask was aria-disabled (not disabled) and the field read-only while waiting, and the focus moved to the answer region when it landed, in Chrome and in Firefox; the unit tests show the button keeps the focus and ignores a second press.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-waiting.png",
+          "text_path": "proof/7/chrome-waiting.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/7/chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/7/firefox-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/7/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 9,
+      "shows": "On the preview \"What three qualities should the kind of work you choose have?\" was answered with the essay's own sentence in English (language en), and \"What did the author eat for breakfast that day?\" came back answered false and showed \"The article doesn't answer that.\"; after a reload both answers were gone.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/7/preview-run.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-answered.png",
+          "text_path": "proof/7/chrome-answered.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-not-answered.png",
+          "text_path": "proof/7/chrome-not-answered.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-after-reload.png",
+          "text_path": "proof/7/chrome-after-reload.txt",
+          "browser": "chrome"
+        }
+      ]
+    }
+  ]
+}

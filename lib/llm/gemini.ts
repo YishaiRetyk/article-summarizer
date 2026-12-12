@@ -5,8 +5,8 @@ import { ATTEMPT_TIMEOUT_MS, MAX_OUTPUT_TOKENS } from './limits';
 import {
   ProviderError,
   type ProviderErrorKind,
-  type SummaryProvider,
-  type SummaryRequest,
+  type LlmProvider,
+  type LlmRequest,
 } from './provider';
 
 /**
@@ -19,10 +19,10 @@ export function createGeminiProvider(options: { apiKey: string | undefined; mode
   const { apiKey, model } = options;
   let client: GoogleGenAI | undefined;
 
-  const provider: SummaryProvider = {
+  const provider: LlmProvider = {
     name: 'gemini',
     model,
-    async summarize(request: SummaryRequest, signal: AbortSignal) {
+    async generate(request: LlmRequest, signal: AbortSignal) {
       if (!apiKey) throw new ProviderError('misconfigured');
       client ??= new GoogleGenAI({ apiKey });
 

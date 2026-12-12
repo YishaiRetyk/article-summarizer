@@ -71,6 +71,18 @@ export type Database = {
           retry_after_seconds: number
         }[]
       }
+      preflight_question: {
+        Args: {
+          p_cap: number
+          p_ip_hash: string
+          p_ip_limit: number
+          p_share: number
+        }
+        Returns: {
+          outcome: string
+          retry_after_seconds: number
+        }[]
+      }
       prune_article_texts: { Args: { p_keep: number }; Returns: number }
       read_article_text: {
         Args: { p_url: string }
@@ -84,6 +96,14 @@ export type Database = {
         Args: { p_cap: number }
         Returns: {
           allowed: boolean
+          retry_after_seconds: number
+          window_start: string
+        }[]
+      }
+      reserve_question: {
+        Args: { p_cap: number; p_share: number }
+        Returns: {
+          outcome: string
           retry_after_seconds: number
           window_start: string
         }[]

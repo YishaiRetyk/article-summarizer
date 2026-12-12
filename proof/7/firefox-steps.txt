@@ -1,0 +1,10 @@
+waited for document.querySelectorAll('.list > li').length >= 3
+setup: "Firefox: recording /api/ responses"
+typed a Hebrew question in the Hebrew row, focus in its field: "באיזה אי נולד פיתגורס?"
+asked: "submitted with requestSubmit (the press of Enter in the field)"
+while waiting: {"rowLang":"he","rowDir":"rtl","state":"waiting","field":"באיזה אי נולד פיתגורס?","fieldDir":"auto","fieldLang":"","readOnly":true,"askButtonAriaDisabled":"true","status":"Finding the answer in the article…","caption":null,"captionQuestionLang":null,"answer":null,"answerLang":null,"answerDir":null,"answerTextAlign":null,"answerDirection":null,"outRole":null,"focus":"input#q-99553a91-a33f-49fb-b942-7e7e4ee1de7c","noHorizontalOverflow":true}
+waited for document.querySelector('#s-99553a91-a33f-49fb-b942-7e7e4ee1de7c .ask').dataset.s === 'answered'
+scrolled to the Hebrew row: "scrolled"
+after the answer landed: {"rowLang":"he","rowDir":"rtl","state":"answered","field":"באיזה אי נולד פיתגורס?","fieldDir":"auto","fieldLang":"","readOnly":false,"askButtonAriaDisabled":"false","status":"Answer ready.","caption":"You asked: באיזה אי נולד פיתגורס?","captionQuestionLang":"he","answer":"פיתגורס נולד באי סאמוס.","answerLang":"he","answerDir":"rtl","answerTextAlign":"start","answerDirection":"rtl","outRole":"region","focus":"the answer region of this row","noHorizontalOverflow":true}
+shot hebrew-answered
+responses: [{"url":"/api/follow-up","status":200,"cacheControl":"no-store","requestId":"9f35b4e7-49f2-4c8c-b0ad-fe9058dc31ea","body":"{\"answer\":{\"text\":\"פיתגורס נולד באי סאמוס.\",\"answered\":true,\"language\":\"he\"},\"requestId\":\"9f35b4e7-49f2-4c8c-b0ad-fe9058dc31ea\"}"}]
