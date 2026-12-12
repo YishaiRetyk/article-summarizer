@@ -132,10 +132,10 @@ describe('Criterion 3: every failure the route can produce, with status, code an
     });
   });
 
-  test('451 region_unavailable, through the hook issue #8 fills in', async () => {
-    const h = createHarness({ regionalCheck: () => ({ code: 'region_unavailable' }) });
+  test('451 region_unavailable, for a refused country (spec 6.9)', async () => {
+    const h = createHarness();
     expectFailure(
-      await h.submit({ url: ARTICLE }),
+      await h.submit({ url: ARTICLE }, { headers: { 'x-vercel-ip-country': 'DE' } }),
       451,
       'region_unavailable',
       "New summaries aren't available in your region.",

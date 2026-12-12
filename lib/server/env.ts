@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { environmentFrom, type Environment } from '../analytics/events';
 import { DEFAULT_MODEL, DEFAULT_PROVIDER, isKnownProvider } from '../llm/registry';
 
 /**
@@ -50,5 +51,21 @@ export function readServerConfig(env: Env = process.env): ServerConfig | null {
     geminiApiKey,
     dailyRequestCap,
     ipHashSecret,
+  };
+}
+
+/** What the route needs to send its events (spec 10.5). Every part may be missing. */
+export type AnalyticsConfig = {
+  /** The PostHog project token. Without one nothing is sent (local runs, CI). */
+  token: string | undefined;
+  host: string | undefined;
+  environment: Environment;
+};
+
+export function readAnalyticsConfig(env: Env = process.env): AnalyticsConfig {
+  return {
+    token: present(env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN),
+    host: present(env.NEXT_PUBLIC_POSTHOG_HOST),
+    environment: environmentFrom(present(env.NEXT_PUBLIC_VERCEL_ENV) ?? present(env.VERCEL_ENV)),
   };
 }

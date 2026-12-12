@@ -5,9 +5,9 @@ import {
   type SummaryResult,
 } from './provider';
 
-/** One scripted attempt: an output to return, or a failure to throw. */
+/** One scripted attempt: an output to return (with the seam's usage, if any), or a failure. */
 export type FakeStep =
-  | { output: unknown }
+  | { output: unknown; usage?: SummaryResult['usage'] }
   | { fail: ProviderError }
   /** Waits until the attempt's signal fires, as a hung provider would, then fails as a timeout. */
   | { hang: true };
@@ -30,7 +30,9 @@ export function createFakeProvider(steps: FakeStep[], model = 'fake-model') {
         await new Promise((resolve) => signal.addEventListener('abort', resolve, { once: true }));
         throw new ProviderError('timeout');
       }
-      return { output: structuredClone(step.output) };
+      const result: SummaryResult = { output: structuredClone(step.output) };
+      if (step.usage) result.usage = step.usage;
+      return result;
     },
   };
   return provider;

@@ -1,7 +1,8 @@
 import type { Extraction } from '../../extract/extract';
 import type { SafeFetchOptions, SafeFetchResult } from '../../fetch/safe-fetch';
 import { createFakeProvider, type FakeStep } from '../../llm/fake';
-import { handleSummarize, type RegionalCheck, type SummarizeDeps } from '../handler';
+import type { ServerEvent } from '../../analytics/deliver';
+import { handleSummarize, type SummarizeDeps } from '../handler';
 import { createFakeStore } from './fake-store';
 
 export const APP = 'https://summaries.example';
@@ -29,7 +30,6 @@ type HarnessOptions = {
   fetchResult?: SafeFetchResult;
   extraction?: Extraction | (() => Extraction);
   backend?: false;
-  regionalCheck?: RegionalCheck;
 };
 
 /**
@@ -45,6 +45,8 @@ export function createHarness(options: HarnessOptions = {}) {
   const extractions: { html: string; url: string }[] = [];
   const sleeps: number[] = [];
   const logs: string[] = [];
+  /** Every event the route recorded, in order, as `after()` would deliver them. */
+  const events: ServerEvent[] = [];
   let ids = 0;
 
   const deps: SummarizeDeps = {
@@ -88,7 +90,9 @@ export function createHarness(options: HarnessOptions = {}) {
     },
     log: (line) => logs.push(line),
     newRequestId: () => `00000000-0000-4000-a000-${String(++ids).padStart(12, '0')}`,
-    regionalCheck: options.regionalCheck,
+    record: (event) => events.push(event),
+    environment: 'preview',
+    wallClock: now,
   };
 
   async function submit(
@@ -111,5 +115,5 @@ export function createHarness(options: HarnessOptions = {}) {
     return { response, json, status: response.status };
   }
 
-  return { deps, db, provider, fetches, extractions, sleeps, logs, submit };
+  return { deps, db, provider, fetches, extractions, sleeps, logs, events, submit };
 }
