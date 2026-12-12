@@ -18,7 +18,9 @@
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
+    "@google/genai": "3.9.0",
     "@mozilla/readability": "0.6.0",
+    "@supabase/supabase-js": "2.120.0",
     "guarded-fetch": "0.3.0",
     "htmlparser2": "10.1.0",
     "linkedom": "0.18.15",
