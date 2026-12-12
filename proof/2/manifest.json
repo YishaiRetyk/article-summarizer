@@ -1,10 +1,10 @@
 {
   "issue": 2,
   "pull_request": 12,
-  "commit": "3eda68c419b059f810ac4f456c632664b5086734",
-  "target": "https://article-summarizer-6vt1g10le-retyk.vercel.app",
+  "commit": "43f37baab8901ebd58b936c77cecedc2d0e2dbeb",
+  "target": "https://article-summarizer-15i2ggqth-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T16:34:08Z",
+  "captured_at": "2026-12-12T16:44:35Z",
   "entries": [
     {
       "criterion": 1,
@@ -40,7 +40,7 @@
     },
     {
       "criterion": 3,
-      "shows": "The rehearsal table of docs/pipeline.md names three blocked states of pull request 12, each with its link and the commits that cleared it: the failing test on commit 1a53c43, with its two failing ci runs; the failing round 1 verdict on commit aefe438; and the round 2 verdict on commit 10fbdd4, which refused the evidence for criterion 5; and the two verdict comments and the checks and statuses of the three commits are saved here.",
+      "shows": "The rehearsal table of docs/pipeline.md names three blocked states of pull request 12, each with its link and the commits that cleared it: the failing test on commit 1a53c43, with its two failing ci runs; the failing round 1 verdict on commit aefe438; and the round 2 verdict on commit 10fbdd4, which refused the evidence for criterion 5. The two verdict comments and the checks and statuses of the three commits are saved here, and so are what ties each blocked commit to pull request 12: the three pull request snapshots, each read while that commit was its head, and the pull request's timeline, which holds the three commits.",
       "evidence": [
         {
           "kind": "text",
@@ -65,6 +65,22 @@
         {
           "kind": "text",
           "path": "proof/2/round-2-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/2/blocked-a-pull-request.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/2/blocked-b-pull-request.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/2/blocked-c-pull-request.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/2/timeline.txt"
         }
       ]
     },
