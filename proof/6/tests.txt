@@ -1,19 +1,19 @@
-Tests of issue #6 at commit f85c56673c60cd54a93fd1f28b6e6d815e6fb929, the commit the proof names.
+Tests of issue #6 at commit 3c7e3fd52b9894119fd8f61e0f72711cfc829fc6, the commit the proof names.
 
 From the Test step (vitest run) of the ci run on pull request 21, which passed:
-https://github.com/YishaiRetyk/article-summarizer/actions/runs/49010155139
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/49015866682
 Vercel's status on the same commit: success.
 
 The files of this issue, as the ci log lists them:
- ✓ lib/summarize/handler.test.ts (84 tests) 389ms
- ✓ lib/summarize/steer-route.test.ts (27 tests) 99ms
- ✓ components/summarize-form.test.tsx (32 tests) 1002ms
- ✓ lib/summarize/submit.test.ts (12 tests) 43ms
+ ✓ lib/summarize/handler.test.ts (85 tests) 518ms
+ ✓ components/summarize-form.test.tsx (33 tests) 1504ms
+ ✓ lib/summarize/steer-route.test.ts (27 tests) 147ms
+ ✓ lib/summarize/submit.test.ts (12 tests) 58ms
  ✓ lib/summarize/steer.test.ts (47 tests) 15ms
- ✓ lib/summarize/echo.test.ts (17 tests) 10ms
- ✓ lib/server/supabase.test.ts (5 tests) 53ms
+ ✓ lib/summarize/echo.test.ts (17 tests) 12ms
+ ✓ lib/server/supabase.test.ts (5 tests) 72ms
  Test Files  44 passed (44)
-      Tests  1163 passed (1163)
+      Tests  1388 passed (1388)
 
 The ci log names files, not tests. Their groups, counted on the author's machine at the same
 commit with vitest run --reporter=json, all passed (the 'Criterion 9' groups of handler.test.ts are

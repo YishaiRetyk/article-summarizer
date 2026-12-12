@@ -1,14 +1,14 @@
 The form's two fields at desktop and phone widths (spec 11.8), measured on the same deployment
-(dpl_A3CfA1547qKodk4gVXeRB9ZqvF6Y) by scripts/prove/capture.mjs, reading only. Values in CSS px.
+(dpl_3G8XQqjo4WgCeB8J2DPUL19Lmpk6) by scripts/prove/capture.mjs, reading only. Values in CSS px.
 
 Chrome
-  1280x900: well 201 high; first title 402 to 434; no horizontal overflow.
-  390x800:  well 368 high; first title "How to Do Great Work" 561 to 589 (one line, whole), 212 above the fold;
+  1280x900: well 201 high; first title 398 to 430; no horizontal overflow.
+  390x800:  well 368 high; first title "פיתגורס" 534 to 562 (one line, whole), 238 above the fold;
             the three quick picks on one line; no horizontal overflow.
   320x700:  no horizontal overflow (scrollWidth 320).
 Firefox
-  1280x900: well 202 high; first title 403 to 435; no horizontal overflow.
-  390x800:  well 401 high (the picks wrap to two lines); first title 594 to 622 (one line, whole),
-            178 above the fold; no horizontal overflow.
+  1280x900: well 202 high; first title 399 to 431; no horizontal overflow.
+  390x800:  well 401 high (the picks wrap to two lines); first title 567 to 595 (one line, whole),
+            205 above the fold; no horizontal overflow.
   320x700:  no horizontal overflow (scrollWidth 308).
 The prototype's first title ended about 210 px above the fold at 390x800.
