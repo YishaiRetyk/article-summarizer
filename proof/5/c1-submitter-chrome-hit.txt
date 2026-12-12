@@ -6,14 +6,26 @@ Summarize
 
 Links, steers and summaries become public, and the article's text is stored. The text, your steer and your questions go to Google's Gemini free tier, which may use them to improve its products.
 
-paulgraham.com/kids.html
+paulgraham.com/genius.html
 
 Already summarized. It's highlighted in the list.
 
 paulgraham.com
 ·
-12 Dec, 23:10
+12 Dec, 23:24
 already summarized
+Copy
+The Bus Ticket Theory of Genius
+(opens in new tab)
+
+An obsessive, disinterested interest in a specific topic acts as a proxy for ability and a substitute for determination in producing great work.
+
+People who achieve great work often begin with an intense curiosity about seemingly pointless subjects, much like bus ticket collectors.
+Unlike following conventional ambitions, pursuing a private obsession helps discover hidden paths and yields new ideas.
+Cultivating interest rather than relying solely on hard work and natural ability may offer a way to encourage genius.
+paulgraham.com
+·
+12 Dec, 23:10
 Copy
 Having Kids
 (opens in new tab)
