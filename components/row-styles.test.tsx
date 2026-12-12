@@ -134,3 +134,21 @@ describe('forced colours (review round 2, F6; spec 11.7)', () => {
     }
   });
 });
+
+describe("the empty state keeps the prototype's two type sizes", () => {
+  test('"Paste a link to add the first." is the smaller sans line, not the serif sentence', () => {
+    render(
+      <div className="blank" data-shown="">
+        <div role="status" tabIndex={-1}>
+          <p>No summaries yet.</p>
+          <p className="sub">Paste a link to add the first.</p>
+        </div>
+      </div>,
+    );
+    const first = getComputedStyle(screen.getByText('No summaries yet.'));
+    const sub = getComputedStyle(screen.getByText('Paste a link to add the first.'));
+    expect(first.fontSize).toBe('20px'); // 1.25rem
+    expect(sub.fontSize).toBe('15px'); // 0.9375rem
+    expect(sub.color).not.toBe(first.color);
+  });
+});
