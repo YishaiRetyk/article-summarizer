@@ -22,8 +22,43 @@ export function decodeHtml(bytes: Uint8Array, contentType: string | null): strin
   return new TextDecoder().decode(bytes);
 }
 
+/**
+ * The first `charset` parameter of a `Content-Type` header, read parameter by parameter as the
+ * WHATWG MIME type parser reads them: a quoted value runs to its closing quote, backslash
+ * escapes included, so a `;` or a `charset=` inside it belongs to that value.
+ */
 function headerCharset(contentType: string | null): string | undefined {
-  return /;\s*charset\s*=\s*"?([^";\s]+)/i.exec(contentType ?? '')?.[1];
+  const header = contentType ?? '';
+  let at = header.indexOf(';');
+  while (at !== -1) {
+    at += 1; // past the `;`
+    const equals = header.indexOf('=', at);
+    const semicolon = header.indexOf(';', at);
+    if (equals === -1) return undefined;
+    if (semicolon !== -1 && semicolon < equals) {
+      at = semicolon; // a parameter with no value
+      continue;
+    }
+    const name = header.slice(at, equals).trim().toLowerCase();
+    let start = equals + 1;
+    while (header[start] === ' ' || header[start] === '\t') start += 1;
+    let value: string;
+    if (header[start] === '"') {
+      value = '';
+      at = start + 1;
+      while (at < header.length && header[at] !== '"') {
+        if (header[at] === '\\' && at + 1 < header.length) at += 1;
+        value += header[at];
+        at += 1;
+      }
+      at = header.indexOf(';', at);
+    } else {
+      at = header.indexOf(';', start);
+      value = header.slice(start, at === -1 ? undefined : at).trim();
+    }
+    if (name === 'charset' && value !== '') return value;
+  }
+  return undefined;
 }
 
 /**
