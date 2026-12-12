@@ -18,9 +18,15 @@ export type Connector = buildConnector.connector;
  * 4. The socket is opened to the first validated record, passed on as an IP literal. Nothing
  *    resolves the name again, so the address validated is the address dialed.
  *
+ * Once `deadline` has fired (the fetch's own deadline or the caller's signal), no socket is
+ * opened: not before the lookup, and not when a lookup started earlier returns afterwards.
+ *
  * `openSocket` is undici's own connector unless a test replaces it. It only ever sees step 4.
  */
-export function createPinnedConnector(openSocket: Connector = buildConnector({})): Connector {
+export function createPinnedConnector(
+  openSocket: Connector = buildConnector({}),
+  deadline?: AbortSignal,
+): Connector {
   const lookup = createGuardedLookup();
   const refusal = (host: string) =>
     // The library's own error for an unsafe host, so that one code covers its refusals and ours.
@@ -28,12 +34,19 @@ export function createPinnedConnector(openSocket: Connector = buildConnector({})
       hostname: host,
     });
 
+  const expired = () =>
+    deadline?.aborted ? new DOMException('The deadline has passed', 'AbortError') : null;
+
   return function pinnedConnect(options, callback) {
     const host = options.hostname.replace(/^\[|\]$/g, '');
     if (isIP(host) !== 0) return callback(refusal(host), null);
+    const before = expired();
+    if (before) return callback(before, null);
 
     lookup(host, { all: true }, (error, addresses) => {
       if (error) return callback(error, null);
+      const after = expired();
+      if (after) return callback(after, null);
       const records = Array.isArray(addresses) ? addresses : [];
       if (records.length === 0 || !records.every((record) => isPublicAddress(record.address))) {
         return callback(refusal(host), null);

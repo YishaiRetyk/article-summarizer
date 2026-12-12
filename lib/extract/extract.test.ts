@@ -118,7 +118,10 @@ describe('Criterion 6: extraction', () => {
     });
   });
 
-  test('when no boundary leaves 500 characters, one block of 40,000 is cut at a space instead', () => {
+  // Spec 6.6, truncation: when the complete paragraphs that fit come to under 500 characters,
+  // the next paragraph is cut at a word boundary, because a cut at the only earlier paragraph
+  // boundary (after "Intro.") would leave less than the floor.
+  test('spec 6.6: when the paragraphs that fit come to under 500 characters, the next is cut at a word boundary', () => {
     const { text, truncated, chars } = extracted(page(paragraphs('Intro.', words(40_000))));
     expect(truncated).toBe(true);
     expect(chars).toBeLessThanOrEqual(30_000);
@@ -172,18 +175,18 @@ describe('Criterion 6: the element cap, applied before the document is parsed', 
   const nested = (depth: number) =>
     `<!doctype html><html><body>${'<font>'.repeat(depth - 3)}<p>${words(600)}</p></body></html>`;
 
-  test('a document of exactly 50,000 elements is read; one more and it is refused, unparsed', () => {
-    expect(extract(withElements(50_000)).ok).toBe(true);
+  test('a document of exactly 12,000 elements is read; one more and it is refused, unparsed', () => {
+    expect(extract(withElements(12_000)).ok).toBe(true);
     expect(parseHTML).toHaveBeenCalledTimes(1);
-    expect(extract(withElements(50_001))).toEqual(UNREADABLE);
+    expect(extract(withElements(12_001))).toEqual(UNREADABLE);
     expect(extract(`${article}${'<b></b>'.repeat(290_000)}`)).toEqual(UNREADABLE); // 2 MB of them
     expect(parseHTML).toHaveBeenCalledTimes(1);
   });
 
-  test('elements nested 256 deep are read; one level more and the document is refused, unparsed', () => {
-    expect(extract(nested(256)).ok).toBe(true);
+  test('elements nested 64 deep are read; one level more and the document is refused, unparsed', () => {
+    expect(extract(nested(64)).ok).toBe(true);
     expect(parseHTML).toHaveBeenCalledTimes(1);
-    expect(extract(nested(257))).toEqual(UNREADABLE);
+    expect(extract(nested(65))).toEqual(UNREADABLE);
     expect(extract(`<html><body>${'<div>x'.repeat(50_000)}</body></html>`)).toEqual(UNREADABLE);
     expect(parseHTML).toHaveBeenCalledTimes(1);
   });

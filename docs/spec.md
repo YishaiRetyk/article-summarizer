@@ -228,7 +228,7 @@ Failure:
 Parse with the WHATWG URL parser and judge the parsed value. Refused before any network call:
 
 - `invalid_url`: over 2,048 characters, unparseable, or not `http` or `https`.
-- `blocked_address`: an explicit non-default port; a username or password; any IP literal in any spelling; a host with no dot; `localhost`, `*.localhost`, `*.local`, `*.internal`, `*.home.arpa`.
+- `blocked_address`: an explicit non-default port; a username or password; any IP literal in any spelling; a host with no dot; `localhost`, `*.localhost`, `*.local`, `*.internal`, `home.arpa`, `*.home.arpa`.
 
 Internationalized hosts are accepted in punycode. The same rules run on every redirect hop.
 
@@ -244,7 +244,7 @@ Two steers are the same when their lower-cased normalized forms match; that form
 
 ### 6.5 Fetch
 
-- `guarded-fetch` 0.3.0 inside our own `safeFetch`, with brotli blocked. Use `guardedFetchText` with `maxResponseBytes`; bare `guardedFetch` has no size cap. The library pins the validated IP at connect time and blocks private, loopback, link-local, CGNAT, metadata and IPv4-in-IPv6 addresses; it does not restrict ports, which is why 6.3 does.
+- `guarded-fetch` 0.3.0 inside our own `safeFetch`, with brotli and zstd blocked. `safeFetch` calls `guardedFetch` and counts the bytes of the body itself: `guardedFetchText` decodes as UTF-8 only, and bare `guardedFetch` has no size cap. The validated IP is pinned at connect time, by the library's lookup inside `safeFetch`'s own connector; private, loopback, link-local, CGNAT, metadata and IPv4-in-IPv6 addresses are blocked, and IPv6 is accepted only in `2000::/3` less `2002::/16`. The library does not restrict ports, which is why 6.3 does.
 - Automatic redirects are off. The route follows up to 5 hops itself and re-validates each one by the rules of 6.3.
 - 10 s for the whole chain including the body. 2 MB of decoded body, rejected (not truncated) above that, with an early reject on `Content-Length`. Only `text/html` and `application/xhtml+xml`, checked before the body is read. No cookies or credentials.
 - User-Agent `Mozilla/5.0 (compatible; ArticleSummarizer/1.0; +<app URL>)`. `robots.txt` is not consulted: this is one page fetched at a person's request, not a crawl.
@@ -252,12 +252,12 @@ Two steers are the same when their lower-cased normalized forms match; that form
 
 ### 6.6 Extraction
 
-`@mozilla/readability` on `linkedom`, with an element cap of about 50,000. Only the title and the text are used; the HTML is never stored or rendered.
+`@mozilla/readability` on `linkedom`, with an element cap of 12,000 and a nesting depth limit of 64, both applied in one pass before the document is built. Only the title and the text are used; the HTML is never stored or rendered.
 
 - **Text.** Paragraphs are rebuilt from the block elements of Readability's output, with whitespace collapsed inside each, so the text keeps paragraph breaks.
 - **Title.** Readability's title, whitespace collapsed, cut to 200 characters with an ellipsis. The URL's host if empty. Never rejected, and not cleaned by the LLM.
 - **Unreadable** means Readability returns nothing or the text is under 500 characters. That rule covers JavaScript-only pages and login walls. PDFs and other non-HTML fail earlier, at the content-type check. A paywall teaser longer than 500 characters is summarized as it stands (accepted risk).
-- **Truncation.** Text over 30,000 characters is cut at a paragraph boundary, keeping the start, and the row is flagged `truncated`.
+- **Truncation.** Text over 30,000 characters is cut at a paragraph boundary, keeping the start, and the row is flagged `truncated`. When the complete paragraphs that fit come to under 500 characters, the next paragraph is cut at a word boundary instead, because a cut at the only earlier paragraph boundary would leave less than the floor.
 
 ### 6.7 Steer outcome
 
@@ -304,6 +304,8 @@ The first line is the European Union, the second the rest of the EEA, the third 
 | Reservation | 1 s |
 | LLM, across attempts | 30 s (20 s per attempt) |
 | Save | 3 s, retried once |
+
+Extraction is synchronous and cannot be interrupted, so its budget is held by the caps of 6.6, not by a timer; the worst document those caps admit took about 2 s on the build machine.
 
 The page gives up at 60 s. The client never retries on its own.
 
@@ -829,7 +831,7 @@ The ruleset, as trialed: target the default branch; no deletion, no force push, 
 
 Standing permission: an agent opening a pull request for an approved issue may arm auto-merge with the human's `gh` login.
 
-The first pull request adds the gate. The second is **the rehearsal**: it deliberately fails the tests, then the review, then the proof, to show that each part of the gate blocks, and one Vercel rollback is timed. The outcome is recorded in the pipeline doc.
+The first pull request adds the gate. The second is **the rehearsal**: it deliberately fails the tests, then the review, then the proof, to show that each part of the gate blocks. The outcome is recorded in the pipeline doc. One Vercel rollback is timed at the end of the build and recorded there too.
 
 ### 13.5 Messages
 
@@ -1017,6 +1019,9 @@ Sections 1 to 18 were written before any code. What the build changed is listed 
 
 1. **The reviewer sees only the review pack** (2026-12-11, with the gate). The plan had the reviewer reading the checkout while the pack carried the diff, with standard input closed. On the build machine the reviewer's sandbox cannot run a shell command at all, so it cannot open a file, and a prompt passed as an argument is capped at about 128 KB. The pack is now fed on standard input from a file and carries the spec sections the context pack names; a generated lockfile is named and not included, and so is a file that is not text, with its size and SHA-256; the status fails if anything else is left out. Section 13.4 is edited to match.
 2. **The reviewer runs at high reasoning effort** (2026-12-11). With the user's configuration ignored it ran at none, and raised a false blocking finding in every rehearsal.
+3. **The timed rollback moved to the last issue** (2026-12-11). A rollback needs an earlier production deployment worth rolling back to; when the rehearsal ran there was only the skeleton. Section 13.4 is edited to match.
+4. **Rulings, as they ran** (2026-12-11). One ruling comment may carry several findings, one line each. A deferral the meta-orchestrator accepts is written `overruled, basis: scope` for the pull request it is raised on, and the finding stays open in the issue that carries it; no test is attached, because the finding is not judged wrong, only moved. A finding sent to the human is answered in a separate comment that starts with `**Decision**`. At the third round without a green check the meta-orchestrator is started even when nothing was rebutted or deferred. Section 13.5's rules for overruling a finding on its merits are unchanged.
+5. **The fetch guard and extraction, as built** (2026-12-11). `safeFetch` calls the library's `guardedFetch` with redirects manual and its own connector, because `guardedFetchText` decodes as UTF-8 only and the library's connector cannot be given a lookup; the library's lookup and classifier are still used. On top of the classifier, IPv6 is accepted only in `2000::/3` less `2002::/16` (cost: on a DNS64 network every IPv4-only site is refused). zstd is blocked beside brotli, because undici would decode it although it is never asked for. Each hop gets its own Agent, so a dropped response cannot be re-dialed. The element cap is applied in one pass before the document is built, because Readability's own cap never fires on linkedom, and a nesting depth limit was added, because Readability's time per element grows with the depth. The cap is 12,000, not 50,000, and the depth limit 64: on the build machine the slowest document found within them (bare tables with text, nested 62 deep) takes about 2 s to extract (1.8 s and 2.0 s in two runs), against about 2.3 to 2.5 s at 14,000 elements, 2.6 s at 15,000, 3.4 s at 20,000, 6.5 s at 30,000, and 6.7 s at 15,000 with the depth at 256. Extraction is synchronous and cannot be interrupted, so the 2 s of 6.10 is held by these caps, not by a timer. The three pages measured (Wikipedia's "Lighthouse", `paulgraham.com/greatwork.html` and a long ProPublica article) have at most 3,218 elements nested 23 deep, and the Hebrew Wikipedia article on Jerusalem, with 11,254 nested 34 deep, still fits and extracts in 0.5 s. `home.arpa` itself is blocked as well as `*.home.arpa`. A host that only becomes an IP literal once its trailing dots are removed (`127.1..`) is refused with `blocked_address`, as is one the parser rejects without them; found in review round 2. When the complete paragraphs that fit under 30,000 characters come to under 500, the next paragraph is cut at a word boundary, because a cut at the only earlier paragraph boundary would leave less than the floor. Sections 6.3, 6.5, 6.6 and 6.10 are edited to match.
 
 ## Appendix A: prompts and schemas
 

@@ -98,6 +98,39 @@ describe('Criterion 3: the connector alone, the last check before a socket is op
   );
 });
 
+describe('Criterion 4: the connector opens no socket once the deadline has fired', () => {
+  const options = (hostname: string) => ({ hostname, host: hostname, protocol: 'http:', port: '' });
+  const connectWith = (signal: AbortSignal, hostname: string) =>
+    new Promise((resolve) =>
+      createPinnedConnector(opensNothing, signal)(options(hostname), (...result) =>
+        resolve(result[0]),
+      ),
+    );
+
+  test('a lookup that returns a public address after the deadline fired: nothing dialed', async () => {
+    dns.set('late.example.test', ['93.184.216.34']);
+    const deadline = new AbortController();
+    const connecting = connectWith(deadline.signal, 'late.example.test');
+    deadline.abort(); // the lookup has started and not yet returned
+    expect(await connecting).toBeInstanceOf(Error);
+    expect(dns.queries).toContain('A late.example.test');
+    expect(dialed).toEqual([]);
+  });
+
+  test('a deadline that fired before the connection was asked for: not even looked up', async () => {
+    dns.set('late.example.test', ['93.184.216.34']);
+    expect(await connectWith(AbortSignal.abort(), 'late.example.test')).toBeInstanceOf(Error);
+    expect(dns.queries).toEqual([]);
+    expect(dialed).toEqual([]);
+  });
+
+  test('with the deadline still open, the same lookup is dialed', async () => {
+    dns.set('late.example.test', ['93.184.216.34']);
+    await connectWith(new AbortController().signal, 'late.example.test');
+    expect(dialed).toEqual(['93.184.216.34']);
+  });
+});
+
 describe('Criterion 3: the rule for a resolved address, by itself', () => {
   test.each(SPECIAL_PURPOSE)('refuses $range', ({ addresses }) => {
     for (const address of addresses) expect(isPublicAddress(address), address).toBe(false);

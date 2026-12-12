@@ -43,6 +43,12 @@ describe('Criterion 1: validation, every row of spec 6.3', () => {
         ...['http://[fd00::1]/', 'http://[::ffff:127.0.0.1]/', 'http://[::ffff:7f00:1]/'],
         'http://[::127.0.0.1]/',
       ],
+      // Found in review round 2: hosts the parser reads as names, which become IP literals once
+      // their trailing dots are removed, and one that the parser rejects without them.
+      'an IP literal once its trailing dots are removed': [
+        ...['https://127.1../', 'https://0xa9.0xfe.0xa9.0xfe../latest/meta-data/'],
+        ...['http://127.0.0.1../', 'http://2130706433../', 'https://example.123../'],
+      ],
       'a host with no dot': ['http://intranet/', 'http://intranet./', 'https://com/'],
       localhost: ['http://localhost/', 'http://LOCALHOST/', 'http://localhost./'],
       '*.localhost': ['http://app.localhost/', 'http://a.b.localhost/'],
@@ -76,9 +82,11 @@ describe('Criterion 1: validation, every row of spec 6.3', () => {
       'https://notlocal.example/',
       'https://home.arpa.example/',
     ],
-  ])('accepted: %s', (typed) => {
+  ])('accepted: %s; normalized twice, it is the same URL', (typed) => {
     expect(validateUrl(typed).ok).toBe(true);
-    expect(normalizeUrl(typed).ok).toBe(true);
+    const once = normalizeUrl(typed);
+    expect(once.ok).toBe(true);
+    expect(once.ok && normalizeUrl(once.url)).toEqual(once);
   });
 });
 
@@ -107,6 +115,7 @@ describe('Criterion 2: normalization, every rule of spec 6.3', () => {
     'no trailing host dot': [
       ['https://example.com./a', A],
       ['https://example.com../a', A],
+      ['https://www.example.co.il./a', 'https://www.example.co.il/a'],
     ],
     'no fragment': [
       [`${A}#section-2`, A],
@@ -118,6 +127,8 @@ describe('Criterion 2: normalization, every rule of spec 6.3', () => {
         (name): [string, string] => [`${A}?${name}=x1`, A],
       ),
       [`${A}?utm%5Fsource=mail`, A], // the name, however it is encoded
+      [`${A}?utm%5Fsource%FF=mail`, A], // an escape that is not UTF-8 hides nothing before it
+      [`${A}?utm%5Fsource%E2%9C%93%FF=mail&id=7`, `${A}?id=7`],
       [`${A}?fbclid`, A], // with no value
       [`${A}?utm_source=mail&id=7&fbclid=x&page=2`, `${A}?id=7&page=2`],
     ],
@@ -125,6 +136,9 @@ describe('Criterion 2: normalization, every rule of spec 6.3', () => {
       [`${A}?b=2&c=3&a=1`, `${A}?a=1&b=2&c=3`],
       [`${A}?b=1&a=2`, `${A}?a=2&b=1`], // by name, not by value
       [`${A}?b=0&a=2&a=1`, `${A}?a=2&a=1&b=0`], // a repeated name keeps its order
+      [`${A}?a=first&%61=second`, `${A}?a=first&%61=second`], // however the name is spelled
+      [`${A}?%61=first&b=0&a=second`, `${A}?%61=first&a=second&b=0`],
+      [`${A}?%62=1&a=2`, `${A}?a=2&%62=1`], // by the decoded name; each keeps its own spelling
       [`${A}?b=2&&a=1&`, `${A}?a=1&b=2`], // empty parameters dropped
       [`${A}?`, A],
     ],

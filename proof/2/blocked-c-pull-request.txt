@@ -1,0 +1,157 @@
+The pull request while commit 10fbdd442d45f2987aa332921cf1e58a0abae389 was its head: the third blocked state of the rehearsal.
+Read twice with the same command: at 2026-12-11T17:55:46Z, after round 2 of the review, and at 2026-12-12T16:27:51Z, a day later and
+before the next push. Each answer is as gh printed it, indented with jq for reading.
+
+First reading, at 2026-12-11T17:55:46Z:
+
+$ gh pr view 12 --repo YishaiRetyk/article-summarizer --json number,title,state,isDraft,closed,mergedAt,baseRefName,headRefName,headRefOid,mergeStateStatus,mergeable,autoMergeRequest,statusCheckRollup
+
+{
+  "autoMergeRequest": {
+    "authorEmail": null,
+    "commitBody": null,
+    "commitHeadline": null,
+    "mergeMethod": "SQUASH",
+    "enabledAt": "2026-12-11T17:28:00Z",
+    "enabledBy": {
+      "id": "U_kgDOCZDjbA",
+      "is_bot": false,
+      "login": "YishaiRetyk",
+      "name": ""
+    }
+  },
+  "baseRefName": "main",
+  "closed": false,
+  "headRefName": "issue-2-rehearsal-and-pipeline-doc",
+  "headRefOid": "10fbdd442d45f2987aa332921cf1e58a0abae389",
+  "isDraft": false,
+  "mergeStateStatus": "BLOCKED",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 12,
+  "state": "OPEN",
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-11T17:48:22Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48840183205/job/150177709870",
+      "name": "ci",
+      "startedAt": "2026-12-11T17:47:43Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-11T17:48:20Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48840177511/job/150177690914",
+      "name": "ci",
+      "startedAt": "2026-12-11T17:47:41Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "StatusContext",
+      "context": "cross-model-review",
+      "startedAt": "2026-12-11T17:51:19Z",
+      "state": "FAILURE",
+      "targetUrl": "https://github.com/YishaiRetyk/article-summarizer/pull/12#issuecomment-7629515436"
+    },
+    {
+      "__typename": "StatusContext",
+      "context": "Vercel",
+      "startedAt": "2026-12-11T17:47:52Z",
+      "state": "SUCCESS",
+      "targetUrl": "https://vercel.com/retyk/article-summarizer/2XsnEqwd4RctdfCtNqEAPKmXxJGN"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-11T17:47:53Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://vercel.com/github",
+      "name": "Vercel Preview Comments",
+      "startedAt": "2026-12-11T17:47:53Z",
+      "status": "COMPLETED",
+      "workflowName": ""
+    }
+  ],
+  "title": "Rehearsal and pipeline doc"
+}
+
+Second reading, at 2026-12-12T16:27:51Z:
+
+$ gh pr view 12 --repo YishaiRetyk/article-summarizer --json number,title,state,isDraft,closed,mergedAt,baseRefName,headRefName,headRefOid,mergeStateStatus,mergeable,autoMergeRequest,statusCheckRollup
+
+{
+  "autoMergeRequest": {
+    "authorEmail": null,
+    "commitBody": null,
+    "commitHeadline": null,
+    "mergeMethod": "SQUASH",
+    "enabledAt": "2026-12-11T17:28:00Z",
+    "enabledBy": {
+      "id": "U_kgDOCZDjbA",
+      "is_bot": false,
+      "login": "YishaiRetyk",
+      "name": ""
+    }
+  },
+  "baseRefName": "main",
+  "closed": false,
+  "headRefName": "issue-2-rehearsal-and-pipeline-doc",
+  "headRefOid": "10fbdd442d45f2987aa332921cf1e58a0abae389",
+  "isDraft": false,
+  "mergeStateStatus": "BLOCKED",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 12,
+  "state": "OPEN",
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-11T17:48:22Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48840183205/job/150177709870",
+      "name": "ci",
+      "startedAt": "2026-12-11T17:47:43Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-11T17:48:20Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48840177511/job/150177690914",
+      "name": "ci",
+      "startedAt": "2026-12-11T17:47:41Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "StatusContext",
+      "context": "cross-model-review",
+      "startedAt": "2026-12-11T17:51:19Z",
+      "state": "FAILURE",
+      "targetUrl": "https://github.com/YishaiRetyk/article-summarizer/pull/12#issuecomment-7629515436"
+    },
+    {
+      "__typename": "StatusContext",
+      "context": "Vercel",
+      "startedAt": "2026-12-11T17:47:52Z",
+      "state": "SUCCESS",
+      "targetUrl": "https://vercel.com/retyk/article-summarizer/2XsnEqwd4RctdfCtNqEAPKmXxJGN"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-11T17:47:53Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://vercel.com/github",
+      "name": "Vercel Preview Comments",
+      "startedAt": "2026-12-11T17:47:53Z",
+      "status": "COMPLETED",
+      "workflowName": ""
+    }
+  ],
+  "title": "Rehearsal and pipeline doc"
+}

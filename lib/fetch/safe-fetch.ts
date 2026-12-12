@@ -7,8 +7,9 @@ import {
   isGuardedFetchError,
   type UrlBlockedEvent,
 } from 'guarded-fetch';
-import { Agent } from 'undici';
-import { FETCH_TIMEOUT_MS, MAX_BODY_BYTES, MAX_REDIRECT_HOPS } from '../limits';
+import { Agent, type Dispatcher } from 'undici';
+import { countCharacters } from '../characters';
+import { FETCH_TIMEOUT_MS, MAX_BODY_BYTES, MAX_REDIRECT_HOPS, MAX_URL_CHARS } from '../limits';
 import { validateUrl } from '../url/url-rules';
 import { decodeHtml } from './charset';
 import { createPinnedConnector, type Connector } from './connector';
@@ -53,7 +54,6 @@ const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
 
 export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
   const timeoutMs = seams.timeoutMs ?? FETCH_TIMEOUT_MS;
-  const connect = createPinnedConnector(seams.openSocket);
 
   return async function safeFetch(url, { appUrl, signal }) {
     // One deadline for the whole chain: every hop and the body.
@@ -77,7 +77,9 @@ export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
 
       // One dispatcher for one hop, destroyed with it. So every hop is resolved, validated and
       // dialed afresh, no connection outlives the call, and undici cannot dial again on its own
-      // for a response dropped here, which it otherwise does.
+      // for a response dropped here, which it otherwise does. Its connector opens no socket once
+      // the deadline has fired, even for a lookup that returns after it.
+      const connect = createPinnedConnector(seams.openSocket, deadline);
       const dispatcher = new Agent({ connect });
       try {
         const fetched = await throughTheGuard(validated.url, dispatcher, headers, deadline);
@@ -86,21 +88,31 @@ export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
           const timedOut = fetched.kind !== 'blocked_address' && deadline.aborted;
           return { ok: false, kind: timedOut ? 'fetch_timeout' : fetched.kind };
         }
-        const { response } = fetched;
-        if (!REDIRECT_STATUSES.includes(response.status)) return await readPage(response, deadline);
+        const { response, encodingBlocked } = fetched;
+        if (!REDIRECT_STATUSES.includes(response.status)) {
+          return await readPage(response, deadline, encodingBlocked);
+        }
 
         // Redirects are followed by hand, so that each target passes the URL rules above. A
-        // sixth hop, or a redirect that names no target, ends the fetch.
+        // sixth hop, or a redirect that names no target, ends the fetch. So does a target over
+        // 2,048 characters, as sent or as resolved: parsing can shorten it (`/../`), so the
+        // length is judged before the parser rewrites it, and again after.
         const location = response.headers.get('location');
         await discard(response);
+        const resolved =
+          location !== null && URL.canParse(location, validated.url)
+            ? new URL(location, validated.url).href
+            : null;
         if (
           hop === MAX_REDIRECT_HOPS ||
           location === null ||
-          !URL.canParse(location, validated.url)
+          resolved === null ||
+          countCharacters(location) > MAX_URL_CHARS ||
+          countCharacters(resolved) > MAX_URL_CHARS
         ) {
           return { ok: false, kind: 'fetch_failed', upstreamStatus: response.status };
         }
-        target = new URL(location, validated.url).href;
+        target = resolved;
       } finally {
         await dispatcher.destroy().catch(() => {});
       }
@@ -108,29 +120,71 @@ export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
   };
 }
 
-/** One request through the guard, with automatic redirects off. */
+/**
+ * One request through the guard, with automatic redirects off.
+ *
+ * The guard refuses a response in a blocked encoding as soon as its headers arrive, before any
+ * body is decoded, and its error does not say what the status was. So the status and the
+ * `Location` are written down beneath the guard, as the headers arrive, and a refused response
+ * comes back as one with that status and no body: a 404 in brotli is still a 404, and a redirect
+ * in brotli is still followed. `readPage` turns a 2xx among them into a failed fetch.
+ */
 async function throughTheGuard(
   url: URL,
-  dispatcher: Agent,
+  agent: Agent,
   headers: Record<string, string>,
   deadline: AbortSignal,
-): Promise<{ ok: true; response: Response } | { ok: false; kind: SafeFetchFailureKind }> {
+): Promise<
+  | { ok: true; response: Response; encodingBlocked: boolean }
+  | { ok: false; kind: SafeFetchFailureKind }
+> {
   let blocked: UrlBlockedEvent | undefined;
+  const seen: ResponseStart = {};
   try {
     const response = await guardedFetch(url, {
-      dispatcher,
+      dispatcher: agent.compose(writeDownResponseStart(seen)),
       redirect: 'manual',
-      blockedEncodings: ['br'],
+      // Brotli by spec 6.5. zstd too: undici would decode it although it was never asked for.
+      blockedEncodings: ['br', 'zstd'],
       // The library also times each call at its default of 10 s; this is the chain's deadline.
       signal: deadline,
       headers,
       credentials: 'omit',
       onUrlBlocked: (event) => void (blocked = event),
     });
-    return { ok: true, response };
+    return { ok: true, response, encodingBlocked: false };
   } catch (error) {
+    const encodingBlocked =
+      isGuardedFetchError(error) &&
+      error.code === GuardedFetchErrorCode.RESPONSE_ENCODING_NOT_ALLOWED;
+    if (encodingBlocked && seen.status !== undefined && seen.status >= 200 && seen.status <= 599) {
+      const location: Record<string, string> =
+        seen.location === undefined ? {} : { location: seen.location };
+      const response = new Response(null, { status: seen.status, headers: location });
+      return { ok: true, response, encodingBlocked };
+    }
     return { ok: false, kind: kindOfError(error, blocked) };
   }
+}
+
+type ResponseStart = { status?: number; location?: string };
+
+/** An undici interceptor that writes down a response's status and `Location`, and passes on. */
+function writeDownResponseStart(seen: ResponseStart): Dispatcher.DispatcherComposeInterceptor {
+  return (dispatch) => (options, handler) =>
+    dispatch(options, {
+      onRequestStart: (...args) => handler.onRequestStart?.(...args),
+      onRequestUpgrade: (...args) => handler.onRequestUpgrade?.(...args),
+      onResponseStart(controller, statusCode, responseHeaders, statusMessage) {
+        const location = responseHeaders.location;
+        seen.status = statusCode;
+        seen.location = typeof location === 'string' ? location : undefined;
+        return handler.onResponseStart?.(controller, statusCode, responseHeaders, statusMessage);
+      },
+      onResponseData: (...args) => handler.onResponseData?.(...args),
+      onResponseEnd: (...args) => handler.onResponseEnd?.(...args),
+      onResponseError: (...args) => handler.onResponseError?.(...args),
+    });
 }
 
 /**
@@ -140,14 +194,21 @@ async function throughTheGuard(
 function kindOfError(error: unknown, blocked: UrlBlockedEvent | undefined): SafeFetchFailureKind {
   if (!isGuardedFetchError(error)) return 'fetch_failed';
   if (error.code === GuardedFetchErrorCode.TIMEOUT) return 'fetch_timeout';
-  // Brotli (`response_encoding_not_allowed`), a refused connection, a broken response.
+  // A refused connection, a broken response, a blocked encoding with no status written down.
   if (error.code !== GuardedFetchErrorCode.HOSTNAME_UNSAFE) return 'fetch_failed';
   const unresolved = blocked?.subReason === HostnameUnsafeSubReason.DNS_RESOLUTION_FAILED;
   return unresolved ? 'fetch_failed' : 'blocked_address';
 }
 
-/** Judges the final response by its headers, and only then reads its body. */
-async function readPage(response: Response, deadline: AbortSignal): Promise<SafeFetchResult> {
+/**
+ * Judges the final response by its headers, and only then reads its body. The status is judged
+ * first; a response whose encoding the guard refused gets no further than that.
+ */
+async function readPage(
+  response: Response,
+  deadline: AbortSignal,
+  encodingBlocked: boolean,
+): Promise<SafeFetchResult> {
   const upstreamStatus = response.status;
   const refuse = async (kind: SafeFetchFailureKind): Promise<SafeFetchResult> => {
     await discard(response);
@@ -156,7 +217,7 @@ async function readPage(response: Response, deadline: AbortSignal): Promise<Safe
 
   if (upstreamStatus === 404 || upstreamStatus === 410) return refuse('upstream_not_found');
   if (upstreamStatus === 401 || upstreamStatus === 403) return refuse('upstream_forbidden');
-  if (!response.ok) return refuse('fetch_failed');
+  if (!response.ok || encodingBlocked) return refuse('fetch_failed');
 
   const contentType = response.headers.get('content-type');
   const mediaType = (contentType ?? '').split(';', 1)[0].trim().toLowerCase();

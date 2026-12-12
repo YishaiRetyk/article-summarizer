@@ -20,6 +20,10 @@ describe('Criterion 7: decoding by the charset of the response', () => {
     'text/html; charset=windows-1255',
     'Text/HTML;Charset="WINDOWS-1255"',
     'text/html; boundary=x; charset=iso-8859-8',
+    'text/html; note="old; charset=utf-8"; charset=windows-1255', // a quoted value is one value
+    'text/html; note="a \\"; charset=utf-8"; charset=windows-1255', // with an escaped quote in it
+    'text/html; charset=windows-1255; charset=utf-8', // the first charset is the one
+    'text/html; flag; charset = "windows-1255"', // a parameter with no value; spaces around `=`
   ])('a windows-1255 page decodes to correct Hebrew by the header %j', (contentType) => {
     expect(decodeHtml(windows1255(HEBREW), contentType)).toBe(HEBREW);
   });

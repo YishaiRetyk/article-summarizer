@@ -1,5 +1,5 @@
 import type { RequestListener } from 'node:http';
-import { brotliCompressSync, gzipSync } from 'node:zlib';
+import { brotliCompressSync, gzipSync, zstdCompressSync } from 'node:zlib';
 import { describe, expect, test, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
@@ -71,6 +71,7 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
     `http://${name(3)}/`, // a name with mixed public and private records
     ...['http://10.0.0.5/', 'http://169.254.169.254/latest/meta-data/', 'http://2130706433/'],
     ...['http://[::1]/', 'http://[::ffff:10.0.0.5]/', 'http://localhost/', 'http://db.internal/'],
+    'https://127.1../', // an IP literal once its trailing dots are removed
   ])(
     'a redirect to a private address (%s): refused, only the first hop dialed',
     async (location) => {
@@ -106,6 +107,32 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
       expect(site.dialed).toEqual(dialedTo(1));
     },
   );
+
+  test.each([
+    [
+      'an absolute one the parser would shorten',
+      `http://${name(2)}/${'a'.repeat(2_100)}/../article`,
+    ],
+    ['a relative one the parser would shorten', `/${'a'.repeat(2_100)}/../article`],
+    ['a relative one that resolves past 2,048', `/${'a'.repeat(2_040)}`],
+  ])(
+    'a redirect whose target is over 2,048 characters (%s) is a failed fetch',
+    async (_case, location) => {
+      serve(1, redirect(location));
+      serve(2, html(PAGE));
+      expect(await get(1)).toEqual({ ok: false, kind: 'fetch_failed', upstreamStatus: 302 });
+      expect(site.dialed).toEqual(dialedTo(1));
+      expect(site.requests).toHaveLength(1);
+    },
+  );
+
+  test('a redirect target of exactly 2,048 characters is followed', async () => {
+    const location = `http://${name(2)}/`.padEnd(2_048, 'a');
+    serve(1, redirect(location));
+    serve(2, html(PAGE));
+    expect(await get(1)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+    expect(site.dialed).toEqual(dialedTo(1, 2));
+  });
 
   /** Site 10 redirects to site 11, and so on; site `10 + pageAfter` serves the page. */
   function chain(pageAfter: number, delayMs = 0) {
@@ -146,12 +173,20 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
     expect(site.dialed).toEqual(dialedTo(1));
   });
 
-  test('a brotli response is refused before it is decoded, and brotli was never asked for', async () => {
-    serve(1, html(brotliCompressSync(PAGE), { 'content-encoding': 'br' }));
-    expect(await get(1)).toEqual({ ok: false, kind: 'fetch_failed' });
-    expect(site.dialed).toEqual(dialedTo(1));
-    expect(site.requests[0].headers['accept-encoding']).toBe('gzip, deflate');
-  });
+  // Brotli by spec 6.5. zstd too: undici would decode it unasked, and it is not asked for.
+  test.each([
+    ['a brotli', 'br', brotliCompressSync(PAGE)],
+    ['a zstd', 'zstd', zstdCompressSync(PAGE)],
+    ['a gzip then brotli', 'gzip, br', brotliCompressSync(gzipSync(PAGE))],
+  ])(
+    '%s response is refused before it is decoded, and was never asked for',
+    async (_, coding, body) => {
+      serve(1, html(body, { 'content-encoding': coding }));
+      expect(await get(1)).toEqual({ ok: false, kind: 'fetch_failed', upstreamStatus: 200 });
+      expect(site.dialed).toEqual(dialedTo(1));
+      expect(site.requests[0].headers['accept-encoding']).toBe('gzip, deflate');
+    },
+  );
 
   // The deadline is 10 s in production; these tests build safeFetch with a short one.
   const SHORT = { timeoutMs: 250 };
@@ -183,8 +218,10 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
     chain(5, 100); // would end with its page after 600 ms
     const { result, ms } = await timed(() => get(10, '/', SHORT));
     expect(result).toEqual({ ok: false, kind: 'fetch_timeout' });
-    expect(site.dialed.length).toBeLessThanOrEqual(3); // the dials stop where the time ran out
-    expect(site.dialed[0]).toBe(dialedTo(10)[0]);
+    // The dials stop where the time ran out, and each hop was dialed at its own name's address.
+    expect(site.dialed.length).toBeGreaterThanOrEqual(2);
+    expect(site.dialed.length).toBeLessThanOrEqual(3);
+    expect(site.dialed).toEqual(dialedTo(10, 11, 12).slice(0, site.dialed.length));
     expect(ms).toBeLessThan(2_000);
   });
 
@@ -236,6 +273,33 @@ describe('Criterion 5: content type and upstream status', () => {
     serve(1, html('<p>an error page</p>', {}, status));
     expect(await get(1)).toEqual({ ok: false, kind, upstreamStatus: status });
     expect(site.dialed).toEqual(dialedTo(1));
+  });
+
+  // A blocked encoding is refused before any body is decoded, but it does not hide the status:
+  // the status is judged as it would be with any other body, and only a 2xx is a failed fetch.
+  test.each([
+    [404, 'br', 'upstream_not_found'],
+    [410, 'zstd', 'upstream_not_found'],
+    [401, 'gzip, br', 'upstream_forbidden'],
+    [403, 'br', 'upstream_forbidden'],
+    [500, 'br', 'fetch_failed'],
+  ] as const)('upstream %i with a %s body is still %s', async (status, coding, kind) => {
+    serve(
+      1,
+      html(brotliCompressSync('<p>an error page</p>'), { 'content-encoding': coding }, status),
+    );
+    expect(await get(1)).toEqual({ ok: false, kind, upstreamStatus: status });
+    expect(site.dialed).toEqual(dialedTo(1));
+  });
+
+  test('a redirect with a brotli body is still followed, its body never decoded', async () => {
+    serve(1, (_request, response) => {
+      const headers = { location: `http://${name(2)}/`, 'content-encoding': 'br' };
+      response.writeHead(301, headers).end(brotliCompressSync('<p>Moved</p>'));
+    });
+    serve(2, html(PAGE));
+    expect(await get(1)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+    expect(site.dialed).toEqual(dialedTo(1, 2));
   });
 
   test('the status is judged first, and at the end of the chain: a redirect to a 404 in plain text', async () => {

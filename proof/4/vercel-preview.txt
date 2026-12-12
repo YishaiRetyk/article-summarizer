@@ -1,0 +1,37 @@
+Issue #4, criterion 8: the Vercel preview build's result, for commit
+48e7d2495a0a046b8e077bbaa5a348ef13fbfdc7 (the commit this proof is captured against).
+
+The Vercel commit status on that commit, from
+`gh api repos/YishaiRetyk/article-summarizer/commits/48e7d2495a0a046b8e077bbaa5a348ef13fbfdc7/statuses`
+(context, state, description, created_at, target_url; newest first):
+
+Vercel	success	Deployment has completed	2026-12-12T17:08:47Z	https://vercel.com/retyk/article-summarizer/HxtFtiEXrQFErTT4CcoxNtNN6DRy
+Vercel	pending	Vercel is deploying your app	2026-12-12T17:08:36Z	https://vercel.com/retyk/article-summarizer/HxtFtiEXrQFErTT4CcoxNtNN6DRy
+
+`vercel inspect dpl_HxtFtiEXrQFErTT4CcoxNtNN6DRy --scope retyk` (the deployment that status
+names), its General and Builds sections:
+
+> Fetched deployment "article-summarizer-7idj7w0c1-retyk.vercel.app" in retyk [612ms]
+
+  General
+
+    id		dpl_HxtFtiEXrQFErTT4CcoxNtNN6DRy
+    name	article-summarizer
+    target	preview
+    status	● Ready
+    url		https://article-summarizer-7idj7w0c1-retyk.vercel.app
+    created	Sat Dec 12 2026 19:08:36 GMT+0200 (Israel Standard Time) [2m ago]
+
+  Builds
+
+    ┌ .        [0ms]
+    ├── λ index (572.47KB) [fra1]
+    ├── λ _global-error (572.47KB) [fra1]
+    ├── λ _global-error.rsc (572.47KB) [fra1]
+    ├── λ _global-error.segments/__PAGE__.segment.rsc (572.47KB) [fra1]
+    ├── λ _global-error.segments/_tree.segment.rsc (572.47KB) [fra1]
+    └── 5 output items hidden
+
+The preview build of this commit succeeded and the deployment is a ready preview. It does not
+yet bundle the URL rules, safeFetch or extraction, because no route imports them; the check
+that the build on Vercel bundles them comes with issue #5, whose route does.
