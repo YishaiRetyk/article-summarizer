@@ -2,19 +2,19 @@ Issue 15, criterion 2: no test that passed before this change is removed or weak
 
 Test counts, `npm test` (vitest run):
 - before, at 7013933 (the head of #13 this branch starts from): Tests 781 passed (781)
-- after, at c885dab76b3abca0f3dcf05bcec121f1f3c43fb0: Tests 955 passed (955), 174 more
-  (the ci run https://github.com/YishaiRetyk/article-summarizer/actions/runs/49011749884 logs
-  "Tests 955 passed (955)").
+- after, at c1b5b6ca14d814dc3ac812f008ff8a2a34b166e7: Tests 965 passed (965), 184 more
+  (the ci run https://github.com/YishaiRetyk/article-summarizer/actions/runs/49013479827 logs
+  "Tests 965 passed (965)").
 
-The test files, `git diff --stat 7013933 c885dab` (762 lines added, 16 removed):
- lib/extract/extract.test.ts           | 285 +++++++++++++++++++++++++++++++++-
- lib/fetch/charset.test.ts             | 160 +++++++++++++++++++
- lib/fetch/safe-fetch.refusals.test.ts |  19 +++
- lib/fetch/safe-fetch.test.ts          | 254 ++++++++++++++++++++++++++++--
- lib/url/url-rules.test.ts             |  60 +++++++
- 5 files changed, 762 insertions(+), 16 deletions(-)
+The test files, `git diff --stat 7013933 c1b5b6c` (856 lines added, 16 removed):
+ lib/extract/extract.test.ts           | 285 +++++++++++++++++++++++++++-
+ lib/fetch/charset.test.ts             | 160 ++++++++++++++++
+ lib/fetch/safe-fetch.refusals.test.ts |  19 ++
+ lib/fetch/safe-fetch.test.ts          | 348 ++++++++++++++++++++++++++++++++--
+ lib/url/url-rules.test.ts             |  60 ++++++
+ 5 files changed, 856 insertions(+), 16 deletions(-)
 
-Every one of the 16 removed lines, with what replaced it (`git diff 7013933 c885dab`, the lines
+Every one of the 16 removed lines, with what replaced it (`git diff 7013933 c1b5b6c`, the lines
 starting with `-`). No test is removed: each removed line is in a test that is still there,
 under the same name.
 

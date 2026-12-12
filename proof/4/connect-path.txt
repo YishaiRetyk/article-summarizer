@@ -42,13 +42,15 @@ What safeFetch does about that (recorded in spec section 19)
   header) is not_html, a blocked encoding fetch_failed, and a Content-Length over 2 MB with no
   content encoding page_too_large. Anything but a page is aborted there, so fetch never sees its
   headers, never builds a decoder, and no chunk of its body moves. The guard's own encoding
-  check stays behind it.
+  check stays behind it. An informational response (a 103 Early Hints) is neither judged nor
+  passed on; the final response that follows is. undici refuses an unasked-for 100 or 101.
 - A redirect target over 2,048 characters, as sent or as resolved, is refused before any
   request to it.
 - It reads the body as bytes, counted to 2 MB, under one deadline for the chain and the body.
 
-Bundling, on the author's machine, at commit c885dab76b3abca0f3dcf05bcec121f1f3c43fb0 (the
-commit this proof is captured against):
+Bundling, on the author's machine, at commit c885dab76b3abca0f3dcf05bcec121f1f3c43fb0; the
+only change since, to the captured commit, is the skip of informational responses in
+lib/fetch/safe-fetch.ts (seven lines, no dependency):
 - `next build` (Next.js 16.5.1, Turbopack) with a throwaway route that called normalizeUrl,
   safeFetch and extractArticle: no error, and no serverExternalPackages setting. guarded-fetch,
   undici, linkedom, Readability and htmlparser2 are bundled into the route's server chunk

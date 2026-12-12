@@ -1,10 +1,10 @@
 {
   "issue": 4,
   "pull_request": 13,
-  "commit": "c885dab76b3abca0f3dcf05bcec121f1f3c43fb0",
-  "target": "https://article-summarizer-iq9trj9me-retyk.vercel.app",
+  "commit": "c1b5b6ca14d814dc3ac812f008ff8a2a34b166e7",
+  "target": "https://article-summarizer-ltbd5u98g-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T18:44:40Z",
+  "captured_at": "2026-12-12T19:01:43Z",
   "entries": [
     {
       "criterion": 1,
@@ -48,7 +48,7 @@
     },
     {
       "criterion": 5,
-      "shows": "The ci run passed the 46 tests listed under criterion 5: a content type that is not HTML, judged by the last valid media type of a combined header, is refused on its headers before any body is read or reaches a decoder, whatever its encoding, and 401, 403, 404 and 410 map to their codes.",
+      "shows": "The ci run passed the 56 tests listed under criterion 5: a content type that is not HTML, judged by the last valid media type of a combined header on the final response (a 103 Early Hints before it skipped), is refused on its headers before any body is read or reaches a decoder, whatever its encoding, and 401, 403, 404 and 410 map to their codes.",
       "evidence": [
         {
           "kind": "text",
@@ -78,7 +78,7 @@
     },
     {
       "criterion": 8,
-      "shows": "The reading of guarded-fetch 0.3.0's connect path, also in the pull request's own description, and a local Next.js build and run at the captured commit that bundled it; and the Vercel preview build of that commit, which succeeded and is a ready preview but does not bundle these modules until a route imports them (#5).",
+      "shows": "The reading of guarded-fetch 0.3.0's connect path, also in the pull request's own description, and a local Next.js build and run that bundled it, at c885dab, whose code differs from the captured commit only by the skip of informational responses; and the Vercel preview build of that commit, which succeeded and is a ready preview but does not bundle these modules until a route imports them (#5).",
       "evidence": [
         {
           "kind": "text",

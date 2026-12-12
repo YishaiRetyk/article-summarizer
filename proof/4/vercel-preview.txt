@@ -1,26 +1,26 @@
 Issue #4, criterion 8: the Vercel preview build's result, for commit
-c885dab76b3abca0f3dcf05bcec121f1f3c43fb0 (the commit this proof is captured against).
+c1b5b6ca14d814dc3ac812f008ff8a2a34b166e7 (the commit this proof is captured against).
 
 The Vercel commit status on that commit, from
-`gh api repos/YishaiRetyk/article-summarizer/commits/c885dab76b3abca0f3dcf05bcec121f1f3c43fb0/statuses`
+`gh api repos/YishaiRetyk/article-summarizer/commits/c1b5b6ca14d814dc3ac812f008ff8a2a34b166e7/statuses`
 (context, state, description, created_at, target_url; newest first):
 
-Vercel	success	Deployment has completed	2026-12-12T18:44:03Z	https://vercel.com/retyk/article-summarizer/Hy9Pji9VD7xuSfHwu7uGAXCv9Pnq
-Vercel	pending	Vercel is deploying your app	2026-12-12T18:43:52Z	https://vercel.com/retyk/article-summarizer/Hy9Pji9VD7xuSfHwu7uGAXCv9Pnq
+Vercel	success	Deployment has completed	2026-12-12T19:01:04Z	https://vercel.com/retyk/article-summarizer/7rGHqRmPhqCAHJ9TPq8fbYqaELg5
+Vercel	pending	Vercel is deploying your app	2026-12-12T19:00:53Z	https://vercel.com/retyk/article-summarizer/7rGHqRmPhqCAHJ9TPq8fbYqaELg5
 
-`vercel inspect dpl_Hy9Pji9VD7xuSfHwu7uGAXCv9Pnq --scope retyk` (the deployment that status
+`vercel inspect dpl_7rGHqRmPhqCAHJ9TPq8fbYqaELg5 --scope retyk` (the deployment that status
 names), its General and Builds sections:
 
-> Fetched deployment "article-summarizer-iq9trj9me-retyk.vercel.app" in retyk [687ms]
+> Fetched deployment "article-summarizer-ltbd5u98g-retyk.vercel.app" in retyk [703ms]
 
   General
 
-    id		dpl_Hy9Pji9VD7xuSfHwu7uGAXCv9Pnq
+    id		dpl_7rGHqRmPhqCAHJ9TPq8fbYqaELg5
     name	article-summarizer
     target	preview
     status	● Ready
-    url		https://article-summarizer-iq9trj9me-retyk.vercel.app
-    created	Sat Dec 12 2026 20:43:51 GMT+0200 (Israel Standard Time) [2m ago]
+    url		https://article-summarizer-ltbd5u98g-retyk.vercel.app
+    created	Sat Dec 12 2026 21:00:52 GMT+0200 (Israel Standard Time) [1m ago]
 
 
   Builds
@@ -33,7 +33,7 @@ names), its General and Builds sections:
     ├── λ _global-error.segments/_tree.segment.rsc (572.45KB) [fra1]
     └── 5 output items hidden
 
-The preview answers: a request to https://article-summarizer-iq9trj9me-retyk.vercel.app/ with
+The preview answers: a request to https://article-summarizer-ltbd5u98g-retyk.vercel.app/ with
 the header x-vercel-protection-bypass (its value from the environment, not shown) returned 200;
 without the header, 302 to Vercel's login.
 
