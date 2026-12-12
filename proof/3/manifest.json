@@ -1,10 +1,10 @@
 {
   "issue": 3,
   "pull_request": 16,
-  "commit": "f659fa041d34ab862527aea4c5b0826362cfbc0a",
-  "target": "https://article-summarizer-44zbd7r0i-retyk.vercel.app",
+  "commit": "613b8aef627568f6502b91871473650676beae4c",
+  "target": "https://article-summarizer-1jdagrkxm-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T17:36:00Z",
+  "captured_at": "2026-12-12T17:52:00Z",
   "entries": [
     {
       "criterion": 1,
@@ -34,7 +34,7 @@
     },
     {
       "criterion": 2,
-      "shows": "npm run test:access, run against the preview project with the publishable key alone, passes all six checks: summaries can be selected, insert, update and delete on summaries are refused with 42501 and the targeted row reads back unchanged, and private.rate_counters and private.article_texts answer PGRST106 as their own schema and PGRST205 under public.",
+      "shows": "npm run test:access, run at the proof commit against the preview project with the publishable key alone, passes all six checks: summaries can be selected, insert, update and delete on summaries are refused with 42501 and the targeted row reads back unchanged, and private.rate_counters and private.article_texts answer PGRST106 as their own schema and PGRST205 under public.",
       "evidence": [
         {
           "kind": "text",
@@ -44,7 +44,7 @@
     },
     {
       "criterion": 3,
-      "shows": "A row inserted into the preview database through the Supabase MCP (URL on proof.example, not deleted afterwards because the MCP runs no unattended delete) while the page was open in Chrome and in Firefox appeared at the top of both pages without a reload, as the window marker set before the insert and the single navigation entry show.",
+      "shows": "On the preview deployment, a marked row ('Live insert, run 5', URL on proof.example) inserted through the Supabase MCP while the page was open in Chrome and in Firefox appeared at the top of both pages without a reload, as the window marker set before the insert and the single navigation entry show.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -90,7 +90,7 @@
     },
     {
       "criterion": 4,
-      "shows": "The unit test 'criterion 4: a row that stays keeps its DOM node when another arrives' in components/summary-list.test.tsx passes, asserting with toBe that a row's li and title link are the same nodes after another row is upserted and after a refetch.",
+      "shows": "The unit test 'criterion 4: a row that stays keeps its DOM node when another arrives' in components/summary-list.test.tsx passes at the proof commit, asserting with toBe that a row's li and title link are the same nodes after another row is upserted and after a refetch.",
       "evidence": [
         {
           "kind": "text",
@@ -100,7 +100,7 @@
     },
     {
       "criterion": 5,
-      "shows": "With 113 rows on the preview project (105 paging rows on proof.example, left in place because the MCP runs no unattended delete) the page first shows 100 rows, 'Show older' pressed by keyboard loads the remaining 13 by the (created_at, id) cursor with the focus on the first row that arrived (row 101), and 'No older summaries.' then replaces the button.",
+      "shows": "On the preview deployment, with 267 rows of which all but one are marked proof rows, the page first shows 100 rows, 'Show older' pressed by keyboard loads the next full 100 (200 shown) by the request whose or= filter is the (created_at, id) cursor of row 100 and hands the focus to row 101, and a second press loads the last 67 (267 shown), focuses row 201 and replaces the button with 'No older summaries.'.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -132,7 +132,7 @@
     },
     {
       "criterion": 6,
-      "shows": "The preview deployment says 'Loading summaries…' at page load in Chrome and Firefox, a local build of the same commit pointed at production's public URL and publishable key (an empty summaries table) says 'No summaries yet.' and 'Paste a link to add the first.' in both browsers, and a local build pointed at a local proxy that refuses every request says 'The list is unavailable right now. Try again shortly.' until the proxy is opened and 'Try again' is pressed, which turns aria-disabled, ignores a second press and brings the rows with the focus on the first.",
+      "shows": "The preview deployment says 'Loading summaries…' at page load in Chrome and Firefox, a local build of the proof commit against production's empty table says 'No summaries yet.' and 'Paste a link to add the first.' in both browsers, and a local build behind a local proxy that refuses the Data API says 'The list is unavailable right now. Try again shortly.' in its status region with 'Try again' outside it, keeps both while a row inserted meanwhile reaches it over Realtime (the proxy log records the message), and on 'Try again' after the proxy opens turns aria-disabled, ignores a second press and shows the first page with that row merged at the top, focused, and 'Show older' below.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -190,6 +190,12 @@
         },
         {
           "kind": "screenshot",
+          "path": "proof/3/c6/local-unavailable-chrome-after-insert.png",
+          "text_path": "proof/3/c6/local-unavailable-chrome-after-insert.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
           "path": "proof/3/c6/local-unavailable-chrome-recovered.png",
           "text_path": "proof/3/c6/local-unavailable-chrome-recovered.txt",
           "browser": "chrome"
@@ -204,13 +210,17 @@
         },
         {
           "kind": "text",
+          "path": "proof/3/c6/proxy-log.txt"
+        },
+        {
+          "kind": "text",
           "path": "proof/3/tools/unavailable-proxy.mjs"
         }
       ]
     },
     {
       "criterion": 7,
-      "shows": "The Hebrew proof row (URL on proof.example, not deleted) is lang he and dir rtl with computed direction rtl and text-align start in Chrome and in Firefox, its title flush with the row's right edge in the Frank Ruhl Libre stack and its takeaway in the Heebo stack with the Frank Ruhl Libre and Heebo Hebrew faces loaded, while its host, time and Copy compute to direction ltr.",
+      "shows": "On the preview deployment the Hebrew proof row is lang he and dir rtl with computed direction rtl and text-align start in Chrome and in Firefox, its title flush with the row's right edge in the Frank Ruhl Libre stack and its takeaway in the Heebo stack with the Frank Ruhl Libre and Heebo Hebrew faces loaded, while its host, time and Copy compute to direction ltr.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -240,7 +250,7 @@
     },
     {
       "criterion": 8,
-      "shows": "On the steered proof row (URL on proof.example, not deleted) the button named 'How this summary was steered' opens on hover, on keyboard focus by Tab and on a press that keeps it open with the pointer away, Escape closes it each time, and it shows 'Steered by a visitor' and the steer as plain text in <bdi dir=\"auto\" lang=\"\">.",
+      "shows": "On the preview deployment the button named 'How this summary was steered' opens on hover, on keyboard focus by Tab and on a press that keeps it open with the pointer away, Escape closes it each time, it shows 'Steered by a visitor' and the steer as plain text in <bdi dir=\"auto\" lang=\"\">, and at 320 px on a short row with a 120-letter steer of W the popup reaches 24 px past its card with all four corners visible and nothing scrolled or clipped.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -261,6 +271,12 @@
           "browser": "chrome"
         },
         {
+          "kind": "screenshot",
+          "path": "proof/3/c8/chrome-320-wide-steer.png",
+          "text_path": "proof/3/c8/chrome-320-wide-steer.txt",
+          "browser": "chrome"
+        },
+        {
           "kind": "text",
           "path": "proof/3/c8/chrome-steps.txt"
         },
@@ -272,7 +288,7 @@
     },
     {
       "criterion": 9,
-      "shows": "Pressing Copy on the English proof row (URL on proof.example, not deleted) puts its title, takeaway, key points numbered 1 to 3 and link on the clipboard as plain text with blank lines between, as read back with navigator.clipboard.readText, and the status beside it says 'Copied' and is empty again 4.5 s later.",
+      "shows": "On the preview deployment, pressing Copy on the English proof row puts its title, takeaway, key points numbered 1 to 3 and link on the clipboard as plain text with blank lines between, as read back with navigator.clipboard.readText, and the status beside it says 'Copied' and is empty again 4.5 s later.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -292,12 +308,18 @@
     },
     {
       "criterion": 10,
-      "shows": "On the preview deployment of this branch's head (article-summarizer-q060nvhak, built after the preview toolbar was turned off, with the same code as the proof commit) and on a local build, scrollWidth never exceeds clientWidth at 320, 390, 768 and 1280 px in Chrome and Firefox, and the only hosts requested are the app's and the Supabase project's.",
+      "shows": "On the preview deployment scrollWidth never exceeds clientWidth at 320, 390, 768 and 1280 px in Chrome and Firefox, the row with a 158-letter title and a 200-letter takeaway and key point stays inside its card at 320 px with nothing clipped, and the only hosts requested, WebSockets included, are the app's and the Supabase project's.",
       "evidence": [
         {
           "kind": "screenshot",
           "path": "proof/3/c10/preview-chrome.png",
           "text_path": "proof/3/c10/preview-chrome.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c10/preview-chrome-320-long-words.png",
+          "text_path": "proof/3/c10/preview-chrome-320-long-words.txt",
           "browser": "chrome"
         },
         {
@@ -311,36 +333,18 @@
           "browser": "firefox"
         },
         {
+          "kind": "screenshot",
+          "path": "proof/3/c10/preview-firefox-320-long-words.png",
+          "text_path": "proof/3/c10/preview-firefox-320-long-words.txt",
+          "browser": "firefox"
+        },
+        {
           "kind": "text",
           "path": "proof/3/c10/preview-firefox-steps.txt"
         },
         {
           "kind": "text",
           "path": "proof/3/c10/capture-runs-preview.txt"
-        },
-        {
-          "kind": "screenshot",
-          "path": "proof/3/c10/local-chrome.png",
-          "text_path": "proof/3/c10/local-chrome.txt",
-          "browser": "chrome"
-        },
-        {
-          "kind": "text",
-          "path": "proof/3/c10/local-chrome-steps.txt"
-        },
-        {
-          "kind": "screenshot",
-          "path": "proof/3/c10/local-firefox.png",
-          "text_path": "proof/3/c10/local-firefox.txt",
-          "browser": "firefox"
-        },
-        {
-          "kind": "text",
-          "path": "proof/3/c10/local-firefox-steps.txt"
-        },
-        {
-          "kind": "text",
-          "path": "proof/3/c10/capture-runs-local.txt"
         }
       ]
     }

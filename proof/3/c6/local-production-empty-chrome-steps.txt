@@ -1,5 +1,7 @@
 waited for document.querySelector('.blank').textContent.includes('No summaries yet.')
 the list says: "No summaries yet.Paste a link to add the first."
+the list's state, in its status region: "<div class=\"blank\" data-shown=\"\"><div role=\"status\"><p>No summaries yet.</p><p class=\"sub\">Paste a link to add the first.</p></div></div>"
 rows: "0 rows | under the list: \"\""
 shot empty
-hosts: ["kxvbsdkkykeuplsagnyr.supabase.co","localhost:3106"]
+hosts: ["kxvbsdkkykeuplsagnyr.supabase.co","localhost:3108"]
+websocket hosts: ["kxvbsdkkykeuplsagnyr.supabase.co"]

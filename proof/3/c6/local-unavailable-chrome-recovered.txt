@@ -1,6 +1,68 @@
 Article summaries
 proof.example
 ·
+12 Dec, 19:50
+Copy
+Insert while unavailable, run 6
+(opens in new tab)
+
+A row inserted while the page's first read was refused, to show that Try again stays.
+
+It arrives over Realtime.
+It is kept but not shown alone.
+It is merged when the first page loads.
+proof.example
+·
+12 Dec, 19:47
+Copy
+Live insert, run 5: Go slices and their arrays
+(opens in new tab)
+
+Go slices provide flexible sequences built on top of fixed-size arrays, maintaining a pointer, length, and capacity to operate efficiently without data copying.
+
+An array in Go has a fixed size defined in its type and behaves as a value rather than a pointer.
+Slices can be grown dynamically using built-in functions like copy and append when capacity is exceeded.
+Re-slicing does not copy the underlying array, which can inadvertently keep large amounts of memory alive.
+proof.example
+·
+12 Dec, 19:46
+Copy
+Long words, run 4: abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij
+(opens in new tab)
+
+abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij
+
+abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij
+A second point of ordinary words.
+A third point of ordinary words.
+proof.example
+·
+12 Dec, 19:46
+Copy
+Short steered row, run 4
+(opens in new tab)
+⁠
+i
+
+A one-line takeaway.
+
+One.
+Two.
+Three.
+proof.example
+·
+12 Dec, 19:41
+Copy
+Test row of issue 5, run 1
+(opens in new tab)
+
+Test data written by the issue 5 author to exercise save_summary.
+
+First test point.
+Second test point.
+Third test point.
+proof.example
+·
 12 Dec, 19:16
 Copy
 Live insert, run 2: Go slices and their arrays
@@ -1145,66 +1207,6 @@ Paging row 19 of 105
 A small row for the paging proof of issue 3.
 
 First point of row 19.
-Second point.
-Third point.
-proof.example
-·
-1 Dec, 02:18
-Copy
-Paging row 18 of 105
-(opens in new tab)
-
-A small row for the paging proof of issue 3.
-
-First point of row 18.
-Second point.
-Third point.
-proof.example
-·
-1 Dec, 02:17
-Copy
-Paging row 17 of 105
-(opens in new tab)
-
-A small row for the paging proof of issue 3.
-
-First point of row 17.
-Second point.
-Third point.
-proof.example
-·
-1 Dec, 02:16
-Copy
-Paging row 16 of 105
-(opens in new tab)
-
-A small row for the paging proof of issue 3.
-
-First point of row 16.
-Second point.
-Third point.
-proof.example
-·
-1 Dec, 02:15
-Copy
-Paging row 15 of 105
-(opens in new tab)
-
-A small row for the paging proof of issue 3.
-
-First point of row 15.
-Second point.
-Third point.
-proof.example
-·
-1 Dec, 02:14
-Copy
-Paging row 14 of 105
-(opens in new tab)
-
-A small row for the paging proof of issue 3.
-
-First point of row 14.
 Second point.
 Third point.
 Show older

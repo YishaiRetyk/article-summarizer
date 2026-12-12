@@ -1,5 +1,5 @@
 waited for document.getElementById('s-d6f64b67-d054-4af8-8392-aeec660b7fdf')
-scrolled the steered row into view: {"interrupted":false}
+scrolled the steered row into view: "done"
 button name: "How this summary was steered"
 text before anything: ""
 did {"hover":"[id='s-d6f64b67-d054-4af8-8392-aeec660b7fdf'] .info-btn"}
@@ -26,3 +26,10 @@ text after a press, pointer moved away: "Steered by a visitor: for someone who h
 shot pressed
 did {"press":"Escape"}
 text after Escape: ""
+viewport 320x800
+scrolled the short steered row (120-letter steer) to the top: "done"
+did {"click":"[id='s-13b4fb45-27f8-4404-9a73-69fad4f9725e'] .info-btn"}
+320 px: text after a press: "Steered by a visitor: WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+320 px: popup box, row box, and whether each corner of the popup is the topmost element there: {"tip":[33,136,287,336],"row":[16,20,304,312],"tipBelowRowBottom":24,"cornersVisible":[true,true,true,true],"textScrollsInside":false,"steerLength":120}
+shot 320-wide-steer
+320 px: [scrollWidth, clientWidth]: [320,320]
