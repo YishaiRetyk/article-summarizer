@@ -54,7 +54,6 @@ const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
 
 export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
   const timeoutMs = seams.timeoutMs ?? FETCH_TIMEOUT_MS;
-  const connect = createPinnedConnector(seams.openSocket);
 
   return async function safeFetch(url, { appUrl, signal }) {
     // One deadline for the whole chain: every hop and the body.
@@ -78,7 +77,9 @@ export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
 
       // One dispatcher for one hop, destroyed with it. So every hop is resolved, validated and
       // dialed afresh, no connection outlives the call, and undici cannot dial again on its own
-      // for a response dropped here, which it otherwise does.
+      // for a response dropped here, which it otherwise does. Its connector opens no socket once
+      // the deadline has fired, even for a lookup that returns after it.
+      const connect = createPinnedConnector(seams.openSocket, deadline);
       const dispatcher = new Agent({ connect });
       try {
         const fetched = await throughTheGuard(validated.url, dispatcher, headers, deadline);
