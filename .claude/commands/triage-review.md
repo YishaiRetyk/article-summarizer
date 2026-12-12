@@ -10,9 +10,9 @@ Write the **triage** of the latest **verdict** on pull request `$1`. You are the
 2. **Give every finding exactly one disposition.**
    - `fix`: it goes back to an author.
    - `rebut`, with a reason: the finding is outside the issue and the spec sections the context pack names, or it is moot, or its failure scenario does not happen. A `security` finding is never rebutted: fix it, or label the pull request `escalated:human`.
-   - `defer`, with the issue that carries it: the finding is real and belongs to other work. Open that issue first (`gh issue create`), or extend an open follow-up issue with it, and link it.
+   - `defer`, with the issue that carries the finding, opened for it or extended with it by the orchestrator: the finding is real and belongs to other work. Open that issue (`gh issue create`) or extend it first, and link it.
 
-   A `non-blocking` finding gets a disposition like any other: `fix`, or `defer` with the issue that carries it.
+   A `non-blocking` finding gets the same three dispositions as any finding: `fix`; `rebut`, which escalates whatever the finding's severity; or `defer`, which escalates only for a `blocking` finding.
 
 3. **Post the triage** as one comment in exactly this format, with one line per finding:
 

@@ -148,11 +148,11 @@ A comment by the orchestrator, written with `/triage-review`, in exactly this fo
 
 - `fix`: the finding goes back to an author.
 - `rebut`, with a reason: the finding is outside the issue and the spec sections the context pack names, or it is moot, or its failure scenario does not happen. A `security` finding is never rebutted: it is fixed, or the pull request is labelled `escalated:human`.
-- `defer`, with the issue that carries it, opened or extended first: the finding is real and belongs to other work.
+- `defer`, with the issue that carries the finding, opened for it or extended with it by the orchestrator: the finding is real and belongs to other work.
 
-A non-blocking finding gets one of these like any other.
+A non-blocking finding gets the same three dispositions as any finding.
 
-A verdict with no finding still gets a triage: the first line, then `No findings.` When a criterion is marked not met, or its evidence not accepted, and no finding says why, the triage adds the line `- criterion <number>: fix`. A rebuttal, and the deferral of a blocking finding, escalate to the meta-orchestrator: the pull request is labelled `escalated:meta`. The deferral of a non-blocking finding does not escalate and needs no ruling; spec 13.5, which says that rebut and defer escalate, does not yet carry that exception. On #10 a triage also carries free text after its lines, and round 1 has a second triage, posted after the ruling, that sends the upheld finding back for a fix.
+A verdict with no finding still gets a triage: the first line, then `No findings.` When a criterion is marked not met, or its evidence not accepted, and no finding says why, the triage adds the line `- criterion <number>: fix`. A rebuttal, and the deferral of a blocking finding, escalate to the meta-orchestrator: the pull request is labelled `escalated:meta`. The deferral of a non-blocking finding does not escalate and needs no ruling. On #10 a triage also carries free text after its lines, and round 1 has a second triage, posted after the ruling, that sends the upheld finding back for a fix.
 
 ### Ruling
 
@@ -186,7 +186,7 @@ A bullet holds the finding's id; `upheld` or `overruled`; the basis, which is `s
 - F5 (security): the deferral to #11 is accepted. <the reason>
 ```
 
-**Caps.** Three rounds without a green check escalate to the meta-orchestrator. It is then started even when no finding is rebutted or deferred: with the triage in hand it rules, finding by finding, on what must be fixed in this pull request and what may move to a tracked issue. Two further rounds after its ruling escalate to the human.
+**Caps.** Three rounds without a green check escalate to the meta-orchestrator. It is then started even when no finding is rebutted or deferred. At the third round without a green check, the meta-orchestrator rules on what holds the check up: every blocking finding of the latest verdict, whatever its disposition, every criterion not met and every criterion whose evidence is not accepted; it decides what must be fixed in this pull request and what may move to a tracked issue. A non-blocking finding that the triage deferred is not sent for a ruling. Two further rounds after its ruling escalate to the human.
 
 ### Review pack
 
@@ -241,7 +241,7 @@ The table is that of spec 13.4, with each row said as the code on `main` has it.
 - **The review script reads rulings, not the human's answer.** A comment that starts `**Decision**` is not in the review pack.
 - **Seven findings from the third round on #10 are open.** Issue #11 carries them: they are about the review script, the secret scan and the proof for #1. Until it merges, by the conditions the ruling set: no issue is edited while a review of its pull request runs; a review run that exits 2 with no status set is repeated; and a pull request that turns a file that is not text into text at the same path waits.
 - **A ruleset edit does not re-evaluate a waiting pull request.** That takes a new status event.
-- **The rule for a blocking finding was changed on 2026-12-12** (#17). Under the first wording every defect the reviewer could construct was blocking. #10 took 3 review rounds, #12 took 7, and #13 had taken 6 by that date; as #17 records, each round raised a more remote case, which then needed an issue, a triage and a ruling before the next round.
+- **The rule for a blocking finding was changed on 2026-12-12** (#17). Under the first wording a finding was blocking whenever it meant a criterion was not met or a named spec section was broken, for any input at all, so the more remote case that each round raised blocked the merge. #10 took 3 review rounds, #12 took 7, and #13 had taken 6 by that date; as #17 records, each such case then needed an issue, a triage and a ruling before the next round.
 
 ## The rehearsal
 
