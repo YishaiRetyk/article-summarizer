@@ -43,6 +43,12 @@ describe('Criterion 1: validation, every row of spec 6.3', () => {
         ...['http://[fd00::1]/', 'http://[::ffff:127.0.0.1]/', 'http://[::ffff:7f00:1]/'],
         'http://[::127.0.0.1]/',
       ],
+      // Found in review round 2: hosts the parser reads as names, which become IP literals once
+      // their trailing dots are removed, and one that the parser rejects without them.
+      'an IP literal once its trailing dots are removed': [
+        ...['https://127.1../', 'https://0xa9.0xfe.0xa9.0xfe../latest/meta-data/'],
+        ...['http://127.0.0.1../', 'http://2130706433../', 'https://example.123../'],
+      ],
       'a host with no dot': ['http://intranet/', 'http://intranet./', 'https://com/'],
       localhost: ['http://localhost/', 'http://LOCALHOST/', 'http://localhost./'],
       '*.localhost': ['http://app.localhost/', 'http://a.b.localhost/'],
@@ -76,9 +82,11 @@ describe('Criterion 1: validation, every row of spec 6.3', () => {
       'https://notlocal.example/',
       'https://home.arpa.example/',
     ],
-  ])('accepted: %s', (typed) => {
+  ])('accepted: %s; normalized twice, it is the same URL', (typed) => {
     expect(validateUrl(typed).ok).toBe(true);
-    expect(normalizeUrl(typed).ok).toBe(true);
+    const once = normalizeUrl(typed);
+    expect(once.ok).toBe(true);
+    expect(once.ok && normalizeUrl(once.url)).toEqual(once);
   });
 });
 
@@ -107,6 +115,7 @@ describe('Criterion 2: normalization, every rule of spec 6.3', () => {
     'no trailing host dot': [
       ['https://example.com./a', A],
       ['https://example.com../a', A],
+      ['https://www.example.co.il./a', 'https://www.example.co.il/a'],
     ],
     'no fragment': [
       [`${A}#section-2`, A],

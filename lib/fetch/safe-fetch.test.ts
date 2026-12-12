@@ -71,6 +71,7 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
     `http://${name(3)}/`, // a name with mixed public and private records
     ...['http://10.0.0.5/', 'http://169.254.169.254/latest/meta-data/', 'http://2130706433/'],
     ...['http://[::1]/', 'http://[::ffff:10.0.0.5]/', 'http://localhost/', 'http://db.internal/'],
+    'https://127.1../', // an IP literal once its trailing dots are removed
   ])(
     'a redirect to a private address (%s): refused, only the first hop dialed',
     async (location) => {

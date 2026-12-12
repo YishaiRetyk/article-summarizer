@@ -32,19 +32,28 @@ export function validateUrl(typed: string): { ok: true; url: URL } | UrlRefusal 
   // The parser drops a default port, so any port left is an explicit non-default one.
   if (url.port !== '' || url.username !== '' || url.password !== '') return BLOCKED;
 
-  // The parser has lower-cased the host, turned it to punycode, and rewritten every spelling of
-  // an IPv4 address (one number, octal, hex, short forms, encoded digits) as four decimal
-  // octets. So an IP literal is a bracketed host or four such octets.
-  const name = withoutTrailingDots(url.hostname);
-  if (name.startsWith('[') || isIP(name) !== 0 || !name.includes('.')) return BLOCKED;
-  if (BLOCKED_NAMES.some((blocked) => name === blocked || name.endsWith(`.${blocked}`))) {
-    return BLOCKED;
-  }
+  // The host is judged as it is without its trailing dots, which is how normalizing writes it.
+  // The parser reads `127.1..` as a name but `127.1` as an address, so the stripped host is
+  // parsed again and that reading is judged; one the parser rejects (`example.123`) is refused.
+  const host = hostWithoutTrailingDots(url);
+  if (host === null || !isPublicName(host)) return BLOCKED;
   return { ok: true, url };
 }
 
-function withoutTrailingDots(hostname: string): string {
-  return hostname.replace(/\.+$/, '');
+/** The host as the parser reads it once its trailing dots are removed, or null if it rejects it. */
+function hostWithoutTrailingDots(url: URL): string | null {
+  const stripped = `${url.protocol}//${url.hostname.replace(/\.+$/, '')}/`;
+  return URL.canParse(stripped) ? new URL(stripped).hostname : null;
+}
+
+/**
+ * The host rules of spec 6.3. The parser has lower-cased the host, turned it to punycode, and
+ * rewritten every spelling of an IPv4 address (one number, octal, hex, short forms, encoded
+ * digits) as four decimal octets. So an IP literal is a bracketed host or four such octets.
+ */
+function isPublicName(host: string): boolean {
+  if (host.startsWith('[') || isIP(host) !== 0 || !host.includes('.')) return false;
+  return !BLOCKED_NAMES.some((blocked) => host === blocked || host.endsWith(`.${blocked}`));
 }
 
 /**
@@ -58,13 +67,17 @@ export function normalizeUrl(typed: string): { ok: true; url: string } | UrlRefu
   // Scheme and host in lower case, punycode and no default port are the parser's own work.
   // Path, trailing slash, `www.` and the scheme are left as they came.
   const { url } = validated;
-  url.hostname = withoutTrailingDots(url.hostname);
+  url.hostname = hostWithoutTrailingDots(url) ?? url.hostname;
   url.hash = '';
   url.search = normalizeQuery(url.search);
 
   // Percent-encoding can lengthen a URL, so the limit is checked again. The URL is ASCII by
   // now, so its length is its count of characters.
-  return url.href.length > MAX_URL_CHARS ? INVALID : { ok: true, url: url.href };
+  if (url.href.length > MAX_URL_CHARS) return INVALID;
+  // The rules once more, on the URL that comes out, so that no step above can hand on a form
+  // they refuse.
+  const again = validateUrl(url.href);
+  return again.ok ? { ok: true, url: url.href } : again;
 }
 
 /**
