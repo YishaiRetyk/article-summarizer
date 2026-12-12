@@ -20,15 +20,26 @@ if (!url || !key) {
   process.exit(2);
 }
 
+// The raw message is read from the socket itself, before the library converts the record: a
+// WebSocket that reports every postgres_changes message it receives.
+class TappedWebSocket extends WebSocket {
+  constructor(...args) {
+    super(...args);
+    this.addEventListener('message', (event) => {
+      if (typeof event.data !== 'string') return;
+      // Version 2 of the protocol sends [join_ref, ref, topic, event, payload]; version 1 an object.
+      const message = JSON.parse(event.data);
+      const [name, payload] = Array.isArray(message)
+        ? [message[3], message[4]]
+        : [message.event, message.payload];
+      if (name === 'postgres_changes') console.log(JSON.stringify({ wire: payload }, null, 2));
+    });
+  }
+}
+
 const client = createClient(url, key, {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  realtime: {
-    logger: (kind, _line, message) => {
-      if (kind === 'receive' && message?.event === 'postgres_changes') {
-        console.log(JSON.stringify({ wire: message.payload }, null, 2));
-      }
-    },
-  },
+  realtime: { transport: TappedWebSocket },
 });
 const timer = setTimeout(() => {
   console.error('No insert arrived in time.');
