@@ -1,14 +1,14 @@
 {
   "issue": 4,
   "pull_request": 13,
-  "commit": "ca5f9b45d83af071f1df84bc45dc7a2339bdb4b1",
-  "target": "https://article-summarizer-h8go30c70-retyk.vercel.app",
+  "commit": "48e7d2495a0a046b8e077bbaa5a348ef13fbfdc7",
+  "target": "https://article-summarizer-7idj7w0c1-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T16:51:56Z",
+  "captured_at": "2026-12-12T17:10:31Z",
   "entries": [
     {
       "criterion": 1,
-      "shows": "The ci run passed the 80 tests of the group \"Criterion 1\": every refused form of spec 6.3 is refused with its code by both entry points, and every accepted form is accepted.",
+      "shows": "The ci run passed the 85 tests of the group \"Criterion 1\": every refused form of spec 6.3 is refused with its code by both entry points, a host that becomes an IP literal once its trailing dots are removed included, and every accepted form is accepted and normalizes to the same URL twice.",
       "evidence": [
         {
           "kind": "text",
@@ -18,7 +18,7 @@
     },
     {
       "criterion": 2,
-      "shows": "The ci run passed the 56 tests of the group \"Criterion 2\": a row for every normalization rule, including names sorted stably by what they decode to and a tracking prefix found past an invalid escape, what is left alone (path, trailing slash, www. and scheme), and the 2,048 limit after normalizing.",
+      "shows": "The ci run passed the 57 tests of the group \"Criterion 2\": a row for every normalization rule, including names sorted stably by what they decode to and a tracking prefix found past an invalid escape, what is left alone (path, trailing slash, www. and scheme), and the 2,048 limit after normalizing.",
       "evidence": [
         {
           "kind": "text",
@@ -38,7 +38,7 @@
     },
     {
       "criterion": 4,
-      "shows": "The ci run passed the 45 tests of the two groups \"Criterion 4\", against a local server and stubbed DNS or the connector alone; each asserts the address dialed at every hop, a redirect target over 2,048 characters as sent is refused, and no socket is opened once the deadline has fired.",
+      "shows": "The ci run passed the 46 tests of the two groups \"Criterion 4\", against a local server and stubbed DNS or the connector alone; each asserts the address dialed at every hop, a redirect to `https://127.1../` or to a target over 2,048 characters as sent is refused, and no socket is opened once the deadline has fired.",
       "evidence": [
         {
           "kind": "text",
@@ -78,7 +78,7 @@
     },
     {
       "criterion": 8,
-      "shows": "The reading of guarded-fetch 0.3.0's connect path and a local Next.js build and run that bundled it, at the commit captured; and the Vercel preview build of that commit, which succeeded and is a ready preview but does not bundle these modules until a route imports them (#5).",
+      "shows": "The reading of guarded-fetch 0.3.0's connect path, also in the pull request's own description, and a local Next.js build and run that bundled it; and the Vercel preview build of the commit captured, which succeeded and is a ready preview but does not bundle these modules until a route imports them (#5).",
       "evidence": [
         {
           "kind": "text",

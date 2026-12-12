@@ -43,7 +43,9 @@ What safeFetch does about that (recorded in spec section 19)
   request to it.
 - It reads the body as bytes, counted to 2 MB, under one deadline for the chain and the body.
 
-Bundling, at commit ca5f9b45d83af071f1df84bc45dc7a2339bdb4b1, on the author's machine
+Bundling, on the author's machine, with the fetch and extraction code of commit
+48e7d2495a0a046b8e077bbaa5a348ef13fbfdc7. The run was made before round 2's fix to the URL
+rules and the rebase onto main; neither changed lib/fetch, lib/extract or the dependencies.
 - `next build` (Next.js 16.5.1, Turbopack) with a throwaway route that called normalizeUrl,
   safeFetch and extractArticle: no error, and no serverExternalPackages setting. guarded-fetch,
   undici, linkedom, Readability and htmlparser2 are bundled into the route's server chunk
