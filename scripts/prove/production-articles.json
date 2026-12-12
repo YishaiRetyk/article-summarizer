@@ -1,0 +1,26 @@
+{
+  "about": "Real, stable articles for the production proof (spec 13.6, spec 17 item 17). A production run submits one and accepts a 201 or a hit; it deletes nothing. Chosen with care for Hebrew: the Hebrew article is a long encyclopedia entry with few Latin names, which validated on its first attempt.",
+  "articles": [
+    {
+      "url": "https://paulgraham.com/greatwork.html",
+      "language": "en",
+      "note": "Long: truncated at 30,000 characters."
+    },
+    { "url": "https://paulgraham.com/genius.html", "language": "en" },
+    { "url": "https://paulgraham.com/when.html", "language": "en" },
+    { "url": "https://paulgraham.com/useful.html", "language": "en" },
+    { "url": "https://paulgraham.com/hwh.html", "language": "en" },
+    { "url": "https://paulgraham.com/writes.html", "language": "en" },
+    { "url": "https://paulgraham.com/read.html", "language": "en" },
+    {
+      "url": "https://en.wikipedia.org/wiki/Lighthouse",
+      "language": "en",
+      "note": "Long: truncated."
+    },
+    {
+      "url": "https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1",
+      "language": "he",
+      "note": "Hebrew Wikipedia, Pythagoras: a right-to-left row."
+    }
+  ]
+}

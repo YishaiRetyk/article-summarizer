@@ -1,0 +1,39 @@
+Issue #9, events on production: the page loads and the submissions of 2026-12-12 between 22:44 and
+22:48 UTC, read through the PostHog MCP (execute-sql, project 392845) at about 22:55 UTC. The first
+read, at 22:47, held only the hit's server event; the rest arrived within the next few minutes (spec 17
+item 4: events become queryable 76 s to more than 3 minutes after they are sent).
+
+SELECT event, timestamp, properties.environment, properties.is_proof, properties.request_id,
+       properties.outcome_code, properties.cached, properties.has_browser_id, properties.http_status,
+       properties.url_host, properties.attempts, distinct_id
+FROM events WHERE timestamp >= '2026-12-12 22:44:00' AND timestamp < '2026-12-12 23:30:00' ORDER BY timestamp
+
+event|timestamp|environment|is_proof|request_id|outcome_code|cached|has_browser_id|http_status|url_host|attempts|distinct_id
+summary_request_success|2026-12-12T22:45:07.213000Z|production|False|c238e12b-104b-406a-8a4f-c9fe3253cac9|hit|True|False|200.0|he.wikipedia.org|0.0|server:c238e12b-104b-406a-8a4f-c9fe3253cac9
+$pageview|2026-12-12T22:45:28.081000Z|production|True|(null)|(null)|(null)|(null)|(null)|(null)|(null)|01a26c6e-c288-7f92-933c-43511dfbaba3
+$pageview|2026-12-12T22:45:38.225000Z|production|True|(null)|(null)|(null)|(null)|(null)|(null)|(null)|01a26c6e-ea44-714a-bfad-e04a8c1e7c7d
+$pageview|2026-12-12T22:46:00.006000Z|production|True|(null)|(null)|(null)|(null)|(null)|(null)|(null)|01a26c6f-3f76-74fc-aa53-2bc0205f6725
+$pageview|2026-12-12T22:46:10.304000Z|production|True|(null)|(null)|(null)|(null)|(null)|(null)|(null)|01a26c6f-67c3-7d33-a9f1-95a581565545
+$pageview|2026-12-12T22:46:28.760000Z|production|True|(null)|(null)|(null)|(null)|(null)|(null)|(null)|01a26c6f-af9c-7845-937c-d5c62281000a
+$pageview|2026-12-12T22:46:38.981000Z|production|True|(null)|(null)|(null)|(null)|(null)|(null)|(null)|01a26c6f-d78f-742a-920a-8bc046895ae8
+summary_request_failure|2026-12-12T22:47:24.944000Z|production|False|574bf885-1c60-498d-86fa-a89f9dfcf3d5|blocked_address|(null)|False|400.0|127.0.0.1.nip.io|0.0|server:574bf885-1c60-498d-86fa-a89f9dfcf3d5
+summary_request_failure|2026-12-12T22:47:25.796000Z|production|False|8bb79b88-5bc9-4078-98e5-8d4b6d47706b|upstream_forbidden|(null)|False|422.0|httpbin.org|0.0|server:8bb79b88-5bc9-4078-98e5-8d4b6d47706b
+summary_request_failure|2026-12-12T22:47:43.065000Z|production|False|10bf8b0f-8bab-49e0-8a1b-13a137142c09|blocked_address|(null)|False|400.0|postman-echo.com|0.0|server:10bf8b0f-8bab-49e0-8a1b-13a137142c09
+
+What this shows:
+- The plain submission (c8-production-submission.txt), sent from a terminal with no PostHog ids, has its
+  one terminal server event: summary_request_success, environment production, is_proof false,
+  outcome_code hit, cached true, attempts 0, has_browser_id false, and the distinct id
+  server:<request id> that spec 10.3 gives a request without a browser id. No gemini_* attempt event
+  exists in the window, as a hit makes no attempt.
+- The three refusals of spec 17 item 7 each have their one summary_request_failure, with the code the
+  response carried.
+- The six page loads of the 390 px captures (three runs, Chrome and Firefox; only the last run's files are
+  kept) each sent a $pageview from the browser, environment production. They are headless browsers, so they
+  were opened with ?proof=1, without which posthog-js drops their events; their events therefore carry
+  is_proof true, and the funnel and the internal-and-test filter leave them out.
+
+What this does not show: a browser event from an ordinary visit (is_proof not true), and the funnel's
+three steps from one browser. Both need a real browser driven by a person; a headless one is dropped
+unless it marks itself as proof. The submission here was not made from the page, so it carries no
+summary_submitted event.
