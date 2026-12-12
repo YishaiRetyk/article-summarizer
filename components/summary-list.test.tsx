@@ -116,6 +116,64 @@ describe('the list states (spec 11.5)', () => {
   });
 });
 
+describe('an insert while the first read has failed (review F2)', () => {
+  test('"Try again" and the unavailable state stay; the insert is kept and merged', async () => {
+    const fake = setup([new Error('down'), page(1, 150).slice(0, 100)]);
+    await fake.status('SUBSCRIBED');
+    fake.insert(rawRow(500));
+    // Still unavailable, with "Try again"; the row that arrived is not shown on its own.
+    expect(screen.getByText('The list is unavailable right now. Try again shortly.')).toBeTruthy();
+    const button = screen.getByRole('button', { name: 'Try again' });
+    expect(titles()).toEqual([]);
+    expect(screen.queryByText('Show older')).toBeNull();
+    button.focus();
+    fireEvent.click(button);
+    await fake.status('SUBSCRIBED');
+    // The first page arrives and the row received meanwhile is merged into it, at its place.
+    expect(titles()).toHaveLength(101);
+    expect(titles()[0]).toBe('Row 500 (opens in new tab)');
+    expect(screen.queryByText(/unavailable/)).toBeNull();
+    // After the retry, paging works.
+    expect(screen.getByRole('button', { name: 'Show older' })).toBeTruthy();
+  });
+
+  test('before any first page, an insert does not stand in for the list while loading', async () => {
+    const fake = setup([]);
+    fake.insert(rawRow(1));
+    expect(screen.getByText('Loading summaries…')).toBeTruthy();
+    expect(titles()).toEqual([]);
+  });
+});
+
+describe("the list's state is announced (review F3, spec 11.7)", () => {
+  const region = () => document.querySelector('.blank [role="status"]');
+
+  test("one status region, always in the page, holds each state's sentence and nothing else", async () => {
+    const fake = setup([new Error('down'), []]);
+    const live = region();
+    expect(live?.textContent).toBe('Loading summaries…');
+    await fake.status('SUBSCRIBED');
+    expect(region()).toBe(live);
+    expect(live?.textContent).toBe('The list is unavailable right now. Try again shortly.');
+    // "Try again" is outside the region, so it is not read out with the sentence.
+    const button = screen.getByRole('button', { name: 'Try again' });
+    expect(live?.contains(button)).toBe(false);
+    fireEvent.click(button);
+    expect(live?.textContent).toBe('Loading summaries…');
+    await fake.status('SUBSCRIBED');
+    expect(region()).toBe(live);
+    expect(live?.textContent).toBe('No summaries yet.Paste a link to add the first.');
+  });
+
+  test('with rows on the page the region is empty but still there', async () => {
+    const fake = setup([page(1, 2)]);
+    const live = region();
+    await fake.status('SUBSCRIBED');
+    expect(region()).toBe(live);
+    expect(live?.textContent).toBe('');
+  });
+});
+
 describe('Show older (spec 9.6, 11.6)', () => {
   test('pages by the (created_at, id) cursor, hands the focus on, and ends', async () => {
     const fake = setup([page(106, 205), page(6, 105), page(1, 5)]);

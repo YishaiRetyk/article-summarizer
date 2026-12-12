@@ -20,7 +20,9 @@ test('the page is an English document with the heading, the list and the footer 
 });
 
 test('before the script runs, the list says it is loading', () => {
-  expect(html).toContain('<div class="blank"><p>Loading summaries…</p></div>');
+  expect(html).toContain(
+    '<div class="blank" data-shown=""><div role="status"><p>Loading summaries…</p></div></div>',
+  );
   expect(html).toContain('<ol class="list"></ol>');
 });
 

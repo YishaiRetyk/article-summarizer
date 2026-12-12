@@ -111,26 +111,15 @@ export function SummaryList({ source, store }: { source: SummarySource; store: S
     }
   }, [older, rows, source, store]);
 
-  const blank =
-    rows.length > 0 ? null : phase === 'loading' ? (
+  // Rows show only once a first page has loaded. A row that Realtime delivers before then is kept
+  // in the store and merged when the first page arrives, and never takes the place of the
+  // loading or unavailable state, nor of "Try again".
+  const shown = phase === 'ready' ? rows : NONE;
+  const said =
+    shown.length > 0 ? null : phase === 'loading' || retrying ? (
       <p>Loading summaries…</p>
     ) : phase === 'unavailable' ? (
-      <>
-        <p>
-          {retrying
-            ? 'Loading summaries…'
-            : 'The list is unavailable right now. Try again shortly.'}
-        </p>
-        <button
-          ref={retryButton}
-          className="ghost"
-          type="button"
-          aria-disabled={retrying}
-          onClick={tryAgain}
-        >
-          Try again
-        </button>
-      </>
+      <p>The list is unavailable right now. Try again shortly.</p>
     ) : (
       <>
         <p>No summaries yet.</p>
@@ -140,14 +129,29 @@ export function SummaryList({ source, store }: { source: SummarySource; store: S
 
   return (
     <>
-      <div className="blank">{blank}</div>
+      {/* The list's state is said in a status region that is always in the page (spec 11.7), so a
+          change is announced; it holds the sentence only, and "Try again" sits outside it. */}
+      <div className="blank" data-shown={said || phase === 'unavailable' ? '' : undefined}>
+        <div role="status">{said}</div>
+        {phase === 'unavailable' && (
+          <button
+            ref={retryButton}
+            className="ghost"
+            type="button"
+            aria-disabled={retrying}
+            onClick={tryAgain}
+          >
+            Try again
+          </button>
+        )}
+      </div>
       <ol className="list">
-        {rows.map((s) => (
+        {shown.map((s) => (
           <SummaryRow key={s.id} summary={s} />
         ))}
       </ol>
       <div className="older">
-        {phase === 'ready' && rows.length > 0 ? (
+        {shown.length > 0 ? (
           older === 'end' ? (
             <p ref={endNote} tabIndex={-1}>
               No older summaries.
