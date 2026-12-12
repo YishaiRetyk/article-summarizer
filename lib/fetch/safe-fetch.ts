@@ -120,7 +120,8 @@ async function throughTheGuard(
     const response = await guardedFetch(url, {
       dispatcher,
       redirect: 'manual',
-      blockedEncodings: ['br'],
+      // Brotli by spec 6.5. zstd too: undici would decode it although it was never asked for.
+      blockedEncodings: ['br', 'zstd'],
       // The library also times each call at its default of 10 s; this is the chain's deadline.
       signal: deadline,
       headers,
@@ -140,7 +141,7 @@ async function throughTheGuard(
 function kindOfError(error: unknown, blocked: UrlBlockedEvent | undefined): SafeFetchFailureKind {
   if (!isGuardedFetchError(error)) return 'fetch_failed';
   if (error.code === GuardedFetchErrorCode.TIMEOUT) return 'fetch_timeout';
-  // Brotli (`response_encoding_not_allowed`), a refused connection, a broken response.
+  // A blocked encoding (`response_encoding_not_allowed`), a refused connection, a broken response.
   if (error.code !== GuardedFetchErrorCode.HOSTNAME_UNSAFE) return 'fetch_failed';
   const unresolved = blocked?.subReason === HostnameUnsafeSubReason.DNS_RESOLUTION_FAILED;
   return unresolved ? 'fetch_failed' : 'blocked_address';

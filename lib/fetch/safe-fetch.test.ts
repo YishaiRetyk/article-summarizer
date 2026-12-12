@@ -1,5 +1,5 @@
 import type { RequestListener } from 'node:http';
-import { brotliCompressSync, gzipSync } from 'node:zlib';
+import { brotliCompressSync, gzipSync, zstdCompressSync } from 'node:zlib';
 import { describe, expect, test, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
@@ -146,12 +146,20 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
     expect(site.dialed).toEqual(dialedTo(1));
   });
 
-  test('a brotli response is refused before it is decoded, and brotli was never asked for', async () => {
-    serve(1, html(brotliCompressSync(PAGE), { 'content-encoding': 'br' }));
-    expect(await get(1)).toEqual({ ok: false, kind: 'fetch_failed' });
-    expect(site.dialed).toEqual(dialedTo(1));
-    expect(site.requests[0].headers['accept-encoding']).toBe('gzip, deflate');
-  });
+  // Brotli by spec 6.5. zstd too: undici would decode it unasked, and it is not asked for.
+  test.each([
+    ['a brotli', 'br', brotliCompressSync(PAGE)],
+    ['a zstd', 'zstd', zstdCompressSync(PAGE)],
+    ['a gzip then brotli', 'gzip, br', brotliCompressSync(gzipSync(PAGE))],
+  ])(
+    '%s response is refused before it is decoded, and was never asked for',
+    async (_, coding, body) => {
+      serve(1, html(body, { 'content-encoding': coding }));
+      expect(await get(1)).toEqual({ ok: false, kind: 'fetch_failed' });
+      expect(site.dialed).toEqual(dialedTo(1));
+      expect(site.requests[0].headers['accept-encoding']).toBe('gzip, deflate');
+    },
+  );
 
   // The deadline is 10 s in production; these tests build safeFetch with a short one.
   const SHORT = { timeoutMs: 250 };

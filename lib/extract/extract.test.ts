@@ -172,18 +172,18 @@ describe('Criterion 6: the element cap, applied before the document is parsed', 
   const nested = (depth: number) =>
     `<!doctype html><html><body>${'<font>'.repeat(depth - 3)}<p>${words(600)}</p></body></html>`;
 
-  test('a document of exactly 50,000 elements is read; one more and it is refused, unparsed', () => {
-    expect(extract(withElements(50_000)).ok).toBe(true);
+  test('a document of exactly 14,000 elements is read; one more and it is refused, unparsed', () => {
+    expect(extract(withElements(14_000)).ok).toBe(true);
     expect(parseHTML).toHaveBeenCalledTimes(1);
-    expect(extract(withElements(50_001))).toEqual(UNREADABLE);
+    expect(extract(withElements(14_001))).toEqual(UNREADABLE);
     expect(extract(`${article}${'<b></b>'.repeat(290_000)}`)).toEqual(UNREADABLE); // 2 MB of them
     expect(parseHTML).toHaveBeenCalledTimes(1);
   });
 
-  test('elements nested 256 deep are read; one level more and the document is refused, unparsed', () => {
-    expect(extract(nested(256)).ok).toBe(true);
+  test('elements nested 64 deep are read; one level more and the document is refused, unparsed', () => {
+    expect(extract(nested(64)).ok).toBe(true);
     expect(parseHTML).toHaveBeenCalledTimes(1);
-    expect(extract(nested(257))).toEqual(UNREADABLE);
+    expect(extract(nested(65))).toEqual(UNREADABLE);
     expect(extract(`<html><body>${'<div>x'.repeat(50_000)}</body></html>`)).toEqual(UNREADABLE);
     expect(parseHTML).toHaveBeenCalledTimes(1);
   });
