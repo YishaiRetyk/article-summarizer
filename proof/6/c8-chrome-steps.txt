@@ -1,0 +1,20 @@
+waited for document.querySelector('.list > li h2')
+record: "recording POST /api/summarize responses"
+typed link: "https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1"
+did {"click":".picks .pick:nth-child(1)"}
+steer after the quick pick: "For a beginner"
+did {"click":"button.go"}
+waited for window.__r.length === 1 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+response 1: {"status":201,"requestId":"71fe0ea0-b96f-4328-9895-921962a5f152","body":"{\"summary\":{\"id\":\"ee479c1e-cbb9-4032-9af6-49ce6a0c81f7\",\"url\":\"https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1\",\"steer\":\"For a beginner\",\"title\":\"פיתגורס\",\"language\":\"he\",\"takeaway\":\"פיתגורס היה פילוסוף ומתמטיקאי יווני מפורסם שהקים קהילה מיוחדת שחקרה מספרים, מוזיקה ואסטרונומיה כבסיס להבנת העולם.\",\"key_points\":[\"הוא נולד בסאמוס בשנת 570 לפנה״ס בקירוב ונדד בארצות שונות לפני שהקים את האסכולה הפיתגוראית בדרום איטליה.\",\"חברי הקהילה שלו חיו חיי פשטות צמחוניים והאמינו שכל דבר בעולם ניתן לתיאור באמצעות יחסים מתמטיים בין מספרים.\",\"הוא גילה את הקשר בין אורכי מיתרים לצלילים מוזיקליים והסיק שכדור הארץ הוא עגול.\"],\"truncated\":false,\"created_at\":\"2026-12-12T19:25:45.207495+00:00\"},\"cached\":false,\"requestId\":\"71fe0ea0-b96f-4328-9895-921962a5f152\"}"}
+after the steered submission: {"plate":"Summarized. It's at the top of the list.","firstRowTitle":"פיתגורס (opens in new tab)","firstRowTags":["new"],"infoButton":"How this summary was steered","infoExpanded":"false","infoText":"","steerField":"For a beginner","link":"https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1"}
+shot created
+did {"click":".list > li:first-child button[aria-label='How this summary was steered']"}
+info control open: {"plate":"Summarized. It's at the top of the list.","firstRowTitle":"פיתגורס (opens in new tab)","firstRowTags":["new"],"infoButton":"How this summary was steered","infoExpanded":"true","infoText":"Steered by a visitor: For a beginner","steerField":"For a beginner","link":"https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1"}
+shot info-open
+did {"press":"Escape"}
+typed the same steer in other capitals and spacing: "FOR A  Beginner"
+did {"click":"button.go"}
+waited for window.__r.length === 2 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+response 2: {"status":200,"requestId":"46669029-3dfa-4f18-97ce-646de1fc4430","body":"{\"summary\":{\"id\":\"ee479c1e-cbb9-4032-9af6-49ce6a0c81f7\",\"url\":\"https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1\",\"steer\":\"For a beginner\",\"title\":\"פיתגורס\",\"language\":\"he\",\"takeaway\":\"פיתגורס היה פילוסוף ומתמטיקאי יווני מפורסם שהקים קהילה מיוחדת שחקרה מספרים, מוזיקה ואסטרונומיה כבסיס להבנת העולם.\",\"key_points\":[\"הוא נולד בסאמוס בשנת 570 לפנה״ס בקירוב ונדד בארצות שונות לפני שהקים את האסכולה הפיתגוראית בדרום איטליה.\",\"חברי הקהילה שלו חיו חיי פשטות צמחוניים והאמינו שכל דבר בעולם ניתן לתיאור באמצעות יחסים מתמטיים בין מספרים.\",\"הוא גילה את הקשר בין אורכי מיתרים לצלילים מוזיקליים והסיק שכדור הארץ הוא עגול.\"],\"truncated\":false,\"created_at\":\"2026-12-12T19:25:45.207495+00:00\"},\"cached\":true,\"requestId\":\"46669029-3dfa-4f18-97ce-646de1fc4430\"}"}
+after the second submission: {"plate":"Already summarized. It's highlighted in the list.","firstRowTitle":"פיתגורס (opens in new tab)","firstRowTags":["already summarized"],"infoButton":"How this summary was steered","infoExpanded":"false","infoText":"","steerField":"FOR A  Beginner","link":"https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1"}
+shot hit
