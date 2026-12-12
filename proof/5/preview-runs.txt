@@ -1,0 +1,117 @@
+The proof runs of issue #5 on the preview of commit 1c9725940786a2850ccc607413bfdfd056b5f428:
+https://article-summarizer-ny10n1nvy-retyk.vercel.app (deployment dpl_8eS7CwqTJzSqpk8RKqXt4CTvXE9U,
+fra1), 2026-12-12 between 19:16 and 19:18 UTC. Extracts; the full step logs are the -steps.txt
+files beside this one.
+
+This branch's preview deployments use the PRODUCTION database (kxvbsdkkykeuplsagnyr) with its
+secret key, so the article below is a real summary that stays in the production list. Nothing was
+deleted, and nothing was written through the MCP: the database was only read, with `select`s.
+Other branches' previews share that database and its counters.
+
+One new article was submitted, with one LLM attempt in all: https://paulgraham.com/hwh.html
+("How to Work Hard"). Every other request was a hit or a refusal at the door. An earlier run
+(commit aaf7675) had saved https://paulgraham.com/greatwork.html and the Hebrew Wikipedia
+article on Pythagoras; those rows stay too.
+
+The preview sits behind Vercel's login; every request carried the header
+x-vercel-protection-bypass, whose value is not written here.
+
+Run 1: criteria 1, 2 and 8 (two browsers)
+-----------------------------------------
+Firefox opened the page first and only watched (c1-observer-firefox*). Then Chrome
+(c1-submitter-chrome*) submitted the new article, submitted it again, then pressed "Try an example"
+and Summarize. From c1-submitter-chrome-steps.txt:
+
+  while waiting: {"button":"Summarizing…","ariaDisabled":"true","disabled":false,
+    "focusOnButton":true,"fieldReadOnly":true,"exampleAriaDisabled":"true",
+    "plate":"Fetching and summarizing the article. This usually takes under 20 seconds.",
+    "plateLink":"paulgraham.com/hwh.html"}
+  after the first submission: {"plate":"Summarized. It's at the top of the list.",
+    "marked":[{"title":"How to Work Hard","tags":["new"],"classes":"dossier is-new"}]}
+  after the same link again: {"plate":"Already summarized. It's highlighted in the list.",
+    "marked":[{"title":"How to Work Hard","tags":["already summarized"],"classes":"dossier is-hit"}]}
+  after Try an example: {"field":"https://paulgraham.com/greatwork.html","focused":"Summarize",
+    "said":"Example link added: paulgraham.com/greatwork.html"}
+  after Try an example and Summarize: {"plate":"Already summarized. It's highlighted in the list.",
+    "plateLink":"paulgraham.com/greatwork.html","marked":[{"title":"How to Do Great Work",
+    "tags":["first part only","already summarized"],"classes":"dossier is-hit"}]}
+
+The second browser, Firefox, from c1-observer-firefox-steps.txt. It set a value on `window` when the
+page loaded and found it still there when the row arrived, with one navigation in all: the row came
+in over Realtime without a reload.
+  page loaded; navigations so far: 1
+  after the row arrived, without a reload: {"sameDocument":true,"navigations":1,
+    "firstRow":"How to Work Hard","firstRowUrl":"https://paulgraham.com/hwh.html","rows":6}
+
+The log lines, through the Vercel MCP (get_runtime_logs for the deployment):
+
+  2026-12-12T19:17:22.224Z  the new article
+  {"request_id":"3e0dfa97-0fd0-4796-ae8a-0b1cbfa264c0","outcome_code":"created","status":201,
+   "hit":false,"url_host":"paulgraham.com","upstream_status":200,"provider":"gemini",
+   "model":"gemini-3.5-flash-lite","attempts":1,"truncated":false,"extracted_chars":18100,
+   "steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":false,
+   "durations_ms":{"door":2,"lookup":145,"limits":91,"text":68,"fetch":530,"extract":63,
+   "llm":1078,"save":70,"prune":55}}
+
+  2026-12-12T19:17:23.343Z  the same link again
+  {"request_id":"55fa5d8c-2dbb-4022-8295-53add5fe1dce","outcome_code":"hit","status":200,
+   "hit":true,"url_host":"paulgraham.com","upstream_status":null,...,"attempts":0,
+   "truncated":null,"extracted_chars":null,...,"durations_ms":{"door":1,"lookup":50}}
+
+  2026-12-12T19:17:24.850Z  "Try an example" (greatwork)
+  {"request_id":"cc34a889-ea31-4512-b8ed-5f2c9fb40d84","outcome_code":"hit","status":200,
+   "hit":true,...,"attempts":0,...,"durations_ms":{"door":1,"lookup":32}}
+
+A hit stops at the lookup: no `limits` step (no counter charged), no fetch (no fetch duration, no
+upstream status), and no LLM call (attempts 0). The route test "a new summary is 201 with cached
+false; the same again is a hit with cached true" asserts the counters unchanged (tests.txt). The
+database counters cannot show it here, because other branches' previews share them.
+
+The saved row, read through the Supabase MCP on the production project:
+  select id, url, steer, steer_key, title, language, takeaway, key_points, truncated, created_at
+  from public.summaries where url = 'https://paulgraham.com/hwh.html';
+  id          61ea7939-520f-496c-abee-9715cccafac9
+  url         https://paulgraham.com/hwh.html
+  steer ''    steer_key ''    title How to Work Hard    language en    truncated false
+  takeaway    Great work requires three ingredients which are natural ability, practice, and
+              effort, and achieving the highest levels means combining all three.
+  key_points  [Great work requires learning to work toward goals that are neither clearly defined
+               nor externally imposed., Understanding real work involves discounting the fakeness
+               found in school subjects and intrinsic busywork., Working hard is a dynamic system
+               requiring constant self-honesty, discovering your limits, and aiming for the core of
+               ambitious problems.]
+  created_at  2026-12-12 19:17:22.144442+00
+
+Criterion 2 and criterion 7, the response itself
+------------------------------------------------
+The same article with tracking parameters, by curl with the preview's own Origin:
+  POST /api/summarize  {"url":"https://paulgraham.com/hwh.html?utm_source=proof&fbclid=abc"}
+  HTTP/2 200
+  cache-control: no-store
+  content-type: application/json
+  x-request-id: ed0f14e8-b9a5-4c4a-a43b-f9c1fe57830d
+  body: {"summary": {...}, "cached": true, "requestId": "ed0f14e8-b9a5-4c4a-a43b-f9c1fe57830d"}
+  summary's keys: id, url, steer, title, language, takeaway, key_points, truncated, created_at
+  summary.id  61ea7939-520f-496c-abee-9715cccafac9
+  summary.url https://paulgraham.com/hwh.html
+
+Run 2: criterion 3 on the page (Chrome, c3-states-chrome*)
+----------------------------------------------------------
+From c3-states-chrome-steps.txt. Both are refusals at the door, so no counter was charged and no
+LLM was called.
+
+  "not a link" was typed. With no scheme, https:// was put in front, and the server refused it:
+  refusal under the field: {"underField":"That doesn't look like a link to a web page. Check it
+    and try again.","ariaLive":"polite","ariaInvalid":"true","describedBy":"url-err notice status",
+    "focusOnField":true,"field":"https://not a link","plate":""}
+
+  "http://localhost/admin" was typed:
+  failure on the plate: {"plate":"That address can't be summarized.","plateLink":"localhost/admin",
+    "linkLineHidden":"true","underField":"","ariaInvalid":null,"field":"http://localhost/admin"}
+
+Their log lines: invalid_url, status 400, attempts 0, durations {"door":0}
+(567e14b5-a471-4e50-9e57-5cadd9b5962d); blocked_address, status 400, attempts 0,
+durations {"door":0} (34bce4f0-1885-48dc-bc51-5f78090a6ec3).
+
+The 10 s wording and the give-up at 60 s did not occur on the preview: the attempt took about
+1.1 s. They are proved by the tests with fake timers (tests.txt, criterion 8).

@@ -1,0 +1,33 @@
+Extract of document.body.innerText of c7-chrome-invalid-steer.png: the form, the status plate and the first row of the list; the rows below are left out.
+Article summaries
+Paste an article link
+Try an example
+
+Steer the summary (optional)
+
+That steer can't be used: up to 120 characters, one line, no links.
+
+112 of 120 characters
+
+For a beginner
+Just the numbers
+For an expert
+Summarize
+
+Links, steers and summaries become public, and the article's text is stored. The text, your steer and your questions go to Google's Gemini free tier, which may use them to improve its products.
+
+paulgraham.com
+·
+12 Dec, 21:17
+Copy
+How to Work Hard
+(opens in new tab)
+
+Great work requires three ingredients which are natural ability, practice, and effort, and achieving the highest levels means combining all three.
+
+Great work requires learning to work toward goals that are neither clearly defined nor externally imposed.
+Understanding real work involves discounting the fakeness found in school subjects and intrinsic busywork.
+Working hard is a dynamic system requiring constant self-honesty, discovering your limits, and aiming for the core of ambitious problems.
+paulgraham.com
+·
+12 Dec, 21:16
