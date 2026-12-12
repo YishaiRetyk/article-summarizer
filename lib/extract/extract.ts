@@ -84,9 +84,10 @@ function collapse(text: string): string {
 }
 
 /**
- * Text over 30,000 characters is cut at a paragraph boundary, keeping the start. If the
- * paragraphs that fit come to less than the floor (the page is one enormous block), the next
- * paragraph is cut at its last space that fits instead, so the article is not lost.
+ * Spec 6.6: text over 30,000 characters is cut at a paragraph boundary, keeping the start. When
+ * the complete paragraphs that fit come to under the floor (the page is one enormous block),
+ * the next paragraph is cut at its last space that fits instead, because a cut at the only
+ * earlier paragraph boundary would leave less than the floor.
  */
 function fitToLimit(paragraphs: string[]): { text: string; truncated: boolean } {
   const whole = paragraphs.join(PARAGRAPH_BREAK);

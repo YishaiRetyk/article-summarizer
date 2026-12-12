@@ -118,7 +118,10 @@ describe('Criterion 6: extraction', () => {
     });
   });
 
-  test('when no boundary leaves 500 characters, one block of 40,000 is cut at a space instead', () => {
+  // Spec 6.6, truncation: when the complete paragraphs that fit come to under 500 characters,
+  // the next paragraph is cut at a word boundary, because a cut at the only earlier paragraph
+  // boundary (after "Intro.") would leave less than the floor.
+  test('spec 6.6: when the paragraphs that fit come to under 500 characters, the next is cut at a word boundary', () => {
     const { text, truncated, chars } = extracted(page(paragraphs('Intro.', words(40_000))));
     expect(truncated).toBe(true);
     expect(chars).toBeLessThanOrEqual(30_000);
