@@ -13,16 +13,39 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { PAGE_SIZE, type ListenStatus, type SummarySource } from '../lib/summaries/source';
+import { markOf, NO_MARKS, type MarkStore } from '../lib/summaries/marks';
 import type { SummaryStore } from '../lib/summaries/store';
 import type { Summary } from '../lib/summaries/summary';
 import { SummaryRow } from './summary-row';
 
 const NONE: Summary[] = [];
+const noMarks = () => NO_MARKS;
+const noSubscription = () => () => {};
 const titleLink = (id: string) =>
   document.getElementById(`s-${id}`)?.querySelector<HTMLElement>('.title a') ?? null;
 
-export function SummaryList({ source, store }: { source: SummarySource; store: SummaryStore }) {
+export function SummaryList({
+  source,
+  store,
+  marks: markStore,
+}: {
+  source: SummarySource;
+  store: SummaryStore;
+  /** What submissions mark (issue #5). Without it, no row is marked. */
+  marks?: MarkStore;
+}) {
   const rows = useSyncExternalStore(store.subscribe, store.getSnapshot, () => NONE);
+  const marks = useSyncExternalStore(
+    markStore?.subscribe ?? noSubscription,
+    markStore?.getSnapshot ?? noMarks,
+    noMarks,
+  );
+  // A pinned row (a hit older than the loaded rows) is shown at the top for the visit, and not
+  // again in its place: "Show older" pages from the last row in order, never from a pinned one.
+  const pinned = marks.pinned
+    .map((id) => rows.find((s) => s.id === id))
+    .filter((s): s is Summary => s !== undefined);
+  const inOrder = pinned.length > 0 ? rows.filter((s) => !marks.pinned.includes(s.id)) : rows;
   const [phase, setPhase] = useState<'loading' | 'ready' | 'unavailable'>('loading');
   const [retrying, setRetrying] = useState(false);
   const [older, setOlder] = useState<'more' | 'busy' | 'end'>('more');
@@ -94,7 +117,7 @@ export function SummaryList({ source, store }: { source: SummarySource; store: S
 
   const showOlder = useCallback(async () => {
     if (older !== 'more') return;
-    const last = rows.at(-1);
+    const last = inOrder.at(-1);
     if (!last) return;
     setOlder('busy');
     try {
@@ -109,12 +132,12 @@ export function SummaryList({ source, store }: { source: SummarySource; store: S
     } catch {
       setOlder('more');
     }
-  }, [older, rows, source, store]);
+  }, [older, inOrder, source, store]);
 
   // Rows show only once a first page has loaded. A row that Realtime delivers before then is kept
   // in the store and merged when the first page arrives, and never takes the place of the
   // loading or unavailable state, nor of "Try again".
-  const shown = phase === 'ready' ? rows : NONE;
+  const shown = phase === 'ready' ? (pinned.length > 0 ? [...pinned, ...inOrder] : rows) : NONE;
   const said =
     shown.length > 0 ? null : phase === 'loading' || retrying ? (
       <p>Loading summaries…</p>
@@ -147,7 +170,7 @@ export function SummaryList({ source, store }: { source: SummarySource; store: S
       </div>
       <ol className="list">
         {shown.map((s) => (
-          <SummaryRow key={s.id} summary={s} />
+          <SummaryRow key={s.id} summary={s} mark={markOf(marks, s.id)} />
         ))}
       </ol>
       <div className="older">

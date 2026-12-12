@@ -13,9 +13,9 @@ const html = renderToStaticMarkup(
   </RootLayout>,
 );
 
-test('the page is an English document with the heading, the list and the footer line', () => {
+test('the page is an English document with the heading, the form, the list and the footer line', () => {
   expect(html).toMatch(/^<html lang="en">/);
-  expect(html).toContain('<header class="top"><h1>Article summaries</h1></header>');
+  expect(html).toContain('<header class="top"><h1>Article summaries</h1><div class="well">');
   expect(html).toContain('<footer>Anonymous usage analytics (PostHog, EU)</footer>');
 });
 
@@ -26,9 +26,18 @@ test('before the script runs, the list says it is loading', () => {
   expect(html).toContain('<ol class="list"></ol>');
 });
 
-test('the header holds the heading only: the form is not part of this page yet', () => {
-  expect(html).not.toContain('<form');
-  expect(html).not.toContain('<input');
+test('the form is in the header (issue #5), novalidate, with nothing required', () => {
+  const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+  // HTML attribute names are case-insensitive; React's static markup keeps its own spelling.
+  expect(header.toLowerCase()).toContain('<form class="well-form" novalidate="">');
+  expect(header).toContain('<input id="url"');
+  expect(html).not.toContain('required');
+});
+
+test('the status plate is in the page, empty, above the list', () => {
+  expect(html).toContain(
+    '<main><div class="status" data-tone=""><p class="status-url" aria-hidden="true"></p><p id="status" role="status"></p></div>',
+  );
 });
 
 test('the page asks not to be indexed and is dark only', () => {

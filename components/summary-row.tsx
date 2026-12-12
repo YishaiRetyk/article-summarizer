@@ -4,14 +4,35 @@
 // inside it keeps lang="en" and dir="ltr". Memoized: the list hands each row the same object for
 // as long as the row stays, so an arriving row rebuilds nothing else (spec 11.6).
 import { memo } from 'react';
+import type { Mark } from '../lib/summaries/marks';
 import { dirOf, hostOf, whenOf, type Summary } from '../lib/summaries/summary';
 import { CopyButton } from './copy-button';
 import { InfoControl } from './info-control';
 
-export const SummaryRow = memo(function SummaryRow({ summary: s }: { summary: Summary }) {
+/** The tag a submission's mark shows (spec 11.3). A pinned row is highlighted like a hit. */
+const MARK_TAG: Record<Mark, string> = {
+  new: 'new',
+  hit: 'already summarized',
+  pin: 'saved earlier',
+};
+const MARK_CLASS: Record<Mark, string> = { new: ' is-new', hit: ' is-hit', pin: ' is-hit' };
+
+export const SummaryRow = memo(function SummaryRow({
+  summary: s,
+  mark = null,
+}: {
+  summary: Summary;
+  /** Set after a submission (issue #5). Changing it updates this row in place. */
+  mark?: Mark | null;
+}) {
   const host = hostOf(s.url);
   return (
-    <li id={`s-${s.id}`} className="dossier" lang={s.language} dir={dirOf(s.language)}>
+    <li
+      id={`s-${s.id}`}
+      className={`dossier${mark ? MARK_CLASS[mark] : ''}`}
+      lang={s.language}
+      dir={dirOf(s.language)}
+    >
       <div className="dossier-bar">
         <span className="meta-src" lang="en">
           {/* A title that is only the host would say it twice. */}
@@ -34,6 +55,11 @@ export const SummaryRow = memo(function SummaryRow({ summary: s }: { summary: Su
             {s.truncated && (
               <span className="tag" dir="ltr">
                 first part only
+              </span>
+            )}
+            {mark && (
+              <span className="tag tag-on" dir="ltr">
+                {MARK_TAG[mark]}
               </span>
             )}
           </span>
