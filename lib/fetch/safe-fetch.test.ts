@@ -217,8 +217,10 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
     chain(5, 100); // would end with its page after 600 ms
     const { result, ms } = await timed(() => get(10, '/', SHORT));
     expect(result).toEqual({ ok: false, kind: 'fetch_timeout' });
-    expect(site.dialed.length).toBeLessThanOrEqual(3); // the dials stop where the time ran out
-    expect(site.dialed[0]).toBe(dialedTo(10)[0]);
+    // The dials stop where the time ran out, and each hop was dialed at its own name's address.
+    expect(site.dialed.length).toBeGreaterThanOrEqual(2);
+    expect(site.dialed.length).toBeLessThanOrEqual(3);
+    expect(site.dialed).toEqual(dialedTo(10, 11, 12).slice(0, site.dialed.length));
     expect(ms).toBeLessThan(2_000);
   });
 
