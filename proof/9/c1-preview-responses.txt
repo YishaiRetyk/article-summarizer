@@ -1,0 +1,30 @@
+Issue #9, criterion 1: the keep-awake route's two responses on this branch's preview.
+
+Deployment: dpl_H8oE3Qcvjmbk2GnQSYj3hw75VeYe, state READY, commit 3700e53b014e14576e2e4224964c68ec5ada3beb,
+read through the Vercel MCP (get_deployment); alias
+https://article-summarizer-git-issue-9-keep-awake-readme-finish-retyk.vercel.app
+
+Each call is a GET of /api/keep-awake that sends Vercel's protection bypass header (previews sit behind
+Vercel's login). The second also sends "Authorization: Bearer <CRON_SECRET>", the header Vercel's cron
+sends. Only the status and the body were printed; no secret was.
+
+Without the secret, 2026-12-12T19:18:34Z:
+
+{"error":"unauthorized"}
+HTTP 401
+
+With the secret, 2026-12-12T19:18:35Z:
+
+{"ok":true}
+HTTP 200
+
+The 200 follows one read: the handler calls the read once and answers from its result, and the read is
+one GET of /rest/v1/summaries?select=id&limit=1 with supabase-js's own retry turned off. Both are tests
+in lib/keep-awake/ (handler.test.ts: "with the secret it does exactly one read and answers 200";
+read.test.ts: "is one GET through the Data API ..."). Without the secret nothing is read
+("without the secret it answers 401 and reads nothing").
+
+The schedule is vercel.json's one Cron Job, "0 5 * * *" (daily, in the 05:00 UTC hour on Hobby), on
+/api/keep-awake; lib/keep-awake/schedule.test.ts holds it to one daily entry. Vercel registers a
+Cron Job only on a production deployment and the MCP's record of this preview deployment carries no
+cron entry, so the entry read through the Vercel MCP is captured after the merge, on production.
