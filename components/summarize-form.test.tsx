@@ -639,6 +639,7 @@ describe('Issue #8: a regional refusal (spec 11.4, 18 item 14)', () => {
     const t = await setup();
     expect(t.region.getSnapshot()).toBe(false);
     await type('https://news.example.com/a');
+    go().focus();
     fireEvent.submit(go().form!);
     await t.answer({
       kind: 'failure',
@@ -648,6 +649,8 @@ describe('Issue #8: a regional refusal (spec 11.4, 18 item 14)', () => {
     });
     expect(plateText()).toBe("New summaries aren't available in your region.");
     expect(t.region.getSnapshot()).toBe(true);
+    // The focus stays in the form, on Summarize: nothing it was in has gone.
+    expect(document.activeElement).toBe(go());
   });
 
   test('any other failure leaves the ask fields alone', async () => {
