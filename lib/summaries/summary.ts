@@ -94,6 +94,33 @@ export function upsertById(list: readonly Summary[], incoming: readonly Summary[
   return [...list, ...added].sort(compareSummaries);
 }
 
+/**
+ * A first-page read against the rows held (review round 3). The rows held are always an unbroken
+ * run of the table from its newest row down. The page is the newest rows of the table, unbroken
+ * too, so the two join without a gap exactly when the page reaches down to a row held, that is,
+ * when its last row is held, or when the page is shorter than a full page and so is the whole
+ * table. Sharing some other row is not enough: a row held only because Realtime delivered it
+ * says nothing about the rows below it.
+ * - The page joins: it is merged by id, and the end of the list stays as it was.
+ * - Otherwise (a full page whose last row is not held) there is a gap: the page replaces the
+ *   rows held, except rows newer than every row of the page, which arrived over Realtime after
+ *   the read and stay; "Show older" then pages on from the page's last row.
+ * A row that stays is kept as the same object in both cases.
+ */
+export function mergeFirstPage(
+  list: readonly Summary[],
+  page: readonly Summary[],
+  full: boolean,
+): { rows: Summary[]; gap: boolean } {
+  const last = page.at(-1);
+  const held = new Map(list.map((s) => [s.id, s]));
+  if (!full || !last || held.has(last.id)) return { rows: upsertById(list, page), gap: false };
+  const inPage = new Set(page.map((s) => s.id));
+  const newer = list.filter((s) => !inPage.has(s.id) && compareSummaries(s, page[0]) < 0);
+  const rows = [...newer, ...page.map((s) => held.get(s.id) ?? s)].sort(compareSummaries);
+  return { rows, gap: true };
+}
+
 const RTL = new Set(['he', 'ar', 'fa', 'ur', 'yi']);
 
 /** A row's direction comes from its language, never from dir="auto". */

@@ -14,11 +14,23 @@
 //   waits on a subscription that will not come.
 // - The same statuses after a first page: nothing; the list stays as it is, and Realtime's own
 //   rejoin brings a SUBSCRIBED.
-// What each first-page read does: its rows are merged; when it works the list is ready, and the end
-// of the list is decided again from it (a full page may have older rows below it, for example
-// rows saved during a cut, so "Show older" is offered; a shorter page is the whole table), unless
-// "Show older" is waiting, which then decides; when it fails before any first page, the list is
-// unavailable, and a failure that a newer read has overtaken changes nothing.
+// What each first-page read does (the rows held are always an unbroken run of the table from its
+// newest row down; see mergeFirstPage):
+// - The page reaches down to a row held: it is merged, and the end of the list stays as the first
+//   load or paging left it.
+// - A full page that reaches no row held: there is a gap (rows saved during a cut). The page
+//   replaces the rows held, keeping rows newer than all of it, "Show older" is offered and pages
+//   on from the page's last row, and an answer to "Show older" still on its way is dropped.
+// - A page shorter than a full page is the whole table: the end of the list, unless "Show older"
+//   is waiting, which then decides.
+// - The first page decides the end of the list from its own length.
+// A read that fails before any first page makes the list unavailable; a failure that a newer
+// read has overtaken changes nothing.
+//
+// The focus: "Show older" and "Try again" hand it to the first row that arrives when they were
+// pressed, by pointer or keyboard, and when the rows arrive the focus is still on the button or
+// on nothing (a pointer press leaves it on the body in some browsers). A visitor who has moved the
+// focus meanwhile keeps it where they put it.
 import {
   useCallback,
   useEffect,
@@ -36,6 +48,12 @@ const NONE: Summary[] = [];
 const titleLink = (id: string) =>
   document.getElementById(`s-${id}`)?.querySelector<HTMLElement>('.title a') ?? null;
 
+/** True when the focus is on this control or on nothing at all. */
+const focusIsFreeOr = (control: HTMLElement | null) => {
+  const active = document.activeElement;
+  return active === null || active === document.body || (control !== null && active === control);
+};
+
 export function SummaryList({ source, store }: { source: SummarySource; store: SummaryStore }) {
   const rows = useSyncExternalStore(store.subscribe, store.getSnapshot, () => NONE);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'unavailable'>('loading');
@@ -50,6 +68,10 @@ export function SummaryList({ source, store }: { source: SummarySource; store: S
   const said = useRef<HTMLDivElement>(null);
   // Where the focus goes once the rows that were waited for are on the page.
   const focusNext = useRef<(() => HTMLElement | null) | null>(null);
+  // Counts the times a gap replaced the rows held, so an answer to an older "Show older" is
+  // recognised and dropped.
+  const replaced = useRef(0);
+  const retryPressed = useRef(false);
 
   useEffect(() => {
     let live = true;
@@ -59,20 +81,35 @@ export function SummaryList({ source, store }: { source: SummarySource; store: S
       try {
         const raws = await source.readPage();
         if (!live) return;
-        // "Try again" hands the focus on if it had it: to the first row of the list as it is
-        // rendered, which may hold rows Realtime delivered during the read, or, with no row at
-        // all, to the sentence. This holds too when Realtime's own rejoin recovers the list.
-        if (retryButton.current && document.activeElement === retryButton.current) {
+        // "Try again" hands the focus on: to the first row of the list as it is rendered, which
+        // may hold rows Realtime delivered during the read, or, with no row at all, to the
+        // sentence. It does so after a press when the focus is still free, and also when Realtime's
+        // own rejoin recovers the list while the button has the focus.
+        const button = retryButton.current;
+        if (
+          button !== null &&
+          (document.activeElement === button || (retryPressed.current && focusIsFreeOr(button)))
+        ) {
           focusNext.current = () =>
             list.current?.querySelector<HTMLElement>(':scope > li .title a') ?? said.current;
         }
-        store.upsert(raws);
-        setOlder((now) => (now === 'busy' ? now : raws.length < PAGE_SIZE ? 'end' : 'more'));
+        retryPressed.current = false;
+        const full = raws.length >= PAGE_SIZE;
+        const { gap } = store.mergeFirstPage(raws, full);
+        if (gap) {
+          replaced.current += 1;
+          setOlder('more');
+        } else if (!full) {
+          setOlder((now) => (now === 'busy' ? now : 'end'));
+        } else if (!ready.current) {
+          setOlder((now) => (now === 'busy' ? now : 'more'));
+        }
         ready.current = true;
         setPhase('ready');
         setRetrying(false);
       } catch {
         if (!live || mine !== reads) return;
+        retryPressed.current = false;
         setRetrying(false);
         // A refetch that fails after a first load leaves the list as it is.
         if (!ready.current) setPhase('unavailable');
@@ -107,6 +144,7 @@ export function SummaryList({ source, store }: { source: SummarySource; store: S
   // press does nothing.
   const tryAgain = () => {
     if (retrying) return;
+    retryPressed.current = true;
     setRetrying(true);
     setJoin((n) => n + 1);
   };
@@ -116,17 +154,21 @@ export function SummaryList({ source, store }: { source: SummarySource; store: S
     const last = rows.at(-1);
     if (!last) return;
     setOlder('busy');
+    const asOf = replaced.current;
     try {
       const raws = await source.readPage({ created_at: last.created_at, id: last.id });
+      // A gap replaced the rows meanwhile: this answer lies below a cursor the list no longer
+      // ends at. It is dropped; "Show older" is offered again from the new last row.
+      if (replaced.current !== asOf) return;
       const held = new Set(store.getSnapshot().map((s) => s.id));
-      const hadFocus = document.activeElement === olderButton.current;
+      const free = focusIsFreeOr(olderButton.current);
       const arrived = store.upsert(raws).find((s) => !held.has(s.id));
-      if (hadFocus) {
+      if (free) {
         focusNext.current = arrived ? () => titleLink(arrived.id) : () => endNote.current;
       }
       setOlder(raws.length < PAGE_SIZE ? 'end' : 'more');
     } catch {
-      setOlder('more');
+      if (replaced.current === asOf) setOlder('more');
     }
   }, [older, rows, source, store]);
 
