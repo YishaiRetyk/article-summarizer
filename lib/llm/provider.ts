@@ -12,26 +12,38 @@ export type SummaryInput = {
   steer?: string;
 };
 
-/** The messages of Appendix A.1 and A.2, built above the seam. */
-export type SummaryRequest = {
+/** What a question is answered from (spec 7.1): the URL's stored text and the question. */
+export type FollowUpInput = {
+  title?: string;
+  text: string;
+  truncated: boolean;
+  /** The normalized question. */
+  question: string;
+};
+
+/**
+ * One attempt's messages and schema, built above the seam: Appendix A.1 to A.3 for a summary,
+ * A.4 to A.6 for a follow-up answer. The seam does not know which it carries.
+ */
+export type LlmRequest = {
   systemInstruction: string;
   userMessage: string;
   schema: Record<string, unknown>;
 };
 
-export type SummaryResult = {
+export type LlmResult = {
   /** The parsed JSON, unvalidated. */
   output: unknown;
   usage?: { inputTokens?: number; outputTokens?: number };
 };
 
-export interface SummaryProvider {
+export interface LlmProvider {
   /** The provider's name, as `LLM_PROVIDER` names it. Logged. */
   readonly name: string;
   /** The model, as `LLM_MODEL` names it. Logged. */
   readonly model: string;
-  /** One attempt. Throws a `ProviderError` and nothing else. */
-  summarize(request: SummaryRequest, signal: AbortSignal): Promise<SummaryResult>;
+  /** One attempt, for a summary or a follow-up answer. Throws a `ProviderError` and nothing else. */
+  generate(request: LlmRequest, signal: AbortSignal): Promise<LlmResult>;
 }
 
 export type ProviderErrorKind =

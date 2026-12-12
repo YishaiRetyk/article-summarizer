@@ -15,6 +15,9 @@ export const MIN_RTL_SHARE_PER_FIELD = 0.15;
 /** Spec 8.2: the title is cut to this many characters before it goes into a prompt. */
 export const MAX_PROMPT_TITLE_CHARS = 200;
 
+/** Spec 8.4: an answer is at most 400 characters. */
+export const MAX_ANSWER_CHARS = 400;
+
 /** Spec 8.2 and Appendix B. */
 export const MAX_OUTPUT_TOKENS = 1_024;
 /** Spec 8.2 and 6.10: one attempt. */

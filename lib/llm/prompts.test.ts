@@ -1,6 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import {
+  FOLLOW_UP_SCHEMA,
+  FOLLOW_UP_SCHEMA_TEXT,
+  FOLLOW_UP_SYSTEM_INSTRUCTION,
+  FOLLOW_UP_USER_MESSAGE,
   SUMMARY_SCHEMA,
   SUMMARY_SCHEMA_TEXT,
   SUMMARY_SYSTEM_INSTRUCTION,
@@ -35,5 +39,23 @@ describe('The prompts and the schema are Appendix A.1 to A.3, byte for byte', ()
     const [block] = codeBlocks('### A.3 Summary: schema');
     expect(block).toBe(SUMMARY_SCHEMA_TEXT);
     expect(SUMMARY_SCHEMA).toEqual(JSON.parse(block));
+  });
+});
+
+describe('The follow-up prompt and schema are Appendix A.4 to A.6, byte for byte', () => {
+  test('A.4, the system instruction', () => {
+    expect(codeBlocks('### A.4 Follow-up: system instruction')).toEqual([
+      FOLLOW_UP_SYSTEM_INSTRUCTION,
+    ]);
+  });
+
+  test('A.5, the user message', () => {
+    expect(codeBlocks('### A.5 Follow-up: user message')).toEqual([FOLLOW_UP_USER_MESSAGE]);
+  });
+
+  test('A.6, the schema, as text and as the object sent', () => {
+    const [block] = codeBlocks('### A.6 Follow-up: schema');
+    expect(block).toBe(FOLLOW_UP_SCHEMA_TEXT);
+    expect(FOLLOW_UP_SCHEMA).toEqual(JSON.parse(block));
   });
 });

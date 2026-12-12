@@ -1,6 +1,7 @@
 import { countCharacters } from '../characters';
 import {
   KEY_POINT_COUNT,
+  MAX_ANSWER_CHARS,
   MAX_KEY_POINT_CHARS,
   MAX_TAKEAWAY_CHARS,
   MIN_RTL_SHARE_PER_FIELD,
@@ -113,5 +114,45 @@ export function validateSummary(output: unknown, articleText: string): SummaryVa
       keyPoints: [keyPoints[0], keyPoints[1], keyPoints[2]],
       steerApplied: steer_applied,
     },
+  };
+}
+
+/**
+ * An answer that has passed every rule of spec 8.4. An unanswered result has no answer: when
+ * the model says the article does not answer, its text is discarded (spec 7.1).
+ */
+export type ValidAnswer =
+  { answered: true; language: string; text: string } | { answered: false; language: string };
+
+export type AnswerValidation = { ok: true; answer: ValidAnswer } | { ok: false };
+
+const ANSWER_FIELDS = ['answer', 'answered', 'language'];
+const ANSWER_LANGUAGE = /^[a-z]{2,3}$/;
+
+/**
+ * Spec 8.4. `output` is the provider's parsed JSON; `question` the normalized question. The script
+ * of the answer itself is not tested: a correct English answer about a Hebrew article can be half
+ * Hebrew letters, because names are copied in the article's letters.
+ */
+export function validateAnswer(output: unknown, question: string): AnswerValidation {
+  if (typeof output !== 'object' || output === null || Array.isArray(output)) return { ok: false };
+  const fields = Object.keys(output).sort();
+  if (fields.length !== 3 || fields.some((field, i) => field !== ANSWER_FIELDS[i])) {
+    return { ok: false };
+  }
+  const { language, answered, answer } = output as Record<string, unknown>;
+  if (typeof language !== 'string' || !ANSWER_LANGUAGE.test(language)) return { ok: false };
+  if (typeof answered !== 'boolean') return { ok: false };
+  if (typeof answer !== 'string' || countCharacters(answer) > MAX_ANSWER_CHARS) {
+    return { ok: false };
+  }
+  // A blank answer counts as empty.
+  if (answered && answer.trim() === '') return { ok: false };
+  // A right-to-left code when the question is not in a right-to-left script, or the reverse.
+  if (isRtlLanguage(language) !== isRtlText(question)) return { ok: false };
+
+  return {
+    ok: true,
+    answer: answered ? { answered: true, language, text: answer } : { answered: false, language },
   };
 }

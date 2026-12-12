@@ -3,23 +3,22 @@ import 'server-only';
 import { countCharacters } from '../characters';
 import type { Extraction } from '../extract/extract';
 import type { SafeFetch } from '../fetch/safe-fetch';
+import { passDoor } from '../http/door';
+import { withinBudget } from '../http/budget';
 import {
   DOOR_LOOKUP_LIMITS_MS,
-  INVALID_OUTPUT_RETRIES,
-  LLM_BUSY_RETRY_AFTER_SECONDS,
   LLM_STAGE_MS,
   MAX_ATTEMPTS,
-  MAX_BODY_BYTES,
   MAX_STORED_TEXTS,
   REQUEST_DEADLINE_MS,
   RESERVATION_MS,
   SAVE_MS,
   SHORTLY_RETRY_AFTER_SECONDS,
   SUMMARIES_PER_IP_PER_HOUR,
-  UNAVAILABLE_RETRY_DELAYS_MS,
 } from '../llm/limits';
 import { buildSummaryRequest } from '../llm/messages';
-import { ProviderError, type SummaryProvider } from '../llm/provider';
+import type { LlmProvider } from '../llm/provider';
+import { attemptWithRetries, startStage, type LlmStage } from '../llm/retry';
 import { validateSummary, type ValidSummary } from '../llm/validate';
 import { normalizeUrl } from '../url/url-rules';
 import { echoCheckFires } from './echo';
@@ -34,7 +33,7 @@ import { MAX_STEERED_ROWS } from '../limits';
 /** What needs the server's configuration. Null when a server variable is missing. */
 export type Backend = {
   store: SummaryStore;
-  provider: SummaryProvider;
+  provider: LlmProvider;
   dailyRequestCap: number;
   ipHashSecret: string;
 };
@@ -72,25 +71,6 @@ const BUDGETS = {
 };
 
 export type { SummarizeSuccess } from './api';
-
-/** Thrown when a stage's budget runs out. */
-class StageTimeout extends Error {}
-
-/** Runs `work` with a signal that fires when the stage's budget or the parent runs out. */
-async function withinBudget<T>(
-  ms: number,
-  parent: AbortSignal,
-  work: (signal: AbortSignal) => Promise<T>,
-): Promise<T> {
-  const signal = AbortSignal.any([parent, AbortSignal.timeout(ms)]);
-  const expired = new Promise<never>((_resolve, reject) => {
-    const fire = () => reject(new StageTimeout());
-    if (signal.aborted) fire();
-    else signal.addEventListener('abort', fire, { once: true });
-  });
-  expired.catch(() => {});
-  return Promise.race([work(signal), expired]);
-}
 
 /** A failure that ends the request. Thrown inside the flow, answered by the handler. */
 class Refusal extends Error {
@@ -133,12 +113,7 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
   };
 
   /** The LLM stage, started by the first attempt. */
-  let llm: {
-    start: number;
-    signal: AbortSignal;
-    unavailableRetries: number;
-    invalidRetries: number;
-  } | null = null;
+  let llm: LlmStage | null = null;
 
   /** Times one step into the log line's durations. */
   async function timed<T>(step: Step, work: () => Promise<T> | T): Promise<T> {
@@ -347,96 +322,61 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
   }
 
   /**
-   * Steps 10 and 11 with the retry rule of spec 8.2: up to two retries for a 500 or a 503 (after
-   * 1.5 s, then 3 s), one for output that is empty or fails validation, three attempts at most,
-   * never for a timeout or a 429. Every attempt reserves a daily-cap unit first.
+   * Steps 10 and 11 with the retry rule of spec 8.2 (lib/llm/retry.ts). Every attempt reserves a
+   * daily-cap unit first.
    */
   async function summarize(
     store: SummaryStore,
-    provider: SummaryProvider,
+    provider: LlmProvider,
     cap: number,
     article: { title: string; text: string; truncated: boolean },
     steer?: string,
   ): Promise<ValidSummary> {
     // One LLM stage and one count of retries for the whole submission, so the extra attempt
     // after an echo check shares the 30 s and the three attempts.
-    llm ??= {
-      start: deps.now(),
-      signal: AbortSignal.any([deadline, AbortSignal.timeout(budgets.llm)]),
-      unavailableRetries: 0,
-      invalidRetries: 0,
-    };
-    const state = llm;
-    const { start: stageStart, signal: stage } = state;
-    const llmRequest = buildSummaryRequest({ ...article, steer });
-
-    for (;;) {
-      // 10. Reserve one unit, immediately before the attempt. Never refunded.
-      let reservation;
-      try {
-        reservation = await withinBudget(budgets.reservation, deadline, (signal) =>
-          store.reserveAttempt(cap, signal),
-        );
-      } catch {
-        return unavailable();
-      }
-      if (!reservation.allowed) {
-        return refuse('daily_cap_reached', reservation.retryAfterSeconds);
-      }
-
-      // 11. One attempt.
-      fields.attempts += 1;
-      let failure: ProviderError;
-      try {
-        const result = await provider.summarize(llmRequest, stage);
-        const validated = validateSummary(result.output, article.text);
-        if (validated.ok) return validated.summary;
-        failure = new ProviderError('invalid_output');
-      } catch (error) {
-        // The seam throws only `ProviderError`; anything else is treated as a provider fault.
-        failure = error instanceof ProviderError ? error : new ProviderError('unavailable');
-      }
-
-      switch (failure.kind) {
-        case 'timeout':
-          return refuse('llm_timeout');
-        case 'rate_limited':
-          return refuse('llm_busy', LLM_BUSY_RETRY_AFTER_SECONDS);
-        case 'daily_quota':
-          // The day of this reservation is closed, so a late error cannot close tomorrow.
+    llm ??= startStage(deps.now(), deadline, budgets.llm);
+    const stage = llm;
+    try {
+      const result = await attemptWithRetries({
+        stage,
+        provider,
+        request: buildSummaryRequest({ ...article, steer }),
+        budgetMs: budgets.llm,
+        now: deps.now,
+        sleep: deps.sleep,
+        // 10. Reserve one unit, immediately before the attempt. Never refunded.
+        reserve: async () => {
+          let reservation;
           try {
-            await withinBudget(budgets.reservation, deadline, (signal) =>
-              store.exhaustDailyCap(reservation.windowStart, cap, signal),
+            reservation = await withinBudget(budgets.reservation, deadline, (signal) =>
+              store.reserveAttempt(cap, signal),
             );
           } catch {
-            // The answer is the same either way.
+            return unavailable();
           }
-          return refuse('llm_quota_exhausted', reservation.retryAfterSeconds);
-        case 'misconfigured':
-          return refuse('llm_failed');
-        case 'invalid_output':
-          if (state.invalidRetries >= INVALID_OUTPUT_RETRIES || fields.attempts >= MAX_ATTEMPTS) {
-            return refuse('llm_invalid_output');
+          if (!reservation.allowed) {
+            const code = 'daily_cap_reached' as const;
+            return {
+              ok: false,
+              failure: { code, retryAfterSeconds: reservation.retryAfterSeconds },
+            };
           }
-          state.invalidRetries += 1;
-          break;
-        case 'unavailable': {
-          const retryable = failure.status === 500 || failure.status === 503;
-          const delay = UNAVAILABLE_RETRY_DELAYS_MS[state.unavailableRetries];
-          if (!retryable || delay === undefined || fields.attempts >= MAX_ATTEMPTS) {
-            return refuse('llm_failed');
-          }
-          // A wait that would outlast the LLM stage's budget is not started.
-          if (deps.now() - stageStart + delay >= budgets.llm) return refuse('llm_failed');
-          state.unavailableRetries += 1;
-          try {
-            await deps.sleep(delay, stage);
-          } catch {
-            return refuse('llm_failed');
-          }
-          break;
-        }
-      }
+          return { ok: true, reservation };
+        },
+        // The day of this reservation is closed, so a late error cannot close tomorrow.
+        exhaust: (reservation) =>
+          withinBudget(budgets.reservation, deadline, (signal) =>
+            store.exhaustDailyCap(reservation.windowStart, cap, signal),
+          ),
+        validate: (output) => {
+          const validated = validateSummary(output, article.text);
+          return validated.ok ? validated.summary : null;
+        },
+      });
+      if (!result.ok) return refuse(result.failure.code, result.failure.retryAfterSeconds);
+      return result.value;
+    } finally {
+      fields.attempts = stage.attempts;
     }
   }
 }
@@ -445,64 +385,16 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
 type DoorBody = { url: string; steer?: string };
 
 /**
- * Step 1, the door: method, content type, body size, origin; then a JSON object with a string
- * `url` and, if present, a string `steer`. `distinctId`, `sessionId` and any other field are
- * accepted and ignored.
+ * Step 1, the door (lib/http/door.ts), then a JSON object with a string `url` and, if present, a
+ * string `steer`. `distinctId`, `sessionId` and any other field are accepted and ignored.
  */
 async function readDoor(request: Request): Promise<DoorBody> {
-  if (request.method !== 'POST') refuse('invalid_request');
-
-  const type = request.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
-  if (type !== 'application/json') refuse('invalid_request');
-
-  const length = request.headers.get('content-length');
-  if (length !== null && !(Number(length) <= MAX_BODY_BYTES)) refuse('invalid_request');
-
-  // An absent Origin is allowed; one that names another host is refused.
-  const origin = request.headers.get('origin');
-  const ownHost = new URL(request.url).host;
-  if (origin !== null && (!URL.canParse(origin) || new URL(origin).host !== ownHost)) {
-    refuse('forbidden_origin');
-  }
-  if (request.headers.get('sec-fetch-site') === 'cross-site') refuse('forbidden_origin');
-
-  const raw = await readCapped(request);
-  let body: unknown;
-  try {
-    body = JSON.parse(raw);
-  } catch {
-    return refuse('invalid_request');
-  }
-  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
-    return refuse('invalid_request');
-  }
-  const { url, steer } = body as Record<string, unknown>;
+  const door = await passDoor(request);
+  if (!door.ok) return refuse(door.code);
+  const { url, steer } = door.body;
   if (typeof url !== 'string') return refuse('invalid_request');
   if (steer !== undefined && typeof steer !== 'string') return refuse('invalid_request');
   return { url, steer };
-}
-
-/** The body as UTF-8 text, refused past 4 KB whatever `Content-Length` said. */
-async function readCapped(request: Request): Promise<string> {
-  if (request.body === null) return refuse('invalid_request');
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > MAX_BODY_BYTES) {
-      await reader.cancel();
-      return refuse('invalid_request');
-    }
-    chunks.push(value);
-  }
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks));
-  } catch {
-    return refuse('invalid_request');
-  }
 }
 
 /**
