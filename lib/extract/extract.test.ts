@@ -7,8 +7,10 @@ vi.mock('linkedom', async (importOriginal) => {
   return { ...linkedom, parseHTML: vi.fn(linkedom.parseHTML) };
 });
 
+import { Parser } from 'htmlparser2';
 import { parseHTML } from 'linkedom';
 import { extractArticle, paragraphsOf } from './extract';
+import { xhtmlAsHtml } from './xhtml';
 
 const URL_OF_PAGE = 'https://news.example.com/world/a-story';
 const UNREADABLE = { ok: false, kind: 'unreadable' };
@@ -358,5 +360,117 @@ describe('Issue 15, items 4 and 14: the word-boundary cut finds real word bounda
     const odd = extracted(page(paragraphs('Intro', accented)));
     expect(odd.text).toBe(`Intro\n\n${'é'.repeat(14_996)}`);
     expect(odd.chars).toBe(29_999);
+  });
+});
+
+describe('Review round 9 on #13: a page served as XHTML is counted by its XML reading', () => {
+  const XHTML = 'application/xhtml+xml';
+  const xhtml = (body: string) =>
+    `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml">` +
+    `<head><title>A story about the harbour</title></head><body><article>${body}</article></body></html>`;
+  const asXhtml = (html: string) => extractArticle(html, URL_OF_PAGE, XHTML);
+  const asHtml = (html: string) => extractArticle(html, URL_OF_PAGE, 'text/html');
+
+  test('the reviewer’s page: 64 self-closing <div/> anchors, then 30,000+ characters, is read and truncated', () => {
+    const anchors = Array.from({ length: 64 }, (_, n) => `<div id="section-${n + 1}" />`).join('');
+    const four = [1, 2, 3, 4].map((n) => `Part ${n}. ${words(7_992)}`);
+    const page = xhtml(`<div>${anchors}${paragraphs(...four)}</div>`);
+    expect(asXhtml(page)).toEqual({
+      ok: true,
+      title: 'A story about the harbour',
+      text: four.slice(0, 3).join('\n\n'),
+      truncated: true,
+      chars: 24_004,
+    });
+    // The same bytes served as HTML keep HTML's reading: each <div /> opens, 64 levels deep.
+    expect(asHtml(page)).toEqual(UNREADABLE);
+  });
+
+  test('depth: <p> in <p>, 70 deep, is 70 levels in XML and refused; HTML reads them as siblings', () => {
+    const page = xhtml(`${'<p>'.repeat(70)}${words(600)}${'</p>'.repeat(70)}`);
+    vi.mocked(parseHTML).mockClear();
+    expect(asXhtml(page)).toEqual(UNREADABLE);
+    expect(parseHTML).not.toHaveBeenCalled();
+    expect(asHtml(page)).toMatchObject({ ok: true, text: words(600) });
+  });
+
+  // `<p><div/></p>` is two elements in XML. HTML's reading of the same markup closes the <p> at
+  // the <div>, and makes its `</p>` a third, empty <p>.
+  const pairs = (count: number) =>
+    xhtml(`${paragraphs(words(600))}${'<p><div/></p>'.repeat(count)}`);
+  // html, head, title, body, article and the first p are six; each pair is two more.
+  test('elements: exactly 12,000 in the XML reading are read, 12,001 are not, whatever HTML would make of them', () => {
+    vi.mocked(parseHTML).mockClear();
+    expect(asXhtml(pairs(5_997)).ok).toBe(true); // 6 + 11,994 = 12,000
+    expect(asXhtml(`${pairs(5_997)}`.replace('</article>', '<i/></article>'))).toEqual(UNREADABLE);
+    expect(parseHTML).toHaveBeenCalledTimes(1);
+    expect(asHtml(pairs(5_997))).toEqual(UNREADABLE); // HTML reads 6 + 17,991 elements
+  });
+
+  /** Elements and depth of markup in one tokenizer reading; `xml` picks XML's. */
+  function sizeOf(markup: string, xml: boolean) {
+    let elements = 0;
+    let depth = 0;
+    let deepest = 0;
+    const parser = new Parser(
+      {
+        onopentag() {
+          elements += 1;
+          depth += 1;
+          deepest = Math.max(deepest, depth);
+        },
+        onclosetag() {
+          depth -= 1;
+        },
+      },
+      { xmlMode: xml },
+    );
+    parser.end(markup);
+    return { elements, deepest };
+  }
+
+  // What linkedom builds from the rewritten page (HTML's reading of it) can never be larger or
+  // deeper than the XML reading the caps judged.
+  test.each([
+    [
+      'blocks inside paragraphs',
+      '<p>a<div>b<p>c<h2>d</h2>e</p></div>f</p><p><ul><li>x</li></ul></p>',
+    ],
+    [
+      'table parts without their parents',
+      '<td><td><tr><th>a</th></tr></td></td><tbody><tfoot/></tbody>',
+    ],
+    [
+      'lists, definitions and ruby',
+      '<li><li><dd><dt>a</dt></dd></li></li><ruby><rt><rp>x</rp></rt></ruby>',
+    ],
+    [
+      'form controls',
+      '<select><option><optgroup><option>a</option></optgroup></option><input>b</input></select>',
+    ],
+    ['void elements with children', '<br>a<span>b</span></br><img><p>c</p></img><hr><div/></hr>'],
+    [
+      'raw text with elements in it',
+      '<title>a<b>b</b></title><script><p>x</p></script><textarea><i/></textarea>',
+    ],
+    ['foreign content', '<svg><title><p>a</p></title><circle/></svg><math><mi><div/></mi></math>'],
+    ['upper case names', '<P><DIV>a</DIV></P><Td><TD/></Td>'],
+  ])('rewriting adds nothing HTML would build: %s', (_case, body) => {
+    const source = xhtml(`${body}${paragraphs(words(600))}`);
+    const written = xhtmlAsHtml(source);
+    expect(written).not.toBeNull();
+    const xml = sizeOf(source, true);
+    const html = sizeOf(written ?? '', false);
+    expect(html.elements).toBeLessThanOrEqual(xml.elements);
+    expect(html.deepest).toBeLessThanOrEqual(xml.deepest);
+  });
+});
+
+test('XHTML: a reference in the title is decoded once, and an element in it is not text of its own', () => {
+  const page =
+    '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>Fish &amp; <b>chips</b></title></head>' +
+    `<body><article>${paragraphs(words(600))}</article></body></html>`;
+  expect(extractArticle(page, URL_OF_PAGE, 'application/xhtml+xml')).toMatchObject({
+    title: 'Fish & chips',
   });
 });
