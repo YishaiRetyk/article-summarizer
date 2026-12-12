@@ -20,7 +20,9 @@
 //   { "waitFor": "<expression>", "timeout": <ms> }   polls until it is truthy (default 120 s)
 //   { "sleep": <ms> }
 //   { "viewport": "390x800" }
-//   { "hosts": true }                    logs every host the page has sent a request to
+//   { "hosts": true }                    logs every host the page has sent a request to, and
+//                                        apart from those, every host it opened a WebSocket to
+//   { "requests": "<text>" }             logs every request URL holding that text, decoded
 //   { "hover": "<selector>" }, { "click": "<selector>" }, { "press": "<key>" }   Chrome only
 // A file <out>-ready is written once the first shot is taken, so whoever makes the change can
 // wait for it.
@@ -129,8 +131,13 @@ async function withChrome(options, capture) {
     const page = await browser.newPage();
     await page.setViewport({ width: options.width, height: options.height });
     const { hostname, origin } = new URL(options.url);
-    const hosts = new Set();
-    page.on('request', (request) => hosts.add(new URL(request.url()).host));
+    const requests = [];
+    const sockets = [];
+    page.on('request', (request) => requests.push(request.url()));
+    // A WebSocket handshake is not a request event in Puppeteer: the DevTools protocol reports it.
+    const devtools = await page.createCDPSession();
+    await devtools.send('Network.enable');
+    devtools.on('Network.webSocketCreated', ({ url }) => sockets.push(url));
     // Copy is proved by reading the clipboard back.
     await browser
       .defaultBrowserContext()
@@ -161,7 +168,8 @@ async function withChrome(options, capture) {
       status: response?.status() ?? null,
       evaluate: (expression) => page.evaluate(expression),
       screenshot: async () => Buffer.from(await page.screenshot({ fullPage: options.fullPage })),
-      hosts: () => [...hosts].sort(),
+      requests: () => requests,
+      sockets: () => sockets,
       setViewport: (width, height) => page.setViewport({ width, height }),
       act: async (step) => {
         if (step.hover) await page.hover(step.hover);
@@ -203,7 +211,8 @@ async function withFirefox(options, capture) {
     }
 
     const { hostname, origin } = new URL(options.url);
-    const hosts = new Set();
+    const requests = [];
+    const sockets = [];
     const text = (value) => ({ type: 'string', value });
     const extra = options.headers.map(({ name, value }) => ({ name, value: text(value) }));
 
@@ -226,7 +235,14 @@ async function withFirefox(options, capture) {
       } else if (message.method === 'network.responseCompleted' && message.params.navigation) {
         statusOf.set(message.params.navigation, message.params.response.status);
       } else if (message.method === 'network.beforeRequestSent') {
-        hosts.add(new URL(message.params.request.url).host);
+        // Firefox reports a WebSocket's opening handshake as an http(s) request: it carries
+        // Sec-WebSocket-Key and Sec-Fetch-Mode: websocket (it shows no Upgrade header here).
+        const { url, headers = [] } = message.params.request;
+        const header = (name) =>
+          headers.find((h) => h.name.toLowerCase() === name)?.value?.value ?? '';
+        const socket =
+          header('sec-websocket-key') !== '' || /websocket/i.test(header('sec-fetch-mode'));
+        (socket || /^wss?:/.test(url) ? sockets : requests).push(url);
       }
       if (message.method === 'network.beforeRequestSent' && message.params.isBlocked) {
         // Every request waits here; only one to the target's own origin gets the extra headers.
@@ -280,7 +296,8 @@ async function withFirefox(options, capture) {
         });
         return Buffer.from(shot.data, 'base64');
       },
-      hosts: () => [...hosts].sort(),
+      requests: () => requests,
+      sockets: () => sockets,
       setViewport: (width, height) =>
         send('browsingContext.setViewport', { context, viewport: { width, height } }),
       act: async () => {
@@ -333,8 +350,15 @@ async function runSteps(page) {
       const [width, height] = step.viewport.split('x').map(Number);
       await page.setViewport(width, height);
       note(`viewport ${step.viewport}`);
-    } else if (step.hosts) note(`hosts: ${JSON.stringify(page.hosts())}`);
-    else {
+    } else if (step.hosts) {
+      const hostsOf = (urls) => [...new Set(urls.map((u) => new URL(u).host))].sort();
+      note(`hosts: ${JSON.stringify(hostsOf(page.requests()))}`);
+      note(`websocket hosts: ${JSON.stringify(hostsOf(page.sockets()))}`);
+    } else if (step.requests) {
+      for (const url of page.requests().filter((u) => u.includes(step.requests))) {
+        note(`request: ${decodeURIComponent(url)}`);
+      }
+    } else {
       await page.act(step);
       note(`did ${JSON.stringify(step)}`);
     }
