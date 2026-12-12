@@ -1,10 +1,10 @@
 {
   "issue": 3,
   "pull_request": 16,
-  "commit": "3c3e1ef9f70a73c847f362d4c76e769e1aab4dc0",
-  "target": "https://article-summarizer-bb93ydhwp-retyk.vercel.app",
+  "commit": "4e4e15ecd8d6a30a8dd574e368e00c4a3cadf025",
+  "target": "https://article-summarizer-enp8j6p49-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T18:45:00Z",
+  "captured_at": "2026-12-12T20:58:00Z",
   "entries": [
     {
       "criterion": 1,
@@ -44,7 +44,7 @@
     },
     {
       "criterion": 3,
-      "shows": "On the preview deployment, a marked row ('Live insert, run 13', URL on proof.example) inserted through the Supabase MCP while the page was open in Chrome and in Firefox appeared at the top of both pages without a reload, as the window marker set before the insert and the single navigation entry show.",
+      "shows": "On the preview deployment, a marked row ('Live insert, run 15', URL on proof.example) inserted through the Supabase MCP while the page was open in Chrome and in Firefox appeared at the top of both pages without a reload, as the window marker set before the insert and the single navigation entry show.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -104,7 +104,7 @@
     },
     {
       "criterion": 5,
-      "shows": "On the preview deployment, with 281 rows of which all but one are marked proof.example rows, the page first shows 100 rows, 'Show older' pressed by keyboard loads the next full 100 (200 shown) by the request whose or= filter is the (created_at, id) cursor of row 100 and hands the focus to row 101, and a second press loads the last 81 (281 shown), focuses row 201 and replaces the button with 'No older summaries.'.",
+      "shows": "On the preview deployment, with 283 rows of which all but one are marked proof.example rows, the page first shows 100 rows, 'Show older' pressed by keyboard loads the next full 100 (200 shown) by the request whose or= filter is the (created_at, id) cursor of row 100 and hands the focus to row 101, and a second press loads the last 83 (283 shown), focuses row 201 and replaces the button with 'No older summaries.'.",
       "evidence": [
         {
           "kind": "screenshot",
