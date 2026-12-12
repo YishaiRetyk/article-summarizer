@@ -1,26 +1,20 @@
 {
   "issue": 5,
   "pull_request": 20,
-  "commit": "aaf7675cd29b12f3f230b5be95566bab16481746",
-  "target": "https://article-summarizer-3j4lr6k6p-retyk.vercel.app",
+  "commit": "1c9725940786a2850ccc607413bfdfd056b5f428",
+  "target": "https://article-summarizer-ny10n1nvy-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T18:08:00Z",
+  "captured_at": "2026-12-12T19:18:00Z",
   "entries": [
     {
       "criterion": 1,
-      "shows": "On this branch's preview, which uses the production database, a fresh real article (paulgraham.com/greatwork.html) submitted in Chrome returned 201 per its log line and its row appeared at the top of the list in Firefox, open since before the submission, without a reload.",
+      "shows": "On this branch's preview, which uses the production database, a fresh real article (paulgraham.com/hwh.html) submitted in Chrome returned 201 per its log line, and its row appeared at the top of the list in Firefox, open since before the submission, without a reload.",
       "evidence": [
         {
           "kind": "screenshot",
           "path": "proof/5/c1-observer-firefox.png",
           "text_path": "proof/5/c1-observer-firefox.txt",
           "browser": "firefox"
-        },
-        {
-          "kind": "screenshot",
-          "path": "proof/5/c1-submitter-chrome.png",
-          "text_path": "proof/5/c1-submitter-chrome.txt",
-          "browser": "chrome"
         },
         {
           "kind": "screenshot",
@@ -33,12 +27,6 @@
           "path": "proof/5/c1-observer-firefox-row-arrived.png",
           "text_path": "proof/5/c1-observer-firefox-row-arrived.txt",
           "browser": "firefox"
-        },
-        {
-          "kind": "screenshot",
-          "path": "proof/5/c3-states-chrome-hebrew.png",
-          "text_path": "proof/5/c3-states-chrome-hebrew.txt",
-          "browser": "chrome"
         },
         {
           "kind": "text",
@@ -56,7 +44,7 @@
     },
     {
       "criterion": 2,
-      "shows": "Submitting the same link again returned 200 with cached true, its log line shows no fetch, no attempt and only the door and the lookup, the day and IP counters stayed at 1, and the existing row was highlighted and tagged already summarized.",
+      "shows": "Submitting the same link again returned 200 with cached true, its log line stops at the lookup with no limits step, no fetch and no attempt (the route test asserts the counters unchanged), and the existing row was highlighted and tagged already summarized.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -71,6 +59,10 @@
         {
           "kind": "text",
           "path": "proof/5/preview-runs.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/tests.txt"
         }
       ]
     },
@@ -140,7 +132,7 @@
     },
     {
       "criterion": 7,
-      "shows": "The ci run passed the normalization test, and on the preview the saved row holds https://paulgraham.com/greatwork.html only while a submission with utm parameters was a hit on it with cached true.",
+      "shows": "The ci run passed the normalization test, and on the preview the saved row holds https://paulgraham.com/hwh.html only while a submission with utm and fbclid parameters was a hit on it with cached true.",
       "evidence": [
         {
           "kind": "text",
@@ -154,18 +146,18 @@
     },
     {
       "criterion": 8,
-      "shows": "On the preview the button read Summarizing… with aria-disabled true, not disabled, and kept the focus while the field was read-only, and the ci run passed the fake-timer tests of the change at 10 s and the give-up at 60 s.",
+      "shows": "On the preview the button read Summarizing… with aria-disabled true, not disabled, and kept the focus while the field was read-only and Try an example rested, and the ci run passed the fake-timer tests of the change at 10 s and the give-up at 60 s.",
       "evidence": [
-        {
-          "kind": "screenshot",
-          "path": "proof/5/c1-submitter-chrome-example.png",
-          "text_path": "proof/5/c1-submitter-chrome-example.txt",
-          "browser": "chrome"
-        },
         {
           "kind": "screenshot",
           "path": "proof/5/c1-submitter-chrome-waiting.png",
           "text_path": "proof/5/c1-submitter-chrome-waiting.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/5/c1-submitter-chrome-example-hit.png",
+          "text_path": "proof/5/c1-submitter-chrome-example-hit.txt",
           "browser": "chrome"
         },
         {

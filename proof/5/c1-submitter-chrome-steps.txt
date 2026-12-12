@@ -1,13 +1,17 @@
-did {"click":"button.quiet"}
-shot example
-after Try an example: {"field":"https://paulgraham.com/greatwork.html","focused":"Summarize","said":"Example link added: paulgraham.com/greatwork.html"}
+typed: "https://paulgraham.com/hwh.html"
 did {"click":"button.go"}
 shot waiting
-while waiting: {"button":"Summarizing…","ariaDisabled":"true","disabled":false,"focusOnButton":true,"fieldReadOnly":true,"plate":"Fetching and summarizing the article. This usually takes under 20 seconds.","plateLink":"paulgraham.com/greatwork.html"}
-waited for /Summarized\.|Already summarized|went wrong|couldn|No reply|busy|can't|isn't|doesn't|too/.test(document.getElementById('status').textContent) && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+while waiting: {"button":"Summarizing…","ariaDisabled":"true","disabled":false,"focusOnButton":true,"fieldReadOnly":true,"exampleAriaDisabled":"true","plate":"Fetching and summarizing the article. This usually takes under 20 seconds.","plateLink":"paulgraham.com/hwh.html"}
+waited for document.querySelector(".status").dataset.tone !== "busy" && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
 shot new
-after the first submission: {"plate":"Summarized. It's at the top of the list.","firstRow":"How to Do Great Work","tags":["first part only","new"],"classes":"dossier is-new"}
+after the first submission: {"plate":"Summarized. It's at the top of the list.","plateLink":"paulgraham.com/hwh.html","rows":6,"marked":[{"title":"How to Work Hard","tags":["new"],"classes":"dossier is-new"}]}
 did {"click":"button.go"}
-waited for /Already summarized/.test(document.getElementById('status').textContent) && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+waited for /Already summarized/.test(document.getElementById("status").textContent) && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
 shot hit
-after the same link again: {"plate":"Already summarized. It's highlighted in the list.","rows":1,"tags":["first part only","already summarized"],"classes":"dossier is-hit"}
+after the same link again: {"plate":"Already summarized. It's highlighted in the list.","plateLink":"paulgraham.com/hwh.html","rows":6,"marked":[{"title":"How to Work Hard","tags":["already summarized"],"classes":"dossier is-hit"}]}
+did {"click":"button.quiet"}
+after Try an example: {"field":"https://paulgraham.com/greatwork.html","focused":"Summarize","said":"Example link added: paulgraham.com/greatwork.html"}
+did {"click":"button.go"}
+waited for document.querySelector(".status-url").textContent === "paulgraham.com/greatwork.html" && /Already summarized/.test(document.getElementById("status").textContent) && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+shot example-hit
+after Try an example and Summarize: {"plate":"Already summarized. It's highlighted in the list.","plateLink":"paulgraham.com/greatwork.html","rows":6,"marked":[{"title":"How to Do Great Work","tags":["first part only","already summarized"],"classes":"dossier is-hit"}]}
