@@ -1,0 +1,19 @@
+0003_steer_limit.sql on the preview project, through the Supabase MCP's execute_sql, one statement per call (2026-12-12).
+
+Applied: create function count_steered_rows; create or replace function save_summary; two revokes; two grants.
+Check: md5 of each function's prosrc on the database equals the md5 of its body in the file
+  (save_summary 588def7eba5a94b14c601ddd970767b7, count_steered_rows f109597ce1979af66761a60c1155fe41).
+Recorded: supabase_migrations.schema_migrations row version 20261212182109, name 0003_steer_limit,
+  created_by copied from the 0002 row, statements[1] md5 268bcb4ed33c2977a373678ed5c73f94, 4633 characters
+  (equal to md5sum and wc -c of supabase/migrations/0003_steer_limit.sql).
+Grants after: save_summary and count_steered_rows executable by postgres and service_role only.
+
+Exercise (marked test rows on https://proof.example/issue-6/steer-limit; they stay, nothing can be deleted):
+1. Five steered saves, "test steer 1 (issue 6 proof)" to "test steer 5 (issue 6 proof)": created true, five times.
+2. A sixth steered save, "test steer 6 (issue 6 proof)": 0 rows returned (the signal for steer_limit_reached), nothing inserted.
+3. "Test Steer 3 (issue 6 proof)" with the key of steer 3: the existing row returned, created false, first spelling kept.
+4. An unsteered save of the same URL: created true (unsteered saves are not limited).
+5. count_steered_rows(url) = 5. The URL's rows afterwards: the five steered rows and one unsteered row; no sixth steered row.
+
+Security advisors after the migration: only rls_enabled_no_policy (INFO) on private.article_texts and
+private.rate_counters, which spec 9.5 asks for (row-level security on, no policy).
