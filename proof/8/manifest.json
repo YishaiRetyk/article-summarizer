@@ -1,0 +1,66 @@
+{
+  "issue": 8,
+  "pull_request": 23,
+  "commit": "4b3cfe52650d3cb1363d0305e07f433fbcd4970d",
+  "target": "https://article-summarizer-jpwwdkear-retyk.vercel.app",
+  "environment": "preview",
+  "captured_at": "2026-12-12T19:21:00Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "The ci run's tests at this commit: a refused country gets 451 region_unavailable on both routes with no counter charged, no fetch and no provider call, a saved pair is still a hit, and a request with no country header is served.",
+      "evidence": [{ "kind": "text", "path": "proof/8/tests.txt" }]
+    },
+    {
+      "criterion": 2,
+      "shows": "The ci run's tests: for a refused region the server render marks the page off, posthog-js is never imported or loaded and no browser event is sent; no file imports posthog-js statically.",
+      "evidence": [{ "kind": "text", "path": "proof/8/tests.txt" }]
+    },
+    {
+      "criterion": 3,
+      "shows": "The ci run's tests: one terminal event per response and one attempt event per attempt with exactly the properties of spec 10.2, one test per row of the 6.11 and 7.3 failure tables.",
+      "evidence": [{ "kind": "text", "path": "proof/8/tests.txt" }]
+    },
+    {
+      "criterion": 4,
+      "shows": "The ci run's tests: a planted path, query, article text, summary, summary id, steer, question and answer appear in no event payload of either route.",
+      "evidence": [{ "kind": "text", "path": "proof/8/tests.txt" }]
+    },
+    {
+      "criterion": 5,
+      "shows": "The ci run's tests: with a missing or malformed browser id the request proceeds and its events use server:<request_id> with has_browser_id false.",
+      "evidence": [{ "kind": "text", "path": "proof/8/tests.txt" }]
+    },
+    {
+      "criterion": 6,
+      "shows": "The ci run's tests: with PostHog unreachable the response is the same and delivery ends within the 3 s shutdown bound in after(); with no token nothing is sent.",
+      "evidence": [{ "kind": "text", "path": "proof/8/tests.txt" }]
+    },
+    {
+      "criterion": 7,
+      "shows": "On the preview, a new submission's events are found in PostHog by its request_id with environment preview, is_proof true and the browser's distinct id, the resubmission is a hit with no attempt events, and the events became queryable 76 s to 3 min 19 s after sending.",
+      "evidence": [
+        { "kind": "query", "path": "proof/8/c7-posthog.txt" },
+        { "kind": "text", "path": "proof/8/c7-firefox-steps.txt", "browser": "firefox" },
+        {
+          "kind": "screenshot",
+          "path": "proof/8/c7-firefox-created.png",
+          "text_path": "proof/8/c7-firefox-created.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/8/c7-firefox-hit.png",
+          "text_path": "proof/8/c7-firefox-hit.txt",
+          "browser": "firefox"
+        },
+        { "kind": "text", "path": "proof/8/c7-logs.txt" }
+      ]
+    },
+    {
+      "criterion": 8,
+      "shows": "The funnel and the failure breakdown, read back through the PostHog MCP, are on one dashboard as the committed JSON defines them, filtered to production and not-proof; the dashboard screenshot was not captured.",
+      "evidence": [{ "kind": "query", "path": "proof/8/c8-readback.txt" }]
+    }
+  ]
+}

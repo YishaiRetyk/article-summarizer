@@ -1,0 +1,58 @@
+Criterion 7 on the preview of commit 4b3cfe52650d3cb1363d0305e07f433fbcd4970d:
+https://article-summarizer-jpwwdkear-retyk.vercel.app (deployment dpl_BkKwJFDtKLVpjhtDmPvrDbYbdyYK, fra1).
+PostHog project 392845 (EU), read through the PostHog MCP (execute-sql), each poll a different query.
+
+This branch's previews use the PRODUCTION database: the row made here is a real, public summary and stays.
+One new summary was made (one LLM attempt), then the same link was submitted again for the hit.
+
+The run (Firefox, headless, page opened with ?proof=1; the step log is c7-firefox-steps.txt):
+  19:16:12.781Z  Summarize pressed with https://paulgraham.com/useful.html, a link not in the list before.
+  19:16:16.354Z  201, X-Request-Id e8f65590-987a-4731-96bb-fe1edda31862.
+  19:16:16.514Z  Summarize pressed again.
+  19:16:16.771Z  200, X-Request-Id 4b30f485-21eb-415b-8a08-c43ec4650f3d, the same row (a hit).
+  Both POST bodies carried distinctId 01a26baf-1d43-7598-b20e-0a5fce7add6a, sessionId
+  01a26baf-1d50-77dc-b9a7-1b60fccf6bea and isProof true: the browser's own PostHog ids, read from the
+  page's fetch.
+  Hosts the page sent requests to: its own, kxvbsdkkykeuplsagnyr.supabase.co and eu.i.posthog.com
+  (only /e/: no /flags, no remote config, no script from another host). WebSocket: Supabase only.
+
+Query, last poll:
+  SELECT event, timestamp, created_at, distinct_id, properties.request_id, properties.environment,
+         properties.is_proof, properties.has_browser_id, properties.$session_id, properties.outcome_code,
+         properties.http_status, properties.cached, properties.attempts, properties.attempt,
+         properties.success, properties.input_tokens, properties.output_tokens, properties.has_steer,
+         properties.url_host
+  FROM events WHERE timestamp > '2026-12-12 19:16:00' AND timestamp < '2026-12-12 19:17:00'
+    AND distinct_id = '01a26baf-1d43-7598-b20e-0a5fce7add6a' ORDER BY timestamp
+
+Result (columns as above; (null) is a property the event does not carry):
+$pageview               19:16:08.433 created 19:16:12.128  env preview  is_proof True  session 01a26baf-1d50-...
+summary_submitted       19:16:12.884 created 19:16:16.406  env preview  is_proof True  has_steer False
+gemini_summary_success  19:16:16.153 created 19:16:17.724  request e8f65590-...  env preview  is_proof True
+                        has_browser_id True  attempt 1  success True  input_tokens 4734  output_tokens 134
+                        has_steer False
+summary_request_success 19:16:16.387 created 19:16:17.744  request e8f65590-...  env preview  is_proof True
+                        has_browser_id True  outcome_code created  http_status 201  cached False
+                        attempts 1  url_host paulgraham.com
+summary_submitted       19:16:16.619 created 19:16:20.363  env preview  is_proof True  has_steer False
+summary_request_success 19:16:16.800 created 19:16:17.749  request 4b30f485-...  env preview  is_proof True
+                        has_browser_id True  outcome_code hit  http_status 200  cached True
+                        attempts 0  url_host paulgraham.com
+Every row has distinct_id 01a26baf-1d43-7598-b20e-0a5fce7add6a, the browser's, and $session_id
+01a26baf-1d50-77dc-b9a7-1b60fccf6bea.
+
+So: the submission's events are found by its request_id with environment preview, is_proof true and the
+browser's distinct id; the resubmission is a hit (outcome_code hit, cached true, attempts 0) and no
+gemini_summary_* event carries its request_id 4b30f485-21eb-415b-8a08-c43ec4650f3d.
+
+The delay between sending and seeing (spec 17 item 4). PostHog's created_at is 1 to 4 s after each event's
+timestamp, but an event became queryable much later. The polls, by the time each returned:
+  19:16:28  nothing (12 s after the hit)
+  19:17:10  nothing
+  19:17:28  $pageview and the first summary_submitted (76 s after summary_submitted was sent)
+  19:17:4x, 19:18:0x  the same two
+  19:18:35  plus gemini_summary_success, summary_request_success (created), the second summary_submitted
+            (2 min 19 s after the 201)
+  19:19:35  plus summary_request_success (hit) (3 min 19 s after the 200)
+The dry runs before this one showed the same: page views at 19:06 not queryable at 19:08, queryable by 19:16.
+A proof's polling window of 90 s is too short on this project; 5 minutes covered every event here.

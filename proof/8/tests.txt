@@ -1,0 +1,72 @@
+Tests of issue #8 at commit 4b3cfe52650d3cb1363d0305e07f433fbcd4970d, the commit the proof names.
+
+From the Test step (vitest run) of the ci run on this branch, which passed:
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/49014884748
+Vercel's status on the same commit: success.
+
+The files of this issue, as the ci log lists them:
+ ✓ lib/summarize/events.test.ts (45 tests) 125ms
+ ✓ components/ask-column.test.tsx (18 tests) 426ms
+ ✓ lib/summarize/steer-route.test.ts (27 tests) 75ms
+ ✓ lib/follow-up/events.test.ts (28 tests) 104ms
+ ✓ components/summarize-form.test.tsx (34 tests) 1272ms
+ ✓ lib/summarize/submit.test.ts (14 tests) 40ms
+ ✓ lib/analytics/browser.test.ts (12 tests) 21ms
+ ✓ lib/analytics/events.test.ts (21 tests) 9ms
+ ✓ lib/analytics/deliver.test.ts (5 tests) 334ms
+ ✓ lib/follow-up/ask.test.ts (7 tests) 35ms
+ ✓ lib/server/env.test.ts (10 tests) 5ms
+ ✓ posthog/definitions.test.ts (6 tests) 5ms
+ ✓ app/page.test.tsx (8 tests) 8ms
+ ✓ lib/analytics/identity.test.ts (10 tests) 4ms
+ ✓ lib/region.test.ts (5 tests) 19ms
+ ✓ app/api/follow-up/route.test.ts (3 tests) 3036ms
+ ✓ app/api/summarize/route.test.ts (3 tests) 3024ms
+ Test Files  61 passed (61)
+      Tests  1439 passed (1439)
+
+The ci log names files, not tests. Their groups, counted on the author's machine at the same
+commit with vitest run --reporter=json, all passed. 'handler.test.ts > Criterion 3' and
+'follow-up/handler.test.ts > Criterion 1' are issues #5 and #7's error-map tests; their 451 rows
+now send the real country header instead of a hook.
+
+Criterion 1 (A refused country gets 451 on both routes with nothing charged, fetched or called; a saved pair is still a hit; no header is served):
+lib/region.test.ts > The refused regions of spec 6.9: 5 of 5 passed
+lib/follow-up/events.test.ts > Criterion 1: the regional refusal on the follow-up route: 2 of 2 passed
+lib/follow-up/handler.test.ts > Criterion 1: every failure of spec 7.3 the route can reach, with status, code and sentence: 24 of 24 passed
+lib/summarize/events.test.ts > Criterion 1: the regional refusal on the summary route: 4 of 4 passed
+lib/summarize/handler.test.ts > Criterion 3: every failure the route can produce, with status, code and sentence: 35 of 35 passed
+
+Criterion 2 (For a refused region the page loads no analytics script and sends no browser event):
+app/page.test.tsx > Criterion 2: the page learns its region from the server render (spec 18 item 10): 3 of 3 passed
+components/ask-column.test.tsx > Issue #8: after one regional refusal every ask field is hidden (spec 11.4, 18 item 14): 3 of 3 passed
+components/summarize-form.test.tsx > Issue #8: a regional refusal (spec 11.4, 18 item 14): 2 of 2 passed
+lib/analytics/browser.test.ts > Criterion 2: for a refused region the page loads no analytics script and sends nothing: 2 of 2 passed
+lib/analytics/browser.test.ts > Criterion 2: posthog-js is only ever imported on demand: 1 of 1 passed
+
+Criterion 3 (One terminal event per response and one attempt event per attempt, with exactly the properties of 10.2; one test per row of both failure tables):
+lib/analytics/events.test.ts > The events of spec 10.1: 1 of 1 passed
+lib/analytics/events.test.ts > The properties of spec 10.2, from one schema: 11 of 11 passed
+lib/analytics/events.test.ts > The one allowlisted builder: 3 of 3 passed
+lib/analytics/events.test.ts > environment, from Vercel: 6 of 6 passed
+lib/follow-up/ask.test.ts > Issue #8: followup_submitted before the POST, and the ids in its body (spec 10.1, 10.3): 1 of 1 passed
+lib/follow-up/events.test.ts > Criterion 3: one test per row of the failure table of spec 7.3, with its events: 17 of 17 passed
+lib/follow-up/events.test.ts > Criterion 3: the successes, and the attempts above the seam: 3 of 3 passed
+lib/summarize/events.test.ts > Criterion 3: one test per row of the failure table of spec 6.11, with its events: 26 of 26 passed
+lib/summarize/events.test.ts > Criterion 3: the successes, and the attempts above the seam: 5 of 5 passed
+lib/summarize/submit.test.ts > Issue #8: the event before the POST, and the ids in its body (spec 10.1, 10.3): 2 of 2 passed
+
+Criterion 4 (Sentinels: a planted path, query, article text, summary, summary id, steer, question and answer appear in no event):
+lib/follow-up/events.test.ts > Criterion 4: no event holds a question, an answer, a summary or its id (sentinels): 4 of 4 passed
+lib/summarize/events.test.ts > Criterion 4: no event holds anything private (sentinels): 5 of 5 passed
+
+Criterion 5 (A missing or malformed browser id: the request proceeds as server:<request_id>, has_browser_id false):
+lib/analytics/identity.test.ts > Identity, as spec 10.3: 10 of 10 passed
+lib/follow-up/events.test.ts > Criterion 5: identity on the follow-up route (spec 10.3): 2 of 2 passed
+lib/summarize/events.test.ts > Criterion 5: identity (spec 10.3): 5 of 5 passed
+
+Criterion 6 (PostHog unreachable: same response, delivery within the 3 s bound; no token, nothing sent):
+lib/analytics/deliver.test.ts > Server delivery, as spec 10.5: 5 of 5 passed
+lib/server/env.test.ts > The analytics environment (spec 10.5): 4 of 4 passed
+app/api/follow-up/route.test.ts > Criterion 6: PostHog never changes or delays a response: 3 of 3 passed
+app/api/summarize/route.test.ts > Criterion 6: PostHog never changes or delays a response: 3 of 3 passed

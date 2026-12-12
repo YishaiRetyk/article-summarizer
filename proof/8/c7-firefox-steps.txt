@@ -1,0 +1,18 @@
+waited for document.querySelector('.list > li h2')
+record: "recording POST /api/summarize"
+typed link: "https://paulgraham.com/useful.html"
+pressed Summarize at: "2026-12-12T19:16:12.781Z"
+waited for window.__r.length === 1 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+response 1: {"at":"2026-12-12T19:16:16.354Z","status":201,"requestId":"e8f65590-987a-4731-96bb-fe1edda31862","sentDistinctId":"01a26baf-1d43-7598-b20e-0a5fce7add6a","sentSessionId":"01a26baf-1d50-77dc-b9a7-1b60fccf6bea","sentIsProof":true,"body":"{\"summary\":{\"id\":\"d80be837-4ac2-4abc-aab1-074577903eb3\",\"url\":\"https://paulgraham.com/useful.html\",\"steer\":\"\",\"title\":\"How to Write Usefully\",\"language\":\"en\",\"takeaway\":\"Useful essays combine truth, importance, novelty, and strength, created through rigorous drafting, careful qualification, and deleting bad sentences before publication.\",\"key_points\":[\"Useful writing tells people something true an"}
+plate: "Summarized. It's at the top of the list."
+shot created
+pressed Summarize again at: "2026-12-12T19:16:16.514Z"
+waited for window.__r.length === 2 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+response 2: {"at":"2026-12-12T19:16:16.771Z","status":200,"requestId":"4b30f485-21eb-415b-8a08-c43ec4650f3d","sentDistinctId":"01a26baf-1d43-7598-b20e-0a5fce7add6a","sentSessionId":"01a26baf-1d50-77dc-b9a7-1b60fccf6bea","sentIsProof":true,"body":"{\"summary\":{\"id\":\"d80be837-4ac2-4abc-aab1-074577903eb3\",\"url\":\"https://paulgraham.com/useful.html\",\"steer\":\"\",\"title\":\"How to Write Usefully\",\"language\":\"en\",\"takeaway\":\"Useful essays combine truth, importance, novelty, and strength, created through rigorous drafting, careful qualification, and deleting bad sentences before publication.\",\"key_points\":[\"Useful writing tells people something true an"}
+plate: "Already summarized. It's highlighted in the list."
+shot hit
+hosts: ["article-summarizer-jpwwdkear-retyk.vercel.app","eu.i.posthog.com","kxvbsdkkykeuplsagnyr.supabase.co"]
+websocket hosts: ["kxvbsdkkykeuplsagnyr.supabase.co"]
+request: https://eu.i.posthog.com/e/
+request: https://eu.i.posthog.com/e/
+request: https://eu.i.posthog.com/e/
