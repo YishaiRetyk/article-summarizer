@@ -1,9 +1,10 @@
 // One run of the review script on one pull request (spec 13.4). Every effect outside this
 // process goes through `exec`, so the whole run can be tested against recorded inputs.
 
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { GEMINI, agyArguments, agyInput, verdictFrom } from './agy.mjs';
 import { REVIEWER, codexArguments } from './codex.mjs';
 import { nextRound, rulingsIn, verdictComment } from './comments.mjs';
 import { parseCriteria } from './criteria.mjs';
@@ -63,6 +64,9 @@ const VERCEL_READS = 30;
 const VERCEL_PAUSE_MS = 10_000;
 
 export const EXIT = { passed: 0, failed: 1, error: 2 };
+
+// The reviewers a run can choose (issue 25), by the name `--reviewer` takes. codex is the default.
+export const REVIEWERS = { codex: REVIEWER, gemini: GEMINI };
 
 // The reviewer's instructions, the verdict schema and the project rules the reviewer is shown
 // come from main, so a pull request cannot change what judges it. With `bootstrap` they come
@@ -180,7 +184,21 @@ function failWithoutPullRequest({ exec, number, repo, log, warn }) {
   }
 }
 
-export async function review({ number, bootstrap = false, env, exec, root, log, warn, sleep }) {
+export async function review({
+  number,
+  bootstrap = false,
+  reviewer = 'codex',
+  env,
+  exec,
+  root,
+  log,
+  warn,
+  sleep,
+}) {
+  if (!Object.hasOwn(REVIEWERS, reviewer)) {
+    throw new Error(`The reviewer is codex or gemini, not ${reviewer}.`);
+  }
+  const model = REVIEWERS[reviewer];
   let repo = null;
   let pullRequest;
   try {
@@ -314,20 +332,43 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
     writeFileSync(schemaPath, gate.schema);
 
     stage = 'running the reviewer';
-    log(`Running the reviewer (${REVIEWER}) on ${sha}.`);
-    // The pack is the reviewer's standard input, from a file: it ends, so nothing can wait on it.
-    exec(
-      'codex',
-      codexArguments({
-        schemaPath,
-        outputPath,
-        directory: checkout,
-        images: proof.images.map((image) => image.file),
-      }),
-      { stdinFile: packPath, show: true },
-    );
-    const raw = existsSync(outputPath) ? readFileSync(outputPath, 'utf8') : '';
-    if (raw.trim() === '') throw new Error('The reviewer wrote no verdict.');
+    log(`Running the reviewer (${model}) on ${sha}.`);
+    let raw;
+    if (reviewer === 'gemini') {
+      // The second reviewer reads the pack as messages on standard input, from a file, and runs in
+      // an empty directory of its own. An answer that fails the schema is an error.
+      const { input, parts } = agyInput(
+        pack,
+        proof.images.map((image) => image.path),
+      );
+      const inputPath = join(scratch, 'review-pack.ndjson');
+      const directory = join(scratch, 'empty');
+      writeFileSync(inputPath, input);
+      mkdirSync(directory);
+      const output = exec('agy', agyArguments({ schemaPath }), {
+        stdinFile: inputPath,
+        cwd: directory,
+      });
+      const answer = verdictFrom(output, parts);
+      raw = answer.raw;
+      log(
+        `The second reviewer answered in ${parts} parts, in ${answer.result.duration_seconds} s; tokens: ${JSON.stringify(answer.result.usage ?? null)}.`,
+      );
+    } else {
+      // The pack is the reviewer's standard input, from a file: it ends, so nothing can wait on it.
+      exec(
+        'codex',
+        codexArguments({
+          schemaPath,
+          outputPath,
+          directory: checkout,
+          images: proof.images.map((image) => image.file),
+        }),
+        { stdinFile: packPath, show: true },
+      );
+      raw = existsSync(outputPath) ? readFileSync(outputPath, 'utf8') : '';
+      if (raw.trim() === '') throw new Error('The reviewer wrote no verdict.');
+    }
 
     // The verdict is posted first: whatever goes wrong after this, it is on the pull request.
     stage = 'posting the verdict';
@@ -336,7 +377,7 @@ export async function review({ number, bootstrap = false, env, exec, root, log, 
       exec,
       repo,
       number,
-      verdictComment({ reviewer: REVIEWER, round, sha, raw }),
+      verdictComment({ reviewer: model, round, sha, raw }),
     );
     log(`Verdict of round ${round} posted: ${commentUrl}`);
 
