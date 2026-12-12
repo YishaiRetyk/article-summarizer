@@ -8,7 +8,7 @@ vi.mock('linkedom', async (importOriginal) => {
 });
 
 import { parseHTML } from 'linkedom';
-import { extractArticle } from './extract';
+import { extractArticle, paragraphsOf } from './extract';
 
 const URL_OF_PAGE = 'https://news.example.com/world/a-story';
 const UNREADABLE = { ok: false, kind: 'unreadable' };
@@ -269,5 +269,94 @@ describe('Issue 15, item 16: a page served as XHTML is read as XHTML', () => {
     ).toEqual(UNREADABLE);
     expect(parseHTML).not.toHaveBeenCalled();
     expect(asXhtml(xhtml(`${cdata(words(600))}${'<i/>'.repeat(11_000)}`)).ok).toBe(true);
+  });
+});
+
+describe('Issue 15, item 9: every block element ends a paragraph', () => {
+  test('the reviewer’s page: two adjacent <center> blocks; the cut falls between them', () => {
+    const first = `First block. ${words(15_987)}`;
+    const second = `Second block. ${words(15_986)}`;
+    const body = `<center>${first}</center><center>${second}</center>${paragraphs(words(600))}`;
+    expect(extracted(page(body))).toMatchObject({ text: first, truncated: true, chars: 16_000 });
+  });
+
+  // The elements the HTML standard renders as blocks (its rendering section), each in a
+  // context where the parser keeps it.
+  const blocks: Array<[string, string]> = [
+    ...'address article aside blockquote center details dialog dir div dl fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup listing main menu nav ol p pre search section summary ul xmp'
+      .split(' ')
+      .map((tag): [string, string] => [tag, `alpha<${tag}>beta</${tag}>gamma`]),
+    ['dd', 'alpha<dl><dd>beta</dd><dd>gamma</dd></dl>'],
+    ['dt', 'alpha<dl><dt>beta</dt><dt>gamma</dt></dl>'],
+    ['li', 'alpha<ul><li>beta</li><li>gamma</li></ul>'],
+    ['legend', 'alpha<fieldset><legend>beta</legend>gamma</fieldset>'],
+    ['table, tr, td', 'alpha<table><tr><td>beta</td></tr><tr><td>gamma</td></tr></table>'],
+    ['th, caption', 'alpha<table><caption>beta</caption><tr><th>gamma</th></tr></table>'],
+    ['hr', 'alpha<hr>beta<hr>gamma'],
+    ['plaintext', 'alpha<p>beta</p><plaintext>gamma'],
+  ];
+  test.each(blocks)('<%s> starts and ends a paragraph', (_tag, markup) => {
+    const { document } = parseHTML(`<!doctype html><html><body><div>${markup}</div></body></html>`);
+    expect(paragraphsOf(document.querySelector('div') as unknown as Node)).toEqual([
+      'alpha',
+      'beta',
+      'gamma',
+    ]);
+  });
+
+  test.each(['span', 'b', 'a', 'font', 'small', 'em', 'q', 'sub', 'mark', 'abbr', 'time'])(
+    'the inline <%s> does not',
+    (tag) => {
+      const { document } = parseHTML(`<div>alpha <${tag}>beta</${tag}> gamma</div>`);
+      expect(paragraphsOf(document.querySelector('div') as unknown as Node)).toEqual([
+        'alpha beta gamma',
+      ]);
+    },
+  );
+});
+
+describe('Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries', () => {
+  test('item 4: a boundary that falls exactly at the limit is used', () => {
+    const word = 'x'.repeat(29_994);
+    const { text, truncated, chars } = extracted(page(paragraphs(`Intro ${word} end`)));
+    expect([text, truncated, chars]).toEqual([`Intro ${word}`, true, 30_000]);
+  });
+
+  test('item 14: Thai words between zero-width spaces are never cut inside a word', () => {
+    const word = 'สวัสดี'; // six code points, the last a vowel sign
+    const thai = `${word}​`.repeat(5_000);
+    const { text, truncated, chars } = extracted(page(paragraphs(thai)));
+    // 4,285 words and their spaces are 29,995 characters; the last space is not kept.
+    expect([text, truncated, chars]).toEqual([`${word}​`.repeat(4_285).slice(0, -1), true, 29_994]);
+  });
+
+  test('a script without spaces is cut where Intl.Segmenter finds a word boundary', () => {
+    const japanese = '日本語の文章を書きます。'.repeat(3_000);
+    const { text, chars } = extracted(page(paragraphs(japanese)));
+    expect(chars).toBeLessThanOrEqual(30_000);
+    expect(chars).toBeGreaterThan(29_990);
+    const words = (input: string) =>
+      [...new Intl.Segmenter('und', { granularity: 'word' }).segment(input)].map((s) => s.segment);
+    // Every word kept is whole: the words of the text are the first words of the paragraph.
+    expect(words(japanese).slice(0, words(text).length)).toEqual(words(text));
+  });
+
+  test('with no boundary within the limit, the cut is at the limit, on a character', () => {
+    const { text, chars } = extracted(page(paragraphs('Intro.', 'a'.repeat(40_000))));
+    expect([text, chars]).toEqual([`Intro.\n\n${'a'.repeat(29_992)}`, 30_000]);
+    const script = '𝒜'.repeat(40_000); // a letter outside the BMP: two UTF-16 units each
+    expect(extracted(page(paragraphs(script)))).toMatchObject({
+      text: '𝒜'.repeat(30_000),
+      chars: 30_000,
+    });
+  });
+
+  test('with no boundary, a base letter is never parted from its combining marks', () => {
+    // 'e' and U+0301 are one character each and one letter together; 30,000 is not a whole
+    // number of letters after 'Intro.' and its break (29,992 characters left: 14,996 letters).
+    const accented = 'é'.repeat(20_000);
+    const odd = extracted(page(paragraphs('Intro', accented)));
+    expect(odd.text).toBe(`Intro\n\n${'é'.repeat(14_996)}`);
+    expect(odd.chars).toBe(29_999);
   });
 });
