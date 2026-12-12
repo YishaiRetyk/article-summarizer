@@ -29,6 +29,29 @@ function serve(n: number, handler: RequestListener, addresses = [address(n)]) {
 const options = () => ({ appUrl: 'https://app.example', signal: new AbortController().signal });
 const get = (n: number, path = '/', seams = {}) =>
   createSafeFetch({ openSocket: site.openSocket, ...seams })(`http://${name(n)}${path}`, options());
+/** A clock a test moves by hand, and the deadlines started on it. */
+function testClock() {
+  let now = 0;
+  const deadlines: Array<{ at: number; controller: AbortController }> = [];
+  const started: number[] = [];
+  return {
+    started,
+    startDeadline(ms: number) {
+      started.push(ms);
+      const controller = new AbortController();
+      deadlines.push({ at: now + ms, controller });
+      return controller.signal;
+    },
+    advance(ms: number) {
+      now += ms;
+      for (const { at, controller } of deadlines) {
+        if (now >= at && !controller.signal.aborted) {
+          controller.abort(new DOMException('The deadline has passed', 'TimeoutError'));
+        }
+      }
+    },
+  };
+}
 const PAGE = '<!doctype html><title>Page</title><p>שלום</p>';
 const BLOCKED = { ok: false, kind: 'blocked_address' };
 
@@ -235,15 +258,23 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
     expect(ms).toBeLessThan(2_000);
   });
 
+  // Issue 15, item 17: this clock is the test's, not the runner's. Each hop's request moves it
+  // on by 100 ms, so the 250 ms deadline falls during the third hop however slowly the runner
+  // goes. A deadline started afresh for each hop would never fall, and the chain would go on.
   test('slower than the deadline, hops of 100 ms each: one deadline for the whole chain', async () => {
-    chain(5, 100); // would end with its page after 600 ms
-    const { result, ms } = await timed(() => get(10, '/', SHORT));
-    expect(result).toEqual({ ok: false, kind: 'fetch_timeout' });
+    const clock = testClock();
+    for (let n = 10; n <= 17; n += 1) {
+      const next = redirect(`http://${name(n + 1)}/`);
+      serve(n, (request, response) => {
+        clock.advance(100);
+        next(request, response);
+      });
+    }
+    const seams = { timeoutMs: 250, startDeadline: clock.startDeadline };
+    expect(await get(10, '/', seams)).toEqual({ ok: false, kind: 'fetch_timeout' });
     // The dials stop where the time ran out, and each hop was dialed at its own name's address.
-    expect(site.dialed.length).toBeGreaterThanOrEqual(2);
-    expect(site.dialed.length).toBeLessThanOrEqual(3);
-    expect(site.dialed).toEqual(dialedTo(10, 11, 12).slice(0, site.dialed.length));
-    expect(ms).toBeLessThan(2_000);
+    expect(site.dialed).toEqual(dialedTo(10, 11, 12));
+    expect(clock.started).toEqual([250]); // one deadline, for the whole chain
   });
 
   test("the caller's signal ends the fetch the same way", async () => {

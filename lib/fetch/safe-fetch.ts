@@ -43,15 +43,21 @@ export type SafeFetchOptions = {
 export type SafeFetch = (url: string, options: SafeFetchOptions) => Promise<SafeFetchResult>;
 
 /**
- * What a test may replace. Neither is read from a request or from the environment, and the
- * route cannot set them: it calls `safeFetch` at the end of this file, built with neither.
+ * What a test may replace. None is read from a request or from the environment, and the
+ * route cannot set them: it calls `safeFetch` at the end of this file, built with none.
  *
  * `openSocket` opens the connection once the guard has let a host through, and is handed the
  * validated address as an IP literal. Everything that refuses a host has run by then and cannot
  * be reached through it; testing/local-site.ts says what the tests' one bypasses.
  * `timeoutMs` shortens the deadline, so a test of it does not take ten seconds.
+ * `startDeadline` starts the chain's one deadline, `AbortSignal.timeout` unless a test gives
+ * it a clock of its own, so a test of the whole chain does not depend on the runner's speed.
  */
-export type SafeFetchSeams = { openSocket?: Connector; timeoutMs?: number };
+export type SafeFetchSeams = {
+  openSocket?: Connector;
+  timeoutMs?: number;
+  startDeadline?: (ms: number) => AbortSignal;
+};
 
 const HTML_TYPES: HtmlMediaType[] = ['text/html', 'application/xhtml+xml'];
 /** Brotli by spec 6.5. zstd too: undici would decode it although it was never asked for. */
@@ -60,10 +66,11 @@ const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
 
 export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
   const timeoutMs = seams.timeoutMs ?? FETCH_TIMEOUT_MS;
+  const startDeadline = seams.startDeadline ?? ((ms: number) => AbortSignal.timeout(ms));
 
   return async function safeFetch(url, { appUrl, signal }) {
     // One deadline for the whole chain: every hop and the body.
-    const deadline = AbortSignal.any([AbortSignal.timeout(timeoutMs), signal]);
+    const deadline = AbortSignal.any([startDeadline(timeoutMs), signal]);
     const headers = {
       'user-agent': `Mozilla/5.0 (compatible; ArticleSummarizer/1.0; +${appUrl})`,
       accept: HTML_TYPES.join(', '),
