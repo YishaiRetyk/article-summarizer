@@ -1,0 +1,55 @@
+Issue 15, criterion 2: no test that passed before this change is removed or weakened.
+
+Test counts, `npm test` (vitest run):
+- before, at 7013933 (the head of #13 this branch starts from): Tests 781 passed (781)
+- after, at c1b5b6ca14d814dc3ac812f008ff8a2a34b166e7: Tests 965 passed (965), 184 more
+  (the ci run https://github.com/YishaiRetyk/article-summarizer/actions/runs/49013479827 logs
+  "Tests 965 passed (965)").
+
+The test files, `git diff --stat 7013933 c1b5b6c` (856 lines added, 16 removed):
+ lib/extract/extract.test.ts           | 285 +++++++++++++++++++++++++++-
+ lib/fetch/charset.test.ts             | 160 ++++++++++++++++
+ lib/fetch/safe-fetch.refusals.test.ts |  19 ++
+ lib/fetch/safe-fetch.test.ts          | 348 ++++++++++++++++++++++++++++++++--
+ lib/url/url-rules.test.ts             |  60 ++++++
+ 5 files changed, 856 insertions(+), 16 deletions(-)
+
+Every one of the 16 removed lines, with what replaced it (`git diff 7013933 c1b5b6c`, the lines
+starting with `-`). No test is removed: each removed line is in a test that is still there,
+under the same name.
+
+1. Two import lines, each replaced by a line importing one name more:
+   - `import { extractArticle } from './extract';` became
+     `import { extractArticle, paragraphsOf } from './extract';`
+   - `import { describe, expect, test, vi } from 'vitest';` became
+     `import { beforeEach, describe, expect, test, vi } from 'vitest';`
+
+2. Seven assertions of a fetched page, each with one field more: the result now says the
+   page's media type, so each asserts it too (`mediaType: 'text/html'`; in the test of the
+   three HTML content types, `application/xhtml+xml` for the XHTML one). The rest of each
+   assertion is unchanged, so each asserts strictly more than before:
+   -     expect(await get(1, '/article?id=7')).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+   -       expect(await get(1)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+   -     expect(await get(1)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+   -     expect(await get(10)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+   -       expect(await get(1)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+   -     expect(await get(1)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+   -     expect(fetched).toEqual({ ok: true, html: page(meta), upstreamStatus: 200 });
+
+3. Item 17: the body of "slower than the deadline, hops of 100 ms each: one deadline for the
+   whole chain". Removed:
+   -     chain(5, 100); // would end with its page after 600 ms
+   -     const { result, ms } = await timed(() => get(10, '/', SHORT));
+   -     expect(result).toEqual({ ok: false, kind: 'fetch_timeout' });
+   -     expect(site.dialed.length).toBeGreaterThanOrEqual(2);
+   -     expect(site.dialed.length).toBeLessThanOrEqual(3);
+   -     expect(site.dialed).toEqual(dialedTo(10, 11, 12).slice(0, site.dialed.length));
+   -     expect(ms).toBeLessThan(2_000);
+   It now runs on a clock the test moves by hand (100 ms for each hop's request) and asserts:
+   the result is `fetch_timeout`; the addresses dialed are exactly those of the first three
+   hops (before, two or three, a prefix); and one deadline was started for the whole chain.
+   A deadline started afresh for each hop fails it (checked by changing the code so). The one
+   bound it gives up is the wall-time `ms < 2_000`, because on a test clock wall time does not
+   measure the deadline; the real timer is still asserted, wall time included, by the two
+   tests before it ("headers that never come", >= 200 ms and < 2,000 ms; "a body that stalls",
+   < 2,000 ms), which are unchanged.

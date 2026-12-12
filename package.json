@@ -19,10 +19,15 @@
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
+    "@mozilla/readability": "0.6.0",
     "@supabase/supabase-js": "2.120.0",
+    "guarded-fetch": "0.3.0",
+    "htmlparser2": "10.1.0",
+    "linkedom": "0.18.15",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "undici": "7.30.1"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",
