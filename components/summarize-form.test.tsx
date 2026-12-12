@@ -309,7 +309,7 @@ describe('Success (spec 11.5)', () => {
     const h = await setup(page(101, 200));
     await type('https://proof.example/rows/50');
     await press();
-    await h.answer({ kind: 'success', created: false, summary: rawRow(50) });
+    await h.answer({ kind: 'success', created: false, summary: rawRow(50), steerIgnored: false });
     // A full first page that does not reach the rows held: the list keeps that page only.
     await h.rejoin(page(301, 400));
     expect(titles()[0]).toBe('Row 50');
