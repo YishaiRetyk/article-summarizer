@@ -95,17 +95,18 @@ h1 {
 }
 
 /* Loading, empty and unavailable. Empty, the box takes no room. */
-.blank:empty,
 .older:empty {
   display: none;
 }
-.blank:not(:empty) {
+/* The status region inside is always in the page, as a live region must be; the box around it shows
+   only while it says something. */
+.blank[data-shown] {
   padding: 2.5rem 1.75rem;
   border-radius: 6px;
   border: 1px dashed var(--edge);
   background: var(--well);
 }
-.blank p {
+.blank [role='status'] p {
   margin: 0;
   font: 400 1.25rem/1.35 var(--serif);
   color: var(--text);
@@ -139,8 +140,25 @@ h1 {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 6px;
-  overflow: hidden;
   text-align: start;
+}
+/* Nothing in a row is clipped by its card: the card has no overflow: hidden, so a steer's popup may
+   reach past its bottom edge over the row below, and the source bar rounds its own top corners
+   (the card's radius less its border) where the card's clip used to round them.
+   Every grid item may shrink below its content (min-width: 0), and every text a visitor or the
+   LLM wrote may break anywhere, so a long unbroken word wraps inside the card. */
+.dossier-bar,
+.dossier-core,
+.points,
+.points li {
+  min-width: 0;
+}
+.title a,
+.takeaway,
+.points li,
+.host,
+.info-v {
+  overflow-wrap: anywhere;
 }
 .dossier-bar {
   grid-column: 1 / -1;
@@ -152,6 +170,8 @@ h1 {
   padding: 0.625rem 1.375rem;
   background: var(--well);
   border-block-end: 1px solid var(--line);
+  border-start-start-radius: 5px;
+  border-start-end-radius: 5px;
   font: 0.75rem/1.4 var(--mono);
   color: var(--muted);
 }
