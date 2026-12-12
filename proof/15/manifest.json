@@ -1,0 +1,20 @@
+{
+  "issue": 15,
+  "pull_request": null,
+  "commit": "a4ea4e170a2785899dd629e8e5d978f5c8facabc",
+  "target": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/49009884476",
+  "environment": "preview",
+  "captured_at": "2026-12-12T18:26:40Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "Each of items 1, 3 to 10 and 12 to 17 has named tests that reproduce its failure scenario and pass at the commit the ci run tested (943 of 943), item 17's on a clock the test controls instead of wall time.",
+      "evidence": [{ "kind": "text", "path": "proof/15/tests.txt" }]
+    },
+    {
+      "criterion": 2,
+      "shows": "The test count went from 781 to 943 and every one of the 16 lines removed from the test files is in a test that is still there, under the same name, asserting as much or more.",
+      "evidence": [{ "kind": "text", "path": "proof/15/counts.txt" }]
+    }
+  ]
+}
