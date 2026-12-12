@@ -1,0 +1,48 @@
+Tests of issue #6 at commit 3c7e3fd52b9894119fd8f61e0f72711cfc829fc6, the commit the proof names.
+
+From the Test step (vitest run) of the ci run on pull request 21, which passed:
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/49015866682
+Vercel's status on the same commit: success.
+
+The files of this issue, as the ci log lists them:
+ ✓ lib/summarize/handler.test.ts (85 tests) 518ms
+ ✓ components/summarize-form.test.tsx (33 tests) 1504ms
+ ✓ lib/summarize/steer-route.test.ts (27 tests) 147ms
+ ✓ lib/summarize/submit.test.ts (12 tests) 58ms
+ ✓ lib/summarize/steer.test.ts (47 tests) 15ms
+ ✓ lib/summarize/echo.test.ts (17 tests) 12ms
+ ✓ lib/server/supabase.test.ts (5 tests) 72ms
+ Test Files  44 passed (44)
+      Tests  1388 passed (1388)
+
+The ci log names files, not tests. Their groups, counted on the author's machine at the same
+commit with vitest run --reporter=json, all passed (the 'Criterion 9' groups of handler.test.ts are
+issue #5's sentinel test, extended here with the steer, its key and every steer outcome):
+
+Criterion 1 (steer rules table; lower-casing cases):
+lib/summarize/steer-route.test.ts > Criterion 1: the steer rules at the door: 9 passed
+lib/summarize/steer.test.ts > Criterion 1: the steer rules of spec 6.4, as a table: 41 passed
+lib/summarize/steer.test.ts > The steer key: locale-independent lower-casing after NFC, so "the same steer" is stable: 6 passed
+Criterion 2 (case or spacing variant is a hit, first spelling kept):
+lib/summarize/steer-route.test.ts > Criterion 2: a case or spacing variant of a saved steer is a hit: 2 passed
+Criterion 3 (new steer on a saved URL: no fetch, stored_text_reused):
+lib/summarize/steer-route.test.ts > Criterion 3: a new steer on a saved URL reuses the stored text: 1 passed
+Criterion 4 (steer_applied false):
+lib/summarize/steer-route.test.ts > Criterion 4: steer_applied false: 4 passed
+Criterion 5 (echo check table and its three outcomes):
+lib/summarize/echo.test.ts > Criterion 5: the echo check, as a table: 15 passed
+lib/summarize/echo.test.ts > How the echo check splits and folds words: 2 passed
+lib/summarize/steer-route.test.ts > Criterion 5: the echo check and its outcomes: 7 passed
+Criterion 6 (sixth steered row refused before any counter; the save's refusal; two simultaneous):
+lib/server/supabase.test.ts > Criterion 6: the real store reads the save of migration 0003: 5 passed
+lib/summarize/steer-route.test.ts > Criterion 6: the steer limit: 4 passed
+  and migration 0003 on the preview project: proof/6/migration-preview.txt
+Sentinels (spec 15): planted steer and steer key in no log line:
+lib/summarize/handler.test.ts > Criterion 9: no log line holds anything private (sentinels): 18 passed
+lib/summarize/handler.test.ts > Criterion 9: a refused steer is not logged either: 3 passed
+Criterion 7 (the form, with fake timers):
+components/summarize-form.test.tsx > Criterion 7: the steer field (spec 11.2): 5 passed
+components/summarize-form.test.tsx > Criterion 7: the count (spec 11.2): 3 passed
+components/summarize-form.test.tsx > Criterion 7: while waiting, with a steer: 1 passed
+components/summarize-form.test.tsx > Criterion 7: refusals about the steer show under the steer field (spec 11.5): 4 passed
+components/summarize-form.test.tsx > Criterion 7: an ignored steer (spec 11.5): 3 passed

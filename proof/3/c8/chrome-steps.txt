@@ -1,0 +1,39 @@
+waited for document.getElementById('s-d6f64b67-d054-4af8-8392-aeec660b7fdf')
+scrolled the steered row into view: "done"
+button name: "How this summary was steered"
+text before anything: ""
+did {"hover":"[id='s-d6f64b67-d054-4af8-8392-aeec660b7fdf'] .info-btn"}
+text on hover: "Steered by a visitor: for someone who heats their home with oil"
+the steer's element: "<bdi dir=\"auto\" lang=\"\">for someone who heats their home with oil</bdi>"
+before the shot: "popup box 783,336,1092,394 in a viewport of 1280x900: inside the screenshot true"
+shot hover
+did {"press":"Escape"}
+text after Escape, pointer still over the i: ""
+did {"hover":"h1"}
+text with the pointer away: ""
+focus put on the row's title link: undefined
+did {"press":"Tab"}
+the i has keyboard focus: true
+text on keyboard focus: "Steered by a visitor: for someone who heats their home with oil"
+before the shot: "popup box 783,470,1092,528 in a viewport of 1280x900: inside the screenshot true"
+shot keyboard-focus
+did {"press":"Escape"}
+text after Escape, focus still on the i: ""
+focus stayed on the i: true
+did {"press":"Tab"}
+text after the focus left: ""
+did {"click":"[id='s-d6f64b67-d054-4af8-8392-aeec660b7fdf'] .info-btn"}
+did {"hover":"[id='s-d6f64b67-d054-4af8-8392-aeec660b7fdf'] .takeaway"}
+text after a press, pointer moved away: "Steered by a visitor: for someone who heats their home with oil"
+before the shot: "popup box 783,470,1092,528 in a viewport of 1280x900: inside the screenshot true"
+shot pressed
+did {"press":"Escape"}
+text after Escape: ""
+viewport 320x800
+scrolled the short steered row (120-letter steer) to the top: "done"
+did {"click":"[id='s-13b4fb45-27f8-4404-9a73-69fad4f9725e'] .info-btn"}
+320 px: text after a press: "Steered by a visitor: WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+320 px: popup box, row box, and whether each corner of the popup is the topmost element there: {"tip":[33,136,287,336],"row":[16,20,304,312],"tipBelowRowBottom":24,"cornersVisible":[true,true,true,true],"textScrollsInside":false,"steerLength":120}
+before the shot: "popup box 33,136,287,336 in a viewport of 320x800: inside the screenshot true"
+shot 320-wide-steer
+320 px: [scrollWidth, clientWidth]: [320,320]

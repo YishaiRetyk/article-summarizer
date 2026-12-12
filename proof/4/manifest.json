@@ -1,0 +1,94 @@
+{
+  "issue": 4,
+  "pull_request": 13,
+  "commit": "c1b5b6ca14d814dc3ac812f008ff8a2a34b166e7",
+  "target": "https://article-summarizer-ltbd5u98g-retyk.vercel.app",
+  "environment": "preview",
+  "captured_at": "2026-12-12T19:01:43Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "The ci run passed the 85 tests listed under criterion 1: every refused form of spec 6.3 is refused with its code by both entry points, a host that becomes an IP literal once its trailing dots are removed included, and every accepted form is accepted and normalizes to the same URL twice.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/4/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "The ci run passed the 66 tests listed under criterion 2: a row for every normalization rule, what is left alone (path, trailing slash, www. and scheme), the 2,048 limit after normalizing, and a query whose parameters, a leading `?` in a name included, come out unchanged and the same when normalized twice.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/4/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "The ci run passed the 171 tests listed under criterion 3, which use no network: every entry of the IANA special-purpose registries, each assignment inside an aggregate included, and every spelling of an IP literal, those that become one once their trailing dots go included, is refused with nothing looked up or dialed.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/4/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "The ci run passed the 46 tests listed under criterion 4, against a local server and stubbed DNS or the connector alone; each asserts the address dialed at every hop, and the whole-chain deadline is tested on a clock the test moves, so it does not depend on the runner's speed.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/4/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 5,
+      "shows": "The ci run passed the 56 tests listed under criterion 5: a content type that is not HTML, judged by the last valid media type of a combined header on the final response (a 103 Early Hints before it skipped), is refused on its headers before any body is read or reaches a decoder, whatever its encoding, and 401, 403, 404 and 410 map to their codes.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/4/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 6,
+      "shows": "The ci run passed the 103 tests listed under criterion 6: a script-only page and short text are unreadable, a long text is cut at a paragraph boundary (every block element of the HTML standard ending one, a Unicode word boundary only where spec 6.6 says so) and flagged, the title rule holds, and the element cap and depth limit apply, to a page served as XHTML by its XML reading.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/4/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 7,
+      "shows": "The ci run passed the 63 tests listed under criterion 7: windows-1255 bytes decode to correct Hebrew, from the server's bytes to the extracted text, by the header, a real <meta> tag, or an XHTML page's XML declaration, as the standards order them.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/4/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 8,
+      "shows": "The reading of guarded-fetch 0.3.0's connect path, also in the pull request's own description, and a local Next.js build and run that bundled it, at c885dab, whose code differs from the captured commit only by the skip of informational responses; and the Vercel preview build of that commit, which succeeded and is a ready preview but does not bundle these modules until a route imports them (#5).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/4/connect-path.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/4/vercel-preview.txt"
+        }
+      ]
+    }
+  ]
+}
