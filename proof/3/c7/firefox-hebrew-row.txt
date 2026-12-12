@@ -1,0 +1,109 @@
+Article summaries
+proof.example
+·
+12 Dec, 19:16
+Copy
+Live insert, run 2: Go slices and their arrays
+(opens in new tab)
+
+Go slices provide flexible sequences built on top of fixed-size arrays, maintaining a pointer, length, and capacity to operate efficiently without data copying.
+
+An array in Go has a fixed size defined in its type and behaves as a value rather than a pointer.
+Slices can be grown dynamically using built-in functions like copy and append when capacity is exceeded.
+Re-slicing does not copy the underlying array, which can inadvertently keep large amounts of memory alive.
+proof.example
+·
+12 Dec, 19:11
+Copy
+Inflation stays high at 3.7% in November even as gas prices fall
+(opens in new tab)
+⁠
+i
+
+Heating oil and diesel have stayed cheaper because unusually warm weather in the Northeast has limited demand, even though consumer prices overall rose 3.7% from a year ago.
+
+Unusually warm weather in the Northeast has limited demand for heating oil and diesel, which has helped keep their prices down.
+Gasoline dropped over 50 cents a gallon in the last month but is still more expensive than before the U.S. war with Iran.
+The Federal Reserve raised interest rates by a quarter percentage point because prices are rising faster than it wants.
+proof.example
+·
+12 Dec, 19:11
+Copy
+חוקרים ישראלים הצליחו להפוך כל חפץ למיקרופון
+(opens in new tab)
+
+חוקרים ממכון ויצמן פיתחו מצלמת לייזר אקטיבית ואלגוריתם פיזיקלי המאפשרים לשחזר שמע ומוזיקה בדיוק רב מתוך רטט זעיר של חפצים יומיומיים קשיחים.
+
+גלי קול פוגעים בחפצים ומייצרים תנועות זעירות של פחות ממיליונית המטר שקשה לזהות באמצעים רגילים.
+המצלמה החדשה מקרינה קרן לייזר על רשת נקודות ומצליחה להפיק עשרות אלפי פריימים בשנייה.
+הטכנולוגיה עשויה לשמש בעתיד לניווט רכבים אוטונומיים, איתור לכודים, בדיקות רפואיות ושיפור רובוטיקה.
+proof.example
+·
+12 Dec, 19:11
+Copy
+Inflation stays high at 3.7% in November even as gas prices fall
+(opens in new tab)
+
+The Labor Department reported that consumer prices in November rose 3.7% from a year ago despite recent drops in gasoline prices.
+
+The Federal Reserve raised interest rates by a quarter percentage point in response to faster-than-desired price increases.
+Gasoline prices dropped over 50 cents a gallon in the last month but remain higher than before the U.S. war with Iran.
+Unusually warm weather in the Northeast has helped keep diesel and heating oil prices down by limiting demand.
+proof.example
+·
+12 Dec, 19:11
+first part only
+Copy
+How to Do Great Work
+(opens in new tab)
+
+Doing great work requires selecting an ambitious project you have a natural aptitude and deep interest in, reaching the frontiers of knowledge, and exploring unnoticed gaps.
+
+Figuring out what to work on is difficult and requires active experimentation rather than passive planning.
+Great work relies heavily on consistency, compound growth, and intellectual earnestness rather than rigid structure.
+Original ideas often come from noticing broken models of the world and aggressively exploring outlier concepts.
+proof.example
+·
+12 Dec, 19:02
+Copy
+Proof: a title with "quotes", a comma and a {brace}
+(opens in new tab)
+
+A takeaway with a comma, a "quote" and a back\slash.
+
+Plain point.
+A point with a comma, a "quote", a {brace} and a back\slash.
+נקודה בעברית, עם פסיק
+proof.example
+·
+12 Dec, 19:02
+first part only
+Copy
+Proof: a title with "quotes", a comma and a {brace}
+(opens in new tab)
+⁠
+i
+
+A takeaway with a comma, a "quote" and a back\slash.
+
+Plain point.
+A point with a comma, a "quote", a {brace} and a back\slash.
+נקודה בעברית, עם פסיק
+probe.example
+·
+11 Dec, 18:11
+Copy
+Probe: a title with "quotes", a comma and a {brace}
+(opens in new tab)
+⁠
+i
+
+A takeaway with a comma, a "quote" and a back\slash.
+
+Plain point.
+A point with a comma, a "quote", a {brace} and a back\slash.
+נקודה בעברית, עם פסיק
+
+No older summaries.
+
+Anonymous usage analytics (PostHog, EU)

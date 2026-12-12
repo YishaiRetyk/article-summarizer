@@ -1,0 +1,28 @@
+waited for document.getElementById('s-d6f64b67-d054-4af8-8392-aeec660b7fdf')
+scrolled the steered row into view: {"interrupted":false}
+button name: "How this summary was steered"
+text before anything: ""
+did {"hover":"[id='s-d6f64b67-d054-4af8-8392-aeec660b7fdf'] .info-btn"}
+text on hover: "Steered by a visitor: for someone who heats their home with oil"
+the steer's element: "<bdi dir=\"auto\" lang=\"\">for someone who heats their home with oil</bdi>"
+shot hover
+did {"press":"Escape"}
+text after Escape, pointer still over the i: ""
+did {"hover":"h1"}
+text with the pointer away: ""
+focus put on the row's title link: undefined
+did {"press":"Tab"}
+the i has keyboard focus: true
+text on keyboard focus: "Steered by a visitor: for someone who heats their home with oil"
+shot keyboard-focus
+did {"press":"Escape"}
+text after Escape, focus still on the i: ""
+focus stayed on the i: true
+did {"press":"Tab"}
+text after the focus left: ""
+did {"click":"[id='s-d6f64b67-d054-4af8-8392-aeec660b7fdf'] .info-btn"}
+did {"hover":"h1"}
+text after a press, pointer moved away: "Steered by a visitor: for someone who heats their home with oil"
+shot pressed
+did {"press":"Escape"}
+text after Escape: ""

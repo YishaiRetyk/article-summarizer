@@ -1,0 +1,51 @@
+$ npm run test:access   (the repo root path in the RUN line is replaced by <repo root>)
+
+> article-summarizer@0.1.0 test:access
+> vitest run --config vitest.access.config.mts --reporter verbose
+
+
+ RUN  v5.1.2 <repo root>
+
+stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > summaries can be read
+select summaries: status 200, 100 rows, error none
+
+ ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > summaries can be read 197ms
+stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing can be inserted into summaries
+insert summaries: status 401, error 42501: permission denied for table summaries
+
+ ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing can be inserted into summaries 159ms
+stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing in summaries can be updated
+update summaries: status 401, error 42501: permission denied for table summaries
+
+ ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing in summaries can be updated 243ms
+stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing in summaries can be deleted
+delete summaries: status 401, error 42501: permission denied for table summaries
+
+ ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing in summaries can be deleted 445ms
+stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.rate_counters cannot be reached through the Data API
+select private.rate_counters: status 406, error PGRST106: Invalid schema: private
+
+stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.rate_counters cannot be reached through the Data API
+select public.rate_counters: status 404, error PGRST205: Could not find the table 'public.rate_counters' in the schema cache
+
+stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.rate_counters cannot be reached through the Data API
+insert private.rate_counters: status 406, error PGRST106
+
+ ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.rate_counters cannot be reached through the Data API 333ms
+stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.article_texts cannot be reached through the Data API
+select private.article_texts: status 406, error PGRST106: Invalid schema: private
+
+stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.article_texts cannot be reached through the Data API
+select public.article_texts: status 404, error PGRST205: Could not find the table 'public.article_texts' in the schema cache
+
+stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.article_texts cannot be reached through the Data API
+insert private.article_texts: status 406, error PGRST106
+
+ ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.article_texts cannot be reached through the Data API 312ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  19:21:57
+   Duration  2.38s (tests 95%, import 5%, transform 1%)
+
+exit=0

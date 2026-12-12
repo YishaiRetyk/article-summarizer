@@ -1,0 +1,17 @@
+waited for document.querySelectorAll('.list > li').length >= 100
+rows on the page after the first load: 100
+scrolled to the end: "done"
+under the list: "Show older"
+last row before: "Paging row 14 of 105 (opens in new tab)"
+shot before
+focus on: "Show older"
+did {"press":"Enter"}
+waited for document.querySelectorAll('.list > li').length > 100
+rows on the page after Show older: 113
+focus is on (the first row that arrived): "Paging row 13 of 105 (opens in new tab) | row 101"
+shot after
+under the list: "No older summaries."
+Show older buttons left: 0
+scrolled to the end: "done"
+shot end
+hosts: ["article-summarizer-44zbd7r0i-retyk.vercel.app","hhbbwibnnoelvajzizfr.supabase.co","vercel.live"]

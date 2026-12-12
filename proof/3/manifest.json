@@ -1,0 +1,300 @@
+{
+  "issue": 3,
+  "pull_request": 14,
+  "commit": "f659fa041d34ab862527aea4c5b0826362cfbc0a",
+  "target": "https://article-summarizer-44zbd7r0i-retyk.vercel.app",
+  "environment": "preview",
+  "captured_at": "2026-12-12T17:22:00Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "On the preview project list_migrations returns 0001_tables_and_access, the stem of supabase/migrations/0001_tables_and_access.sql, and the applied body has the file's md5; the security advisors report no WARN or ERROR, only two INFO notices (rls_enabled_no_policy) on private.rate_counters and private.article_texts, which are the 'row-level security on, no policy' state spec 9.5 requires. Production is applied by the orchestrator and is not captured here.",
+      "evidence": [
+        {
+          "kind": "query",
+          "path": "proof/3/c1/preview-migrations.txt"
+        },
+        {
+          "kind": "query",
+          "path": "proof/3/c1/preview-advisors-security.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/migration-final.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "npm run test:access, with the publishable key alone against the preview project, passes 6 of 6: summaries can be selected; insert, update and delete on summaries are refused with 42501 and the targeted row is read back unchanged; private.rate_counters and private.article_texts answer PGRST106 (schema not exposed) as their own schema and PGRST205 under public.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/3/c2/access-test.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "Proof rows were inserted into the preview database through the Supabase MCP and are not deleted, because the MCP will not run a delete unattended; every one has a URL on proof.example. One row ('Live insert, run 2: Go slices and their arrays') inserted while a page was open in Chrome and one in Firefox appeared at the top of both without a reload: a marker set on the window before the insert is still there and the navigation count stays 1.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c3/chrome-before.png",
+          "text_path": "proof/3/c3/chrome-before.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c3/chrome-after.png",
+          "text_path": "proof/3/c3/chrome-after.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c3/chrome-steps.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c3/firefox-before.png",
+          "text_path": "proof/3/c3/firefox-before.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c3/firefox-after.png",
+          "text_path": "proof/3/c3/firefox-after.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c3/firefox-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c3/capture-runs.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "The unit test 'criterion 4: a row that stays keeps its DOM node when another arrives' (components/summary-list.test.tsx) renders the list, takes a row's li, upserts another row through Realtime, and asserts with toBe that the same li and the same title link are still in the document, also after a refetch.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/3/c4/unit-tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 5,
+      "shows": "Proof rows were inserted into the preview database through the Supabase MCP and are not deleted, because the MCP will not run a delete unattended; every one has a URL on proof.example. With 105 paging rows (113 rows in all) the first load shows 100 rows and 'Show older'; pressing it with the keyboard loads the remaining 13 by the (created_at, id) cursor, the focus goes to the first row that arrived (row 101), and 'No older summaries.' replaces the button.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c5/chrome-before.png",
+          "text_path": "proof/3/c5/chrome-before.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c5/chrome-after.png",
+          "text_path": "proof/3/c5/chrome-after.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c5/chrome-end.png",
+          "text_path": "proof/3/c5/chrome-end.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c5/chrome-steps.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 6,
+      "shows": "Loading: the preview deployment, captured right at page load in Chrome and Firefox, says 'Loading summaries…' before its rows arrive. Database unavailable: a local build of the same commit, its Supabase URL pointed at a local proxy that refuses every request and socket (proof/3/tools/unavailable-proxy.mjs), says 'The list is unavailable right now. Try again shortly.' with 'Try again'; the proxy is then opened to the preview project and 'Try again' pressed by keyboard: it turns aria-disabled, says 'Loading summaries…', ignores a second press, and the rows arrive with the focus on the first. Empty: not captured yet; it needs the production project, whose table does not exist until the orchestrator applies the migration.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c6/preview-loading-chrome.png",
+          "text_path": "proof/3/c6/preview-loading-chrome.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c6/preview-loading-chrome-steps.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c6/preview-loading-firefox.png",
+          "text_path": "proof/3/c6/preview-loading-firefox.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c6/preview-loading-firefox-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c6/capture-runs-preview.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c6/local-unavailable-chrome-unavailable.png",
+          "text_path": "proof/3/c6/local-unavailable-chrome-unavailable.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c6/local-unavailable-chrome-recovered.png",
+          "text_path": "proof/3/c6/local-unavailable-chrome-recovered.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c6/local-unavailable-chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c6/capture-runs-local-unavailable.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/tools/unavailable-proxy.mjs"
+        }
+      ]
+    },
+    {
+      "criterion": 7,
+      "shows": "Proof rows were inserted into the preview database through the Supabase MCP and are not deleted, because the MCP will not run a delete unattended; every one has a URL on proof.example. The Hebrew row in Chrome and in Firefox: lang he, dir rtl, computed direction rtl and text-align start, the title flush with the row's right edge (23 px gap, 634 px on the left); the title's computed family is the Frank Ruhl Libre stack and the takeaway's the Heebo stack, with the Frank Ruhl Libre and Heebo Hebrew faces loaded; the host, the time and Copy inside it compute to direction ltr.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c7/chrome-hebrew-row.png",
+          "text_path": "proof/3/c7/chrome-hebrew-row.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c7/chrome-steps.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c7/firefox-hebrew-row.png",
+          "text_path": "proof/3/c7/firefox-hebrew-row.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c7/firefox-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c7/capture-runs.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 8,
+      "shows": "Proof rows were inserted into the preview database through the Supabase MCP and are not deleted, because the MCP will not run a delete unattended; every one has a URL on proof.example. On the steered row the button named 'How this summary was steered' opens on hover, on keyboard focus (Tab, :focus-visible) and on a press (which stays open with the pointer away); Escape closes it each time, with the pointer over it or the focus on it; it shows 'Steered by a visitor' and the steer as plain text in <bdi dir=\"auto\" lang=\"\">.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c8/chrome-hover.png",
+          "text_path": "proof/3/c8/chrome-hover.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c8/chrome-keyboard-focus.png",
+          "text_path": "proof/3/c8/chrome-keyboard-focus.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c8/chrome-pressed.png",
+          "text_path": "proof/3/c8/chrome-pressed.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c8/chrome-steps.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 9,
+      "shows": "Proof rows were inserted into the preview database through the Supabase MCP and are not deleted, because the MCP will not run a delete unattended; every one has a URL on proof.example. Pressing Copy on the English row puts the title, the takeaway, the key points numbered 1 to 3 and the link on the clipboard as plain text with blank lines between the parts (read back with navigator.clipboard.readText), the status beside it says 'Copied' and is empty again 4.5 s later; Copy is described by the row's title.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c9/chrome-copied.png",
+          "text_path": "proof/3/c9/chrome-copied.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c9/chrome-steps.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 10,
+      "shows": "scrollWidth never exceeds clientWidth at 320, 390, 768 and 1280 px in Chrome and Firefox, on the preview and on a local build. Request hosts: the local build of the same commit sends requests only to the app and to the Supabase project; the preview deployment also loads https://vercel.live/_next-live/feedback/feedback.js, Vercel's preview toolbar, which Vercel's build adds to preview bundles (not in the app's source, not in a local build) and which x-vercel-skip-toolbar does not remove.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c10/chrome.png",
+          "text_path": "proof/3/c10/chrome.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c10/chrome-steps.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c10/firefox.png",
+          "text_path": "proof/3/c10/firefox.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c10/firefox-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c10/capture-runs.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c10/local-chrome.png",
+          "text_path": "proof/3/c10/local-chrome.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c10/local-chrome-steps.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c10/local-firefox.png",
+          "text_path": "proof/3/c10/local-firefox.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c10/local-firefox-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c10/capture-runs-local.txt"
+        }
+      ]
+    }
+  ]
+}

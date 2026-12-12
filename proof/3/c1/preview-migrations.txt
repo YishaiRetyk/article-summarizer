@@ -1,0 +1,18 @@
+Preview project (hhbbwibnnoelvajzizfr), captured 2026-12-12 through the Supabase MCP.
+
+mcp__supabase__list_migrations:
+{"migrations":[{"version":"20261211161002","name":"0001_tables_and_access"}]}
+
+Repo: supabase/migrations/0001_tables_and_access.sql (stem 0001_tables_and_access). The names match.
+
+mcp__supabase__execute_sql (select only):
+select name, md5(statements[1]) as body_md5, array_length(statements, 1) as statements
+from supabase_migrations.schema_migrations order by version;
+[{"name":"0001_tables_and_access","body_md5":"5a4eb4695f0f1cb3fe9c99eb3962a9bd","statements":1}]
+
+md5sum supabase/migrations/0001_tables_and_access.sql:
+5a4eb4695f0f1cb3fe9c99eb3962a9bd
+The body applied on the preview project is the file, byte for byte.
+
+Production (kxvbsdkkykeuplsagnyr): the orchestrator applies the file before the merge; its
+list_migrations is not captured here.

@@ -1,0 +1,10 @@
+waited for document.querySelector('.dossier')
+viewport 320x800
+320x800: [scrollWidth, clientWidth, innerWidth, no overflow]: [308,308,320,true]
+viewport 390x800
+390x800: [scrollWidth, clientWidth, innerWidth, no overflow]: [378,378,390,true]
+viewport 768x900
+768x900: [scrollWidth, clientWidth, innerWidth, no overflow]: [756,756,768,true]
+viewport 1280x900
+1280x900: [scrollWidth, clientWidth, innerWidth, no overflow]: [1268,1268,1280,true]
+hosts: ["article-summarizer-44zbd7r0i-retyk.vercel.app","hhbbwibnnoelvajzizfr.supabase.co","vercel.live"]
