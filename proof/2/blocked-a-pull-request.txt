@@ -1,0 +1,70 @@
+The pull request while commit 1a53c4343257cb7eaa0501990acfce133adf7a43 was its head: the first blocked state of the rehearsal.
+Read at 2026-12-11T17:34:03Z, before the next push. The output is as gh printed it, indented for reading.
+
+$ gh pr view 12 --repo YishaiRetyk/article-summarizer --json number,title,state,isDraft,closed,mergedAt,baseRefName,headRefName,headRefOid,mergeStateStatus,mergeable,autoMergeRequest,statusCheckRollup
+
+{
+  "autoMergeRequest": {
+    "authorEmail": null,
+    "commitBody": null,
+    "commitHeadline": null,
+    "mergeMethod": "SQUASH",
+    "enabledAt": "2026-12-11T17:28:00Z",
+    "enabledBy": {
+      "id": "U_kgDOCZDjbA",
+      "is_bot": false,
+      "login": "YishaiRetyk",
+      "name": ""
+    }
+  },
+  "baseRefName": "main",
+  "closed": false,
+  "headRefName": "issue-2-rehearsal-and-pipeline-doc",
+  "headRefOid": "1a53c4343257cb7eaa0501990acfce133adf7a43",
+  "isDraft": false,
+  "mergeStateStatus": "BLOCKED",
+  "mergeable": "MERGEABLE",
+  "mergedAt": null,
+  "number": 12,
+  "state": "OPEN",
+  "statusCheckRollup": [
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-11T17:26:29Z",
+      "conclusion": "FAILURE",
+      "detailsUrl": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48836165780/job/150163398338",
+      "name": "ci",
+      "startedAt": "2026-12-11T17:25:58Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-11T17:26:37Z",
+      "conclusion": "FAILURE",
+      "detailsUrl": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48836150990/job/150163346799",
+      "name": "ci",
+      "startedAt": "2026-12-11T17:25:54Z",
+      "status": "COMPLETED",
+      "workflowName": "ci"
+    },
+    {
+      "__typename": "StatusContext",
+      "context": "Vercel",
+      "startedAt": "2026-12-11T17:26:00Z",
+      "state": "SUCCESS",
+      "targetUrl": "https://vercel.com/retyk/article-summarizer/DJ2tmh8ueqgU5yGqd1SfX2W5Y2q5"
+    },
+    {
+      "__typename": "CheckRun",
+      "completedAt": "2026-12-11T17:26:01Z",
+      "conclusion": "SUCCESS",
+      "detailsUrl": "https://vercel.com/github",
+      "name": "Vercel Preview Comments",
+      "startedAt": "2026-12-11T17:26:01Z",
+      "status": "COMPLETED",
+      "workflowName": ""
+    }
+  ],
+  "title": "Rehearsal and pipeline doc"
+}

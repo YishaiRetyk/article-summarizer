@@ -1,0 +1,59 @@
+The check runs and the commit statuses of commit 1a53c4343257cb7eaa0501990acfce133adf7a43, the head of the pull request in its
+first blocked state. Read at 2026-12-11T17:34:03Z, before the next push. The output is as gh printed it,
+indented for reading.
+
+$ gh api repos/YishaiRetyk/article-summarizer/commits/1a53c4343257cb7eaa0501990acfce133adf7a43/check-runs --jq '[.check_runs[] | {name, status, conclusion, app: .app.slug, head_sha, started_at, completed_at, html_url}]'
+
+[
+  {
+    "app": "vercel",
+    "completed_at": "2026-12-11T17:26:01Z",
+    "conclusion": "success",
+    "head_sha": "1a53c4343257cb7eaa0501990acfce133adf7a43",
+    "html_url": "https://github.com/YishaiRetyk/article-summarizer/runs/150163454884",
+    "name": "Vercel Preview Comments",
+    "started_at": "2026-12-11T17:26:01Z",
+    "status": "completed"
+  },
+  {
+    "app": "github-actions",
+    "completed_at": "2026-12-11T17:26:29Z",
+    "conclusion": "failure",
+    "head_sha": "1a53c4343257cb7eaa0501990acfce133adf7a43",
+    "html_url": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48836165780/job/150163398338",
+    "name": "ci",
+    "started_at": "2026-12-11T17:25:58Z",
+    "status": "completed"
+  },
+  {
+    "app": "github-actions",
+    "completed_at": "2026-12-11T17:26:37Z",
+    "conclusion": "failure",
+    "head_sha": "1a53c4343257cb7eaa0501990acfce133adf7a43",
+    "html_url": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48836150990/job/150163346799",
+    "name": "ci",
+    "started_at": "2026-12-11T17:25:54Z",
+    "status": "completed"
+  }
+]
+
+$ gh api repos/YishaiRetyk/article-summarizer/commits/1a53c4343257cb7eaa0501990acfce133adf7a43/statuses --jq '[.[] | {context, state, description, creator: .creator.login, created_at, target_url}]'
+
+[
+  {
+    "context": "Vercel",
+    "created_at": "2026-12-11T17:26:00Z",
+    "creator": "vercel[bot]",
+    "description": "Deployment has completed",
+    "state": "success",
+    "target_url": "https://vercel.com/retyk/article-summarizer/DJ2tmh8ueqgU5yGqd1SfX2W5Y2q5"
+  },
+  {
+    "context": "Vercel",
+    "created_at": "2026-12-11T17:25:51Z",
+    "creator": "vercel[bot]",
+    "description": "Vercel is deploying your app",
+    "state": "pending",
+    "target_url": "https://vercel.com/retyk/article-summarizer/DJ2tmh8ueqgU5yGqd1SfX2W5Y2q5"
+  }
+]

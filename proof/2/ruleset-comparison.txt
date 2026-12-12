@@ -1,0 +1,61 @@
+The ruleset on the default branch, compared with the committed definition.
+
+Live:      proof/2/ruleset-live.txt, the answer of `gh api repos/YishaiRetyk/article-summarizer/rulesets/29300103`, read at 2026-12-12T16:26:05Z.
+Committed: .github/rulesets/main-gate.json.
+
+Method: every value that the committed definition sets was looked up at the same place in the
+live answer and compared. A value is a string, a number, a boolean or an empty list; lists were
+compared in order, so rules[3] is the fourth rule of both. The rules of the live answer are, in
+order: deletion, non_fast_forward, required_linear_history, pull_request, required_status_checks.
+Then every value that only the live answer holds was listed.
+
+Values the committed definition sets (23). Each line: where, the committed value, the live value, the result.
+  name: committed "main gate" | live "main gate" | same
+  target: committed "branch" | live "branch" | same
+  enforcement: committed "active" | live "active" | same
+  conditions.ref_name.include[0]: committed "~DEFAULT_BRANCH" | live "~DEFAULT_BRANCH" | same
+  conditions.ref_name.exclude: committed [] | live [] | same
+  bypass_actors[0].actor_id: committed 5 | live 5 | same
+  bypass_actors[0].actor_type: committed "RepositoryRole" | live "RepositoryRole" | same
+  bypass_actors[0].bypass_mode: committed "pull_request" | live "pull_request" | same
+  rules[0].type: committed "deletion" | live "deletion" | same
+  rules[1].type: committed "non_fast_forward" | live "non_fast_forward" | same
+  rules[2].type: committed "required_linear_history" | live "required_linear_history" | same
+  rules[3].type: committed "pull_request" | live "pull_request" | same
+  rules[3].parameters.required_approving_review_count: committed 0 | live 0 | same
+  rules[3].parameters.dismiss_stale_reviews_on_push: committed false | live false | same
+  rules[3].parameters.require_code_owner_review: committed false | live false | same
+  rules[3].parameters.require_last_push_approval: committed false | live false | same
+  rules[3].parameters.required_review_thread_resolution: committed false | live false | same
+  rules[3].parameters.allowed_merge_methods[0]: committed "squash" | live "squash" | same
+  rules[4].type: committed "required_status_checks" | live "required_status_checks" | same
+  rules[4].parameters.strict_required_status_checks_policy: committed false | live false | same
+  rules[4].parameters.required_status_checks[0].context: committed "ci" | live "ci" | same
+  rules[4].parameters.required_status_checks[0].integration_id: committed 15368 | live 15368 | same
+  rules[4].parameters.required_status_checks[1].context: committed "cross-model-review" | live "cross-model-review" | same
+
+Result: 23 the same, 0 different, 0 missing from the live ruleset.
+
+Values only the live answer holds (12); the committed definition does not set them:
+  id = 29300103
+  source_type = "Repository"
+  source = "YishaiRetyk/article-summarizer"
+  rules[3].parameters.required_reviewers = []
+  rules[3].parameters.require_extra_approval_for_unattributed_changes = true
+  rules[4].parameters.do_not_enforce_on_create = false
+  node_id = "RRS_lACqUmVwb3NpdG9yec5Y-jhEzgG_FYc"
+  created_at = "2026-12-11T19:14:57.293+02:00"
+  updated_at = "2026-12-11T19:14:57.374+02:00"
+  current_user_can_bypass = "pull_requests_only"
+  _links.self.href = "https://api.github.com/repos/YishaiRetyk/article-summarizer/rulesets/29300103"
+  _links.html.href = "https://github.com/YishaiRetyk/article-summarizer/rules/29300103"
+
+Of these 12, three are parameters of a rule: required_reviewers and
+require_extra_approval_for_unattributed_changes in the pull_request rule, and
+do_not_enforce_on_create in the required_status_checks rule. They are the parameters that GitHub
+added by default: the committed definition does not set them, and the history of the ruleset, at
+the end of proof/2/ruleset-live.txt, holds one version, dated within a second of the ruleset's
+created_at, so no later edit put them there. The request that created the ruleset is not part of
+this reading; spec 13.4 says of the ruleset: "It is created through `gh api` and its definition
+is committed." The other nine values describe the ruleset itself: its id, where it lives, when it
+was made and updated, what the reader may bypass, and its links.
