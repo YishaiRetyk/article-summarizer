@@ -12,4 +12,4 @@ Test 2026-12-12T22:40:27.8015861Z       Tests  1716 passed (1716)
 Test 2026-12-12T22:40:35.7280134Z  Test Files  1 passed (1)
 Test 2026-12-12T22:40:35.7280919Z       Tests  18 passed (18)
 
-Same files on the head (run 49036520920): extract 103 -> 104, steer-route 32 -> 32, charset 58 -> 59, validate 18 -> 25, validate-answer 14 -> 18, ip 5 -> 9; new files summarize/hardening 21 and follow-up/hardening 9. Total 1716 + 47 = 1763; files 63 + 2 = 65.
+Same files on the head (run 49039469933, commit 1fcd6b3): extract 103 -> 110, steer-route 32 -> 32, charset 58 -> 59, validate 18 -> 25, validate-answer 14 -> 18, ip 5 -> 9; new files summarize/hardening 22 and follow-up/hardening 10. Total 1716 + 55 = 1771; files 63 + 2 = 65.

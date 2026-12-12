@@ -1,14 +1,14 @@
 {
   "issue": 28,
   "pull_request": 29,
-  "commit": "58fb4711e5f3bc7f2f811f2d0f751ece24040d2a",
+  "commit": "1fcd6b3dd1e0549c4b22a31d7137ae19cd234f95",
   "target": "https://article-summarizer-r6oa4p93n-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T22:52:00Z",
+  "captured_at": "2026-12-12T23:22:00Z",
   "entries": [
     {
       "criterion": 1,
-      "shows": "The ci run of the proof commit passed lib/summarize/hardening.test.ts (21 tests), whose criterion 1 tests show that an ignored steer with no ordinary row makes one more attempt without the steer and saves only its output, that a saved ordinary row is returned with nothing saved, and that a steer of digits (731) echoed into the takeaway with steer_applied false is never saved; it also passed steer-route.test.ts.",
+      "shows": "The ci run of the proof commit (run 49039469933, commit 1fcd6b3) passed lib/summarize/hardening.test.ts (22 tests), whose criterion 1 tests show that an ignored steer with no ordinary row makes one more attempt without the steer and saves only its output, that a saved ordinary row is returned with nothing saved, and that a steer of digits (731) echoed into the takeaway with steer_applied false is never saved; it also passed steer-route.test.ts.",
       "evidence": [
         {
           "kind": "text",
@@ -18,7 +18,7 @@
     },
     {
       "criterion": 2,
-      "shows": "The ci run passed validate.test.ts (25), validate-answer.test.ts (18), summarize/hardening.test.ts and follow-up/hardening.test.ts: a NUL or a lone high or low surrogate in the takeaway, any key point or an answer is invalid output, counted as an attempt and retried; and extract.test.ts and charset.test.ts, which show the title has NUL removed where it is taken and a decoded page holds no unpaired surrogate.",
+      "shows": "The ci run 49039469933 (commit 1fcd6b3) passed validate.test.ts (25), validate-answer.test.ts (18), summarize/hardening.test.ts and follow-up/hardening.test.ts: a NUL or a lone high or low surrogate in the takeaway, any key point or an answer is invalid output, counted as an attempt and retried. It also passed extract.test.ts (110) and charset.test.ts. The title is not model output, and those tests show it is always well-formed where it is taken: NUL removed; a raw lone surrogate replaced with U+FFFD (it reached the title and the text before 1fcd6b3); a surrogate character reference (&#xD800;) already U+FFFD from the parser; and a surrogate pair at the 200-character cut kept whole. The same holds for the text at its 30,000-character cut, and a decoded page holds no unpaired surrogate.",
       "evidence": [
         {
           "kind": "text",
@@ -28,7 +28,7 @@
     },
     {
       "criterion": 3,
-      "shows": "The ci run passed summarize/hardening.test.ts and follow-up/hardening.test.ts, whose criterion 3 tests give each route a body stream that never finishes: the request ends 503 service_unavailable when the early deadline passes, and the stream's cancel is called.",
+      "shows": "The ci run 49039469933 passed summarize/hardening.test.ts and follow-up/hardening.test.ts. For each route, a body stream that never finishes, and one whose reads are always ready with empty chunks, both end in 503 service_unavailable at the early deadline, and the stream's cancel is called. Before 1fcd6b3 the second stream never ended: the test ran out of memory.",
       "evidence": [
         {
           "kind": "text",
@@ -38,7 +38,7 @@
     },
     {
       "criterion": 4,
-      "shows": "The ci run passed ip.test.ts (9), summarize/hardening.test.ts and follow-up/hardening.test.ts: on production and preview, a request without x-vercel-forwarded-for is refused before any counter is charged, and a client-sent X-Forwarded-For does not change the counter; the fallback remains for development. On the preview, the steered request's per-IP limit was charged (limits step in its log line).",
+      "shows": "The ci run 49039469933 passed ip.test.ts (9), summarize/hardening.test.ts and follow-up/hardening.test.ts: on production and preview, a request without x-vercel-forwarded-for is refused before any counter is charged, and a client-sent X-Forwarded-For does not change the counter; the fallback remains for development. On the preview, the steered request's per-IP limit was charged (limits step in its log line).",
       "evidence": [
         {
           "kind": "text",
@@ -52,7 +52,7 @@
     },
     {
       "criterion": 5,
-      "shows": "The ci run on main before this change passed 1716 tests in 63 files; the ci run of the proof commit passed 1763 in 65, with every changed test file holding at least as many tests as before (proof/28/ci-tests-main.txt).",
+      "shows": "The ci run on main before this change passed 1716 tests in 63 files; the ci run 49039469933 of commit 1fcd6b3 passed 1771 in 65, with every changed test file holding at least as many tests as before (proof/28/ci-tests-main.txt).",
       "evidence": [
         {
           "kind": "text",
@@ -66,7 +66,7 @@
     },
     {
       "criterion": 6,
-      "shows": "On the preview of the proof commit, the steered submission \"write it in French\" on paulgraham.com/read.html made one attempt, the model ignored the steer, and the route returned the saved ordinary row (200, steerIgnored true) and saved nothing; the ordinary submission of the same article was a hit (200, cached true, 0 attempts), with the database unchanged before and after.",
+      "shows": "Captured on the preview of commit 58fb471 (deployment dpl_GvFStQ6ST9VheSKA8wG1N7wS3QSm, the target): the steered submission \"write it in French\" on paulgraham.com/read.html made one attempt, the model ignored the steer, and the route returned the saved ordinary row (200, steerIgnored true) and saved nothing; the ordinary submission of the same article was a hit (200, cached true, 0 attempts), with the database unchanged before and after. Since 58fb471, commit 1fcd6b3 changed lib/extract/extract.ts (the title and text made well-formed), lib/http/door.ts (the body reader checks the deadline on every read), their tests (lib/extract/extract.test.ts, lib/summarize/hardening.test.ts, lib/follow-up/hardening.test.ts) and docs/spec.md 6.6; none of these touches the steer outcome. It was not captured again because the Vercel account's deployment rate limit refused a preview of 1fcd6b3 (\"Deployment rate limited, retry in 24 hours\").",
       "evidence": [
         {
           "kind": "text",
