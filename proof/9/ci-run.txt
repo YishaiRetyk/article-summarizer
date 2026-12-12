@@ -1,0 +1,18 @@
+The ci run's own output for issue #9: run 49037125160 (push), commit 00972acaf51c4244e713f10df8961bcfb2f17a5c, conclusion success.
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/49037125160
+Read with: gh run view 49037125160 --log. The lines below are those of the test step that name this issue's tests, its totals, the build's line for the route, and the bundle test; colour codes removed.
+
+2026-12-12T22:56:33.7592274Z > vitest run && npm run test:bundle
+2026-12-12T22:56:45.1932618Z  ✓ lib/server/client-source.test.ts (10 tests) 8ms
+2026-12-12T22:56:45.3513689Z  ✓ lib/keep-awake/handler.test.ts (12 tests) 30ms
+2026-12-12T22:56:45.7109299Z  ✓ lib/server/env-names.test.ts (4 tests) 14ms
+2026-12-12T22:56:47.4764145Z  ✓ lib/keep-awake/read.test.ts (3 tests) 34ms
+2026-12-12T22:56:47.7305322Z  ✓ lib/keep-awake/schedule.test.ts (3 tests) 6ms
+2026-12-12T22:56:48.0940505Z  Test Files  67 passed (67)
+2026-12-12T22:56:48.0948266Z       Tests  1738 passed (1738)
+2026-12-12T22:56:48.2167112Z > article-summarizer@0.1.0 test:bundle
+2026-12-12T22:56:58.2659838Z ├ ƒ /api/keep-awake
+2026-12-12T22:56:58.3147687Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name CRON_SECRET is in no client file 1ms
+2026-12-12T22:56:58.3157866Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of CRON_SECRET is in no client file 0ms
+2026-12-12T22:56:58.3818695Z  Test Files  1 passed (1)
+2026-12-12T22:56:58.3819522Z       Tests  18 passed (18)

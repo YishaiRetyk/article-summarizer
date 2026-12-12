@@ -1,18 +1,26 @@
 {
   "issue": 9,
   "pull_request": 24,
-  "commit": "c558ef7f2fbc4123056dfa093e33af591da755fc",
-  "target": "https://article-summarizer-git-issue-9-keep-awake-readme-finish-retyk.vercel.app",
+  "commit": "00972acaf51c4244e713f10df8961bcfb2f17a5c",
+  "target": "https://article-summarizer-git-issue-9-keep-awake-readme-finish-retyk.vercel.app (criterion 1); https://summarize-articles.vercel.app (criteria 6 to 8)",
   "environment": "preview",
-  "captured_at": "2026-12-12T19:47:49Z",
+  "captured_at": "2026-12-12T22:55:00Z",
   "entries": [
     {
       "criterion": 1,
-      "shows": "On this branch's preview the keep-awake route answered 401 without the secret and 200 with it, the tests hold it to one read and nothing read without the secret, and vercel.json holds one daily Cron Job on the route; the cron's entry through the Vercel MCP follows on production.",
+      "shows": "The keep-awake route answered 401 without the secret and 200 with it on this branch's preview of c558ef7, the last commit Vercel built before its daily deployment limit refused the later commits, with the route and vercel.json unchanged since; the ci run of 00972ac passes the tests of the one read and the daily schedule; the cron's entry is read through the Vercel MCP after the merge, once the next production deployment, built when the limit resets, carries this vercel.json.",
       "evidence": [
         {
           "kind": "text",
           "path": "proof/9/c1-preview-responses.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/ci-run.txt"
+        },
+        {
+          "kind": "text",
+          "path": "vercel.json"
         },
         {
           "kind": "text",
@@ -25,10 +33,6 @@
         {
           "kind": "text",
           "path": "lib/keep-awake/schedule.test.ts"
-        },
-        {
-          "kind": "text",
-          "path": "vercel.json"
         }
       ]
     },
@@ -63,12 +67,16 @@
         {
           "kind": "text",
           "path": "README.md"
+        },
+        {
+          "kind": "text",
+          "path": "posthog/settings-checklist.md"
         }
       ]
     },
     {
       "criterion": 5,
-      "shows": "The README's table and .env.example name the same 15 variables, and a test checks that and that the app's code reads exactly those names.",
+      "shows": "The README's table and .env.example name the same 15 variables, and the test that holds them to exactly the names the app's code reads passes in the ci run.",
       "evidence": [
         {
           "kind": "text",
@@ -81,26 +89,112 @@
         {
           "kind": "text",
           "path": "lib/server/env-names.test.ts"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/ci-run.txt"
         }
       ]
     },
     {
       "criterion": 6,
-      "shows": "The pipeline doc lists every ruling of the build, one row per finding with a link, and holds a marked place for the timed rollback, which follows on production.",
+      "shows": "The pipeline doc records the timed rollback of production to 17d2517 and its undoing by promoting 0425704, with the commands, run 2's durations (first served after 8.4 s, steady from 13.9 s; restored after 7.2 s) and how production stands after, and lists every ruling of the build.",
       "evidence": [
         {
           "kind": "text",
           "path": "docs/pipeline.md"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c6-rollback-run-1.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c6-rollback-run-2.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c6-project-after.json.txt"
         }
       ]
     },
     {
       "criterion": 7,
-      "shows": "The pipeline doc gives each of the 19 items of spec section 17 an outcome, done with what was found or not done with the reason, and marks open the three that wait for production: items 6, 7 and 17.",
+      "shows": "The pipeline doc gives each of the 19 items of spec section 17 an outcome, done with what was found or not done with the reason, with the live fetch-guard checks and the Hebrew rows read on production.",
       "evidence": [
         {
           "kind": "text",
           "path": "docs/pipeline.md"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/spec17-item7-fetch-guard-production.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/spec17-production-rows.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-events.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 8,
+      "shows": "On production (dpl_2KiqgeTERz86rTHJvjHnMMedZcFN, commit 0425704) the Hebrew article from the committed list returned a hit with its server event in PostHog, and at 390 by 800 px in Chrome and in Firefox the first summary's title, When To Do What You Love, is one whole line inside its card and above the fold, with no sideways scroll.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "scripts/prove/production-articles.json"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-submission.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-events.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/9/c8-production-390-chrome-list-loaded.png",
+          "text_path": "proof/9/c8-production-390-chrome-list-loaded.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-390-chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-390-chrome-run.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/9/c8-production-390-firefox-list-loaded.png",
+          "text_path": "proof/9/c8-production-390-firefox-list-loaded.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-390-firefox-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-390-firefox-run.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/9/c8-production-390-chrome.png",
+          "text_path": "proof/9/c8-production-390-chrome.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/9/c8-production-390-firefox.png",
+          "text_path": "proof/9/c8-production-390-firefox.txt",
+          "browser": "firefox"
         }
       ]
     }

@@ -28,3 +28,16 @@ The schedule is vercel.json's one Cron Job, "0 5 * * *" (daily, in the 05:00 UTC
 /api/keep-awake; lib/keep-awake/schedule.test.ts holds it to one daily entry. Vercel registers a
 Cron Job only on a production deployment and the MCP's record of this preview deployment carries no
 cron entry, so the entry read through the Vercel MCP is captured after the merge, on production.
+
+Why these responses come from c558ef7 and not from the final code commit 00972ac: Vercel refused to
+build a preview of 99c2625 and of 00972ac ("Deployment rate limited — retry in 24 hours", the Hobby plan's daily
+deployment limit, status set at 2026-12-12T22:52:06Z). Between the two commits app/api/keep-awake/,
+lib/keep-awake/ and vercel.json are unchanged (git diff --stat c558ef7 00972ac on those paths is empty);
+package.json and its lockfile changed with main's merge. Production (0425704) has no keep-awake route
+yet, so no deployed build of 00972ac's route exists to call. The ci run of 00972ac (ci-run.txt) runs the
+route's tests on that commit.
+
+The cron's entry: Vercel registers a Cron Job only when a production deployment is built from this
+pull request's own vercel.json, which is after its merge. The entry will then be read through the
+Vercel MCP and posted on #24 after the merge, once that production deployment exists: no deployment can be built until Vercel's
+daily deployment limit resets, so the merge reaches production, and the cron with it, only after that.
