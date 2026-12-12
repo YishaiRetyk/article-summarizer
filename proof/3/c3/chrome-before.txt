@@ -2,6 +2,30 @@ Extract of this capture's full text (document.body.innerText): the page's headin
 Article summaries
 proof.example
 ·
+12 Dec, 20:27
+Copy
+Insert while unavailable, run 12
+(opens in new tab)
+
+A row inserted while the page's first read was refused, to show that Try again stays.
+
+It arrives over Realtime.
+It is kept but not shown alone.
+It is merged when the first page loads.
+proof.example
+·
+12 Dec, 20:25
+Copy
+Live insert, run 11: Go slices and their arrays
+(opens in new tab)
+
+Go slices provide flexible sequences built on top of fixed-size arrays, maintaining a pointer, length, and capacity to operate efficiently without data copying.
+
+An array in Go has a fixed size defined in its type and behaves as a value rather than a pointer.
+Slices can be grown dynamically using built-in functions like copy and append when capacity is exceeded.
+Re-slicing does not copy the underlying array, which can inadvertently keep large amounts of memory alive.
+proof.example
+·
 12 Dec, 20:21
 Copy
 Insert while unavailable, run 10
@@ -12,33 +36,31 @@ A row inserted while the page's first read was refused, to show that Try again s
 It arrives over Realtime.
 It is kept but not shown alone.
 It is merged when the first page loads.
-proof.example
-·
-12 Dec, 20:21
-Copy
-Issue 6 steer limit test page
-(opens in new tab)
-
-Unsteered test takeaway for issue 6.
-
-Test one.
-Test two.
-Test three.
-proof.example
-·
-12 Dec, 20:21
-Copy
-Issue 6 steer limit test page
-(opens in new tab)
-⁠
-i
-
-Test takeaway for the steer limit of issue 6.
-
-Test key point one.
-Test key point two.
-Test key point three.
 [… 94 rows left out …]
+proof.example
+·
+1 Dec, 02:33
+Copy
+Paging row 33 of 105
+(opens in new tab)
+
+A small row for the paging proof of issue 3.
+
+First point of row 33.
+Second point.
+Third point.
+proof.example
+·
+1 Dec, 02:32
+Copy
+Paging row 32 of 105
+(opens in new tab)
+
+A small row for the paging proof of issue 3.
+
+First point of row 32.
+Second point.
+Third point.
 proof.example
 ·
 1 Dec, 02:31
@@ -49,30 +71,6 @@ Paging row 31 of 105
 A small row for the paging proof of issue 3.
 
 First point of row 31.
-Second point.
-Third point.
-proof.example
-·
-1 Dec, 02:30
-Copy
-Paging row 30 of 105
-(opens in new tab)
-
-A small row for the paging proof of issue 3.
-
-First point of row 30.
-Second point.
-Third point.
-proof.example
-·
-1 Dec, 02:29
-Copy
-Paging row 29 of 105
-(opens in new tab)
-
-A small row for the paging proof of issue 3.
-
-First point of row 29.
 Second point.
 Third point.
 Show older

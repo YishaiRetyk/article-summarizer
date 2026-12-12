@@ -3,5 +3,5 @@ the list says: "No summaries yet.Paste a link to add the first."
 the list's state, in its status region: "<div class=\"blank\" data-shown=\"\"><div role=\"status\" tabindex=\"-1\"><p>No summaries yet.</p><p class=\"sub\">Paste a link to add the first.</p></div></div>"
 rows: "0 rows | under the list: \"\""
 shot empty
-hosts: ["localhost:3114","localhost:54399"]
+hosts: ["localhost:3115","localhost:54399"]
 websocket hosts: ["localhost:54399"]

@@ -1,10 +1,10 @@
 {
   "issue": 3,
   "pull_request": 16,
-  "commit": "2d13ce21c823aad1ef0623458f70da8ad2e0a3f2",
-  "target": "https://article-summarizer-5vec9qhug-retyk.vercel.app",
+  "commit": "3c3e1ef9f70a73c847f362d4c76e769e1aab4dc0",
+  "target": "https://article-summarizer-bb93ydhwp-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T18:30:00Z",
+  "captured_at": "2026-12-12T18:45:00Z",
   "entries": [
     {
       "criterion": 1,
@@ -44,7 +44,7 @@
     },
     {
       "criterion": 3,
-      "shows": "On the preview deployment, a marked row ('Live insert, run 11', URL on proof.example) inserted through the Supabase MCP while the page was open in Chrome and in Firefox appeared at the top of both pages without a reload, as the window marker set before the insert and the single navigation entry show.",
+      "shows": "On the preview deployment, a marked row ('Live insert, run 13', URL on proof.example) inserted through the Supabase MCP while the page was open in Chrome and in Firefox appeared at the top of both pages without a reload, as the window marker set before the insert and the single navigation entry show.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -104,7 +104,7 @@
     },
     {
       "criterion": 5,
-      "shows": "On the preview deployment, with 279 rows of which all but one are marked proof.example rows, the page first shows 100 rows, 'Show older' pressed by keyboard loads the next full 100 (200 shown) by the request whose or= filter is the (created_at, id) cursor of row 100 and hands the focus to row 101, and a second press loads the last 79 (279 shown), focuses row 201 and replaces the button with 'No older summaries.'.",
+      "shows": "On the preview deployment, with 281 rows of which all but one are marked proof.example rows, the page first shows 100 rows, 'Show older' pressed by keyboard loads the next full 100 (200 shown) by the request whose or= filter is the (created_at, id) cursor of row 100 and hands the focus to row 101, and a second press loads the last 81 (281 shown), focuses row 201 and replaces the button with 'No older summaries.'.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -136,7 +136,7 @@
     },
     {
       "criterion": 6,
-      "shows": "The preview deployment says 'Loading summaries…' at page load in Chrome and Firefox, while two local builds of the proof commit behind a local stand-in for the database show the rest: answering the list read as an empty table it says 'No summaries yet.' and 'Paste a link to add the first.' in both browsers (production, used before, now holds summaries), and refusing the Data API it says 'The list is unavailable right now. Try again shortly.' in its status region with 'Try again' outside it, keeps both with no row shown while a row inserted meanwhile reaches it over Realtime, and on 'Try again' after the stand-in opens turns aria-disabled, ignores a second press and shows the first page with that row merged at the top, focused, and 'Show older' below.",
+      "shows": "The preview deployment says 'Loading summaries…' at page load in Chrome and Firefox, while local builds of the proof commit show the two states the preview database cannot: with the list read answered by an empty result from the local proxy (production's table has held real summaries since issue 5's proof) it says 'No summaries yet.' and 'Paste a link to add the first.' in both browsers, and against the same proxy refusing the Data API until the page asks again it says 'The list is unavailable right now. Try again shortly.' in its status region with 'Try again' outside it, keeps both with no row shown while a row inserted meanwhile reaches it over Realtime, and on 'Try again' turns aria-disabled, ignores a second press and shows the first page with that row merged at the top, focused, and 'Show older' below.",
       "evidence": [
         {
           "kind": "screenshot",
