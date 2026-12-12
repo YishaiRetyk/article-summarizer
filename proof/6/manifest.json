@@ -1,0 +1,160 @@
+{
+  "issue": 6,
+  "pull_request": 21,
+  "commit": "f85c56673c60cd54a93fd1f28b6e6d815e6fb929",
+  "target": "https://article-summarizer-k87uklilb-retyk.vercel.app",
+  "environment": "preview",
+  "captured_at": "2026-12-12T18:40:00Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "The ci run of the proof commit passed the steer rules table (case, whitespace, 120 and 121 characters, a line break, a tab and other control characters, bidi overrides and isolates, <, >, ://, www. and an empty steer meaning none) and the lower-casing cases, as proof/6/tests.txt lists.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "The ci run passed the test that a case and spacing variant of a saved steer is a hit with no LLM call that keeps the first spelling (proof/6/tests.txt), and on the preview \"FOR A  Beginner\" returned the \"For a beginner\" row with cached true and zero attempts (proof/6/c8-preview-run.txt).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/c8-preview-run.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "The ci run passed the test that a new steer on a saved URL never calls the fetch or the extraction and logs stored_text_reused true (proof/6/tests.txt), and the preview's log line for the steered essay shows stored_text_reused true with no fetch step (proof/6/c8-preview-run.txt).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/c8-preview-run.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "The ci run passed the tests that steer_applied false saves no steered row, saves or returns the ordinary row, and answers steerIgnored true, as proof/6/tests.txt lists.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 5,
+      "shows": "The ci run passed the echo check's table (planted canary, planted Hebrew phrase, clean summary, falling against fallen, four-letter boundaries) and its outcomes: the ordinary row returned unsaved, one more unsteered attempt saved, and llm_invalid_output with no attempt left, as proof/6/tests.txt lists.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 6,
+      "shows": "The ci run passed the tests that a sixth steered row is refused with 409 steer_limit_reached before any counter is charged and that the save's refusal is answered the same way (proof/6/tests.txt), and on the preview project save_summary of migration 0003 made five steered rows and returned no row for a sixth, its advisory lock serializing simultaneous saves (proof/6/migration-preview.txt).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/migration-preview.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 7,
+      "shows": "On the preview in Chrome a quick pick filled the steer field with the focus in it (c7-chrome-pick), 112 characters showed \"112 / 120\" and were spoken as \"112 of 120 characters\" a second later (c7-chrome-count), and a steer with www. showed invalid_steer under the steer field with aria-invalid and the focus on it (c7-chrome-invalid-steer, c7-chrome-steps.txt), while steer_limit_reached under the field and the ignored-steer plate with the link and steer kept, which did not occur naturally and were not provoked on the public list, are shown by the form's unit tests (proof/6/tests.txt), with the layout at 390x800 in proof/6/layout.txt.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c7-chrome-pick.png",
+          "text_path": "proof/6/c7-chrome-pick.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c7-chrome-count.png",
+          "text_path": "proof/6/c7-chrome-count.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c7-chrome-invalid-steer.png",
+          "text_path": "proof/6/c7-chrome-invalid-steer.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/c7-chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/layout.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 8,
+      "shows": "On the preview the steered submission of the saved essay with \"For a beginner\" returned 201 with the steered row (response and log line in proof/6/c8-preview-run.txt), the row is in the production table read through the Supabase MCP (same file), it appeared at the top with the info control, and the open info control showed \"Steered by a visitor: For a beginner\" in Chrome (c8-chrome-created, c8-chrome-info-open) and Firefox (c8-firefox-info-open).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/c8-preview-run.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c8-chrome-created.png",
+          "text_path": "proof/6/c8-chrome-created.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c8-chrome-info-open.png",
+          "text_path": "proof/6/c8-chrome-info-open.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c8-firefox-info-open.png",
+          "text_path": "proof/6/c8-firefox-info-open.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c8-chrome-hit.png",
+          "text_path": "proof/6/c8-chrome-hit.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/c8-chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/c8-firefox-steps.txt"
+        }
+      ]
+    }
+  ]
+}

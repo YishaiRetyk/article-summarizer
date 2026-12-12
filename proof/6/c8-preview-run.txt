@@ -1,0 +1,53 @@
+Criterion 8 on the preview of commit f85c56673c60cd54a93fd1f28b6e6d815e6fb929:
+https://article-summarizer-k87uklilb-retyk.vercel.app (deployment dpl_A3CfA1547qKodk4gVXeRB9ZqvF6Y, fra1),
+2026-12-12 18:34 UTC, after the orchestrator applied 0003_steer_limit.sql to production.
+The .txt files beside the screenshots are each page's whole visible text (document.body.innerText),
+not extracts.
+
+This branch's previews use the PRODUCTION database, so the row below is a real, public summary
+and stays. One new summary was made (one LLM attempt). The preview sits behind Vercel's login;
+every request carried x-vercel-protection-bypass, whose value is not written here.
+
+In Chrome (c8-chrome-steps.txt): the link https://paulgraham.com/greatwork.html, which was already
+summarized without a steer, typed in the link field; the quick pick "For a beginner" pressed;
+Summarize pressed.
+
+Response 1, as text (recorded in the page from its own fetch):
+  status 201, X-Request-Id 66718764-bd68-4b58-8617-d3b259671570
+  {"summary":{"id":"9c55708e-80eb-4f53-9735-88b2d3ff3741","url":"https://paulgraham.com/greatwork.html",
+   "steer":"For a beginner","title":"How to Do Great Work","language":"en",
+   "takeaway":"To do great work, pick a field you naturally love and understand, get close to the edge of what is known, and chase unusual ideas.",
+   "key_points":["Try different things by working on exciting projects so you can discover what you are truly good at.",
+                 "Learn enough about your chosen topic to find the gaps where discoveries are waiting to be made.",
+                 "Work hard and stay consistent, letting your deep curiosity guide you rather than making rigid long-term plans."],
+   "truncated":true,"created_at":"2026-12-12T18:34:24.25136+00:00"},
+   "cached":false,"requestId":"66718764-bd68-4b58-8617-d3b259671570"}
+  The page: "Summarized. It's at the top of the list."; the first row "How to Do Great Work", tags
+  first part only and new, with the button "How this summary was steered" (c8-chrome-created).
+  Pressed: aria-expanded true, text "Steered by a visitor: For a beginner" (c8-chrome-info-open).
+  In Firefox, the page opened afresh, the same button pressed: aria-expanded true, text
+  "Steered by a visitor: For a beginner" (c8-firefox-info-open, c8-firefox-steps.txt).
+
+The log line of that request (vercel logs, deployment dpl_A3CfA1547qKodk4gVXeRB9ZqvF6Y, 18:34:24.364Z):
+  {"request_id":"66718764-bd68-4b58-8617-d3b259671570","outcome_code":"created","status":201,"hit":false,
+   "url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite",
+   "attempts":1,"truncated":true,"extracted_chars":29877,"steer_sent":true,"steer_applied":true,
+   "stored_text_reused":true,"prune_failed":false,
+   "durations_ms":{"door":1,"lookup":215,"steer":123,"limits":77,"text":97,"llm":1144,"save":102,"prune":78}}
+  stored_text_reused true, upstream_status null and no fetch or extract duration: the stored text was
+  reused and nothing was fetched.
+
+The saved row, through the Supabase MCP (a select on kxvbsdkkykeuplsagnyr, read only):
+  select id, url, steer, steer_key, title, language, truncated, created_at, ... from public.summaries
+  where url = 'https://paulgraham.com/greatwork.html' order by created_at;
+  45620ade-03ad-4588-825c-4f285bfd8734 | steer '' | steer_key '' | How to Do Great Work | en | true | 2026-12-12 18:06:13.22555+00
+  9c55708e-80eb-4f53-9735-88b2d3ff3741 | steer 'For a beginner' | steer_key 'for a beginner' | How to Do Great Work | en | true | 2026-12-12 18:34:24.25136+00
+  rows for the URL: 2; count_steered_rows(url): 1.
+
+Then the same steer in other capitals and spacing, "FOR A  Beginner", Summarize pressed:
+  status 200, X-Request-Id 7e39e7f8-d26f-45d2-8518-5e8e17dfa8bb, "cached":true, the same row
+  (id 9c55708e-..., steer "For a beginner": the first spelling).
+  Log line: {"request_id":"7e39e7f8-d26f-45d2-8518-5e8e17dfa8bb","outcome_code":"hit","status":200,"hit":true,
+   "attempts":0,"steer_sent":true,"steer_applied":false,"stored_text_reused":false,
+   "durations_ms":{"door":0,"lookup":120}} (steer_applied is false on a hit: no attempt was made.)
+  The page: "Already summarized. It's highlighted in the list.", tag already summarized (c8-chrome-hit).

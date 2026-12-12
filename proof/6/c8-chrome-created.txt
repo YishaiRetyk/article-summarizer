@@ -1,0 +1,62 @@
+Article summaries
+Paste an article link
+Try an example
+
+Steer the summary (optional)
+
+For a beginner
+Just the numbers
+For an expert
+Summarize
+
+Links, steers and summaries become public, and the article's text is stored. The text, your steer and your questions go to Google's Gemini free tier, which may use them to improve its products.
+
+paulgraham.com/greatwork.html
+
+Summarized. It's at the top of the list.
+
+paulgraham.com
+·
+12 Dec, 20:34
+first part only
+new
+Copy
+How to Do Great Work
+(opens in new tab)
+⁠
+i
+
+To do great work, pick a field you naturally love and understand, get close to the edge of what is known, and chase unusual ideas.
+
+Try different things by working on exciting projects so you can discover what you are truly good at.
+Learn enough about your chosen topic to find the gaps where discoveries are waiting to be made.
+Work hard and stay consistent, letting your deep curiosity guide you rather than making rigid long-term plans.
+he.wikipedia.org
+·
+12 Dec, 20:07
+Copy
+פיתגורס
+(opens in new tab)
+
+פיתגורס הקים באיטליה קהילה דתית־פילוסופית שהאמינה שניתן לתאר את כל העולם באמצעות יחסים מתמטיים ומספרים טבעיים.
+
+פיתגורס נולד באי סאמוס ונדד ביוון, כרתים, ספרטה, בבל ומצרים לפני שהתיישב בקרוטון.
+האסכולה הפיתגוראית דגלה באורח חיים פשוט, צמחונות, אימון גופני ועיון מתמשך.
+הוא גילה את הקשר בין אורכי מיתרים לצלילים ופיתח את התפיסה לפיה העולם מתנהל על פי סדר מתמטי.
+paulgraham.com
+·
+12 Dec, 20:06
+first part only
+Copy
+How to Do Great Work
+(opens in new tab)
+
+Doing great work requires choosing a field with natural aptitude and deep interest, reaching its frontier, and exploring promising gaps.
+
+Figuring out what to work on is difficult and demands active exploration, curiosity, and starting projects of your own.
+Great work requires consistency and sustained effort, driven by curiosity, delight, and the desire to do something impressive.
+Originality is a habit of mind where new ideas seem both novel and obvious once you fix broken models of the world.
+
+No older summaries.
+
+Anonymous usage analytics (PostHog, EU)

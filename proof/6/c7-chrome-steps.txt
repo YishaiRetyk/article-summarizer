@@ -1,0 +1,14 @@
+waited for document.querySelector('.list > li h2')
+did {"click":".picks .pick:nth-child(1)"}
+after the quick pick For a beginner: {"steerField":"For a beginner","focusInSteer":true,"count":null,"countFull":false,"spoken":"","underSteer":"","steerAriaInvalid":null,"describedBy":"steer-err steer-said notice","errAriaLive":"polite","link":"","plate":""}
+shot pick
+typed 112 characters: "for the reader who has never followed the economy and wants every number explained in plain words, one at a time"
+at once: {"steerField":"for the reader who has never followed the economy and wants every number explained in plain words, one at a time","focusInSteer":true,"count":"112 / 120","countFull":false,"spoken":"","underSteer":"","steerAriaInvalid":null,"describedBy":"steer-err steer-said notice","errAriaLive":"polite","link":"","plate":""}
+1.2 s after the typing stopped: {"steerField":"for the reader who has never followed the economy and wants every number explained in plain words, one at a time","focusInSteer":true,"count":"112 / 120","countFull":false,"spoken":"112 of 120 characters","underSteer":"","steerAriaInvalid":null,"describedBy":"steer-err steer-said notice","errAriaLive":"polite","link":"","plate":""}
+shot count
+typed link: "https://paulgraham.com/greatwork.html"
+typed steer: "in the style of www.example.com"
+did {"click":"button.go"}
+waited for document.getElementById('steer-err').textContent !== '' && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+invalid_steer: {"steerField":"in the style of www.example.com","focusInSteer":true,"count":null,"countFull":false,"spoken":"112 of 120 characters","underSteer":"That steer can't be used: up to 120 characters, one line, no links.","steerAriaInvalid":"true","describedBy":"steer-err steer-said notice","errAriaLive":"polite","link":"https://paulgraham.com/greatwork.html","plate":""}
+shot invalid-steer

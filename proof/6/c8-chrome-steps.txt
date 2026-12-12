@@ -1,0 +1,20 @@
+waited for document.querySelector('.list > li h2')
+record: "recording POST /api/summarize responses"
+typed link: "https://paulgraham.com/greatwork.html"
+did {"click":".picks .pick:nth-child(1)"}
+steer after the quick pick: "For a beginner"
+did {"click":"button.go"}
+waited for window.__r.length === 1 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+response 1: {"status":201,"requestId":"66718764-bd68-4b58-8617-d3b259671570","body":"{\"summary\":{\"id\":\"9c55708e-80eb-4f53-9735-88b2d3ff3741\",\"url\":\"https://paulgraham.com/greatwork.html\",\"steer\":\"For a beginner\",\"title\":\"How to Do Great Work\",\"language\":\"en\",\"takeaway\":\"To do great work, pick a field you naturally love and understand, get close to the edge of what is known, and chase unusual ideas.\",\"key_points\":[\"Try different things by working on exciting projects so you can discover what you are truly good at.\",\"Learn enough about your chosen topic to find the gaps where discoveries are waiting to be made.\",\"Work hard and stay consistent, letting your deep curiosity guide you rather than making rigid long-term plans.\"],\"truncated\":true,\"created_at\":\"2026-12-12T18:34:24.25136+00:00\"},\"cached\":false,\"requestId\":\"66718764-bd68-4b58-8617-d3b259671570\"}"}
+after the steered submission: {"plate":"Summarized. It's at the top of the list.","firstRowTitle":"How to Do Great Work (opens in new tab)","firstRowTags":["first part only","new"],"infoButton":"How this summary was steered","infoExpanded":"false","infoText":"","steerField":"For a beginner","link":"https://paulgraham.com/greatwork.html"}
+shot created
+did {"click":".list > li:first-child button[aria-label='How this summary was steered']"}
+info control open: {"plate":"Summarized. It's at the top of the list.","firstRowTitle":"How to Do Great Work (opens in new tab)","firstRowTags":["first part only","new"],"infoButton":"How this summary was steered","infoExpanded":"true","infoText":"Steered by a visitor: For a beginner","steerField":"For a beginner","link":"https://paulgraham.com/greatwork.html"}
+shot info-open
+did {"press":"Escape"}
+typed the same steer in other capitals and spacing: "FOR A  Beginner"
+did {"click":"button.go"}
+waited for window.__r.length === 2 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+response 2: {"status":200,"requestId":"7e39e7f8-d26f-45d2-8518-5e8e17dfa8bb","body":"{\"summary\":{\"id\":\"9c55708e-80eb-4f53-9735-88b2d3ff3741\",\"url\":\"https://paulgraham.com/greatwork.html\",\"steer\":\"For a beginner\",\"title\":\"How to Do Great Work\",\"language\":\"en\",\"takeaway\":\"To do great work, pick a field you naturally love and understand, get close to the edge of what is known, and chase unusual ideas.\",\"key_points\":[\"Try different things by working on exciting projects so you can discover what you are truly good at.\",\"Learn enough about your chosen topic to find the gaps where discoveries are waiting to be made.\",\"Work hard and stay consistent, letting your deep curiosity guide you rather than making rigid long-term plans.\"],\"truncated\":true,\"created_at\":\"2026-12-12T18:34:24.25136+00:00\"},\"cached\":true,\"requestId\":\"7e39e7f8-d26f-45d2-8518-5e8e17dfa8bb\"}"}
+after the second submission: {"plate":"Already summarized. It's highlighted in the list.","firstRowTitle":"How to Do Great Work (opens in new tab)","firstRowTags":["first part only","already summarized"],"infoButton":"How this summary was steered","infoExpanded":"false","infoText":"","steerField":"FOR A  Beginner","link":"https://paulgraham.com/greatwork.html"}
+shot hit

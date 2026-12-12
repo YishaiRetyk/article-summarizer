@@ -17,3 +17,12 @@ Exercise (marked test rows on https://proof.example/issue-6/steer-limit; they st
 
 Security advisors after the migration: only rls_enabled_no_policy (INFO) on private.article_texts and
 private.rate_counters, which spec 9.5 asks for (row-level security on, no policy).
+
+Two simultaneous sixth saves cannot be started through the MCP (one statement per call), so the
+argument is from the function's text: a steered save first takes pg_advisory_xact_lock on a 64-bit
+hash of 'steer:' and the URL, held to the end of its transaction. A second steered save of the
+same URL waits there until the first commits. save_summary is volatile plpgsql under read
+committed, so each of its statements takes a new snapshot: the count after the lock sees the row
+the first save committed, and with five it returns no row. A hash collision between two URLs only
+serializes them. The route's handling of that refusal is unit-tested (proof/6/tests.txt,
+criterion 6).
