@@ -25,3 +25,9 @@ export const MIN_TEXT_CHARS = 500;
 export const MAX_TEXT_CHARS = 30_000;
 /** Spec 6.6: a longer title is cut, and ends with an ellipsis. */
 export const MAX_TITLE_CHARS = 200;
+/** Spec 6.4: the longest steer, in characters (code points), after NFC. */
+export const MAX_STEER_CHARS = 120;
+/** Spec 6.2 step 5 and 9.4: the most steered rows one URL may have. */
+export const MAX_STEERED_ROWS = 5;
+/** Spec 6.7: the shortest steer word the echo check looks at, in letters. */
+export const ECHO_MIN_LETTERS = 4;
