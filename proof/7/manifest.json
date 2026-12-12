@@ -1,10 +1,10 @@
 {
   "issue": 7,
   "pull_request": 22,
-  "commit": "f2461a9fc53e6aad61b5a21625d0f703c67d48ee",
-  "target": "https://article-summarizer-8vkk3rlv3-retyk.vercel.app",
+  "commit": "726a8a2087f913ee02e84a333715b343c837318f",
+  "target": "https://article-summarizer-6i7ujk75x-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T19:05:00Z",
+  "captured_at": "2026-12-12T19:33:00Z",
   "entries": [
     {
       "criterion": 1,
@@ -52,7 +52,7 @@
     },
     {
       "criterion": 5,
-      "shows": "The ci run passed the sentinel tests (question, answer, summary id, text, title, URL path, IP) and the no-store checks; on the preview every follow-up response carried Cache-Control: no-store and the five live log lines hold none of the question, the answer or the summary id.",
+      "shows": "The ci run passed the sentinel tests (question, answer, summary id, text, title, URL path, IP) and the no-store checks; on the preview every follow-up response carried Cache-Control: no-store and the live log lines hold none of the question, the answer or the summary id.",
       "evidence": [
         {
           "kind": "text",
@@ -110,18 +110,22 @@
     },
     {
       "criterion": 7,
-      "shows": "On the preview a new summary arrived by Realtime while one row held an answer, one a failure and one a half-typed Hebrew question with the focus in it; afterwards the three rows were the same DOM nodes with the same states, values and focus, at 1280 and at 390 px.",
+      "shows": "The ci run passed the tests that an answer, a failure and a half-typed question survive a row arriving by Realtime, a reconnect that re-reads the first page, and \"Show older\"; on the preview, with no new article submitted, a hit re-rendered the list and marked row C while C held an answer, A a failure and B a half-typed Hebrew question, and all three kept them as the same DOM nodes, at 1280 and at 390 px.",
       "evidence": [
         {
+          "kind": "text",
+          "path": "proof/7/tests.txt"
+        },
+        {
           "kind": "screenshot",
-          "path": "proof/7/chrome-before-arrival.png",
-          "text_path": "proof/7/chrome-before-arrival.txt",
+          "path": "proof/7/chrome-before-update.png",
+          "text_path": "proof/7/chrome-before-update.txt",
           "browser": "chrome"
         },
         {
           "kind": "screenshot",
-          "path": "proof/7/chrome-after-arrival.png",
-          "text_path": "proof/7/chrome-after-arrival.txt",
+          "path": "proof/7/chrome-after-update.png",
+          "text_path": "proof/7/chrome-after-update.txt",
           "browser": "chrome"
         },
         {
@@ -139,6 +143,10 @@
         {
           "kind": "text",
           "path": "proof/7/chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/7/preview-run.txt"
         }
       ]
     },

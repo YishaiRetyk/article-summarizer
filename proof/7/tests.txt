@@ -1,24 +1,24 @@
-Tests of issue #7 at commit f2461a9fc53e6aad61b5a21625d0f703c67d48ee, the commit the proof names.
+Tests of issue #7 at commit 726a8a2087f913ee02e84a333715b343c837318f, the commit the proof names.
 
 From the Test step (vitest run) of the ci run of that commit, which passed:
-https://github.com/YishaiRetyk/article-summarizer/actions/runs/49013582234
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/49016616338
 Vercel's status on the same commit: success.
 
 The files of this issue, as the ci log lists them:
- ✓ lib/follow-up/handler.test.ts (45 tests) 318ms
- ✓ components/ask-column.test.tsx (15 tests) 380ms
- ✓ lib/llm/messages.test.ts (12 tests) 18ms
- ✓ lib/server/supabase.test.ts (8 tests) 1082ms
- ✓ lib/follow-up/ask.test.ts (6 tests) 47ms
- ✓ lib/llm/validate-answer.test.ts (14 tests) 14ms
- ✓ components/row-styles.test.tsx (6 tests) 302ms
- ✓ lib/follow-up/errors.test.ts (22 tests) 58ms
- ✓ lib/server/env.test.ts (6 tests) 7ms
- ✓ lib/llm/prompts.test.ts (6 tests) 9ms
- ✓ lib/follow-up/log.test.ts (3 tests) 6ms
- ✓ lib/follow-up/question.test.ts (5 tests) 6ms
+ ✓ lib/follow-up/handler.test.ts (45 tests) 207ms
+ ✓ components/ask-column.test.tsx (16 tests) 792ms
+ ✓ lib/llm/messages.test.ts (12 tests) 9ms
+ ✓ components/row-styles.test.tsx (9 tests) 385ms
+ ✓ lib/follow-up/ask.test.ts (6 tests) 42ms
+ ✓ lib/llm/validate-answer.test.ts (14 tests) 8ms
+ ✓ lib/server/supabase.test.ts (8 tests) 1066ms
+ ✓ lib/follow-up/errors.test.ts (22 tests) 62ms
+ ✓ lib/server/env.test.ts (6 tests) 8ms
+ ✓ lib/llm/prompts.test.ts (6 tests) 7ms
+ ✓ lib/follow-up/log.test.ts (3 tests) 8ms
+ ✓ lib/follow-up/question.test.ts (5 tests) 5ms
  Test Files  51 passed (51)
-      Tests  1286 passed (1286)
+      Tests  1512 passed (1512)
 
 The ci log names files, not tests. Their groups, counted on the author's machine at the same
 commit with vitest run --reporter=json, all passed:
@@ -60,7 +60,8 @@ lib/follow-up/log.test.ts > The follow-up route log line: 3 passed
 Criteria 6 to 8, the page (proved on the preview too):
 components/ask-column.test.tsx > The follow-up column (spec 11.4, 11.7): 3 passed
 components/ask-column.test.tsx > Criterion 6: the answer on the page: 7 passed
-components/ask-column.test.tsx > Criterion 7: a new summary arriving leaves every follow-up as it was: 1 passed
+components/ask-column.test.tsx > Criterion 7: a new summary arriving leaves every follow-up as it was: 2 passed
+  (a row arriving by Realtime; a reconnect that re-reads the first page, and "Show older")
 components/ask-column.test.tsx > Criterion 8: asking by keyboard never drops the focus: 4 passed
 components/row-styles.test.tsx > Criterion 6: a long answer grows its row and never scrolls in a box: 2 passed
 

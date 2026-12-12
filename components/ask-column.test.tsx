@@ -369,6 +369,63 @@ describe('Criterion 7: a new summary arriving leaves every follow-up as it was',
     // The new row has its own idle column.
     expect(field(summary(4)).value).toBe('');
   });
+
+  test('a reconnect (a second SUBSCRIBED re-reading the first page) and "Show older" leave them too', async () => {
+    let onStatus: (st: ListenStatus) => void = () => {};
+    // The first page is full (100 rows), so "Show older" is offered; the re-read after the
+    // reconnect brings one newer row; "Show older" brings the two oldest.
+    const reads = [page(3, 102), page(4, 103), page(1, 2)];
+    const source: SummarySource = {
+      readPage: async () => reads.shift() ?? [],
+      listen(_insert, st) {
+        onStatus = st;
+        return () => {};
+      },
+    };
+    const route = fakeAsk();
+    render(
+      <FollowUpProvider answers={createAnswerStore()} ask={route.ask}>
+        <SummaryList source={source} store={createSummaryStore()} />
+      </FollowUpProvider>,
+    );
+    await act(async () => onStatus('SUBSCRIBED'));
+    const [answered, failed, typed] = [summary(102), summary(101), summary(100)];
+    await askByKeyboard(answered, 'Answered?');
+    await route.pending[0].settle({ kind: 'answered', text: 'Yes, answered.', language: 'en' });
+    await askByKeyboard(failed, 'Failed?');
+    await route.pending[1].settle({
+      kind: 'failure',
+      code: 'llm_busy',
+      message: 'Answers are busy. Try again in a minute.',
+    });
+    fireEvent.change(field(typed), { target: { value: 'Half-typ' } });
+    field(typed).focus();
+    const nodes = [answered, failed, typed].map((s) => document.getElementById(`s-${s.id}`));
+
+    const unchanged = () => {
+      expect([answered, failed, typed].map((s) => document.getElementById(`s-${s.id}`))).toEqual(
+        nodes,
+      );
+      expect(out(answered).querySelector('.ask-a')!.textContent).toBe('Yes, answered.');
+      expect(statusOf(failed).textContent).toBe('Answers are busy. Try again in a minute.');
+      expect(field(failed).value).toBe('Failed?');
+      expect(field(typed).value).toBe('Half-typ');
+    };
+
+    // The channel is cut and rejoins: the first page is read again and merged.
+    await act(async () => onStatus('CLOSED'));
+    await act(async () => onStatus('SUBSCRIBED'));
+    expect(document.getElementById(`s-${summary(103).id}`)).not.toBeNull();
+    unchanged();
+    expect(document.activeElement).toBe(field(typed));
+
+    // "Show older" pages in the two oldest rows below.
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Show older' }));
+    });
+    expect(document.getElementById(`s-${summary(1).id}`)).not.toBeNull();
+    unchanged();
+  });
 });
 
 describe('Issue #8: after one regional refusal every ask field is hidden (spec 11.4, 18 item 14)', () => {

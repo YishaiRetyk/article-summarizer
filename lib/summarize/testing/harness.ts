@@ -1,5 +1,5 @@
 import type { Extraction } from '../../extract/extract';
-import type { SafeFetchOptions, SafeFetchResult } from '../../fetch/safe-fetch';
+import type { HtmlMediaType, SafeFetchOptions, SafeFetchResult } from '../../fetch/safe-fetch';
 import { createFakeProvider, type FakeStep } from '../../llm/fake';
 import type { ServerEvent } from '../../analytics/deliver';
 import { handleSummarize, type SummarizeDeps } from '../handler';
@@ -29,6 +29,7 @@ type HarnessOptions = {
   cap?: number;
   fetchResult?: SafeFetchResult;
   extraction?: Extraction | (() => Extraction);
+  mediaType?: HtmlMediaType;
   backend?: false;
 };
 
@@ -42,7 +43,7 @@ export function createHarness(options: HarnessOptions = {}) {
   const db = createFakeStore({ now });
   const provider = createFakeProvider(options.steps ?? [{ output: VALID_OUTPUT }]);
   const fetches: { url: string; options: SafeFetchOptions }[] = [];
-  const extractions: { html: string; url: string }[] = [];
+  const extractions: { html: string; url: string; mediaType: HtmlMediaType }[] = [];
   const sleeps: number[] = [];
   const logs: string[] = [];
   /** Every event the route recorded, in order, as `after()` would deliver them. */
@@ -66,11 +67,12 @@ export function createHarness(options: HarnessOptions = {}) {
           ok: true,
           html: `<html><body><article>${ARTICLE_TEXT}</article></body></html>`,
           upstreamStatus: 200,
+          mediaType: options.mediaType ?? 'text/html',
         }
       );
     },
-    extractArticle(html, url) {
-      extractions.push({ html, url });
+    extractArticle(html, url, mediaType) {
+      extractions.push({ html, url, mediaType });
       const given = options.extraction;
       if (typeof given === 'function') return given();
       return (
