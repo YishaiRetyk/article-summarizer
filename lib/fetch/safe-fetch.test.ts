@@ -181,7 +181,7 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
     '%s response is refused before it is decoded, and was never asked for',
     async (_, coding, body) => {
       serve(1, html(body, { 'content-encoding': coding }));
-      expect(await get(1)).toEqual({ ok: false, kind: 'fetch_failed' });
+      expect(await get(1)).toEqual({ ok: false, kind: 'fetch_failed', upstreamStatus: 200 });
       expect(site.dialed).toEqual(dialedTo(1));
       expect(site.requests[0].headers['accept-encoding']).toBe('gzip, deflate');
     },
@@ -272,6 +272,33 @@ describe('Criterion 5: content type and upstream status', () => {
     serve(1, html('<p>an error page</p>', {}, status));
     expect(await get(1)).toEqual({ ok: false, kind, upstreamStatus: status });
     expect(site.dialed).toEqual(dialedTo(1));
+  });
+
+  // A blocked encoding is refused before any body is decoded, but it does not hide the status:
+  // the status is judged as it would be with any other body, and only a 2xx is a failed fetch.
+  test.each([
+    [404, 'br', 'upstream_not_found'],
+    [410, 'zstd', 'upstream_not_found'],
+    [401, 'gzip, br', 'upstream_forbidden'],
+    [403, 'br', 'upstream_forbidden'],
+    [500, 'br', 'fetch_failed'],
+  ] as const)('upstream %i with a %s body is still %s', async (status, coding, kind) => {
+    serve(
+      1,
+      html(brotliCompressSync('<p>an error page</p>'), { 'content-encoding': coding }, status),
+    );
+    expect(await get(1)).toEqual({ ok: false, kind, upstreamStatus: status });
+    expect(site.dialed).toEqual(dialedTo(1));
+  });
+
+  test('a redirect with a brotli body is still followed, its body never decoded', async () => {
+    serve(1, (_request, response) => {
+      const headers = { location: `http://${name(2)}/`, 'content-encoding': 'br' };
+      response.writeHead(301, headers).end(brotliCompressSync('<p>Moved</p>'));
+    });
+    serve(2, html(PAGE));
+    expect(await get(1)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+    expect(site.dialed).toEqual(dialedTo(1, 2));
   });
 
   test('the status is judged first, and at the end of the chain: a redirect to a 404 in plain text', async () => {

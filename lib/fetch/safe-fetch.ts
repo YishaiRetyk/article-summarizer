@@ -7,7 +7,7 @@ import {
   isGuardedFetchError,
   type UrlBlockedEvent,
 } from 'guarded-fetch';
-import { Agent } from 'undici';
+import { Agent, type Dispatcher } from 'undici';
 import { countCharacters } from '../characters';
 import { FETCH_TIMEOUT_MS, MAX_BODY_BYTES, MAX_REDIRECT_HOPS, MAX_URL_CHARS } from '../limits';
 import { validateUrl } from '../url/url-rules';
@@ -88,8 +88,10 @@ export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
           const timedOut = fetched.kind !== 'blocked_address' && deadline.aborted;
           return { ok: false, kind: timedOut ? 'fetch_timeout' : fetched.kind };
         }
-        const { response } = fetched;
-        if (!REDIRECT_STATUSES.includes(response.status)) return await readPage(response, deadline);
+        const { response, encodingBlocked } = fetched;
+        if (!REDIRECT_STATUSES.includes(response.status)) {
+          return await readPage(response, deadline, encodingBlocked);
+        }
 
         // Redirects are followed by hand, so that each target passes the URL rules above. A
         // sixth hop, or a redirect that names no target, ends the fetch. So does a target over
@@ -118,17 +120,29 @@ export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
   };
 }
 
-/** One request through the guard, with automatic redirects off. */
+/**
+ * One request through the guard, with automatic redirects off.
+ *
+ * The guard refuses a response in a blocked encoding as soon as its headers arrive, before any
+ * body is decoded, and its error does not say what the status was. So the status and the
+ * `Location` are written down beneath the guard, as the headers arrive, and a refused response
+ * comes back as one with that status and no body: a 404 in brotli is still a 404, and a redirect
+ * in brotli is still followed. `readPage` turns a 2xx among them into a failed fetch.
+ */
 async function throughTheGuard(
   url: URL,
-  dispatcher: Agent,
+  agent: Agent,
   headers: Record<string, string>,
   deadline: AbortSignal,
-): Promise<{ ok: true; response: Response } | { ok: false; kind: SafeFetchFailureKind }> {
+): Promise<
+  | { ok: true; response: Response; encodingBlocked: boolean }
+  | { ok: false; kind: SafeFetchFailureKind }
+> {
   let blocked: UrlBlockedEvent | undefined;
+  const seen: ResponseStart = {};
   try {
     const response = await guardedFetch(url, {
-      dispatcher,
+      dispatcher: agent.compose(writeDownResponseStart(seen)),
       redirect: 'manual',
       // Brotli by spec 6.5. zstd too: undici would decode it although it was never asked for.
       blockedEncodings: ['br', 'zstd'],
@@ -138,10 +152,39 @@ async function throughTheGuard(
       credentials: 'omit',
       onUrlBlocked: (event) => void (blocked = event),
     });
-    return { ok: true, response };
+    return { ok: true, response, encodingBlocked: false };
   } catch (error) {
+    const encodingBlocked =
+      isGuardedFetchError(error) &&
+      error.code === GuardedFetchErrorCode.RESPONSE_ENCODING_NOT_ALLOWED;
+    if (encodingBlocked && seen.status !== undefined && seen.status >= 200 && seen.status <= 599) {
+      const location: Record<string, string> =
+        seen.location === undefined ? {} : { location: seen.location };
+      const response = new Response(null, { status: seen.status, headers: location });
+      return { ok: true, response, encodingBlocked };
+    }
     return { ok: false, kind: kindOfError(error, blocked) };
   }
+}
+
+type ResponseStart = { status?: number; location?: string };
+
+/** An undici interceptor that writes down a response's status and `Location`, and passes on. */
+function writeDownResponseStart(seen: ResponseStart): Dispatcher.DispatcherComposeInterceptor {
+  return (dispatch) => (options, handler) =>
+    dispatch(options, {
+      onRequestStart: (...args) => handler.onRequestStart?.(...args),
+      onRequestUpgrade: (...args) => handler.onRequestUpgrade?.(...args),
+      onResponseStart(controller, statusCode, responseHeaders, statusMessage) {
+        const location = responseHeaders.location;
+        seen.status = statusCode;
+        seen.location = typeof location === 'string' ? location : undefined;
+        return handler.onResponseStart?.(controller, statusCode, responseHeaders, statusMessage);
+      },
+      onResponseData: (...args) => handler.onResponseData?.(...args),
+      onResponseEnd: (...args) => handler.onResponseEnd?.(...args),
+      onResponseError: (...args) => handler.onResponseError?.(...args),
+    });
 }
 
 /**
@@ -151,14 +194,21 @@ async function throughTheGuard(
 function kindOfError(error: unknown, blocked: UrlBlockedEvent | undefined): SafeFetchFailureKind {
   if (!isGuardedFetchError(error)) return 'fetch_failed';
   if (error.code === GuardedFetchErrorCode.TIMEOUT) return 'fetch_timeout';
-  // A blocked encoding (`response_encoding_not_allowed`), a refused connection, a broken response.
+  // A refused connection, a broken response, a blocked encoding with no status written down.
   if (error.code !== GuardedFetchErrorCode.HOSTNAME_UNSAFE) return 'fetch_failed';
   const unresolved = blocked?.subReason === HostnameUnsafeSubReason.DNS_RESOLUTION_FAILED;
   return unresolved ? 'fetch_failed' : 'blocked_address';
 }
 
-/** Judges the final response by its headers, and only then reads its body. */
-async function readPage(response: Response, deadline: AbortSignal): Promise<SafeFetchResult> {
+/**
+ * Judges the final response by its headers, and only then reads its body. The status is judged
+ * first; a response whose encoding the guard refused gets no further than that.
+ */
+async function readPage(
+  response: Response,
+  deadline: AbortSignal,
+  encodingBlocked: boolean,
+): Promise<SafeFetchResult> {
   const upstreamStatus = response.status;
   const refuse = async (kind: SafeFetchFailureKind): Promise<SafeFetchResult> => {
     await discard(response);
@@ -167,7 +217,7 @@ async function readPage(response: Response, deadline: AbortSignal): Promise<Safe
 
   if (upstreamStatus === 404 || upstreamStatus === 410) return refuse('upstream_not_found');
   if (upstreamStatus === 401 || upstreamStatus === 403) return refuse('upstream_forbidden');
-  if (!response.ok) return refuse('fetch_failed');
+  if (!response.ok || encodingBlocked) return refuse('fetch_failed');
 
   const contentType = response.headers.get('content-type');
   const mediaType = (contentType ?? '').split(';', 1)[0].trim().toLowerCase();
