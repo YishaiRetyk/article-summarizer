@@ -28,9 +28,9 @@ All nine issues, in this order: #1, #2, then #3 and #4 side by side, then #5, #6
 
 ## Escalate
 
-- `escalated:meta`, when you rebut or defer a finding, and at the third round without a green check even when you did neither. Then start the meta-orchestrator as a separate session with `docs/briefs/meta-orchestrator.md` and wait for its ruling: an upheld finding goes back to an author; an overruled one is closed on this pull request, and the review script runs again.
+- `escalated:meta`, when you rebut a finding or defer a blocking one, and at the third round without a green check even when you did neither. Deferring a non-blocking finding needs no ruling. Then start the meta-orchestrator as a separate session with `docs/briefs/meta-orchestrator.md` and wait for its ruling: an upheld finding goes back to an author; an overruled one is closed on this pull request, and the review script runs again.
 - `escalated:human`, when a `security` finding will not be fixed in this pull request, and when two further rounds have passed since a ruling. The pull request then waits for the human's answer, a comment that starts `**Decision**`.
-- `escalated:human`, too, for a pull request that changes a gate file, which is never yours to merge. The review script posts a failing status on it whatever the verdict, so it cannot auto-merge. Run the script and triage its verdict as for any pull request; when the status says that the gate-file rule is its only failing condition, or every other failure in the verdict is closed by a ruling, label the pull request `escalated:human` and stop. The human merges it (spec 13.4).
+- `escalated:human`, too, for a pull request that changes a gate file, which is never yours to merge. The review script posts a failing status on it whatever the verdict, so it cannot auto-merge. Run the script and triage its verdict as for any pull request; when the status says that the gate-file rule is its only failing condition, or every blocking finding in the verdict is closed by a ruling and no criterion is marked not met, or its evidence not accepted, for a reason that no such finding gives, label the pull request `escalated:human` and stop. The human merges it (spec 13.4).
 
 ## Delegated for this build
 

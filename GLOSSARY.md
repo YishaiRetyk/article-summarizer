@@ -43,7 +43,7 @@ The orchestrator's disposition of each finding: fix, rebut or defer.
 _Avoid_: Response, reply
 
 **Ruling**:
-The meta-orchestrator's decision on a rebutted or deferred finding.
+The meta-orchestrator's decision on a rebutted finding or a deferred blocking finding.
 _Avoid_: Re-judgement, override, waiver
 
 **Context pack**:
