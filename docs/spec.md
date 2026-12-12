@@ -853,7 +853,7 @@ The first pull request adds the gate. The second is **the rehearsal**: it delibe
 | `verdict` | `pass` or `fail` | |
 | `findings[]` | | One per defect claimed. |
 | `findings[].id` | string | `F1`, `F2`, …: how triage and rulings refer to it. |
-| `findings[].severity` | `blocking` or `non-blocking` | A blocking finding fails the verdict. |
+| `findings[].severity` | `blocking` or `non-blocking` | A blocking finding fails the verdict. Blocking only for security, a criterion failing for an input that counts, a contradiction of a named spec section, or proof that is missing, stale or does not show its criterion; every other finding is non-blocking and is still reported. The full wording is in `review/instructions.md`. |
 | `findings[].kind` | `correctness`, `security`, `scope` or `other` | `security` includes secret handling. The ruling rules turn on it. |
 | `findings[].file` | string | The file the claim is about. |
 | `findings[].claim` | string | What is wrong. |
@@ -868,9 +868,9 @@ The first pull request adds the gate. The second is **the rehearsal**: it delibe
 
 - `fix`: goes back to an author.
 - `rebut`, with a reason.
-- `defer`, with the linked issue it opened.
+- `defer`, with the issue that carries the finding, opened for it or extended with it by the orchestrator.
 
-Rebut and defer escalate to the meta-orchestrator.
+A rebuttal of any finding, and the deferral of a blocking finding, escalate to the meta-orchestrator; the deferral of a non-blocking finding does not, and needs no ruling.
 
 **Ruling**, a comment by the meta-orchestrator, one per escalated finding: the finding's id; `upheld` or `overruled`; the basis (`scope`, `moot` or `test`); an answer to the finding's failure scenario; and, for `test`, the passing test of that scenario.
 
