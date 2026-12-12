@@ -1,0 +1,39 @@
+Extract of document.body.innerText of c8-chrome-info-open.png: the form, the status plate and the first row of the list; the rows below are left out.
+Article summaries
+Paste an article link
+Try an example
+
+Steer the summary (optional)
+
+For a beginner
+Just the numbers
+For an expert
+Summarize
+
+Links, steers and summaries become public, and the article's text is stored. The text, your steer and your questions go to Google's Gemini free tier, which may use them to improve its products.
+
+he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7…
+
+Summarized. It's at the top of the list.
+
+he.wikipedia.org
+·
+12 Dec, 21:25
+new
+Copy
+פיתגורס
+(opens in new tab)
+⁠
+i
+Steered by a visitor
+:
+For a beginner
+
+פיתגורס היה פילוסוף ומתמטיקאי יווני מפורסם שהקים קהילה מיוחדת שחקרה מספרים, מוזיקה ואסטרונומיה כבסיס להבנת העולם.
+
+הוא נולד בסאמוס בשנת 570 לפנה״ס בקירוב ונדד בארצות שונות לפני שהקים את האסכולה הפיתגוראית בדרום איטליה.
+חברי הקהילה שלו חיו חיי פשטות צמחוניים והאמינו שכל דבר בעולם ניתן לתיאור באמצעות יחסים מתמטיים בין מספרים.
+הוא גילה את הקשר בין אורכי מיתרים לצלילים מוזיקליים והסיק שכדור הארץ הוא עגול.
+paulgraham.com
+·
+12 Dec, 21:17

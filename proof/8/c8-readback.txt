@@ -1,0 +1,44 @@
+Criterion 8: the two insights and the dashboard, read back from PostHog project 392845 (EU) through the
+PostHog MCP (insight-get 8209484, insight-get 8209485, dashboard-get 1205819) on 2026-12-12 at 19:21 UTC (unchanged since; the merge of 85662a1 touched no PostHog definition).
+Account fields (creator, editor) are left out. Each saved query is compared below with the committed
+definition: the keys PostHog added on save are display defaults.
+
+Dashboard 1205819 "Article summaries": "Whether visitors get a summary, and why submissions fail."
+  tile 9868959: insight 8209484 rq7YNSfq, layout x 0 y 0 w 6 h 5
+  tile 9868960: insight 8209485 Zyh2Gm72, layout x 6 y 0 w 6 h 5
+  https://eu.posthog.com/project/392845/dashboard/1205819
+
+Insight 8209484 (rq7YNSfq) "Summary funnel: page view to saved summary", on dashboard 1205819.
+Saved query source, as read back:
+  kind FunnelsQuery
+  series: $pageview -> summary_submitted -> summary_request_success
+  properties: environment exact [production]; is_proof is_not [true]
+  dateRange: -30d
+  funnelsFilter: funnelOrderType ordered, funnelWindowInterval 1, funnelWindowIntervalUnit hour,
+    funnelVizType steps, breakdownAttributionType step, breakdownAttributionValue 2 (the last step),
+    funnelStepReference total (default), exclusions [] (default), display defaults
+  breakdownFilter: breakdown cached, breakdown_type event
+  filterTestAccounts false (the filter is in the query itself)
+  aggregation: the funnel's default, unique persons (one per distinct id here: no person profiles)
+Committed definition: posthog/insights/summary-funnel.json; every key it sets is read back unchanged.
+
+Insight 8209485 (Zyh2Gm72) "Summary failures by outcome code", on dashboard 1205819.
+Saved query source, as read back:
+  kind TrendsQuery, interval day (added on save)
+  series: summary_request_failure, math total
+  properties: environment exact [production]; is_proof is_not [true]
+  dateRange: -30d
+  breakdownFilter: breakdown outcome_code, breakdown_type event
+  trendsFilter: display ActionsBarValue, display defaults
+  filterTestAccounts false
+Committed definition: posthog/insights/summary-failures.json; every key it sets is read back unchanged.
+
+Project settings (project-get 392845, after project-settings-update with posthog/project-settings.json):
+  autocapture_opt_out true; autocapture_exceptions_opt_in false; autocapture_web_vitals_opt_in false;
+  capture_console_log_opt_in false; capture_performance_opt_in false; session_recording_opt_in false;
+  heatmaps_opt_in false; capture_dead_clicks false; surveys_opt_in false; anonymize_ips true;
+  test_account_filters: environment exact [production]; is_proof is_not [true];
+  test_account_filters_default_checked true.
+Not set through the MCP: the billing usage alert (posthog/settings-checklist.md, a human step).
+
+Both insights show no data yet: no production event exists until this branch reaches production.

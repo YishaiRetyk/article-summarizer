@@ -1,0 +1,74 @@
+Tests of issue #7 at commit 726a8a2087f913ee02e84a333715b343c837318f, the commit the proof names.
+
+From the Test step (vitest run) of the ci run of that commit, which passed:
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/49016616338
+Vercel's status on the same commit: success.
+
+The files of this issue, as the ci log lists them:
+ ✓ lib/follow-up/handler.test.ts (45 tests) 207ms
+ ✓ components/ask-column.test.tsx (16 tests) 792ms
+ ✓ lib/llm/messages.test.ts (12 tests) 9ms
+ ✓ components/row-styles.test.tsx (9 tests) 385ms
+ ✓ lib/follow-up/ask.test.ts (6 tests) 42ms
+ ✓ lib/llm/validate-answer.test.ts (14 tests) 8ms
+ ✓ lib/server/supabase.test.ts (8 tests) 1066ms
+ ✓ lib/follow-up/errors.test.ts (22 tests) 62ms
+ ✓ lib/server/env.test.ts (6 tests) 8ms
+ ✓ lib/llm/prompts.test.ts (6 tests) 7ms
+ ✓ lib/follow-up/log.test.ts (3 tests) 8ms
+ ✓ lib/follow-up/question.test.ts (5 tests) 5ms
+ Test Files  51 passed (51)
+      Tests  1512 passed (1512)
+
+The ci log names files, not tests. Their groups, counted on the author's machine at the same
+commit with vitest run --reporter=json, all passed:
+
+Criterion 1 (every row of spec 7.3 the issue can reach: status, code and sentence):
+lib/follow-up/errors.test.ts > Criterion 1: the error map of spec 7.3, one test per row: 17 passed
+lib/follow-up/errors.test.ts > N in a sentence: rounded up, never below 1, singular for 1: 5 passed
+lib/follow-up/handler.test.ts > Criterion 1: every failure of spec 7.3 the route can reach, with status, code and sentence: 24 passed
+  (invalid_request, invalid_question, forbidden_origin, region_unavailable through the regional
+  hook with no writes and no provider call, rate_limited, summary_not_found, text_unavailable,
+  followup_cap_reached, daily_cap_reached at the read and at the reservation,
+  llm_quota_exhausted, llm_busy, llm_invalid_output, llm_failed, llm_timeout,
+  service_unavailable, internal_error)
+lib/follow-up/question.test.ts > The question at the door (spec 7.1 step 2, 18 items 2 and 3): 5 passed
+
+Criterion 2 (answer validation: a missing or extra field, answered true with an empty answer, a
+401-character answer, a right-to-left code for a left-to-right question):
+lib/llm/validate-answer.test.ts > Criterion 2: answer validation (spec 8.4): 14 passed
+
+Criterion 3 (the 21st question from one IP in an hour is refused; with the daily share used up a
+question is refused while a summary still succeeds; a refused question charges neither daily
+counter):
+lib/follow-up/handler.test.ts > Criterion 3: the limits of spec 7.2: 8 passed
+  (and "429 rate_limited: the twenty-first question from one IP in an hour" in Criterion 1)
+lib/server/supabase.test.ts > The real store over the question functions of migration 0004: 3 passed
+  The SQL itself: proof/7/migration.txt (exercised on the preview project).
+
+Criterion 4 (text gone answers text_unavailable; no question causes a fetch):
+lib/follow-up/handler.test.ts > Criterion 4: no question ever causes a fetch of the article page: 1 passed
+  (and "422 text_unavailable" in Criterion 1; every test of handler.test.ts checks afterwards
+  that the global fetch, a spy, was never called)
+
+Criterion 5 (Cache-Control: no-store; no question, answer or summary id in any log line, by a
+sentinel test):
+lib/follow-up/handler.test.ts > Criterion 5: nothing of the question, the answer or the summary id in any log line: 5 passed
+lib/follow-up/log.test.ts > The follow-up route log line: 3 passed
+  (every failure assertion in handler.test.ts also checks Cache-Control: no-store)
+
+Criteria 6 to 8, the page (proved on the preview too):
+components/ask-column.test.tsx > The follow-up column (spec 11.4, 11.7): 3 passed
+components/ask-column.test.tsx > Criterion 6: the answer on the page: 7 passed
+components/ask-column.test.tsx > Criterion 7: a new summary arriving leaves every follow-up as it was: 2 passed
+  (a row arriving by Realtime; a reconnect that re-reads the first page, and "Show older")
+components/ask-column.test.tsx > Criterion 8: asking by keyboard never drops the focus: 4 passed
+components/row-styles.test.tsx > Criterion 6: a long answer grows its row and never scrolls in a box: 2 passed
+
+The rest of the route and its parts:
+lib/follow-up/handler.test.ts > A question answered from the stored text (spec 7.1): 5 passed
+lib/follow-up/handler.test.ts > The retry rule of spec 8.2, shared with the summary route: 2 passed
+lib/follow-up/ask.test.ts > The question the page sends (spec 7): 6 passed
+lib/llm/messages.test.ts > The follow-up message of Appendix A.5: 3 passed
+lib/llm/prompts.test.ts > The follow-up prompt and schema are Appendix A.4 to A.6, byte for byte: 3 passed
+lib/server/env.test.ts > The server environment: 6 passed

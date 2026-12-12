@@ -1,0 +1,44 @@
+The live run on the preview of 726a8a2087f913ee02e84a333715b343c837318f (issue 6's final head merged in)
+Deployment dpl_AmVpYs47A3TkTzzdQ7hSGt3RN7EC, https://article-summarizer-6i7ujk75x-retyk.vercel.app
+(alias https://article-summarizer-git-issue-7-follow-up-questions-retyk.vercel.app), opened with
+?proof=1 through the protection-bypass header. This branch's preview uses the PRODUCTION database,
+so the rows asked about are real public summaries. Questions and answers are not saved.
+
+Rows asked about:
+  C  45620ade-03ad-4588-825c-4f285bfd8734  How to Do Great Work (paulgraham.com/greatwork.html), unsteered, first part only
+  A  9c55708e-80eb-4f53-9735-88b2d3ff3741  How to Do Great Work, steered "For a beginner"
+  B  99553a91-a33f-49fb-b942-7e7e4ee1de7c  פיתגורס (he.wikipedia.org), Hebrew
+
+THE RESPONSES (recorded in the page by wrapping fetch; proof/7/chrome-steps.txt, firefox-steps.txt)
+
+1. Chrome, row C, "What three qualities should the kind of work you choose have?" (the article answers it)
+   200, Cache-Control: no-store, X-Request-Id 9957a5bf-bee7-4f95-a7ef-0fb6d960b2e9
+   {"answer":{"text":"The work you choose needs to have three qualities: it has to be something you have a natural aptitude for, that you have a deep interest in, and that offers scope to do great work.","answered":true,"language":"en"},"requestId":"9957a5bf-bee7-4f95-a7ef-0fb6d960b2e9"}
+   The essay's own sentence, in the question's language (en).
+
+2. Chrome, row A, "What did the author eat for breakfast that day?" (the article does not answer it)
+   200, Cache-Control: no-store, X-Request-Id 5999b617-020e-4d9d-9d91-f8bbc5f57e9e
+   {"answer":{"text":"","answered":false,"language":"en"},"requestId":"5999b617-020e-4d9d-9d91-f8bbc5f57e9e"}
+   The page showed "The article doesn't answer that." under "You asked: What did the author eat
+   for breakfast that day?" (proof/7/chrome-not-answered.txt).
+
+3. Firefox, row B, "באיזה אי נולד פיתגורס?" (Hebrew question on the Hebrew row; the article answers it)
+   200, Cache-Control: no-store, X-Request-Id 5677256c-cf45-4c89-b7b0-aa1fcb658bf8
+   {"answer":{"text":"פיתגורס נולד באי סאמוס.","answered":true,"language":"he"},"requestId":"5677256c-cf45-4c89-b7b0-aa1fcb658bf8"}
+   The answer in Hebrew, lang="he" dir="rtl", text-align start (proof/7/firefox-steps.txt).
+
+4. For criterion 7, a list update with no new article: the saved essay submitted through the form,
+   a hit (200, cached, request 851eb0b4-d450-4544-8d4e-271d1ba5d1d8, no LLM attempt, nothing
+   saved). The list re-rendered with row C marked "already summarized" while C held an answer, A a
+   failure and B a half-typed Hebrew question; all three kept them and stayed the same DOM nodes.
+   A row arriving by Realtime, a reconnect and "Show older" are shown by the unit tests
+   (proof/7/tests.txt, criterion 7), since no new article was to be submitted.
+
+LLM attempts spent by this run: 3 (three questions, one attempt each).
+
+THE LOG LINES (Vercel runtime logs of the deployment, through the Vercel MCP, verbatim)
+19:31:56 POST /api/follow-up {"route":"follow-up","request_id":"9957a5bf-bee7-4f95-a7ef-0fb6d960b2e9","outcome_code":"answered","status":200,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":true,"durations_ms":{"door":2,"limits":226,"load":158,"llm":803}}
+19:31:58 POST /api/follow-up {"route":"follow-up","request_id":"5999b617-020e-4d9d-9d91-f8bbc5f57e9e","outcome_code":"not_answered","status":200,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":true,"durations_ms":{"door":1,"limits":65,"load":129,"llm":680}}
+19:31:59 POST /api/summarize {"request_id":"851eb0b4-d450-4544-8d4e-271d1ba5d1d8","outcome_code":"hit","status":200,"hit":true,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":0,"truncated":null,"extracted_chars":null,"steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":null,"durations_ms":{"door":2,"lookup":136}}
+19:32:27 POST /api/follow-up {"route":"follow-up","request_id":"5677256c-cf45-4c89-b7b0-aa1fcb658bf8","outcome_code":"answered","status":200,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":false,"durations_ms":{"door":1,"limits":96,"load":157,"llm":818}}
+No question, answer or summary id in any of them.

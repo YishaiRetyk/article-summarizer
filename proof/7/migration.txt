@@ -1,0 +1,50 @@
+MIGRATION: supabase/migrations/0004_follow_up_limits.sql
+md5 of the file (and of statements[1] in each history row): f62c6c147d050b4730c540707f63ae37
+
+How it was applied (spec 9.7), on each project: the six statements of the file, one per
+execute_sql call, exactly as the file has them (create preflight_question, create
+reserve_question, two revokes, two grants); then the history row inserted by hand with
+version = to_char(now() at time zone 'utc','YYYYMMDDHH24MISS'), name = '0004_follow_up_limits',
+created_by copied from the 0003 row, statements = array[<the file's text>] dollar-quoted with
+$m0004$ (a tag that does not occur in the file).
+
+It creates two functions and changes no existing function or table.
+
+PREVIEW (hhbbwibnnoelvajzizfr), applied 2026-12-12 18:49 UTC
+  history row: version 20261212184938, name 0004_follow_up_limits, statements md5 f62c6c147d050b4730c540707f63ae37
+
+PRODUCTION (kxvbsdkkykeuplsagnyr), applied 2026-12-12 18:50 UTC
+  history before: mcp_trial_throwaway, drop_mcp_trial_throwaway, 0001_tables_and_access,
+    0002_limits_and_save, 0003_steer_limit
+  history row: version 20261212185044, name 0004_follow_up_limits, statements md5 f62c6c147d050b4730c540707f63ae37
+  On production nothing ran but the six statements, the history insert and selects.
+
+FUNCTIONS IN public, md5(prosrc), identical on both projects (select after applying):
+  preflight_question(p_ip_hash text, p_ip_limit integer, p_cap integer, p_share integer)  abf67fea4f0fde9f7ae7abc713e2ca37  NEW
+  reserve_question(p_cap integer, p_share integer)                                         e0b805a1b17760eb1bcebe6c86244527  NEW
+  count_steered_rows   f109597ce1979af66761a60c1155fe41  unchanged (same before, on production)
+  exhaust_daily_cap    f0b59376c81d925aa7cf076782a061ed  unchanged
+  preflight            fa7adfdbf6ac7f56d1f91ff7a68fc80c  unchanged
+  prune_article_texts  7275a868c3bf9e8d26838c9f610e9517  unchanged
+  read_article_text    f86b40d619f332853b5bee1cab7e6d8d  unchanged (the follow-up route's text read)
+  reserve_attempt      47c5057506d582a5443655997c02cbc9  unchanged
+  save_summary         588def7eba5a94b14c601ddd970767b7  unchanged
+  Every one: security_definer false, proconfig search_path="", EXECUTE granted to postgres and
+  service_role only.
+
+EXERCISED ON PREVIEW (inserts only, the IP hashes marked proof.example):
+  before: today's 'day' = 1, no 'day:ask' row
+  reserve_question(1, 100)    -> cap_reached, retry_after_seconds 47411
+  reserve_question(100, 0)    -> share_reached
+  counters after both refusals: day = 1, no 'day:ask' row   (a refused question charges neither)
+  reserve_question(20, 8)     -> ok
+  counters after: day = 2, day:ask = 1                       (one unit against both)
+  preflight_question('proof.example-issue7-a', 1, 20, 8) #1 -> ok, 0
+  preflight_question('proof.example-issue7-a', 1, 20, 8) #2 -> ip_limited, 600
+  preflight_question('proof.example-issue7-b', 20, 2, 8)    -> cap_reached, 47400
+  preflight_question('proof.example-issue7-c', 20, 20, 1)   -> share_reached, 47400
+  counters: ask:proof.example-issue7-a = 1, -b = 1, -c = 1   (the IP charge is kept on a refusal)
+
+ADVISORS (security), both projects, after applying: only rls_enabled_no_policy (INFO) on
+private.article_texts and private.rate_counters, as intended (spec 9.5: RLS on, no policy).
+No new finding.

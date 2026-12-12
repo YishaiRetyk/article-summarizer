@@ -1,0 +1,108 @@
+{
+  "issue": 9,
+  "pull_request": 24,
+  "commit": "c558ef7f2fbc4123056dfa093e33af591da755fc",
+  "target": "https://article-summarizer-git-issue-9-keep-awake-readme-finish-retyk.vercel.app",
+  "environment": "preview",
+  "captured_at": "2026-12-12T19:47:49Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "On this branch's preview the keep-awake route answered 401 without the secret and 200 with it, the tests hold it to one read and nothing read without the secret, and vercel.json holds one daily Cron Job on the route; the cron's entry through the Vercel MCP follows on production.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/9/c1-preview-responses.txt"
+        },
+        {
+          "kind": "text",
+          "path": "lib/keep-awake/handler.test.ts"
+        },
+        {
+          "kind": "text",
+          "path": "lib/keep-awake/read.test.ts"
+        },
+        {
+          "kind": "text",
+          "path": "lib/keep-awake/schedule.test.ts"
+        },
+        {
+          "kind": "text",
+          "path": "vercel.json"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "The README's sections follow the eight items of spec section 12 in order, and none is on scaling.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "README.md"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "The README's Architecture section carries the diagram of spec section 5 with its boxes, labels and arrows 1 to 9 unchanged, and a dashed border around the server side.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "README.md"
+        },
+        {
+          "kind": "text",
+          "path": "docs/spec.md"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "Each of the 28 rows of the README's setup table names how its step went through (MCP, CLI, a file or a human) and gives a command or file that reproduces it without a model, or says it is a human step.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "README.md"
+        }
+      ]
+    },
+    {
+      "criterion": 5,
+      "shows": "The README's table and .env.example name the same 15 variables, and a test checks that and that the app's code reads exactly those names.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "README.md"
+        },
+        {
+          "kind": "text",
+          "path": ".env.example"
+        },
+        {
+          "kind": "text",
+          "path": "lib/server/env-names.test.ts"
+        }
+      ]
+    },
+    {
+      "criterion": 6,
+      "shows": "The pipeline doc lists every ruling of the build, one row per finding with a link, and holds a marked place for the timed rollback, which follows on production.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "docs/pipeline.md"
+        }
+      ]
+    },
+    {
+      "criterion": 7,
+      "shows": "The pipeline doc gives each of the 19 items of spec section 17 an outcome, done with what was found or not done with the reason, and marks open the three that wait for production: items 6, 7 and 17.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "docs/pipeline.md"
+        }
+      ]
+    }
+  ]
+}
