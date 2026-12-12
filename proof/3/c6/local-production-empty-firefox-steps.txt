@@ -1,0 +1,5 @@
+waited for document.querySelector('.blank').textContent.includes('No summaries yet.')
+the list says: "No summaries yet.Paste a link to add the first."
+rows: "0 rows | under the list: \"\""
+shot empty
+hosts: ["kxvbsdkkykeuplsagnyr.supabase.co","localhost:3106"]

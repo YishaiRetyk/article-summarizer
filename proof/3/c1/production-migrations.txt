@@ -1,0 +1,14 @@
+Production project (kxvbsdkkykeuplsagnyr), read 2026-12-12T17:32Z through the Supabase MCP (reads only).
+
+mcp__supabase__list_migrations:
+{"migrations":[{"version":"20261210114053","name":"mcp_trial_throwaway"},{"version":"20261210114143","name":"drop_mcp_trial_throwaway"},{"version":"20261212173103","name":"0001_tables_and_access"}]}
+
+The first two entries are the two throwaway trial migrations that spec 9.7 says are already in the
+remote history and are left out of the comparison. The remaining name is the stem of the repo's
+file supabase/migrations/0001_tables_and_access.sql.
+
+The body production recorded is the file, byte for byte. This select (mcp__supabase__execute_sql):
+  select name, md5(statements[1]), array_length(statements, 1)
+  from supabase_migrations.schema_migrations order by version;
+gave, for the third entry, one statement with md5 5a4eb4695f0f1cb3fe9c99eb3962a9bd, which is
+also what md5sum gives for the file in the repo. public.summaries holds 0 rows there.

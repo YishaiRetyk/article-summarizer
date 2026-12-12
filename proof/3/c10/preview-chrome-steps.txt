@@ -7,4 +7,4 @@ viewport 768x900
 768x900: [scrollWidth, clientWidth, innerWidth, no overflow]: [768,768,768,true]
 viewport 1280x900
 1280x900: [scrollWidth, clientWidth, innerWidth, no overflow]: [1280,1280,1280,true]
-hosts: ["article-summarizer-44zbd7r0i-retyk.vercel.app","hhbbwibnnoelvajzizfr.supabase.co","vercel.live"]
+hosts: ["article-summarizer-q060nvhak-retyk.vercel.app","hhbbwibnnoelvajzizfr.supabase.co"]

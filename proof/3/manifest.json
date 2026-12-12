@@ -1,14 +1,14 @@
 {
   "issue": 3,
-  "pull_request": 14,
+  "pull_request": 16,
   "commit": "f659fa041d34ab862527aea4c5b0826362cfbc0a",
   "target": "https://article-summarizer-44zbd7r0i-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T17:22:00Z",
+  "captured_at": "2026-12-12T17:36:00Z",
   "entries": [
     {
       "criterion": 1,
-      "shows": "On the preview project list_migrations returns 0001_tables_and_access, the stem of supabase/migrations/0001_tables_and_access.sql, and the applied body has the file's md5; the security advisors report no WARN or ERROR, only two INFO notices (rls_enabled_no_policy) on private.rate_counters and private.article_texts, which are the 'row-level security on, no policy' state spec 9.5 requires. Production is applied by the orchestrator and is not captured here.",
+      "shows": "On both projects list_migrations names 0001_tables_and_access, the stem of the repo's file, with the file's md5 as the recorded body (production also lists the two older throwaway trial migrations that spec 9.7 mentions), and the security advisors on both report only the two rls_enabled_no_policy notices on the private tables that the criterion excepts.",
       "evidence": [
         {
           "kind": "query",
@@ -19,6 +19,14 @@
           "path": "proof/3/c1/preview-advisors-security.txt"
         },
         {
+          "kind": "query",
+          "path": "proof/3/c1/production-migrations.txt"
+        },
+        {
+          "kind": "query",
+          "path": "proof/3/c1/production-advisors-security.txt"
+        },
+        {
           "kind": "text",
           "path": "proof/3/migration-final.txt"
         }
@@ -26,7 +34,7 @@
     },
     {
       "criterion": 2,
-      "shows": "npm run test:access, with the publishable key alone against the preview project, passes 6 of 6: summaries can be selected; insert, update and delete on summaries are refused with 42501 and the targeted row is read back unchanged; private.rate_counters and private.article_texts answer PGRST106 (schema not exposed) as their own schema and PGRST205 under public.",
+      "shows": "npm run test:access, run against the preview project with the publishable key alone, passes all six checks: summaries can be selected, insert, update and delete on summaries are refused with 42501 and the targeted row reads back unchanged, and private.rate_counters and private.article_texts answer PGRST106 as their own schema and PGRST205 under public.",
       "evidence": [
         {
           "kind": "text",
@@ -36,7 +44,7 @@
     },
     {
       "criterion": 3,
-      "shows": "Proof rows were inserted into the preview database through the Supabase MCP and are not deleted, because the MCP will not run a delete unattended; every one has a URL on proof.example. One row ('Live insert, run 2: Go slices and their arrays') inserted while a page was open in Chrome and one in Firefox appeared at the top of both without a reload: a marker set on the window before the insert is still there and the navigation count stays 1.",
+      "shows": "A row inserted into the preview database through the Supabase MCP (URL on proof.example, not deleted afterwards because the MCP runs no unattended delete) while the page was open in Chrome and in Firefox appeared at the top of both pages without a reload, as the window marker set before the insert and the single navigation entry show.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -73,12 +81,16 @@
         {
           "kind": "text",
           "path": "proof/3/c3/capture-runs.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/realtime-payload.txt"
         }
       ]
     },
     {
       "criterion": 4,
-      "shows": "The unit test 'criterion 4: a row that stays keeps its DOM node when another arrives' (components/summary-list.test.tsx) renders the list, takes a row's li, upserts another row through Realtime, and asserts with toBe that the same li and the same title link are still in the document, also after a refetch.",
+      "shows": "The unit test 'criterion 4: a row that stays keeps its DOM node when another arrives' in components/summary-list.test.tsx passes, asserting with toBe that a row's li and title link are the same nodes after another row is upserted and after a refetch.",
       "evidence": [
         {
           "kind": "text",
@@ -88,7 +100,7 @@
     },
     {
       "criterion": 5,
-      "shows": "Proof rows were inserted into the preview database through the Supabase MCP and are not deleted, because the MCP will not run a delete unattended; every one has a URL on proof.example. With 105 paging rows (113 rows in all) the first load shows 100 rows and 'Show older'; pressing it with the keyboard loads the remaining 13 by the (created_at, id) cursor, the focus goes to the first row that arrived (row 101), and 'No older summaries.' replaces the button.",
+      "shows": "With 113 rows on the preview project (105 paging rows on proof.example, left in place because the MCP runs no unattended delete) the page first shows 100 rows, 'Show older' pressed by keyboard loads the remaining 13 by the (created_at, id) cursor with the focus on the first row that arrived (row 101), and 'No older summaries.' then replaces the button.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -111,12 +123,16 @@
         {
           "kind": "text",
           "path": "proof/3/c5/chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c5/capture-runs.txt"
         }
       ]
     },
     {
       "criterion": 6,
-      "shows": "Loading: the preview deployment, captured right at page load in Chrome and Firefox, says 'Loading summaries…' before its rows arrive. Database unavailable: a local build of the same commit, its Supabase URL pointed at a local proxy that refuses every request and socket (proof/3/tools/unavailable-proxy.mjs), says 'The list is unavailable right now. Try again shortly.' with 'Try again'; the proxy is then opened to the preview project and 'Try again' pressed by keyboard: it turns aria-disabled, says 'Loading summaries…', ignores a second press, and the rows arrive with the focus on the first. Empty: not captured yet; it needs the production project, whose table does not exist until the orchestrator applies the migration.",
+      "shows": "The preview deployment says 'Loading summaries…' at page load in Chrome and Firefox, a local build of the same commit pointed at production's public URL and publishable key (an empty summaries table) says 'No summaries yet.' and 'Paste a link to add the first.' in both browsers, and a local build pointed at a local proxy that refuses every request says 'The list is unavailable right now. Try again shortly.' until the proxy is opened and 'Try again' is pressed, which turns aria-disabled, ignores a second press and brings the rows with the focus on the first.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -141,6 +157,30 @@
         {
           "kind": "text",
           "path": "proof/3/c6/capture-runs-preview.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c6/local-production-empty-chrome-empty.png",
+          "text_path": "proof/3/c6/local-production-empty-chrome-empty.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c6/local-production-empty-chrome-steps.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/3/c6/local-production-empty-firefox-empty.png",
+          "text_path": "proof/3/c6/local-production-empty-firefox-empty.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c6/local-production-empty-firefox-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c6/capture-runs-local-production-empty.txt"
         },
         {
           "kind": "screenshot",
@@ -170,7 +210,7 @@
     },
     {
       "criterion": 7,
-      "shows": "Proof rows were inserted into the preview database through the Supabase MCP and are not deleted, because the MCP will not run a delete unattended; every one has a URL on proof.example. The Hebrew row in Chrome and in Firefox: lang he, dir rtl, computed direction rtl and text-align start, the title flush with the row's right edge (23 px gap, 634 px on the left); the title's computed family is the Frank Ruhl Libre stack and the takeaway's the Heebo stack, with the Frank Ruhl Libre and Heebo Hebrew faces loaded; the host, the time and Copy inside it compute to direction ltr.",
+      "shows": "The Hebrew proof row (URL on proof.example, not deleted) is lang he and dir rtl with computed direction rtl and text-align start in Chrome and in Firefox, its title flush with the row's right edge in the Frank Ruhl Libre stack and its takeaway in the Heebo stack with the Frank Ruhl Libre and Heebo Hebrew faces loaded, while its host, time and Copy compute to direction ltr.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -200,7 +240,7 @@
     },
     {
       "criterion": 8,
-      "shows": "Proof rows were inserted into the preview database through the Supabase MCP and are not deleted, because the MCP will not run a delete unattended; every one has a URL on proof.example. On the steered row the button named 'How this summary was steered' opens on hover, on keyboard focus (Tab, :focus-visible) and on a press (which stays open with the pointer away); Escape closes it each time, with the pointer over it or the focus on it; it shows 'Steered by a visitor' and the steer as plain text in <bdi dir=\"auto\" lang=\"\">.",
+      "shows": "On the steered proof row (URL on proof.example, not deleted) the button named 'How this summary was steered' opens on hover, on keyboard focus by Tab and on a press that keeps it open with the pointer away, Escape closes it each time, and it shows 'Steered by a visitor' and the steer as plain text in <bdi dir=\"auto\" lang=\"\">.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -223,12 +263,16 @@
         {
           "kind": "text",
           "path": "proof/3/c8/chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c8/capture-runs.txt"
         }
       ]
     },
     {
       "criterion": 9,
-      "shows": "Proof rows were inserted into the preview database through the Supabase MCP and are not deleted, because the MCP will not run a delete unattended; every one has a URL on proof.example. Pressing Copy on the English row puts the title, the takeaway, the key points numbered 1 to 3 and the link on the clipboard as plain text with blank lines between the parts (read back with navigator.clipboard.readText), the status beside it says 'Copied' and is empty again 4.5 s later; Copy is described by the row's title.",
+      "shows": "Pressing Copy on the English proof row (URL on proof.example, not deleted) puts its title, takeaway, key points numbered 1 to 3 and link on the clipboard as plain text with blank lines between, as read back with navigator.clipboard.readText, and the status beside it says 'Copied' and is empty again 4.5 s later.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -239,36 +283,40 @@
         {
           "kind": "text",
           "path": "proof/3/c9/chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c9/capture-runs.txt"
         }
       ]
     },
     {
       "criterion": 10,
-      "shows": "scrollWidth never exceeds clientWidth at 320, 390, 768 and 1280 px in Chrome and Firefox, on the preview and on a local build. Request hosts: the local build of the same commit sends requests only to the app and to the Supabase project; the preview deployment also loads https://vercel.live/_next-live/feedback/feedback.js, Vercel's preview toolbar, which Vercel's build adds to preview bundles (not in the app's source, not in a local build) and which x-vercel-skip-toolbar does not remove.",
+      "shows": "On the preview deployment of this branch's head (article-summarizer-q060nvhak, built after the preview toolbar was turned off, with the same code as the proof commit) and on a local build, scrollWidth never exceeds clientWidth at 320, 390, 768 and 1280 px in Chrome and Firefox, and the only hosts requested are the app's and the Supabase project's.",
       "evidence": [
         {
           "kind": "screenshot",
-          "path": "proof/3/c10/chrome.png",
-          "text_path": "proof/3/c10/chrome.txt",
+          "path": "proof/3/c10/preview-chrome.png",
+          "text_path": "proof/3/c10/preview-chrome.txt",
           "browser": "chrome"
         },
         {
           "kind": "text",
-          "path": "proof/3/c10/chrome-steps.txt"
+          "path": "proof/3/c10/preview-chrome-steps.txt"
         },
         {
           "kind": "screenshot",
-          "path": "proof/3/c10/firefox.png",
-          "text_path": "proof/3/c10/firefox.txt",
+          "path": "proof/3/c10/preview-firefox.png",
+          "text_path": "proof/3/c10/preview-firefox.txt",
           "browser": "firefox"
         },
         {
           "kind": "text",
-          "path": "proof/3/c10/firefox-steps.txt"
+          "path": "proof/3/c10/preview-firefox-steps.txt"
         },
         {
           "kind": "text",
-          "path": "proof/3/c10/capture-runs.txt"
+          "path": "proof/3/c10/capture-runs-preview.txt"
         },
         {
           "kind": "screenshot",
