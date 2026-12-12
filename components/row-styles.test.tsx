@@ -5,7 +5,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, test } from 'vitest';
+import { createAnswerStore } from '../lib/follow-up/answers';
 import { parseSummary, type Summary } from '../lib/summaries/summary';
+import { FollowUpProvider } from './ask-column';
 import { SummaryRow } from './summary-row';
 import { rawRow } from './test-rows';
 
@@ -72,5 +74,50 @@ describe('the steer popup is never cut by its card (review F5)', () => {
     const tip = li.querySelector('.info-tip')!;
     expect(getComputedStyle(tip).position).toBe('absolute');
     expect(Number(getComputedStyle(tip).zIndex)).toBeGreaterThan(0);
+  });
+});
+
+describe('Criterion 6: a long answer grows its row and never scrolls in a box', () => {
+  test('nothing from the row down to the answer limits its height or scrolls', () => {
+    const s = parseSummary(rawRow(1)) as Summary;
+    const answers = createAnswerStore();
+    // The longest answer the route lets through: 400 characters.
+    answers.set(s.id, {
+      s: 'answered',
+      question: 'What happened?',
+      language: 'en',
+      text: `${'A long answer from the article. '.repeat(12)}End.`.slice(0, 400),
+    });
+    render(
+      <FollowUpProvider answers={answers} ask={async () => ({ kind: 'offline' })}>
+        <ol className="list">
+          <SummaryRow summary={s} />
+        </ol>
+      </FollowUpProvider>,
+    );
+    const li = document.getElementById(`s-${s.id}`)!;
+    const chain = [
+      li,
+      li.querySelector('.ask')!,
+      li.querySelector('.ask-out')!,
+      li.querySelector('.ask-a')!,
+    ];
+    for (const el of chain) {
+      const style = getComputedStyle(el);
+      expect(['visible', ''], el.className).toContain(style.overflow);
+      expect(['visible', ''], el.className).toContain(style.overflowY);
+      expect(['none', ''], el.className).toContain(style.maxHeight);
+      expect(['auto', ''], el.className).toContain(style.height);
+    }
+    // The row's last track is the flexible one, so the column's height sets the row's.
+    expect(getComputedStyle(li).gridTemplateRows).toBe('auto auto 1fr');
+    expect(getComputedStyle(li.querySelector('.ask-a')!).overflowWrap).toBe('anywhere');
+  });
+
+  test("below 65em (jsdom's window is 1024 px wide) the column stacks under the row", () => {
+    expect(window.innerWidth).toBeLessThan(1040);
+    const li = show({});
+    expect(getComputedStyle(li).gridTemplateColumns).toBe('minmax(0px, 1fr) auto');
+    expect(getComputedStyle(li.querySelector('.ask')!).gridArea).toBe('4 / 1 / auto / -1');
   });
 });
