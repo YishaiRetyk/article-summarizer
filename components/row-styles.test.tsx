@@ -74,3 +74,63 @@ describe('the steer popup is never cut by its card (review F5)', () => {
     expect(Number(getComputedStyle(tip).zIndex)).toBeGreaterThan(0);
   });
 });
+
+describe('forced colours (review round 2, F6; spec 11.7)', () => {
+  // On focus every control keeps a visible ring drawn as a shadow, and also has a transparent
+  // 2px outline: forced-colours mode drops the shadow and paints the outline in a system colour.
+  const focusStyle = (el: HTMLElement) => {
+    el.focus();
+    const cs = getComputedStyle(el);
+    return {
+      outline: `${cs.outlineWidth} ${cs.outlineStyle} ${cs.outlineColor}`,
+      visible: cs.boxShadow !== '' && cs.boxShadow !== 'none',
+    };
+  };
+
+  test('the title link, Copy, the info button, "Show older" and "Try again"', () => {
+    const li = show({ steer: STEER, steer_key: STEER.toLowerCase() });
+    // The list's two buttons, with the markup and classes SummaryList gives them.
+    render(
+      <>
+        <div className="blank" data-shown="">
+          <div role="status" tabIndex={-1} />
+          <button className="ghost" type="button" aria-disabled="false">
+            Try again
+          </button>
+        </div>
+        <div className="older">
+          <button className="ghost" type="button" aria-disabled="false">
+            Show older
+          </button>
+        </div>
+      </>,
+    );
+    const controls: [string, HTMLElement][] = [
+      ['title link', li.querySelector<HTMLElement>('.title a')!],
+      ['Copy', screen.getByRole('button', { name: 'Copy' })],
+      ['info button', screen.getByRole('button', { name: 'How this summary was steered' })],
+      ['Try again', screen.getByRole('button', { name: 'Try again' })],
+      ['Show older', screen.getByRole('button', { name: 'Show older' })],
+    ];
+    for (const [name, el] of controls) {
+      expect(focusStyle(el), name).toEqual({
+        outline: '2px solid rgba(0, 0, 0, 0)',
+        visible: true,
+      });
+    }
+  });
+
+  test('the controls draw their edge with a real border, not a shadow', () => {
+    show({});
+    render(
+      <button className="ghost" type="button">
+        Show older
+      </button>,
+    );
+    for (const name of ['Copy', 'Show older']) {
+      const cs = getComputedStyle(screen.getByRole('button', { name }));
+      expect(cs.borderTopStyle, name).toBe('solid');
+      expect(cs.borderTopWidth, name).toBe('1px');
+    }
+  });
+});
