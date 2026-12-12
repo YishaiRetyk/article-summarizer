@@ -259,6 +259,7 @@ The table is that of spec 13.4, with each row said as the code on `main` has it.
 
 ## Known limits
 
+- **With no preview build on a head, the review status fails whatever the verdict says** (rule 5). So after Vercel's daily deployment limit was reached, no pull request could pass the gate until the limit reset: #24's round 1 failed on that as well as on its findings.
 - **Vercel's daily deployment limit was reached** on 2026-12-12 at 22:52 UTC, after a day of many branches each pushing proof commits, every push a preview build. Vercel then refused new deployments, preview and production, for 24 hours ("Deployment rate limited — retry in 24 hours"). A merge to `main` after that reaches production only when the limit resets; until then production keeps serving the last build, `0425704`.
 - **The reviewer sees only the review pack** ([spec 19](spec.md#19-changes-during-the-build), item 1). On the build machine its sandbox cannot run a shell command, so it cannot open a file of the checkout.
 - **The second reviewer sees no screenshot,** only the text version beside each. **It can still search the web:** no permission rule that was tried stops `agy`'s web search, which reads and changes nothing. **`agy` keeps the conversation** on the machine, with no flag to keep nothing.
@@ -284,7 +285,7 @@ The first triage of round 2 announced a second planted defect for the review. Th
 
 ## The rulings
 
-Every ruling made during the build, from the threads of #10, #12, #13, #16 and #18, the only pull requests reviewed by 2026-12-12. One row per finding, under the comment that ruled on it. "Who" is the signature on that comment: the meta-orchestrator, a separate session; the orchestrator by the owner's leave of 2026-12-12 ([above](#what-changed-on-2026-12-12)); or the orchestrator as the owner's delegate, giving the human's answer in a `**Decision**` comment. A `**Decision**` is listed here too, because it settled findings in the human's place. Commits are the ones the round reviewed.
+Every ruling made during the build, from the threads of every pull request reviewed: #10, #12, #13, #16, #18, #20 to #23, and this one, #24, read again on 2026-12-12 at 23:15 UTC. #26 was merged with no review run, and #20 to #22 had no ruling. One row per finding, under the comment that ruled on it. "Who" is the signature on that comment: the meta-orchestrator, a separate session; the orchestrator by the owner's leave of 2026-12-12 ([above](#what-changed-on-2026-12-12)); or the orchestrator as the owner's delegate, giving the human's answer in a `**Decision**` comment. A `**Decision**` is listed here too, because it settled findings in the human's place. Commits are the ones the round reviewed.
 
 | Pull request, round, commit | Who | Finding | Outcome | Basis or note |
 |---|---|---|---|---|
@@ -354,6 +355,10 @@ Every ruling made during the build, from the threads of #10, #12, #13, #16 and #
 |  |  | F2 | overruled | moot: the prototype draws no waiting line there |
 | [#23, round 1](https://github.com/YishaiRetyk/article-summarizer/pull/23#issuecomment-7661119216), `63677bb` | orchestrator, by the owner's leave | F1 | upheld | fixed: a refused-region visitor lost the sentence |
 |  |  | F2 | overruled | scope: the dashboard image moved to #27 (the owner's step) |
+| [#24, round 1](https://github.com/YishaiRetyk/article-summarizer/pull/24#issuecomment-7661746090), `7cdfcf8` | orchestrator, by the owner's leave | F1 | overruled | scope: the cron's entry exists only after the merge; read then |
+|  |  | F2 | upheld | the preview responses are captured again once a preview of the head can be built |
+|  |  | F3 | overruled | scope: the funnel image moved to #27 (the owner's step) |
+|  |  | F4 | upheld | fixed: setup row 9 gives the Management API call |
 | [#18, round 2](https://github.com/YishaiRetyk/article-summarizer/pull/18#issuecomment-7656862391), `a4a93a5` | meta-orchestrator | F1 | upheld | fixed in the pull request |
 |  |  | F2 | overruled | scope: moved to #11 |
 
@@ -373,9 +378,9 @@ The rounds after 19:10 UTC on 2026-12-12 were all the second reviewer's, `gemini
 | [#23, round 1](https://github.com/YishaiRetyk/article-summarizer/pull/23#issuecomment-7661101536) | fail | 2 blocking | F1 fixed; F2 ruled on above and moved to #27 |
 | [#23, round 2](https://github.com/YishaiRetyk/article-summarizer/pull/23#issuecomment-7661298304) | pass | none | merged as `0425704` |
 
-The one ruling in these rounds is #23's, listed in the table above.
+The one ruling in these rounds is #23's, listed in the table above. Round 1 on this pull request, #24 ([verdict](https://github.com/YishaiRetyk/article-summarizer/pull/24#issuecomment-7661662918), commit `7cdfcf8`), was a fail with four blocking findings and one non-blocking: F4 and F5 were fixed, F2 waits for a preview of the head, and F1 and F3 are ruled on above.
 
-In all: the meta-orchestrator overruled 31 findings, upheld 12 (four of them on #12's round 6, in a ruling it replaced a minute later) and sent 3 to the human. The orchestrator, under the owner's leave, overruled 14 and upheld 2. As the owner's delegate, it answered 5 times in the human's place. No `security` finding was overruled. One was fixed after a ruling sent it to the human (#13, round 2, F2). Two were deferred to #11 by the delegate (#10, round 3, F5 and F7).
+In all: the meta-orchestrator overruled 31 findings, upheld 12 (four of them on #12's round 6, in a ruling it replaced a minute later) and sent 3 to the human. The orchestrator, under the owner's leave, overruled 16 and upheld 4. As the owner's delegate, it answered 5 times in the human's place. No `security` finding was overruled. One was fixed after a ruling sent it to the human (#13, round 2, F2). Two were deferred to #11 by the delegate (#10, round 3, F5 and F7).
 
 ## What the gate caught
 
