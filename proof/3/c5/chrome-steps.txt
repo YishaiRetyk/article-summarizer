@@ -1,0 +1,23 @@
+waited for document.querySelectorAll('.list > li').length >= 100
+rows after the first load: 100
+scrolled to the end: "done"
+last row before: "Paging row 32 of 105 (opens in new tab)"
+shot before
+focus on: "Show older"
+did {"press":"Enter"}
+waited for document.querySelectorAll('.list > li').length > 100
+rows after the first Show older: 200
+focus is on (the first row that arrived): "Paging row 31 of 105 (opens in new tab) | row 101"
+request: https://hhbbwibnnoelvajzizfr.supabase.co/rest/v1/summaries?select=id,url,steer,title,language,takeaway,key_points,truncated,created_at&order=created_at.desc,id.desc&limit=100&or=(created_at.lt."2026-12-01T00:32:00+00:00",and(created_at.eq."2026-12-01T00:32:00+00:00",id.lt."6e26f30b-e942-4345-bfed-ac2350bb0b95"))
+shot after
+focus on: "Show older"
+did {"press":"Enter"}
+waited for document.querySelectorAll('.list > li').length > 200
+rows after the second Show older: 281
+focus is on (the first row that arrived): "Paging row 81 of 150, run 4 (opens in new tab) | row 201"
+under the list: "No older summaries."
+Show older buttons left: 0
+scrolled to the end: "done"
+shot end
+hosts: ["article-summarizer-bb93ydhwp-retyk.vercel.app","hhbbwibnnoelvajzizfr.supabase.co"]
+websocket hosts: ["hhbbwibnnoelvajzizfr.supabase.co"]

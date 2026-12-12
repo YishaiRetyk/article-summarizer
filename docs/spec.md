@@ -549,7 +549,7 @@ The page keeps the list keyed by row id. The POST response, Realtime inserts, th
 
 ### 9.7 Migrations
 
-`supabase/migrations/0001_<slug>.sql`, `0002_...`. One file is one `apply_migration` call, body sent as written, name equal to the filename stem. Nothing is deployed yet, so the first migration creates the shapes above directly.
+`supabase/migrations/0001_<slug>.sql`, `0002_...`. One file is one run of its body, sent as written, with the name equal to the filename stem: through `apply_migration`, or, where that call does not return unattended (it did not on the build machine), through the MCP's plain SQL call with the migration's row added to `supabase_migrations.schema_migrations` by hand in the shape `apply_migration` writes. Nothing is deployed yet, so the first migration creates the shapes above directly.
 
 Repo and remote are kept in step by name and order, not by the versions the MCP assigns: the names from `list_migrations`, minus the two throwaway trial migrations already in the remote history, must equal the directory listing. Applied files are never edited; fix forward. Generated TypeScript types are committed, regenerated through the MCP in the migration's pull request.
 
@@ -652,7 +652,7 @@ The page was decided by prototype. [`docs/prototype/page.html`](prototype/page.h
 
 A list item with `lang` and `dir` taken from the summary's `language` (`rtl` for `he`, `ar`, `fa`, `ur`, `yi`), never from `dir="auto"`.
 
-- **Source bar:** the host (derived from the URL, not stored), the time, tags, and Copy.
+- **Source bar:** the host (derived from the URL, not stored; left out when the title is that same host, as in the prototype), the time, tags, and Copy.
 - **Title**, as a link that opens in a new tab, with a visually hidden " (opens in new tab)".
 - **Takeaway**, then the three key points stacked as a numbered list down the main column.
 - **Tags:** `first part only` on a truncated summary; `new`, `already summarized` or `saved earlier` after a submission.
@@ -901,7 +901,7 @@ A rebuttal of any finding, and the deferral of a blocking finding, escalate to t
 
 What `/prove` does on a deployed build: submits through a headless browser; takes the request id; checks the saved row through the Supabase MCP, the events through the PostHog MCP and the logs through the Vercel MCP.
 
-- **Preview proof** needs a fresh save every time, so the proof row and the URL's stored text are deleted through the MCP before the run; with the text left in place the fetch would be skipped. Preview rows are disposable.
+- **Preview proof** needs a fresh save every time. The Supabase MCP does not run a `delete` unattended, so proof rows are never removed: each run uses rows or URLs that mark themselves as proof (`proof.example`), and the preview database is disposable as a whole. A state that needs an empty or unreachable database is shown by a local build of the same commit, and the manifest says so.
 - **Production proof** submits a real, stable article from a committed list and accepts a 201 or a hit. Those rows are genuine summaries and stay.
 - **Events.** Poll PostHog for events with the run's `request_id`, and assert the names, `environment`, `is_proof` and the browser's distinct id. Then resubmit the same URL and assert a `hit` with no attempt events. Vary the query or ask for a fresh result on each poll: an identical query is answered from cache.
 - **The live list** is proved in a second browser: a submission made in one appears in the other without a reload.
@@ -1019,6 +1019,7 @@ Sections 1 to 18 were written before any code. What the build changed is listed 
 2. **The reviewer runs at high reasoning effort** (2026-12-11). With the user's configuration ignored it ran at none, and raised a false blocking finding in every rehearsal.
 3. **The timed rollback moved to the last issue** (2026-12-11). A rollback needs an earlier production deployment worth rolling back to; when the rehearsal ran there was only the skeleton. Section 13.4 is edited to match.
 4. **Rulings, as they ran** (2026-12-11). One ruling comment may carry several findings, one line each. A deferral the meta-orchestrator accepts is written `overruled, basis: scope` for the pull request it is raised on, and the finding stays open in the issue that carries it; no test is attached, because the finding is not judged wrong, only moved. A finding sent to the human is answered in a separate comment that starts with `**Decision**`. At the third round without a green check the meta-orchestrator is started even when nothing was rebutted or deferred. Section 13.5's rules for overruling a finding on its merits are unchanged.
+5. **The first migration and the list's proof, as they ran** (2026-12-12). The Supabase MCP did not return unattended for `apply_migration`, nor for a top-level `delete`. So the first migration was run on both databases through the MCP's plain SQL call, the file as written, and its row was added to the migration history by hand; and nothing is ever deleted from the preview database: proof rows are marked (`proof.example`) and stay, and a state that needs an empty or unreachable database is shown by a local build of the same commit. The security advisor reports, as a notice, that row-level security is on with no policy on the two `private` tables; that is the state section 9.5 asks for. The key points are an ordered list, where the prototype has an unordered one, because section 11.3 says numbered. Sections 9.7, 11.3 and 13.6 are edited to match.
 
 ## Appendix A: prompts and schemas
 
