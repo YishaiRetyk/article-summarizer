@@ -2,9 +2,9 @@ Extract of this capture's full text (document.body.innerText): the page's headin
 Article summaries
 proof.example
 ·
-12 Dec, 20:00
+12 Dec, 20:25
 Copy
-Live insert, run 7: Go slices and their arrays
+Live insert, run 11: Go slices and their arrays
 (opens in new tab)
 
 Go slices provide flexible sequences built on top of fixed-size arrays, maintaining a pointer, length, and capacity to operate efficiently without data copying.
@@ -14,9 +14,9 @@ Slices can be grown dynamically using built-in functions like copy and append wh
 Re-slicing does not copy the underlying array, which can inadvertently keep large amounts of memory alive.
 proof.example
 ·
-12 Dec, 19:50
+12 Dec, 20:21
 Copy
-Insert while unavailable, run 6
+Insert while unavailable, run 10
 (opens in new tab)
 
 A row inserted while the page's first read was refused, to show that Try again stays.
@@ -26,17 +26,17 @@ It is kept but not shown alone.
 It is merged when the first page loads.
 proof.example
 ·
-12 Dec, 19:47
+12 Dec, 20:21
 Copy
-Live insert, run 5: Go slices and their arrays
+Issue 6 steer limit test page
 (opens in new tab)
 
-Go slices provide flexible sequences built on top of fixed-size arrays, maintaining a pointer, length, and capacity to operate efficiently without data copying.
+Unsteered test takeaway for issue 6.
 
-An array in Go has a fixed size defined in its type and behaves as a value rather than a pointer.
-Slices can be grown dynamically using built-in functions like copy and append when capacity is exceeded.
-Re-slicing does not copy the underlying array, which can inadvertently keep large amounts of memory alive.
-[… 5 rows left out …]
+Test one.
+Test two.
+Test three.
+[… 15 rows left out …]
 proof.example
 ·
 12 Dec, 19:11
@@ -49,41 +49,41 @@ Copy
 גלי קול פוגעים בחפצים ומייצרים תנועות זעירות של פחות ממיליונית המטר שקשה לזהות באמצעים רגילים.
 המצלמה החדשה מקרינה קרן לייזר על רשת נקודות ומצליחה להפיק עשרות אלפי פריימים בשנייה.
 הטכנולוגיה עשויה לשמש בעתיד לניווט רכבים אוטונומיים, איתור לכודים, בדיקות רפואיות ושיפור רובוטיקה.
-[… 88 rows left out …]
+[… 78 rows left out …]
 proof.example
 ·
-1 Dec, 02:22
+1 Dec, 02:32
 Copy
-Paging row 22 of 105
+Paging row 32 of 105
 (opens in new tab)
 
 A small row for the paging proof of issue 3.
 
-First point of row 22.
+First point of row 32.
 Second point.
 Third point.
 proof.example
 ·
-1 Dec, 02:21
+1 Dec, 02:31
 Copy
-Paging row 21 of 105
+Paging row 31 of 105
 (opens in new tab)
 
 A small row for the paging proof of issue 3.
 
-First point of row 21.
+First point of row 31.
 Second point.
 Third point.
 proof.example
 ·
-1 Dec, 02:20
+1 Dec, 02:30
 Copy
-Paging row 20 of 105
+Paging row 30 of 105
 (opens in new tab)
 
 A small row for the paging proof of issue 3.
 
-First point of row 20.
+First point of row 30.
 Second point.
 Third point.
 Show older

@@ -1,10 +1,10 @@
 {
   "issue": 3,
   "pull_request": 16,
-  "commit": "8edf5c0f5854cc42c406159c710e6ce2392ac7fe",
-  "target": "https://article-summarizer-evhyv89ra-retyk.vercel.app",
+  "commit": "2d13ce21c823aad1ef0623458f70da8ad2e0a3f2",
+  "target": "https://article-summarizer-5vec9qhug-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T18:08:00Z",
+  "captured_at": "2026-12-12T18:30:00Z",
   "entries": [
     {
       "criterion": 1,
@@ -44,7 +44,7 @@
     },
     {
       "criterion": 3,
-      "shows": "On the preview deployment, a marked row ('Live insert, run 7', URL on proof.example) inserted through the Supabase MCP while the page was open in Chrome and in Firefox appeared at the top of both pages without a reload, as the window marker set before the insert and the single navigation entry show.",
+      "shows": "On the preview deployment, a marked row ('Live insert, run 11', URL on proof.example) inserted through the Supabase MCP while the page was open in Chrome and in Firefox appeared at the top of both pages without a reload, as the window marker set before the insert and the single navigation entry show.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -104,7 +104,7 @@
     },
     {
       "criterion": 5,
-      "shows": "On the preview deployment, with 269 rows of which all but one are marked proof rows, the page first shows 100 rows, 'Show older' pressed by keyboard loads the next full 100 (200 shown) by the request whose or= filter is the (created_at, id) cursor of row 100 and hands the focus to row 101, and a second press loads the last 69 (269 shown), focuses row 201 and replaces the button with 'No older summaries.'.",
+      "shows": "On the preview deployment, with 279 rows of which all but one are marked proof.example rows, the page first shows 100 rows, 'Show older' pressed by keyboard loads the next full 100 (200 shown) by the request whose or= filter is the (created_at, id) cursor of row 100 and hands the focus to row 101, and a second press loads the last 79 (279 shown), focuses row 201 and replaces the button with 'No older summaries.'.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -136,7 +136,7 @@
     },
     {
       "criterion": 6,
-      "shows": "The preview deployment says 'Loading summaries…' at page load in Chrome and Firefox, a local build of the proof commit against production's empty table says 'No summaries yet.' and 'Paste a link to add the first.' in both browsers, and a local build behind a local proxy that refuses the Data API says 'The list is unavailable right now. Try again shortly.' in its status region with 'Try again' outside it, keeps both while a row inserted meanwhile reaches it over Realtime (the proxy log records the message), and on 'Try again' after the proxy opens turns aria-disabled, ignores a second press and shows the first page with that row merged at the top, focused, and 'Show older' below.",
+      "shows": "The preview deployment says 'Loading summaries…' at page load in Chrome and Firefox, while two local builds of the proof commit behind a local stand-in for the database show the rest: answering the list read as an empty table it says 'No summaries yet.' and 'Paste a link to add the first.' in both browsers (production, used before, now holds summaries), and refusing the Data API it says 'The list is unavailable right now. Try again shortly.' in its status region with 'Try again' outside it, keeps both with no row shown while a row inserted meanwhile reaches it over Realtime, and on 'Try again' after the stand-in opens turns aria-disabled, ignores a second press and shows the first page with that row merged at the top, focused, and 'Show older' below.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -164,38 +164,36 @@
         },
         {
           "kind": "screenshot",
-          "path": "proof/3/c6/local-production-empty-chrome-empty.png",
-          "text_path": "proof/3/c6/local-production-empty-chrome-empty.txt",
+          "path": "proof/3/c6/local-empty-chrome-empty.png",
+          "text_path": "proof/3/c6/local-empty-chrome-empty.txt",
           "browser": "chrome"
         },
         {
           "kind": "text",
-          "path": "proof/3/c6/local-production-empty-chrome-steps.txt"
+          "path": "proof/3/c6/local-empty-chrome-steps.txt"
         },
         {
           "kind": "screenshot",
-          "path": "proof/3/c6/local-production-empty-firefox-empty.png",
-          "text_path": "proof/3/c6/local-production-empty-firefox-empty.txt",
+          "path": "proof/3/c6/local-empty-firefox-empty.png",
+          "text_path": "proof/3/c6/local-empty-firefox-empty.txt",
           "browser": "firefox"
         },
         {
           "kind": "text",
-          "path": "proof/3/c6/local-production-empty-firefox-steps.txt"
+          "path": "proof/3/c6/local-empty-firefox-steps.txt"
         },
         {
           "kind": "text",
-          "path": "proof/3/c6/capture-runs-local-production-empty.txt"
+          "path": "proof/3/c6/capture-runs-local-empty.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c6/proxy-log-empty.txt"
         },
         {
           "kind": "screenshot",
           "path": "proof/3/c6/local-unavailable-chrome-unavailable.png",
           "text_path": "proof/3/c6/local-unavailable-chrome-unavailable.txt",
-          "browser": "chrome"
-        },
-        {
-          "kind": "screenshot",
-          "path": "proof/3/c6/local-unavailable-chrome-after-insert.png",
-          "text_path": "proof/3/c6/local-unavailable-chrome-after-insert.txt",
           "browser": "chrome"
         },
         {
@@ -254,7 +252,7 @@
     },
     {
       "criterion": 8,
-      "shows": "On the preview deployment the button named 'How this summary was steered' opens on hover, on keyboard focus by Tab and on a press that keeps it open with the pointer away, Escape closes it each time, it shows 'Steered by a visitor' and the steer as plain text in <bdi dir=\"auto\" lang=\"\">, and at 320 px on a short row with a 120-letter steer of W the popup reaches 24 px past its card with all four corners visible and nothing scrolled or clipped.",
+      "shows": "On the preview deployment the button named 'How this summary was steered' opens on hover, on keyboard focus by Tab and on a press that keeps it open with the pointer moved to the row's takeaway, Escape closes it each time, it shows 'Steered by a visitor' and the steer as plain text in <bdi dir=\"auto\" lang=\"\">, each screenshot shows the open popup on the steered row inside the captured viewport, and at 320 px on a short row with a 120-letter steer of W the popup reaches past its card with all four corners visible and nothing scrolled or clipped.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -316,12 +314,6 @@
       "evidence": [
         {
           "kind": "screenshot",
-          "path": "proof/3/c10/preview-chrome.png",
-          "text_path": "proof/3/c10/preview-chrome.txt",
-          "browser": "chrome"
-        },
-        {
-          "kind": "screenshot",
           "path": "proof/3/c10/preview-chrome-320-long-words.png",
           "text_path": "proof/3/c10/preview-chrome-320-long-words.txt",
           "browser": "chrome"
@@ -329,12 +321,6 @@
         {
           "kind": "text",
           "path": "proof/3/c10/preview-chrome-steps.txt"
-        },
-        {
-          "kind": "screenshot",
-          "path": "proof/3/c10/preview-firefox.png",
-          "text_path": "proof/3/c10/preview-firefox.txt",
-          "browser": "firefox"
         },
         {
           "kind": "screenshot",

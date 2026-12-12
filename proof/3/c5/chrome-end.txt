@@ -1,11 +1,11 @@
-Extract of this capture's full text (document.body.innerText): the page's heading and status lines, the first three and the last three of its 269 rows in full, the rows this criterion is about, and everything after the list; the other 262 rows are left out, each where a line says so. The screenshot beside it is the capture itself. Rows on the page: 269 (269 title links).
-Focused element (from chrome-steps.txt): the title link of 'Paging row 69 of 150, run 4', row 201, the first row that arrived.
+Extract of this capture's full text (document.body.innerText): the page's heading and status lines, the first three and the last three of its 279 rows in full, the rows this criterion is about, and everything after the list; the other 272 rows are left out, each where a line says so. The screenshot beside it is the capture itself. Rows on the page: 279 (279 title links).
+Focused element (from chrome-steps.txt): the title link of 'Paging row 79 of 150, run 4', row 201, the first row that arrived.
 Article summaries
 proof.example
 ·
-12 Dec, 20:00
+12 Dec, 20:25
 Copy
-Live insert, run 7: Go slices and their arrays
+Live insert, run 11: Go slices and their arrays
 (opens in new tab)
 
 Go slices provide flexible sequences built on top of fixed-size arrays, maintaining a pointer, length, and capacity to operate efficiently without data copying.
@@ -15,9 +15,9 @@ Slices can be grown dynamically using built-in functions like copy and append wh
 Re-slicing does not copy the underlying array, which can inadvertently keep large amounts of memory alive.
 proof.example
 ·
-12 Dec, 19:50
+12 Dec, 20:21
 Copy
-Insert while unavailable, run 6
+Insert while unavailable, run 10
 (opens in new tab)
 
 A row inserted while the page's first read was refused, to show that Try again stays.
@@ -27,30 +27,30 @@ It is kept but not shown alone.
 It is merged when the first page loads.
 proof.example
 ·
-12 Dec, 19:47
+12 Dec, 20:21
 Copy
-Live insert, run 5: Go slices and their arrays
+Issue 6 steer limit test page
 (opens in new tab)
 
-Go slices provide flexible sequences built on top of fixed-size arrays, maintaining a pointer, length, and capacity to operate efficiently without data copying.
+Unsteered test takeaway for issue 6.
 
-An array in Go has a fixed size defined in its type and behaves as a value rather than a pointer.
-Slices can be grown dynamically using built-in functions like copy and append when capacity is exceeded.
-Re-slicing does not copy the underlying array, which can inadvertently keep large amounts of memory alive.
+Test one.
+Test two.
+Test three.
 [… 197 rows left out …]
 proof.example
 ·
-20 Nov, 03:09
+20 Nov, 03:19
 Copy
-Paging row 69 of 150, run 4
+Paging row 79 of 150, run 4
 (opens in new tab)
 
 A small row for the paging proof of issue 3.
 
-First point of row 69.
+First point of row 79.
 Second point.
 Third point.
-[… 65 rows left out …]
+[… 75 rows left out …]
 proof.example
 ·
 20 Nov, 02:03

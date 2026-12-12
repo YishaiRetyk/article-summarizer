@@ -1,23 +1,23 @@
 waited for document.querySelectorAll('.list > li').length >= 100
 rows after the first load: 100
 scrolled to the end: "done"
-last row before: "Paging row 20 of 105 (opens in new tab)"
+last row before: "Paging row 30 of 105 (opens in new tab)"
 shot before
 focus on: "Show older"
 did {"press":"Enter"}
 waited for document.querySelectorAll('.list > li').length > 100
 rows after the first Show older: 200
-focus is on (the first row that arrived): "Paging row 19 of 105 (opens in new tab) | row 101"
-request: https://hhbbwibnnoelvajzizfr.supabase.co/rest/v1/summaries?select=id,url,steer,title,language,takeaway,key_points,truncated,created_at&order=created_at.desc,id.desc&limit=100&or=(created_at.lt."2026-12-01T00:20:00+00:00",and(created_at.eq."2026-12-01T00:20:00+00:00",id.lt."58e1dd67-afdf-4e2e-8a93-f28f4b7ebd3b"))
+focus is on (the first row that arrived): "Paging row 29 of 105 (opens in new tab) | row 101"
+request: https://hhbbwibnnoelvajzizfr.supabase.co/rest/v1/summaries?select=id,url,steer,title,language,takeaway,key_points,truncated,created_at&order=created_at.desc,id.desc&limit=100&or=(created_at.lt."2026-12-01T00:30:00+00:00",and(created_at.eq."2026-12-01T00:30:00+00:00",id.lt."e6da9d03-947d-43f2-8ba6-236aefa65a96"))
 shot after
 focus on: "Show older"
 did {"press":"Enter"}
 waited for document.querySelectorAll('.list > li').length > 200
-rows after the second Show older: 269
-focus is on (the first row that arrived): "Paging row 69 of 150, run 4 (opens in new tab) | row 201"
+rows after the second Show older: 279
+focus is on (the first row that arrived): "Paging row 79 of 150, run 4 (opens in new tab) | row 201"
 under the list: "No older summaries."
 Show older buttons left: 0
 scrolled to the end: "done"
 shot end
-hosts: ["article-summarizer-evhyv89ra-retyk.vercel.app","hhbbwibnnoelvajzizfr.supabase.co"]
+hosts: ["article-summarizer-5vec9qhug-retyk.vercel.app","hhbbwibnnoelvajzizfr.supabase.co"]
 websocket hosts: ["hhbbwibnnoelvajzizfr.supabase.co"]

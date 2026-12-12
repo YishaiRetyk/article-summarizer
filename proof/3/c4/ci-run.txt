@@ -1,14 +1,14 @@
-$ gh run view 49007109534 --repo YishaiRetyk/article-summarizer   (ci on 8edf5c0f5854cc42c406159c710e6ce2392ac7fe)
+$ gh run view 49009816551 --repo YishaiRetyk/article-summarizer   (ci on 2d13ce21c823aad1ef0623458f70da8ad2e0a3f2)
 
-✓ issue-3-live-list ci #16 · 49007109534
-Triggered via pull_request about 4 minutes ago
+✓ issue-3-live-list ci #16 · 49009816551
+Triggered via pull_request about 3 minutes ago
 
 JOBS
-✓ ci in 42s (ID 150737207359)
+✓ ci in 31s (ID 150745975626)
 
-For more information about the job, try: gh run view --job=150737207359
-View this run on GitHub: https://github.com/YishaiRetyk/article-summarizer/actions/runs/49007109534
+For more information about the job, try: gh run view --job=150745975626
+View this run on GitHub: https://github.com/YishaiRetyk/article-summarizer/actions/runs/49009816551
 
-$ gh run view --job=150737207359 --log, ANSI colour codes removed, lines naming the test step's totals and the build
-ci	Test	2026-12-12T18:00:07.4464650Z  Test Files  23 passed (23)
-ci	Test	2026-12-12T18:00:07.4465771Z       Tests  435 passed (435)
+$ gh run view --job=150745975626 --log, ANSI colour codes removed, the test step's totals
+ci	Test	2026-12-12T18:25:50.9486876Z  Test Files  23 passed (23)
+ci	Test	2026-12-12T18:25:50.9487623Z       Tests  454 passed (454)

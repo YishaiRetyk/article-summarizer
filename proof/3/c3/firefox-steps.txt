@@ -1,9 +1,9 @@
 waited for document.querySelector('.dossier')
 navigations before: 1
-top row before: "Insert while unavailable, run 6 (opens in new tab)"
+top row before: "Insert while unavailable, run 10 (opens in new tab)"
 shot before
-waited for document.body.innerText.includes('Live insert, run 7')
-top row after: "Live insert, run 7: Go slices and their arrays (opens in new tab)"
+waited for document.body.innerText.includes('Live insert, run 11')
+top row after: "Live insert, run 11: Go slices and their arrays (opens in new tab)"
 marker set before the insert, still there (no reload): "set before the insert"
 navigations after: 1
 shot after

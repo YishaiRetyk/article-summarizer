@@ -1,0 +1,9 @@
+listening on 54399, answering the list read as an empty table
+socket passed /realtime/v1/websocket
+socket carried a postgres_changes message to the page: 
+answered OPTIONS /rest/v1/summaries as an empty table
+answered GET /rest/v1/summaries as an empty table
+socket passed /realtime/v1/websocket
+socket carried a postgres_changes message to the page: 
+answered OPTIONS /rest/v1/summaries as an empty table
+answered GET /rest/v1/summaries as an empty table
