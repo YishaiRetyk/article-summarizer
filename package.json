@@ -15,6 +15,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:access": "vitest run --config vitest.access.config.mts --reporter verbose",
+    "test:bundle": "vitest run --config vitest.bundle.config.mts --reporter verbose",
     "check:agents": "node scripts/check-agents-md.mjs",
     "prepare": "git config core.hooksPath .githooks || true"
   },
