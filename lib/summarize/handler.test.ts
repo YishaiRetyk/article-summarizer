@@ -510,6 +510,8 @@ describe('Criterion 9: no log line holds anything private (sentinels)', () => {
   const IP = '198.51.100.23';
   const IP_HASH = hashNetwork(IP, IP_SECRET);
   const STEER = 'SentinelSteerWord';
+  /** The steer key: the steer lower-cased (spec 6.4). */
+  const STEER_KEY = 'sentinelsteerword';
   const url = `https://news.example.com/${PATH}/story?q=${QUERY}`;
   const text = `${ARTICLE_TEXT} ${TEXT}.`;
   const output = {
@@ -566,6 +568,34 @@ describe('Criterion 9: no log line holds anything private (sentinels)', () => {
       },
     ],
     ['service_unavailable', { backend: false }],
+    [
+      'a steered row created',
+      { steps: [{ output: { ...output, steer_applied: true } }], extraction },
+    ],
+    [
+      'steer_limit_reached at step 5',
+      { steps: [{ output }], extraction },
+      (h) => {
+        h.db.store.countSteeredRows = async () => 5;
+      },
+    ],
+    [
+      'steer_limit_reached at the save',
+      { steps: [{ output: { ...output, steer_applied: true } }], extraction },
+      (h) => {
+        h.db.store.saveSummary = async () => ({ steerLimitReached: true });
+      },
+    ],
+    [
+      'the echo check fired, then one more attempt',
+      {
+        steps: [
+          { output: { ...output, steer_applied: true, takeaway: `${STEER} is the point.` } },
+          { output },
+        ],
+        extraction,
+      },
+    ],
   ];
 
   test.each(outcomes)('%s, then a hit and a rate_limited', async (_name, options, prepare) => {
@@ -582,14 +612,43 @@ describe('Criterion 9: no log line holds anything private (sentinels)', () => {
     const ids = h.db.rows.map((r) => r.id);
     const prompts = h.provider.requests.map((r) => r.userMessage);
     expect(h.logs).toHaveLength(responses.length);
-    const sentinels = [PATH, QUERY, TEXT, TITLE, SUMMARY, IP, IP_HASH, STEER, ...ids, ...prompts];
+    const sentinels = [
+      PATH,
+      QUERY,
+      TEXT,
+      TITLE,
+      SUMMARY,
+      IP,
+      IP_HASH,
+      STEER,
+      STEER_KEY,
+      ...ids,
+      ...prompts,
+    ];
     for (const line of h.logs) {
-      for (const sentinel of sentinels) expect(line).not.toContain(sentinel);
+      for (const sentinel of sentinels) {
+        expect(line).not.toContain(sentinel);
+        expect(line.toLowerCase()).not.toContain(sentinel.toLowerCase());
+      }
       expect(Object.keys(JSON.parse(line))).toEqual(LOG_FIELDS);
     }
     if (options?.backend !== false) {
       expect(h.logs.join('\n')).toContain('"url_host":"news.example.com"');
     }
+  });
+});
+
+describe('Criterion 9: a refused steer is not logged either', () => {
+  test.each([
+    ['www.', 'see www.SentinelRefusedSteer'],
+    ['a line break', 'SentinelRefusedSteer\nnext'],
+    ['121 characters', `SentinelRefusedSteer ${'x'.repeat(100)}`],
+  ])('%s', async (_name, steer) => {
+    const h = createHarness();
+    const result = await h.submit({ url: 'https://news.example.com/a', steer });
+    expect(result.json.error.code).toBe('invalid_steer');
+    expect(h.logs).toHaveLength(1);
+    expect(h.logs[0].toLowerCase()).not.toContain('sentinelrefusedsteer');
   });
 });
 
@@ -708,20 +767,6 @@ describe('The responses and the log line of spec 6.1 and 6.12', () => {
     await h.submit({ url: ARTICLE });
     expect(h.fetches[0].options.appUrl).toBe(APP);
     expect(h.fetches[0].options.signal).toBeInstanceOf(AbortSignal);
-  });
-
-  test('the steer is accepted and ignored: the row is unsteered, the prompt has no steer', async () => {
-    const h = createHarness();
-    const result = await h.submit({
-      url: ARTICLE,
-      steer: 'for a beginner',
-      distinctId: 'd',
-      sessionId: 's',
-    });
-    expect(result.status).toBe(201);
-    expect(result.json.summary).toMatchObject({ steer: '' });
-    expect(h.provider.requests[0].userMessage).not.toContain('<steer>');
-    expect(JSON.parse(h.logs[0])).toMatchObject({ steer_sent: true, steer_applied: false });
   });
 
   test('the texts are pruned to the newest 3,000 after a save that created a row', async () => {

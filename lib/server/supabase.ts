@@ -13,9 +13,15 @@ import {
  * The server's Supabase client, with the secret key, behind every write (spec 4). Session
  * persistence, token refresh and URL detection are off: there are no accounts.
  */
-export function createSupabaseStore(options: { url: string; secretKey: string }): SummaryStore {
+export function createSupabaseStore(options: {
+  url: string;
+  secretKey: string;
+  /** For tests: the fetch the client sends through. */
+  fetch?: typeof fetch;
+}): SummaryStore {
   const db = createClient(options.url, options.secretKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    ...(options.fetch ? { global: { fetch: options.fetch } } : {}),
   });
 
   /** One row from a function that returns a table, or a `StoreError`. */
@@ -40,6 +46,14 @@ export function createSupabaseStore(options: { url: string; secretKey: string })
         .maybeSingle();
       if (error) throw new StoreError('unavailable');
       return (data as SummaryRow | null) ?? null;
+    },
+
+    async countSteeredRows(url, signal) {
+      const { data, error } = await db
+        .rpc('count_steered_rows', { p_url: url })
+        .abortSignal(signal);
+      if (error || !Number.isSafeInteger(data)) throw new StoreError('unavailable');
+      return data as number;
     },
 
     async preflight(ipHash, ipLimit, cap, signal) {
@@ -87,21 +101,28 @@ export function createSupabaseStore(options: { url: string; secretKey: string })
     },
 
     async saveSummary(input, signal) {
-      const row = await one<SummaryRow & { steer_key: string; created: boolean }>(
-        db
-          .rpc('save_summary', {
-            p_url: input.url,
-            p_steer: input.steer,
-            p_steer_key: input.steerKey,
-            p_title: input.title,
-            p_language: input.language,
-            p_takeaway: input.takeaway,
-            p_key_points: [...input.keyPoints],
-            p_truncated: input.truncated,
-            p_text: input.text,
-          })
-          .abortSignal(signal),
-      );
+      const { data, error } = await db
+        .rpc('save_summary', {
+          p_url: input.url,
+          p_steer: input.steer,
+          p_steer_key: input.steerKey,
+          p_title: input.title,
+          p_language: input.language,
+          p_takeaway: input.takeaway,
+          p_key_points: [...input.keyPoints],
+          p_truncated: input.truncated,
+          p_text: input.text,
+        })
+        .abortSignal(signal);
+      if (error) throw new StoreError(isRefusal(error) ? 'rejected' : 'unavailable');
+      if (!Array.isArray(data)) throw new StoreError('unavailable');
+      const row = data[0] as (SummaryRow & { steer_key: string; created: boolean }) | undefined;
+      if (row === undefined) {
+        // Migration 0003: no row at all means a steered save found five steered rows and
+        // inserted nothing. Any other save always returns one row.
+        if (input.steerKey !== '') return { steerLimitReached: true };
+        throw new StoreError('unavailable');
+      }
       // The row as the list read returns it: `steer_key` is not one of its columns.
       const summary: SummaryRow = {
         id: row.id,

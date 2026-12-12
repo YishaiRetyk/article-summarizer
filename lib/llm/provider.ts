@@ -8,7 +8,7 @@ export type SummaryInput = {
   title?: string;
   text: string;
   truncated: boolean;
-  /** Never sent in this issue; the steer issue sends it. */
+  /** The normalized steer, when the submission carried one. */
   steer?: string;
 };
 

@@ -8,6 +8,7 @@
 export const STEPS = [
   'door',
   'lookup',
+  'steer',
   'limits',
   'text',
   'fetch',

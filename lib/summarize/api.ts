@@ -21,7 +21,7 @@ export type SummaryRow = {
 export const SUMMARY_COLUMNS =
   'id, url, steer, title, language, takeaway, key_points, truncated, created_at';
 
-/** The request body. `distinctId` and `sessionId` come with issue #8, `steer` with issue #6. */
+/** The request body. `distinctId` and `sessionId` come with issue #8. */
 export type SummarizeRequest = {
   url: string;
   steer?: string;
@@ -29,8 +29,17 @@ export type SummarizeRequest = {
   sessionId?: string;
 };
 
-/** 201 when this request saved a new row, 200 otherwise. `cached` is true only for a hit. */
-export type SummarizeSuccess = { summary: SummaryRow; cached: boolean; requestId: string };
+/**
+ * 201 when this request saved a new row, 200 otherwise. `cached` is true only for a hit.
+ * `steerIgnored` is true, and present, only when a steer was sent and not applied (spec 6.7,
+ * 18 item 7): the summary is then the ordinary, unsteered one.
+ */
+export type SummarizeSuccess = {
+  summary: SummaryRow;
+  cached: boolean;
+  requestId: string;
+  steerIgnored?: true;
+};
 
 /** Every failure. `retryAfterSeconds` comes with every 429 and 503. */
 export type FailureBody = {

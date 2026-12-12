@@ -22,11 +22,14 @@ import { buildSummaryRequest } from '../llm/messages';
 import { ProviderError, type SummaryProvider } from '../llm/provider';
 import { validateSummary, type ValidSummary } from '../llm/validate';
 import { normalizeUrl } from '../url/url-rules';
+import { echoCheckFires } from './echo';
 import { failureResponse, type Failure, type FailureCode } from './errors';
 import { clientNetwork, hashNetwork } from './ip';
 import { buildLogLine, type LogFields, type Step } from './log';
 import type { SummarizeSuccess } from './api';
-import { StoreError, type SummaryStore } from './store';
+import { judgeSteer } from './steer';
+import { StoreError, type SaveResult, type SummaryRow, type SummaryStore } from './store';
+import { MAX_STEERED_ROWS } from '../limits';
 
 /** What needs the server's configuration. Null when a server variable is missing. */
 export type Backend = {
@@ -129,6 +132,14 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
     durations_ms: durations,
   };
 
+  /** The LLM stage, started by the first attempt. */
+  let llm: {
+    start: number;
+    signal: AbortSignal;
+    unavailableRetries: number;
+    invalidRetries: number;
+  } | null = null;
+
   /** Times one step into the log line's durations. */
   async function timed<T>(step: Step, work: () => Promise<T> | T): Promise<T> {
     const from = deps.now();
@@ -169,14 +180,16 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
     const backend = deps.backend ?? unavailable();
     const { store, provider, dailyRequestCap: cap } = backend;
 
-    // 2. Validate and normalize. The steer is accepted and ignored until the steer issue (#6),
-    // so the lookup and the save use the empty steer key.
+    // 2. Validate and normalize the URL, then the steer (spec 6.4). An empty steer is no steer.
     const normalized = normalizeUrl(typed);
     if (!normalized.ok) return refuse(normalized.code);
     const url = normalized.url;
     fields.url_host = new URL(url).hostname;
-    fields.steer_sent = typeof steer === 'string' && steer.trim() !== '';
-    const steerKey = '';
+    const judged = judgeSteer(steer);
+    fields.steer_sent = !judged.ok || judged.steer !== null;
+    if (!judged.ok) return refuse('invalid_steer');
+    const steered = judged.steer;
+    const steerKey = steered?.key ?? '';
 
     // 3. Lookup. A hit returns at once and counts against no limit.
     const saved = await timed('lookup', () =>
@@ -191,7 +204,14 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
     const regional = (deps.regionalCheck ?? regionalCheckNotYetBuilt)(request);
     if (regional) throw new Refusal(regional);
 
-    // 5. Steer limit (issue #6): no steer is used yet, so there is nothing to count.
+    // 5. Steer limit: a new steer on a URL that has five steered rows is refused, before any
+    // limit is charged (spec 18 item 1). save_summary checks again inside its transaction.
+    if (steered) {
+      const count = await timed('steer', () =>
+        inStage(early, (signal) => store.countSteeredRows(url, signal)),
+      );
+      if (count >= MAX_STEERED_ROWS) return refuse('steer_limit_reached');
+    }
 
     // 6. Per-IP limit, charged and never refunded, and a read of the daily cap.
     const network = clientNetwork(request.headers);
@@ -228,17 +248,40 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
     }
     fields.truncated = article.truncated;
 
-    // 10 and 11. Reserve, then summarize, with the retry rule.
-    const summary = await timed('llm', () => summarize(store, provider, cap, article));
+    const text = article;
 
-    // 12. Steer outcome (issue #6): no steer is sent, so the flag is ignored.
+    // 10 and 11. Reserve, then summarize, with the retry rule. The steer goes into its block.
+    let summary = await timed('llm', () => summarize(store, provider, cap, text, steered?.text));
+
+    // 12. Steer outcome (spec 6.7). When no steer was sent, the flag is ignored.
+    const outcome = steered ? steerOutcome(steered.text, summary, text) : 'none';
+    fields.steer_applied = outcome === 'applied';
+    const steerIgnored = outcome === 'flag_false' || outcome === 'echo';
+    if (outcome === 'echo') {
+      // The echo check fired: this output is not saved. The unsteered row if the URL has one;
+      // otherwise one more attempt with no steer, an ordinary attempt (spec 18 item 4).
+      const unsteered = await timed('lookup', async () => {
+        try {
+          return await withinBudget(budgets.save, deadline, (signal) =>
+            store.lookup(url, '', signal),
+          );
+        } catch {
+          return unavailable();
+        }
+      });
+      if (unsteered) return answer(unsteered, false, true);
+      if (fields.attempts >= MAX_ATTEMPTS) return refuse('llm_invalid_output');
+      summary = await timed('llm', () => summarize(store, provider, cap, text));
+    }
+    // Only an applied steer makes a steered row; an ignored one saves or returns the ordinary row.
+    const saveSteer = outcome === 'applied' && steered ? steered : null;
 
     // 13. Save the text and the row in one transaction, retried once.
-    const { row, created } = await timed('save', async () => {
+    const result = await timed('save', async (): Promise<SaveResult> => {
       const input = {
         url,
-        steer: '',
-        steerKey,
+        steer: saveSteer?.text ?? '',
+        steerKey: saveSteer?.key ?? '',
         title: article.title,
         language: summary.language,
         takeaway: summary.takeaway,
@@ -258,6 +301,9 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
         }
       }
     });
+    // Migration 0003: a sixth steered row is refused inside the save, after an attempt was spent.
+    if ('steerLimitReached' in result) return refuse('steer_limit_reached');
+    const { row, created } = result;
 
     // Spec 9.2: at most 3,000 texts are kept. Best effort, after a save that created a row: a
     // failure is logged and never changes the response.
@@ -274,12 +320,18 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
       });
     }
 
-    // `cached` is true only for a hit at the lookup (spec 18 item 6).
-    return {
-      status: created ? 201 : 200,
-      body: { summary: row, cached: false, requestId },
-      outcome: created ? 'created' : 'lost_race',
-    };
+    return answer(row, created, steerIgnored);
+
+    /**
+     * A row that followed an LLM attempt: 201 when this request saved it, 200 otherwise.
+     * `cached` is true only for a hit at the lookup (spec 18 item 6); `steerIgnored` is there
+     * only when a steer was sent and not applied (spec 18 item 7).
+     */
+    function answer(summaryRow: SummaryRow, isNew: boolean, ignored: boolean) {
+      const body: SummarizeSuccess = { summary: summaryRow, cached: false, requestId };
+      if (ignored) body.steerIgnored = true;
+      return { status: isNew ? 201 : 200, body, outcome: isNew ? 'created' : 'lost_race' };
+    }
   }
 
   /** A database call within the early budget. A timeout or an outage fails closed. */
@@ -304,12 +356,19 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
     provider: SummaryProvider,
     cap: number,
     article: { title: string; text: string; truncated: boolean },
+    steer?: string,
   ): Promise<ValidSummary> {
-    const stageStart = deps.now();
-    const stage = AbortSignal.any([deadline, AbortSignal.timeout(budgets.llm)]);
-    const llmRequest = buildSummaryRequest(article);
-    let unavailableRetries = 0;
-    let invalidRetries = 0;
+    // One LLM stage and one count of retries for the whole submission, so the extra attempt
+    // after an echo check shares the 30 s and the three attempts.
+    llm ??= {
+      start: deps.now(),
+      signal: AbortSignal.any([deadline, AbortSignal.timeout(budgets.llm)]),
+      unavailableRetries: 0,
+      invalidRetries: 0,
+    };
+    const state = llm;
+    const { start: stageStart, signal: stage } = state;
+    const llmRequest = buildSummaryRequest({ ...article, steer });
 
     for (;;) {
       // 10. Reserve one unit, immediately before the attempt. Never refunded.
@@ -356,20 +415,20 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
         case 'misconfigured':
           return refuse('llm_failed');
         case 'invalid_output':
-          if (invalidRetries >= INVALID_OUTPUT_RETRIES || fields.attempts >= MAX_ATTEMPTS) {
+          if (state.invalidRetries >= INVALID_OUTPUT_RETRIES || fields.attempts >= MAX_ATTEMPTS) {
             return refuse('llm_invalid_output');
           }
-          invalidRetries += 1;
+          state.invalidRetries += 1;
           break;
         case 'unavailable': {
           const retryable = failure.status === 500 || failure.status === 503;
-          const delay = UNAVAILABLE_RETRY_DELAYS_MS[unavailableRetries];
+          const delay = UNAVAILABLE_RETRY_DELAYS_MS[state.unavailableRetries];
           if (!retryable || delay === undefined || fields.attempts >= MAX_ATTEMPTS) {
             return refuse('llm_failed');
           }
           // A wait that would outlast the LLM stage's budget is not started.
           if (deps.now() - stageStart + delay >= budgets.llm) return refuse('llm_failed');
-          unavailableRetries += 1;
+          state.unavailableRetries += 1;
           try {
             await deps.sleep(delay, stage);
           } catch {
@@ -444,4 +503,19 @@ async function readCapped(request: Request): Promise<string> {
   } catch {
     return refuse('invalid_request');
   }
+}
+
+/**
+ * Spec 6.7, for a submission that carried a steer, after the output passed validation:
+ * `flag_false` when the model set `steer_applied` false; `echo` when it set it true but the echo
+ * check fired; `applied` only when the flag is true and the echo check passed. So an applied
+ * steer always has a steer and a passed echo check.
+ */
+function steerOutcome(
+  steer: string,
+  summary: ValidSummary,
+  article: { title: string; text: string },
+): 'applied' | 'flag_false' | 'echo' {
+  if (!summary.steerApplied) return 'flag_false';
+  return echoCheckFires({ steer, summary, article }) ? 'echo' : 'applied';
 }
