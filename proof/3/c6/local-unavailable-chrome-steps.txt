@@ -1,0 +1,20 @@
+waited for document.querySelector('.blank [role="status"]').textContent.includes('unavailable')
+the list's state (sentence in the status region, Try again outside it): "<div class=\"blank\" data-shown=\"\"><div role=\"status\" tabindex=\"-1\"><p>The list is unavailable right now. Try again shortly.</p></div><button class=\"ghost\" type=\"button\" aria-disabled=\"false\">Try again</button></div>"
+shot unavailable
+after the insert arrived over Realtime: "<div class=\"blank\" data-shown=\"\"><div role=\"status\" tabindex=\"-1\"><p>The list is unavailable right now. Try again shortly.</p></div><button class=\"ghost\" type=\"button\" aria-disabled=\"false\">Try again</button></div>"
+rows shown after the insert arrived: 0
+shot after-insert
+the local proxy now forwards the Data API too: "open"
+focus on: "Try again"
+did {"press":"Enter"}
+right after the press: "Loading summaries… | aria-disabled=true | focus on: Try again"
+did {"press":"Enter"}
+after a second press while waiting (ignored): "Loading summaries… | focus on: Try again"
+waited for document.querySelectorAll('.list > li').length > 0
+after Try again: "100 rows | status region: \"\" | Try again buttons: 0"
+top row (the row that arrived over Realtime while unavailable, merged): "Insert while unavailable, run 14 (opens in new tab)"
+focus is on (the first row that arrived): "Insert while unavailable, run 14 (opens in new tab) | row 1"
+paging after the retry: "1 Show older button(s)"
+shot recovered
+hosts: ["localhost:3115","localhost:54399"]
+websocket hosts: ["localhost:54399"]

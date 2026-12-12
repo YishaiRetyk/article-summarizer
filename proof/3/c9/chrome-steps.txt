@@ -1,0 +1,7 @@
+waited for document.getElementById('s-2ce19e0e-1a79-4d4f-bbf0-e8058d1c07fc')
+Copy is described by: "t-2ce19e0e-1a79-4d4f-bbf0-e8058d1c07fc -> Inflation stays high at 3.7% in November even as gas prices fall"
+did {"click":"[id='s-2ce19e0e-1a79-4d4f-bbf0-e8058d1c07fc'] .copy-btn"}
+status beside Copy: "Copied"
+shot copied
+clipboard: "Inflation stays high at 3.7% in November even as gas prices fall\n\nThe Labor Department reported that consumer prices in November rose 3.7% from a year ago despite recent drops in gasoline prices.\n\n1. The Federal Reserve raised interest rates by a quarter percentage point in response to faster-than-desired price increases.\n2. Gasoline prices dropped over 50 cents a gallon in the last month but remain higher than before the U.S. war with Iran.\n3. Unusually warm weather in the Northeast has helped keep diesel and heating oil prices down by limiting demand.\n\nhttps://proof.example/3/run-1/english"
+status 4.5 s later: ""

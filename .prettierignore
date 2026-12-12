@@ -5,3 +5,5 @@ proof/
 review/fixtures/
 package-lock.json
 .github/rulesets/
+# Generated through the Supabase MCP and committed as generated (spec 9.7).
+lib/supabase/database.types.ts

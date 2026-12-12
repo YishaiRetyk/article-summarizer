@@ -1,0 +1,77 @@
+Extract of this capture's full text (document.body.innerText): the page's heading and status lines, the first three and the last three of its 101 rows in full, the rows this criterion is about, and everything after the list; the other 95 rows are left out, each where a line says so. The screenshot beside it is the capture itself. Rows on the page: 101 (101 title links).
+Article summaries
+proof.example
+·
+12 Dec, 20:42
+Copy
+Live insert, run 13: Go slices and their arrays
+(opens in new tab)
+
+Go slices provide flexible sequences built on top of fixed-size arrays, maintaining a pointer, length, and capacity to operate efficiently without data copying.
+
+An array in Go has a fixed size defined in its type and behaves as a value rather than a pointer.
+Slices can be grown dynamically using built-in functions like copy and append when capacity is exceeded.
+Re-slicing does not copy the underlying array, which can inadvertently keep large amounts of memory alive.
+proof.example
+·
+12 Dec, 20:27
+Copy
+Insert while unavailable, run 12
+(opens in new tab)
+
+A row inserted while the page's first read was refused, to show that Try again stays.
+
+It arrives over Realtime.
+It is kept but not shown alone.
+It is merged when the first page loads.
+proof.example
+·
+12 Dec, 20:25
+Copy
+Live insert, run 11: Go slices and their arrays
+(opens in new tab)
+
+Go slices provide flexible sequences built on top of fixed-size arrays, maintaining a pointer, length, and capacity to operate efficiently without data copying.
+
+An array in Go has a fixed size defined in its type and behaves as a value rather than a pointer.
+Slices can be grown dynamically using built-in functions like copy and append when capacity is exceeded.
+Re-slicing does not copy the underlying array, which can inadvertently keep large amounts of memory alive.
+[… 95 rows left out …]
+proof.example
+·
+1 Dec, 02:33
+Copy
+Paging row 33 of 105
+(opens in new tab)
+
+A small row for the paging proof of issue 3.
+
+First point of row 33.
+Second point.
+Third point.
+proof.example
+·
+1 Dec, 02:32
+Copy
+Paging row 32 of 105
+(opens in new tab)
+
+A small row for the paging proof of issue 3.
+
+First point of row 32.
+Second point.
+Third point.
+proof.example
+·
+1 Dec, 02:31
+Copy
+Paging row 31 of 105
+(opens in new tab)
+
+A small row for the paging proof of issue 3.
+
+First point of row 31.
+Second point.
+Third point.
+Show older
+Anonymous usage analytics (PostHog, EU)
