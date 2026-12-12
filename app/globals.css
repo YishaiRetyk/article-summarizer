@@ -47,9 +47,14 @@ body {
   margin: 0 auto;
   padding: clamp(1.75rem, 4vw, 3rem) clamp(1rem, 3vw, 1.5rem) 6.5rem;
 }
+/* Focus, as the prototype does it for its fields: the visible ring is a shadow in the accent, and
+   every control also gets a transparent 2px outline. Forced-colours mode drops the shadow and
+   paints the transparent outline in a system colour, so focus still shows there (spec 11.7).
+   The controls' own edges are real borders, which forced colours keeps. */
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--accent);
   border-radius: 3px;
 }
 .vh {
@@ -347,7 +352,7 @@ input[aria-invalid='true'] {
   font: 400 1.25rem/1.35 var(--serif);
   color: var(--text);
 }
-.blank .sub {
+.blank [role='status'] .sub {
   margin-block-start: 0.5rem;
   font: 0.9375rem/1.5 var(--sans);
   color: var(--muted);
@@ -546,7 +551,8 @@ input[aria-invalid='true'] {
 }
 .info-btn:focus-visible {
   outline-offset: 0;
-} /* the ring stays clear of the title's last letter */
+  border-radius: 50%;
+} /* the ring hugs the round button and stays clear of the title's last letter */
 /* The text is a status region that is always in the page and filled only while open. The script sets left and top:
    under the "i", kept inside the title's box so the row's rounded clip never cuts it. left and top are physical on
    purpose: the script measures them in physical pixels for both directions, and an inline-start inset would be the

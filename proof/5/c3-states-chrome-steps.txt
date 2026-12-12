@@ -1,16 +1,10 @@
 typed: "not a link"
 did {"click":"button.go"}
-waited for document.getElementById('url-err').textContent !== '' && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+waited for document.getElementById("url-err").textContent !== "" && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
 shot refusal
 refusal under the field: {"underField":"That doesn't look like a link to a web page. Check it and try again.","ariaLive":"polite","ariaInvalid":"true","describedBy":"url-err notice status","focusOnField":true,"field":"https://not a link","plate":""}
 typed: "http://localhost/admin"
 did {"click":"button.go"}
-waited for document.querySelector('.status').dataset.tone === 'fail' && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+waited for document.querySelector(".status").dataset.tone === "fail" && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
 shot plate-failure
 failure on the plate: {"plate":"That address can't be summarized.","plateLink":"localhost/admin","linkLineHidden":"true","underField":"","ariaInvalid":null,"field":"http://localhost/admin"}
-typed, without a scheme: "he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1"
-did {"click":"button.go"}
-sent: {"fieldAfterSend":"https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1","plate":"Fetching and summarizing the article. This usually takes under 20 seconds."}
-waited for document.querySelector('.status').dataset.tone !== 'busy' && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
-shot hebrew
-after the Hebrew article: {"plate":"Summarized. It's at the top of the list.","firstRow":"פיתגורס","lang":"he","dir":"rtl","tags":["new"],"rows":2}
