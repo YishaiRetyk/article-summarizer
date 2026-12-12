@@ -1,5 +1,5 @@
-waited for [...document.querySelectorAll('.list > li')].find(li=>li.querySelector('h2 a')?.textContent.startsWith('פיתגורס') && li.querySelector('.info-tip') && li.querySelector("button[aria-label='How this summary was steered']"))
-before: the first steered Pythagoras row: {"row":"פיתגורס (opens in new tab)","expanded":"false","infoText":""}
+waited for [...document.querySelectorAll('.list > li')].find(li=>li.querySelector('h2 a')?.textContent.startsWith('How to Do Great Work') && li.querySelector('.info-tip') && li.querySelector("button[aria-label='How this summary was steered']"))
+before: the newest steered row of How to Do Great Work: {"row":"How to Do Great Work (opens in new tab)","expanded":"false","infoText":""}
 press its info control: "pressed"
-after: {"row":"פיתגורס (opens in new tab)","expanded":"true","infoText":"Steered by a visitor: For an expert"}
+after: {"row":"How to Do Great Work (opens in new tab)","expanded":"true","infoText":"Steered by a visitor: focus on how to choose a field"}
 shot info-open

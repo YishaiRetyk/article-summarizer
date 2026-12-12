@@ -1,5 +1,5 @@
 The form's two fields at desktop and phone widths (spec 11.8), measured on the same deployment
-(dpl_ETem26J2PyEGFtpqjUEeytR95C9v) by scripts/prove/capture.mjs, reading only. Values in CSS px.
+(dpl_HqgcBhktq7Nxjc14RFv3FL4PRqXv) by scripts/prove/capture.mjs, reading only. Values in CSS px.
 
 Chrome
   1280x900: well 201 high; first title 398 to 430; no horizontal overflow.

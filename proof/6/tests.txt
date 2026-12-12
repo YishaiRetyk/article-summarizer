@@ -1,20 +1,20 @@
-Tests of issue #6 at commit c37ef777ddad8c938dbe5e9906acc48e826d204e, the commit the proof names.
+Tests of issue #6 at commit acea6c1d1a50506e7850aa27c795c5cb766a8a1b, the commit the proof names.
 
 The output below is the ci run's own: the Test step (vitest run && npm run test:bundle) of the
 ci run on pull request 21 for that commit, which passed:
-https://github.com/YishaiRetyk/article-summarizer/actions/runs/49029202945
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/49030357068
 Vercel's status on the same commit: success.
 
 The ci log's lines for the files that hold this issue's tests (the log names files, not tests):
- ✓ lib/summarize/handler.test.ts (86 tests) 344ms
- ✓ components/summarize-form.test.tsx (33 tests) 971ms
- ✓ lib/summarize/steer-route.test.ts (28 tests) 93ms
- ✓ lib/summarize/submit.test.ts (13 tests) 41ms
- ✓ lib/summarize/steer.test.ts (47 tests) 9ms
- ✓ lib/summarize/echo.test.ts (17 tests) 10ms
- ✓ lib/server/supabase.test.ts (5 tests) 45ms
+ ✓ lib/summarize/handler.test.ts (86 tests) 403ms
+ ✓ components/summarize-form.test.tsx (35 tests) 975ms
+ ✓ lib/summarize/steer-route.test.ts (32 tests) 110ms
+ ✓ lib/summarize/submit.test.ts (15 tests) 38ms
+ ✓ lib/summarize/steer.test.ts (47 tests) 11ms
+ ✓ lib/summarize/echo.test.ts (17 tests) 8ms
+ ✓ lib/server/supabase.test.ts (5 tests) 43ms
  Test Files  46 passed (46)
-      Tests  1423 passed (1423)
+      Tests  1431 passed (1431)
  Test Files  1 passed (1)
       Tests  18 passed (18)
 
@@ -26,10 +26,12 @@ criteria in the test source; every one of them is in a file the ci run passed ab
   3: lib/summarize/steer-route.test.ts ('Criterion 3: a new steer on a saved URL reuses the stored text')
   4: lib/summarize/steer-route.test.ts ('Criterion 4: steer_applied false')
   5: lib/summarize/echo.test.ts ('Criterion 5: the echo check, as a table'),
-     lib/summarize/steer-route.test.ts ('Criterion 5: the echo check and its outcomes')
+     lib/summarize/steer-route.test.ts ('Criterion 5: the echo check and its outcomes', which holds the
+     echo check run before the flag: steer_applied false with an echo is never saved)
   6: lib/summarize/steer-route.test.ts ('Criterion 6: the steer limit'),
      lib/server/supabase.test.ts ('Criterion 6: the real store reads the save of migration 0003');
      migration 0003 on the preview project: proof/6/migration-preview.txt
-  7: components/summarize-form.test.tsx (the five 'Criterion 7' blocks)
+  7: components/summarize-form.test.tsx (the 'Criterion 7' blocks), lib/summarize/submit.test.ts
+     (the count after NFC; the field's limit of 120 code points)
   sentinels (spec 15): lib/summarize/handler.test.ts ('Criterion 9' blocks, issue #5's sentinel test,
      extended with the steer, its key and every steer outcome)
