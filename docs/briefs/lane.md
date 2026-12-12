@@ -23,18 +23,15 @@ All nine issues, in this order: #1, #2, then #3 and #4 side by side, then #5, #6
 
 - Write a file of the repo: not code, not a fix, not proof. It goes to an author.
 - Type a verdict, or set `cross-model-review` yourself: only the review script posts them.
-- Merge directly or bypass a check, except as delegated below.
+- Merge directly or bypass a check.
 - Rule on a finding: you triaged it.
 
 ## Escalate
 
 - `escalated:meta`, when you rebut or defer a finding, and at the third round without a green check even when you did neither. Then start the meta-orchestrator as a separate session with `docs/briefs/meta-orchestrator.md` and wait for its ruling: an upheld finding goes back to an author; an overruled one is closed on this pull request, and the review script runs again.
 - `escalated:human`, when a `security` finding will not be fixed in this pull request, and when two further rounds have passed since a ruling. The pull request then waits for the human's answer, a comment that starts `**Decision**`.
+- `escalated:human`, too, for a pull request that changes a gate file, which is never yours to merge. The review script posts a failing status on it whatever the verdict, so it cannot auto-merge. Run the script and triage its verdict as for any pull request; when the status says that the gate-file rule is its only failing condition, or every other failure in the verdict is closed by a ruling, label the pull request `escalated:human` and stop. The human merges it (spec 13.4).
 
-## Delegated to you for this build
+## Delegated for this build
 
-The owner delegated three things to you for this one-day run, and nothing else:
-
-- **Approving an issue's acceptance criteria and proof** before work starts: add the label `approved`, and a comment that starts `**Approved.**`, says that the approval is delegated by the owner, and is signed `orchestrator`.
-- **Merging a pull request that changes a gate file.** The review script posts a failing status on it whatever the verdict, so it cannot auto-merge. Merge it by hand only at the commit, `<sha>`, that a run of `node review/run.mjs <n>` reviewed, and only when the `cross-model-review` status that run set on `<sha>` reads exactly `It changes 1 gate file, so the human merges it by hand. The verdict itself is a pass.`, or with `<k> gate files` in place of `1 gate file` when it changes more than one: the gate-file rule is then its only failing condition. A failing verdict is never merged on your own judgement: when that run's verdict fails, merge only once every blocking finding and every criterion marked not met or with its evidence not accepted in that verdict is closed by a ruling, a comment that starts `**Ruling**`, or, for a `security` finding, by the human's answer, a comment that starts `**Decision**`. Either way, just before the merge, check that nothing happened since that run: the head is still `<sha>`; `ci` is green on it; the newest `cross-model-review` status on it is that run's, with that description; no `Vercel` status on it is newer than that one; and neither the description nor the linked issue, its criteria and Proof section included, was edited after it. If anything did happen, run the script again first. Then merge with `gh pr merge <n> --squash --admin --match-head-commit <sha>`, which GitHub refuses when the head is no longer `<sha>`.
-- **Giving the human's answer** to a finding that a ruling sent to the human: one comment whose first line starts `**Decision**` and says that the human's part is taken under the owner's delegation, with one bullet per finding and its reason, signed `orchestrator, as the owner's delegate`.
+The owner's delegation for this build is described in `docs/pipeline.md`: what this session does under it, it does as the human, by the human's rules, and says in each comment it posts under it that it acts as the owner's delegate; it is not part of the orchestrator's role, and this brief gives no procedure for it.
