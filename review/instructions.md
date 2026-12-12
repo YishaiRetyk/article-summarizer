@@ -22,7 +22,14 @@ Do not ask for anything outside those three. A preference, a refactor, or a rule
 Report one finding for each defect you claim. Each has:
 
 - `id`: `F1`, `F2`, … in order. Triage and rulings refer to a finding by its id.
-- `severity`: `blocking` when the defect means a criterion is not met, a named spec section is broken, a secret or private data can leak, or the gate can be passed without its checks. Otherwise `non-blocking`.
+- `severity`: `blocking` only when one of these four cases holds:
+  1. **Security.** A secret or private data can leak; the app can be made to contact an address the spec refuses; text a visitor supplied can reach the public list or a prompt in a way the spec forbids; or a check of the gate can be passed without being met.
+  2. **A criterion fails where it counts.** The code does not do what a numbered criterion says for an input that counts: one that the criterion itself, the issue's Proof section or a named spec section mentions, or one that ordinary use of the app produces. Ordinary use is a visitor pasting the address of a real web page into the form and using the page as it is offered, together with the responses real web servers give to that.
+  3. **The spec is contradicted.** The diff does or states something that a named spec section says otherwise, for an input that counts as in case 2.
+  4. **The proof is missing, stale, or does not show its criterion.** This is what `evidence_accepted` records, and evidence that is not accepted still fails the verdict, as the Verdict section says.
+
+  Every other defect is `non-blocking`: one that needs an input no ordinary use produces (a malformed header, a page built to break a parser, an edit made during the review itself), a gap in a test where the behaviour is right, or a weakness of wording that misleads nobody. Report a non-blocking finding in full, with its `id`, `kind`, `file`, `claim` and a concrete `failure_scenario`, exactly as you report a blocking one. When in doubt between the two, a `security` finding is blocking and any other is non-blocking.
+
 - `kind`: `correctness`, `security`, `scope` or `other`. `security` includes the handling of secrets. `scope` is work the issue does not ask for, or leaves out.
 - `file`: the one file the claim is about, as a path from the root of the repo.
 - `claim`: what is wrong, in one or two sentences.
@@ -36,7 +43,7 @@ A **ruling** in the pack is settled, and says whether a finding was overruled or
 
 Mark every numbered criterion of the issue, once, under its number:
 
-- `met`: true only when the code at this commit does what the criterion says. If you cannot tell from what you were shown, it is false, and the note says what was missing.
+- `met`: true when the code at this commit does what the criterion says for every input that counts, as case 2 under `severity` defines them, and false otherwise. A non-blocking finding does not make it false. If you cannot tell from what you were shown, it is false, and the note says what was missing.
 - `evidence_accepted`: the evidence for a criterion is the proof manifest's entries for it and the files they name. The pack carries the Proof section of the linked issue, which says what evidence was asked for before the work started: hold the manifest to it, and do not accept evidence of another kind in its place. True only when the manifest has an entry for the criterion, the files it names are in the pack (text) or attached (screenshots), and they show what the criterion says. It is false when the manifest or the entry is missing, when a screenshot has no text version, or when the evidence shows something else. The manifest names the commit the proof was captured against; after that commit only proof files should change, and where the pack shows otherwise the proof is stale and is not accepted.
 - `note`: why, when either is false. Otherwise an empty string.
 
