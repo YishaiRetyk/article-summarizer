@@ -68,6 +68,14 @@ describe('The analytics environment (spec 10.5)', () => {
     });
   });
 
+  test('a local run sends nothing unless opted in', () => {
+    const local = { NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: 'phc_test' };
+    expect(readAnalyticsConfig(local).token).toBeUndefined();
+    expect(readAnalyticsConfig({ ...local, NEXT_PUBLIC_POSTHOG_IN_DEVELOPMENT: '1' }).token).toBe(
+      'phc_test',
+    );
+  });
+
   test("the server's own VERCEL_ENV is read when the public one is not exposed", () => {
     expect(readAnalyticsConfig({ VERCEL_ENV: 'production' }).environment).toBe('production');
   });

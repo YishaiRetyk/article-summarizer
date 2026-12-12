@@ -203,3 +203,50 @@ describe('What comes back', () => {
     });
   });
 });
+
+describe('Issue #8: the event before the POST, and the ids in its body (spec 10.1, 10.3)', () => {
+  const BROWSER = '019b1f2e-3c4d-7a5b-8c6d-7e8f9a0b1c2d';
+  const SESSION = '019b1f2e-4444-7a5b-8c6d-7e8f9a0b1c2d';
+
+  function analytics(ids: ReturnType<typeof import('../analytics/browser').browserAnalytics.ids>) {
+    const order: string[] = [];
+    return {
+      order,
+      capture: vi.fn((name: string) => void order.push(`event:${name}`)),
+      ids: () => ids,
+    };
+  }
+
+  test('summary_submitted with has_steer, immediately before the POST, which carries the ids', async () => {
+    const a = analytics({ distinctId: BROWSER, sessionId: SESSION, isProof: true });
+    const fetchImpl = vi.fn(async () => {
+      a.order.push('POST');
+      return new Response(JSON.stringify({ summary: row, cached: false, requestId: 'r' }), {
+        status: 201,
+      });
+    }) as unknown as typeof fetch;
+    await submitSummary(
+      { url: 'https://a.example/b', steer: 'For a beginner' },
+      signal(),
+      fetchImpl,
+      a,
+    );
+    expect(a.order).toEqual(['event:summary_submitted', 'POST']);
+    expect(a.capture).toHaveBeenCalledWith('summary_submitted', { has_steer: true });
+    expect(JSON.parse(String(vi.mocked(fetchImpl).mock.calls[0][1]!.body))).toEqual({
+      url: 'https://a.example/b',
+      steer: 'For a beginner',
+      distinctId: BROWSER,
+      sessionId: SESSION,
+      isProof: true,
+    });
+  });
+
+  test('no steer: has_steer false; no ids before the script loaded: the body has none', async () => {
+    const a = analytics({});
+    const fetchImpl = answer(201, { summary: row, cached: false, requestId: 'r' });
+    await submitSummary({ url: 'https://a.example/b', steer: '' }, signal(), fetchImpl, a);
+    expect(a.capture).toHaveBeenCalledWith('summary_submitted', { has_steer: false });
+    expect(vi.mocked(fetchImpl).mock.calls[0][1]!.body).toBe('{"url":"https://a.example/b"}');
+  });
+});

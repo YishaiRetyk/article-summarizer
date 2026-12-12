@@ -63,9 +63,14 @@ export type AnalyticsConfig = {
 };
 
 export function readAnalyticsConfig(env: Env = process.env): AnalyticsConfig {
+  const environment = environmentFrom(
+    present(env.NEXT_PUBLIC_VERCEL_ENV) ?? present(env.VERCEL_ENV),
+  );
+  // A local run sends nothing unless opted in.
+  const optedIn = environment !== 'development' || env.NEXT_PUBLIC_POSTHOG_IN_DEVELOPMENT === '1';
   return {
-    token: present(env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN),
+    token: optedIn ? present(env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN) : undefined,
     host: present(env.NEXT_PUBLIC_POSTHOG_HOST),
-    environment: environmentFrom(present(env.NEXT_PUBLIC_VERCEL_ENV) ?? present(env.VERCEL_ENV)),
+    environment,
   };
 }

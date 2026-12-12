@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createMarkStore } from '../lib/summaries/marks';
 import { createPlateStore } from '../lib/summaries/plate';
+import { createRegionStore } from '../lib/summaries/region';
 import type { ListenStatus, SummarySource } from '../lib/summaries/source';
 import { createSummaryStore } from '../lib/summaries/store';
 import type { SubmitInput, SubmitOutcome } from '../lib/summarize/submit';
@@ -38,6 +39,7 @@ async function setup(rows: unknown[] = page(1, 3)) {
   const store = createSummaryStore();
   const marks = createMarkStore();
   const plate = createPlateStore();
+  const region = createRegionStore();
   const fake = fakeSubmit();
   let status: (s: ListenStatus) => void = () => {};
   const older: unknown[][] = [];
@@ -50,13 +52,19 @@ async function setup(rows: unknown[] = page(1, 3)) {
   };
   render(
     <>
-      <SummarizeForm store={store} marks={marks} plate={plate} submit={fake.submit} />
+      <SummarizeForm
+        store={store}
+        marks={marks}
+        plate={plate}
+        region={region}
+        submit={fake.submit}
+      />
       <StatusPlate plate={plate} />
       <SummaryList source={source} store={store} marks={marks} />
     </>,
   );
   await act(async () => status('SUBSCRIBED'));
-  return { ...fake, store, marks, plate, older };
+  return { ...fake, store, marks, plate, region, older };
 }
 
 const field = () => screen.getByLabelText('Paste an article link') as HTMLInputElement;
@@ -576,5 +584,30 @@ describe('Criterion 7: an ignored steer (spec 11.5)', () => {
     expect(
       rowOf(4).querySelector('button[aria-label="How this summary was steered"]'),
     ).not.toBeNull();
+  });
+});
+
+describe('Issue #8: a regional refusal (spec 11.4, 18 item 14)', () => {
+  test('shows its sentence on the plate and hides the ask fields for the rest of the visit', async () => {
+    const t = await setup();
+    expect(t.region.getSnapshot()).toBe(false);
+    await type('https://news.example.com/a');
+    fireEvent.submit(go().form!);
+    await t.answer({
+      kind: 'failure',
+      code: 'region_unavailable',
+      message: "New summaries aren't available in your region.",
+      field: null,
+    });
+    expect(plateText()).toBe("New summaries aren't available in your region.");
+    expect(t.region.getSnapshot()).toBe(true);
+  });
+
+  test('any other failure leaves the ask fields alone', async () => {
+    const t = await setup();
+    await type('https://news.example.com/a');
+    fireEvent.submit(go().form!);
+    await t.answer({ kind: 'failure', code: 'fetch_failed', message: 'x', field: null });
+    expect(t.region.getSnapshot()).toBe(false);
   });
 });
