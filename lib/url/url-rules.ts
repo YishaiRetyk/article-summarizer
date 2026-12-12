@@ -68,27 +68,53 @@ export function normalizeUrl(typed: string): { ok: true; url: string } | UrlRefu
 }
 
 /**
- * Removes the tracking parameters and sorts the rest by name. Each parameter keeps the encoding
- * it came in: the URL is also the address fetched, and a site may tell `%20` from `+`.
+ * Removes the tracking parameters and sorts the rest by name. A name is judged and sorted by
+ * what it decodes to, so every spelling of a name is the same name; each parameter keeps the
+ * encoding it came in, since the URL is also the address fetched and a site may tell `%20` from
+ * `+`.
  */
 function normalizeQuery(search: string): string {
   const kept = search
     .slice(1)
     .split('&')
     .filter((parameter) => parameter !== '')
-    .map((parameter) => ({ parameter, name: parameter.split('=', 1)[0] }))
+    .map((parameter) => ({ parameter, name: decodeLeniently(parameter.split('=', 1)[0]) }))
     .filter(({ name }) => !isTrackingName(name));
   // The sort is stable, so parameters that share a name keep their order.
   kept.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   return kept.map(({ parameter }) => parameter).join('&');
 }
 
-function isTrackingName(encodedName: string): boolean {
-  let name = encodedName;
-  try {
-    name = decodeURIComponent(encodedName.replaceAll('+', ' '));
-  } catch {
-    // A name that is not valid percent-encoding is compared as it stands.
-  }
+function isTrackingName(name: string): boolean {
   return name.startsWith('utm_') || TRACKING_NAMES.has(name);
+}
+
+/**
+ * Decodes a query name as a form does (`+` is a space), escape by escape: each run of escapes
+ * that is valid UTF-8 is decoded, and an escape that is not is left as written. So `%FF` cannot
+ * hide the `utm%5F` before it, as it would if one bad escape failed the whole name.
+ */
+function decodeLeniently(encoded: string): string {
+  return encoded.replaceAll('+', ' ').replace(/(?:%[0-9a-f]{2})+/gi, (run) => {
+    let decoded = '';
+    let at = 0;
+    while (at < run.length) {
+      // A character is one to four escapes; the longest that decodes is taken.
+      const escapes = [4, 3, 2, 1].find((count) => decodes(run.slice(at, at + 3 * count)));
+      const length = 3 * (escapes ?? 1);
+      const piece = run.slice(at, at + length);
+      decoded += escapes === undefined ? piece : decodeURIComponent(piece);
+      at += length;
+    }
+    return decoded;
+  });
+}
+
+function decodes(escapes: string): boolean {
+  try {
+    decodeURIComponent(escapes);
+    return true;
+  } catch {
+    return false;
+  }
 }

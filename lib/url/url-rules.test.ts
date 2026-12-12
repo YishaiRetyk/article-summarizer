@@ -118,6 +118,8 @@ describe('Criterion 2: normalization, every rule of spec 6.3', () => {
         (name): [string, string] => [`${A}?${name}=x1`, A],
       ),
       [`${A}?utm%5Fsource=mail`, A], // the name, however it is encoded
+      [`${A}?utm%5Fsource%FF=mail`, A], // an escape that is not UTF-8 hides nothing before it
+      [`${A}?utm%5Fsource%E2%9C%93%FF=mail&id=7`, `${A}?id=7`],
       [`${A}?fbclid`, A], // with no value
       [`${A}?utm_source=mail&id=7&fbclid=x&page=2`, `${A}?id=7&page=2`],
     ],
@@ -125,6 +127,9 @@ describe('Criterion 2: normalization, every rule of spec 6.3', () => {
       [`${A}?b=2&c=3&a=1`, `${A}?a=1&b=2&c=3`],
       [`${A}?b=1&a=2`, `${A}?a=2&b=1`], // by name, not by value
       [`${A}?b=0&a=2&a=1`, `${A}?a=2&a=1&b=0`], // a repeated name keeps its order
+      [`${A}?a=first&%61=second`, `${A}?a=first&%61=second`], // however the name is spelled
+      [`${A}?%61=first&b=0&a=second`, `${A}?%61=first&a=second&b=0`],
+      [`${A}?%62=1&a=2`, `${A}?a=2&%62=1`], // by the decoded name; each keeps its own spelling
       [`${A}?b=2&&a=1&`, `${A}?a=1&b=2`], // empty parameters dropped
       [`${A}?`, A],
     ],
