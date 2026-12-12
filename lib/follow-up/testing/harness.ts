@@ -106,5 +106,10 @@ export function createFollowUpHarness(options: HarnessOptions = {}) {
     return { response, json, status: response.status };
   }
 
-  return { deps, db, provider, sleeps, logs, events, seed, ask };
+  /** Moves the clock, as time spent inside an attempt would. */
+  const advance = (ms: number) => {
+    clock += ms;
+  };
+
+  return { deps, db, provider, sleeps, logs, events, seed, ask, advance };
 }

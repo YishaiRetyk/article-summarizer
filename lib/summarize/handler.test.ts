@@ -413,6 +413,33 @@ describe('Criterion 4: the retry rule, with the fake provider', () => {
     expect(h.provider.requests).toHaveLength(1);
   });
 
+  test('a retry after the 30 s LLM stage is over reserves nothing and answers llm_timeout (round 1, F4)', async () => {
+    // 15 s and a 503, the 1.5 s wait, then 14 s and invalid output: 30.5 s of the stage are gone.
+    const h = createHarness();
+    const answers = [
+      () => {
+        h.advance(15_000);
+        throw new ProviderError('unavailable', 503);
+      },
+      () => {
+        h.advance(14_000);
+        return { output: { ...VALID_OUTPUT, takeaway: '' } };
+      },
+      () => ({ output: VALID_OUTPUT }),
+    ];
+    let calls = 0;
+    h.deps.backend!.provider = {
+      name: 'fake',
+      model: 'fake-model',
+      generate: async () => answers[calls++](),
+    };
+    const result = await h.submit({ url: ARTICLE });
+    expectFailure(result, 504, 'llm_timeout', "The summary couldn't be generated. Try again.");
+    expect(calls).toBe(2);
+    expect(h.sleeps).toEqual([1_500]);
+    expect(h.db.counter('day')).toBe(2);
+  });
+
   test('a retry that finds the daily cap reached is refused without an attempt', async () => {
     const h = createHarness({ cap: 1, steps: [unavailable503, valid] });
     expect((await h.submit({ url: ARTICLE })).json.error.code).toBe('daily_cap_reached');

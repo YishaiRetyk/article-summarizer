@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { askQuestion, ASK_SENTENCES } from './ask';
+import { askQuestion, ASK_SENTENCES, questionCharacters, withinQuestionLimit } from './ask';
 
 const answer = (status: number, body: unknown) =>
   vi.fn(async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
@@ -98,6 +98,19 @@ describe('The question the page sends (spec 7)', () => {
       offline: "Couldn't reach the server. Check your connection and try again.",
       empty: 'Ask one question of up to 300 characters.',
     });
+  });
+});
+
+describe('The question counted as the server counts it (spec 7.1 step 2)', () => {
+  test('code points after NFC: an emoji is one, a decomposed letter is one', () => {
+    expect(questionCharacters('😀😀')).toBe(2);
+    expect(questionCharacters('e\u0301')).toBe(1);
+  });
+
+  test('within the limit a value is kept as typed; over it, the first characters of its NFC form', () => {
+    expect(withinQuestionLimit('e\u0301'.repeat(3), 3)).toBe('e\u0301'.repeat(3));
+    expect(withinQuestionLimit('e\u0301'.repeat(4), 3)).toBe('é'.repeat(3));
+    expect(withinQuestionLimit('😀'.repeat(4), 3)).toBe('😀'.repeat(3));
   });
 });
 

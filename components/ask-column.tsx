@@ -21,7 +21,9 @@ import {
   ASK_SENTENCES,
   ASK_SLOW_AFTER_MS,
   askQuestion,
+  withinQuestionLimit,
 } from '../lib/follow-up/ask';
+import { MAX_QUESTION_CHARS } from '../lib/limits';
 import { pageRegion, type RegionStore } from '../lib/summaries/region';
 import { dirOf } from '../lib/summaries/summary';
 
@@ -64,7 +66,9 @@ export function AskColumn({ id }: { id: string }) {
   const form = useRef<HTMLFormElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const out = useRef<HTMLDivElement>(null);
+  const refusal = useRef<HTMLParagraphElement>(null);
   const focusAnswer = useRef(false);
+  const focusRefusal = useRef(false);
   const focusField = useRef(false);
   const request = useRef<{ controller: AbortController; timers: number[] } | null>(null);
 
@@ -87,11 +91,22 @@ export function AskColumn({ id }: { id: string }) {
       focusField.current = false;
       field.current?.focus();
     }
+    // A regional refusal hides the form the focus was in: it moves to the refusal's sentence.
+    if (focusRefusal.current && follow?.s === 'failed' && follow.refused) {
+      focusRefusal.current = false;
+      refusal.current?.focus();
+    }
   });
 
   const waiting = follow?.s === 'waiting';
   const answered = follow?.s === 'answered';
   const failed = follow?.s === 'failed';
+  /**
+   * After a regional refusal from either route every ask field is hidden (spec 11.4). The row
+   * whose question was refused keeps its column, with 7.3's sentence in place of the field; every
+   * other row's column is hidden.
+   */
+  const refusedHere = failed && follow.refused === true;
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -119,11 +134,20 @@ export function AskColumn({ id }: { id: string }) {
     const outcome = await ask({ summaryId: id, question }, controller.signal);
     timers.forEach((t) => window.clearTimeout(t));
     request.current = null;
-    // After one regional refusal every ask field is hidden for the visit.
-    if (outcome.kind === 'failure' && outcome.code === 'region_unavailable') region.refuse();
-
     // When an answer lands, the focus moves to it if it was anywhere in this row's form.
     const inForm = !!form.current && form.current.contains(document.activeElement);
+    if (outcome.kind === 'failure' && outcome.code === 'region_unavailable') {
+      answers.set(id, {
+        s: 'failed',
+        question,
+        message: outcome.message,
+        invalid: false,
+        refused: true,
+      });
+      focusRefusal.current = inForm;
+      region.refuse();
+      return;
+    }
     if (outcome.kind === 'answered' || outcome.kind === 'not_answered') {
       answers.set(id, {
         s: 'answered',
@@ -158,8 +182,14 @@ export function AskColumn({ id }: { id: string }) {
   };
 
   return (
-    <div className="ask" lang="en" data-s={follow?.s ?? 'idle'} hidden={refused}>
-      <form ref={form} className="ask-form" noValidate hidden={answered} onSubmit={onSubmit}>
+    <div className="ask" lang="en" data-s={follow?.s ?? 'idle'} hidden={refused && !refusedHere}>
+      <form
+        ref={form}
+        className="ask-form"
+        noValidate
+        hidden={answered || refused}
+        onSubmit={onSubmit}
+      >
         <label htmlFor={`q-${id}`}>
           <En>Ask about this article</En>
         </label>
@@ -169,14 +199,13 @@ export function AskColumn({ id }: { id: string }) {
             id={`q-${id}`}
             name="q"
             type="text"
-            maxLength={300}
             lang=""
             dir="auto"
             autoComplete="off"
             enterKeyHint="send"
             value={draft}
             readOnly={waiting}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => setDraft(withinQuestionLimit(e.target.value, MAX_QUESTION_CHARS))}
             aria-invalid={failed && follow.invalid ? true : undefined}
             aria-describedby={`t-${id} h-${id} f-${id}${failed ? ` st-${id}` : ''}`}
           />
@@ -200,7 +229,7 @@ export function AskColumn({ id }: { id: string }) {
             <En>{ASK_SENTENCES.ready}</En>
           </p>
         ) : failed ? (
-          <p className="ask-msg">
+          <p className="ask-msg" ref={refusal} tabIndex={refusedHere ? -1 : undefined}>
             <En>{follow.message}</En>
           </p>
         ) : null}

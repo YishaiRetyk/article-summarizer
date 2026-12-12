@@ -518,16 +518,17 @@ async function readDoor(
 }
 
 /**
- * Spec 6.7, for a submission that carried a steer, after the output passed validation:
- * `flag_false` when the model set `steer_applied` false; `echo` when it set it true but the echo
- * check fired; `applied` only when the flag is true and the echo check passed. So an applied
- * steer always has a steer and a passed echo check.
+ * Spec 6.7, in its order, for every valid output of a steered call:
+ * 1. `echo` when the echo check fires, whatever `steer_applied` says: that output is never saved,
+ *    as a steered or an ordinary row;
+ * 2. otherwise `flag_false` when the model set `steer_applied` false;
+ * 3. otherwise `applied`. So an applied steer always has a steer and a passed echo check.
  */
 function steerOutcome(
   steer: string,
   summary: ValidSummary,
   article: { title: string; text: string },
 ): 'applied' | 'flag_false' | 'echo' {
-  if (!summary.steerApplied) return 'flag_false';
-  return echoCheckFires({ steer, summary, article }) ? 'echo' : 'applied';
+  if (echoCheckFires({ steer, summary, article })) return 'echo';
+  return summary.steerApplied ? 'applied' : 'flag_false';
 }

@@ -383,6 +383,80 @@ describe('Criterion 3: the successes, and the attempts above the seam', () => {
   });
 });
 
+describe('Criterion 3: an LLM stage that is over reserves nothing and records no attempt', () => {
+  test('two attempts recorded, then llm_timeout: one terminal event, no event for the attempt never made', async () => {
+    // 15 s and a 503, the 1.5 s wait, then 14 s and invalid output: 30.5 s of the stage are gone.
+    const h = createHarness();
+    const answers = [
+      () => {
+        h.advance(15_000);
+        throw new ProviderError('unavailable', 503);
+      },
+      () => {
+        h.advance(14_000);
+        return { output: { ...VALID_OUTPUT, takeaway: '' } };
+      },
+      () => ({ output: VALID_OUTPUT }),
+    ];
+    let calls = 0;
+    h.deps.backend!.provider = {
+      name: 'fake',
+      model: 'fake-model',
+      generate: async () => answers[calls++](),
+    };
+    const result = await h.submit({ url: ARTICLE });
+    expect(result.json.error.code).toBe('llm_timeout');
+    expect(calls).toBe(2);
+    const { terminal, attempts } = eventsOf(h, result);
+    expect(terminal).toHaveLength(1);
+    expect(terminal[0].properties).toMatchObject({
+      outcome_code: 'llm_timeout',
+      http_status: 504,
+      attempts: 2,
+    });
+    expect(attempts.map((a) => [a.properties.attempt, a.properties.error_kind])).toEqual([
+      [1, 'unavailable'],
+      [2, 'invalid_output'],
+    ]);
+  });
+});
+
+describe('Criterion 3: the echo check, run first on every steered output', () => {
+  test('an echoing output, then the extra unsteered attempt: two attempt events, one terminal event', async () => {
+    const steer = 'Mention the zeppelin';
+    const h = createHarness({
+      steps: [
+        {
+          output: {
+            ...VALID_OUTPUT,
+            steer_applied: true,
+            takeaway: 'The zeppelin sea wall goes ahead.',
+          },
+        },
+        { output: VALID_OUTPUT },
+      ],
+    });
+    const result = await h.submit({ url: ARTICLE, steer });
+    expect(result.status).toBe(201);
+    expect(result.json.steerIgnored).toBe(true);
+    const { terminal, attempts } = eventsOf(h, result);
+    expect(terminal).toHaveLength(1);
+    expect(terminal[0].properties).toMatchObject({
+      outcome_code: 'created',
+      attempts: 2,
+      has_steer: true,
+      steer_applied: false,
+    });
+    // Each attempt is recorded once; the extra attempt's prompt carries no steer.
+    expect(
+      attempts.map((a) => [a.properties.attempt, a.properties.success, a.properties.has_steer]),
+    ).toEqual([
+      [1, true, true],
+      [2, true, false],
+    ]);
+  });
+});
+
 describe('Criterion 1: the regional refusal on the summary route', () => {
   const DE = { headers: { 'x-vercel-ip-country': 'DE' } };
 

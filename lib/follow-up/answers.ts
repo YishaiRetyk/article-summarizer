@@ -7,8 +7,12 @@ export type Follow =
   | { s: 'waiting'; question: string; slow: boolean }
   /** An answer, or `text: null` when the article does not answer. `language` is the question's. */
   | { s: 'answered'; question: string; language: string; text: string | null }
-  /** A failure, shown under the field with the question back in it. `invalid` marks the field. */
-  | { s: 'failed'; question: string; message: string; invalid: boolean };
+  /**
+   * A failure, shown under the field with the question back in it. `invalid` marks the field.
+   * `refused`: a regional refusal (spec 7.3), whose sentence takes the place of the field, since
+   * after it every ask field is hidden for the visit (spec 11.4).
+   */
+  | { s: 'failed'; question: string; message: string; invalid: boolean; refused?: true };
 
 export type AnswerStore = {
   get(id: string): Follow | undefined;

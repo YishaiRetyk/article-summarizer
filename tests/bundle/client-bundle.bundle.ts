@@ -1,6 +1,7 @@
 // Criterion 10 of issue #5: no secret reaches the browser. The app is built with a marker value in
 // every server variable, then every file the browser can be sent is searched for each server
-// variable's name and its marker value. Not part of `npm test`: a build takes a minute.
+// variable's name and its marker value. `npm test` runs it after the unit tests, so the `ci` job
+// does too; it brings its own values and its own build, and needs no secret.
 //   npm run test:bundle
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -16,7 +17,9 @@ const run = randomBytes(6).toString('hex');
 const SERVER: Record<string, string> = {
   SUPABASE_SECRET_KEY: `sb_secret_bundlemarker${run}`,
   GEMINI_API_KEY: `bundle-marker-gemini-${run}`,
-  LLM_PROVIDER: 'gemini',
+  // The build reads no server variable (the route is dynamic), so even the provider's name can be
+  // a marker: no value here needs to be real.
+  LLM_PROVIDER: `bundlemarkerprovider${run}`,
   LLM_MODEL: `bundle-marker-model-${run}`,
   DAILY_REQUEST_CAP: '73919',
   FOLLOWUP_DAILY_SHARE: '61837',
@@ -27,10 +30,13 @@ const SERVER: Record<string, string> = {
 const PUBLIC: Record<string, string> = {
   NEXT_PUBLIC_SUPABASE_URL: `https://bundlemarker${run}.supabase.co`,
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: `sb_publishable_bundlemarker${run}`,
+  // Issue #8: the PostHog project token and host are built into the analytics start.
+  NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: `phc_bundlemarker${run}`,
+  NEXT_PUBLIC_POSTHOG_HOST: `https://bundlemarker${run}.posthog.example`,
 };
 
-/** `gemini` is also the name of a public product, so only the markers that are ours are searched. */
-const SEARCHED_VALUES = Object.entries(SERVER).filter(([name]) => name !== 'LLM_PROVIDER');
+/** Every server variable's value is a marker of our own, so every one is searched. */
+const SEARCHED_VALUES = Object.entries(SERVER);
 
 function walk(dir: string): string[] {
   if (!existsSync(dir)) return [];
@@ -65,11 +71,13 @@ beforeAll(() => {
 }, 600_000);
 
 describe('Criterion 10: no secret reaches the browser bundle', () => {
-  test('the client files were found: scripts and the prerendered page', () => {
+  test('the client files were found: the scripts; the page itself is rendered per request', () => {
     expect(
       files.some((f) => f.path.startsWith('.next/static/chunks/') && f.path.endsWith('.js')),
     ).toBe(true);
-    expect(files.some((f) => f.path.endsWith('index.html'))).toBe(true);
+    // Since issue #8 the page reads the visitor's country while rendering (spec 18 item 10), so
+    // the build prerenders no HTML for it: what the browser is sent of it is the scripts above.
+    expect(files.some((f) => f.path.endsWith('index.html'))).toBe(false);
     console.log(`searched ${files.length} client files`);
   });
 

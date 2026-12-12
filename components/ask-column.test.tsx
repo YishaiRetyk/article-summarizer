@@ -90,7 +90,8 @@ describe('The follow-up column (spec 11.4, 11.7)', () => {
     show([s]);
     const input = screen.getByRole('textbox', { name: 'Ask about this article' });
     expect(input).toBe(field(s));
-    expect(input.getAttribute('maxlength')).toBe('300');
+    // No maxlength: it counts UTF-16 units; the field keeps 300 characters as the server counts.
+    expect(input.hasAttribute('maxlength')).toBe(false);
     expect(input.getAttribute('dir')).toBe('auto');
     expect(input.getAttribute('lang')).toBe('');
     expect(input.getAttribute('enterkeyhint')).toBe('send');
@@ -126,6 +127,27 @@ describe('The follow-up column (spec 11.4, 11.7)', () => {
     expect(statusOf(s).textContent).toBe('Ask one question of up to 300 characters.');
     expect(field(s).getAttribute('aria-invalid')).toBe('true');
     expect(document.activeElement).toBe(field(s));
+  });
+});
+
+describe('The field counts as the server does: code points after NFC (spec 7.1 step 2)', () => {
+  test('300 emoji stay whole; a 301st is not taken', () => {
+    const s = summary();
+    show([s]);
+    fireEvent.change(field(s), { target: { value: '😀'.repeat(300) } });
+    expect([...field(s).value]).toHaveLength(300);
+    fireEvent.change(field(s), { target: { value: '😀'.repeat(301) } });
+    expect(field(s).value).toBe('😀'.repeat(300));
+  });
+
+  test('300 decomposed letters (600 code points, 300 after NFC) are kept as typed', () => {
+    const s = summary();
+    show([s]);
+    const decomposed = 'e\u0301'.repeat(300);
+    fireEvent.change(field(s), { target: { value: decomposed } });
+    expect(field(s).value).toBe(decomposed);
+    fireEvent.change(field(s), { target: { value: `${decomposed}x` } });
+    expect(field(s).value.normalize('NFC')).toHaveLength(300);
   });
 });
 
@@ -428,36 +450,50 @@ describe('Criterion 7: a new summary arriving leaves every follow-up as it was',
   });
 });
 
-describe('Issue #8: after one regional refusal every ask field is hidden (spec 11.4, 18 item 14)', () => {
-  test('a refusal from the follow-up route hides the ask fields of every row', async () => {
+describe('Issue #8: a regional refusal (spec 7.3, 11.4, 18 item 14)', () => {
+  const SENTENCE = "Follow-up questions aren't available in your region.";
+
+  test("the refused row shows 7.3's sentence in place of its field; every other row's ask column is hidden", async () => {
     const [a, b] = [summary(1), summary(2)];
     const t = show([a, b]);
-    expect(column(a).hasAttribute('hidden')).toBe(false);
     await askByKeyboard(a, 'Who approved it?');
-    await t.pending[0].settle({
-      kind: 'failure',
-      code: 'region_unavailable',
-      message: "Follow-up questions aren't available in your region.",
-    });
+    await t.pending[0].settle({ kind: 'failure', code: 'region_unavailable', message: SENTENCE });
     expect(t.region.getSnapshot()).toBe(true);
+    // The row where the refusal happened: its column stays, the sentence is visible, the field is gone.
+    expect(column(a).hasAttribute('hidden')).toBe(false);
+    expect(statusOf(a).textContent).toBe(SENTENCE);
+    expect(statusOf(a).closest('[hidden]')).toBeNull();
+    expect(form(a).hasAttribute('hidden')).toBe(true);
+    // Every other row: no ask field at all.
+    expect(column(b).hasAttribute('hidden')).toBe(true);
+  });
+
+  test('the focus, which was on Ask, moves to the sentence and is not lost', async () => {
+    const [a] = [summary(1)];
+    const t = show([a]);
+    await askByKeyboard(a, 'Who approved it?');
+    await t.pending[0].settle({ kind: 'failure', code: 'region_unavailable', message: SENTENCE });
+    const message = statusOf(a).querySelector('.ask-msg') as HTMLElement;
+    expect(document.activeElement).toBe(message);
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
+  test('a refusal from the summary route hides every ask column (its sentence is on the plate)', async () => {
+    const region = createRegionStore();
+    const [a, b] = [summary(1), summary(2)];
+    show([a, b], createAnswerStore(), region);
+    await act(async () => region.refuse());
     expect(column(a).hasAttribute('hidden')).toBe(true);
     expect(column(b).hasAttribute('hidden')).toBe(true);
   });
 
-  test('a refusal from the summary route hides them too, and rows that arrive later', async () => {
-    const region = createRegionStore();
-    const [a] = [summary(1)];
-    show([a], createAnswerStore(), region);
-    await act(async () => region.refuse());
-    expect(column(a).hasAttribute('hidden')).toBe(true);
-  });
-
-  test('another failure leaves them shown', async () => {
+  test('another failure leaves the ask fields shown', async () => {
     const [a] = [summary(1)];
     const t = show([a]);
     await askByKeyboard(a, 'Who approved it?');
     await t.pending[0].settle({ kind: 'failure', code: 'llm_busy', message: 'x' });
     expect(t.region.getSnapshot()).toBe(false);
     expect(column(a).hasAttribute('hidden')).toBe(false);
+    expect(form(a).hasAttribute('hidden')).toBe(false);
   });
 });
