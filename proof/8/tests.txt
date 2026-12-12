@@ -1,34 +1,33 @@
-Tests of issue #8 at commit 4b3cfe52650d3cb1363d0305e07f433fbcd4970d, the commit the proof names.
+Tests of issue #8 at commit 85662a1461d116dd1b9a1be8d2429afb78c06eef, the commit the proof names.
 
-From the Test step (vitest run) of the ci run on this branch, which passed:
-https://github.com/YishaiRetyk/article-summarizer/actions/runs/49014884748
+From the Test step (vitest run) of the ci run on pull request 23, which passed:
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/49017217713
 Vercel's status on the same commit: success.
 
 The files of this issue, as the ci log lists them:
- ✓ lib/summarize/events.test.ts (45 tests) 125ms
- ✓ components/ask-column.test.tsx (18 tests) 426ms
- ✓ lib/summarize/steer-route.test.ts (27 tests) 75ms
- ✓ lib/follow-up/events.test.ts (28 tests) 104ms
- ✓ components/summarize-form.test.tsx (34 tests) 1272ms
- ✓ lib/summarize/submit.test.ts (14 tests) 40ms
- ✓ lib/analytics/browser.test.ts (12 tests) 21ms
- ✓ lib/analytics/events.test.ts (21 tests) 9ms
- ✓ lib/analytics/deliver.test.ts (5 tests) 334ms
- ✓ lib/follow-up/ask.test.ts (7 tests) 35ms
- ✓ lib/server/env.test.ts (10 tests) 5ms
- ✓ posthog/definitions.test.ts (6 tests) 5ms
- ✓ app/page.test.tsx (8 tests) 8ms
- ✓ lib/analytics/identity.test.ts (10 tests) 4ms
- ✓ lib/region.test.ts (5 tests) 19ms
- ✓ app/api/follow-up/route.test.ts (3 tests) 3036ms
- ✓ app/api/summarize/route.test.ts (3 tests) 3024ms
+ ✓ components/summarize-form.test.tsx (35 tests) 2463ms
+ ✓ lib/summarize/events.test.ts (45 tests) 195ms
+ ✓ lib/follow-up/events.test.ts (28 tests) 169ms
+ ✓ components/ask-column.test.tsx (19 tests) 918ms
+ ✓ lib/summarize/submit.test.ts (14 tests) 68ms
+ ✓ lib/analytics/browser.test.ts (12 tests) 33ms
+ ✓ lib/analytics/events.test.ts (21 tests) 16ms
+ ✓ lib/analytics/deliver.test.ts (5 tests) 352ms
+ ✓ lib/follow-up/ask.test.ts (7 tests) 59ms
+ ✓ lib/server/env.test.ts (10 tests) 9ms
+ ✓ posthog/definitions.test.ts (6 tests) 8ms
+ ✓ app/page.test.tsx (8 tests) 14ms
+ ✓ lib/analytics/identity.test.ts (10 tests) 7ms
+ ✓ app/api/follow-up/route.test.ts (3 tests) 3057ms
+ ✓ lib/region.test.ts (5 tests) 31ms
+ ✓ app/api/summarize/route.test.ts (3 tests) 3045ms
  Test Files  61 passed (61)
-      Tests  1439 passed (1439)
+      Tests  1665 passed (1665)
 
 The ci log names files, not tests. Their groups, counted on the author's machine at the same
-commit with vitest run --reporter=json, all passed. 'handler.test.ts > Criterion 3' and
+commit with vitest run --reporter=json, all passed. 'summarize/handler.test.ts > Criterion 3' and
 'follow-up/handler.test.ts > Criterion 1' are issues #5 and #7's error-map tests; their 451 rows
-now send the real country header instead of a hook.
+send the real country header.
 
 Criterion 1 (A refused country gets 451 on both routes with nothing charged, fetched or called; a saved pair is still a hit; no header is served):
 lib/region.test.ts > The refused regions of spec 6.9: 5 of 5 passed

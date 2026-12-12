@@ -1,17 +1,17 @@
 waited for document.querySelector('.list > li h2')
 record: "recording POST /api/summarize"
-typed link: "https://paulgraham.com/useful.html"
-pressed Summarize at: "2026-12-12T19:16:12.781Z"
+typed link: "https://paulgraham.com/writes.html"
+pressed Summarize at: "2026-12-12T19:37:50.479Z"
 waited for window.__r.length === 1 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
-response 1: {"at":"2026-12-12T19:16:16.354Z","status":201,"requestId":"e8f65590-987a-4731-96bb-fe1edda31862","sentDistinctId":"01a26baf-1d43-7598-b20e-0a5fce7add6a","sentSessionId":"01a26baf-1d50-77dc-b9a7-1b60fccf6bea","sentIsProof":true,"body":"{\"summary\":{\"id\":\"d80be837-4ac2-4abc-aab1-074577903eb3\",\"url\":\"https://paulgraham.com/useful.html\",\"steer\":\"\",\"title\":\"How to Write Usefully\",\"language\":\"en\",\"takeaway\":\"Useful essays combine truth, importance, novelty, and strength, created through rigorous drafting, careful qualification, and deleting bad sentences before publication.\",\"key_points\":[\"Useful writing tells people something true an"}
+response 1: {"at":"2026-12-12T19:37:55.472Z","status":201,"requestId":"b2fda654-c6a6-4f28-9592-f63f91d12be5","sentDistinctId":"01a26bc2-ea95-725a-8cfe-d19c8339dbd6","sentSessionId":"01a26bc2-eaa4-7ec7-be4a-cfb568f0cf47","sentIsProof":true,"body":"{\"summary\":{\"id\":\"ab8bb821-f97d-4ac3-9679-629c302750dc\",\"url\":\"https://paulgraham.com/writes.html\",\"steer\":\"\",\"title\":\"Writes and Write-Nots\",\"language\":\"en\",\"takeaway\":\"AI will eliminate the middle ground of average writers, splitting society into those who can write and those who cannot.\",\"key_points\":[\"Writing is fundamentally difficult because it requires clear thinking, creating enormous pres"}
 plate: "Summarized. It's at the top of the list."
 shot created
-pressed Summarize again at: "2026-12-12T19:16:16.514Z"
+pressed Summarize again at: "2026-12-12T19:37:55.724Z"
 waited for window.__r.length === 2 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
-response 2: {"at":"2026-12-12T19:16:16.771Z","status":200,"requestId":"4b30f485-21eb-415b-8a08-c43ec4650f3d","sentDistinctId":"01a26baf-1d43-7598-b20e-0a5fce7add6a","sentSessionId":"01a26baf-1d50-77dc-b9a7-1b60fccf6bea","sentIsProof":true,"body":"{\"summary\":{\"id\":\"d80be837-4ac2-4abc-aab1-074577903eb3\",\"url\":\"https://paulgraham.com/useful.html\",\"steer\":\"\",\"title\":\"How to Write Usefully\",\"language\":\"en\",\"takeaway\":\"Useful essays combine truth, importance, novelty, and strength, created through rigorous drafting, careful qualification, and deleting bad sentences before publication.\",\"key_points\":[\"Useful writing tells people something true an"}
+response 2: {"at":"2026-12-12T19:37:55.897Z","status":200,"requestId":"b30af62c-39b6-4b70-b2d4-1fbc6e88fbe0","sentDistinctId":"01a26bc2-ea95-725a-8cfe-d19c8339dbd6","sentSessionId":"01a26bc2-eaa4-7ec7-be4a-cfb568f0cf47","sentIsProof":true,"body":"{\"summary\":{\"id\":\"ab8bb821-f97d-4ac3-9679-629c302750dc\",\"url\":\"https://paulgraham.com/writes.html\",\"steer\":\"\",\"title\":\"Writes and Write-Nots\",\"language\":\"en\",\"takeaway\":\"AI will eliminate the middle ground of average writers, splitting society into those who can write and those who cannot.\",\"key_points\":[\"Writing is fundamentally difficult because it requires clear thinking, creating enormous pres"}
 plate: "Already summarized. It's highlighted in the list."
 shot hit
-hosts: ["article-summarizer-jpwwdkear-retyk.vercel.app","eu.i.posthog.com","kxvbsdkkykeuplsagnyr.supabase.co"]
+hosts: ["article-summarizer-but6na2v9-retyk.vercel.app","eu.i.posthog.com","kxvbsdkkykeuplsagnyr.supabase.co"]
 websocket hosts: ["kxvbsdkkykeuplsagnyr.supabase.co"]
 request: https://eu.i.posthog.com/e/
 request: https://eu.i.posthog.com/e/

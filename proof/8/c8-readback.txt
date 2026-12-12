@@ -1,5 +1,5 @@
 Criterion 8: the two insights and the dashboard, read back from PostHog project 392845 (EU) through the
-PostHog MCP (insight-get 8209484, insight-get 8209485, dashboard-get 1205819) on 2026-12-12 at 19:21 UTC.
+PostHog MCP (insight-get 8209484, insight-get 8209485, dashboard-get 1205819) on 2026-12-12 at 19:21 UTC (unchanged since; the merge of 85662a1 touched no PostHog definition).
 Account fields (creator, editor) are left out. Each saved query is compared below with the committed
 definition: the keys PostHog added on save are display defaults.
 
