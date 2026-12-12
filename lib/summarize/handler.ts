@@ -2,7 +2,7 @@ import 'server-only';
 
 import { countCharacters } from '../characters';
 import type { Extraction } from '../extract/extract';
-import type { SafeFetch } from '../fetch/safe-fetch';
+import type { HtmlMediaType, SafeFetch } from '../fetch/safe-fetch';
 import {
   DOOR_LOOKUP_LIMITS_MS,
   INVALID_OUTPUT_RETRIES,
@@ -47,7 +47,8 @@ export const regionalCheckNotYetBuilt: RegionalCheck = () => null;
 export type SummarizeDeps = {
   backend: Backend | null;
   safeFetch: SafeFetch;
-  extractArticle: (html: string, url: string) => Extraction;
+  /** Spec 6.6. The media type is safeFetch's: a page served as XHTML is read as XML. */
+  extractArticle: (html: string, url: string, mediaType: HtmlMediaType) => Extraction;
   /** Milliseconds, for the durations and the LLM stage's budget. */
   now: () => number;
   /** Waits before a retry. Rejects when the signal fires. */
@@ -221,7 +222,9 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
       if (!fetched.ok) return refuse(fetched.kind);
 
       // 9. Extract.
-      const extraction = await timed('extract', () => deps.extractArticle(fetched.html, url));
+      const extraction = await timed('extract', () =>
+        deps.extractArticle(fetched.html, url, fetched.mediaType),
+      );
       if (!extraction.ok) return refuse(extraction.kind);
       article = { title: extraction.title, text: extraction.text, truncated: extraction.truncated };
       fields.extracted_chars = extraction.chars;
