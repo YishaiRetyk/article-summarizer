@@ -10,6 +10,20 @@
 // Writes <out>.png and <out>.txt (document.body.innerText), and prints one line of JSON: the
 // browser, the URL asked for, the URL reached, the HTTP status, the title, the names of the
 // cookies set (never their values) and the two paths.
+//
+// --steps <file.json> keeps the page open after that first shot and runs a list of steps, so one
+// page can be captured before and after something happens to it (a row inserted elsewhere, a
+// hover, a press). Each step is one object:
+//   { "shot": "<name>" }                 writes <out>-<name>.png and <out>-<name>.txt
+//   { "eval": "<expression>", "label": "<text>" }
+//                                        logs the expression's value (JSON) to <out>-steps.txt
+//   { "waitFor": "<expression>", "timeout": <ms> }   polls until it is truthy (default 120 s)
+//   { "sleep": <ms> }
+//   { "viewport": "390x800" }
+//   { "hosts": true }                    logs every host the page has sent a request to
+//   { "hover": "<selector>" }, { "click": "<selector>" }, { "press": "<key>" }   Chrome only
+// A file <out>-ready is written once the first shot is taken, so whoever makes the change can
+// wait for it.
 // --header and --cookie open a preview that sits behind a login; give them from the environment,
 // never from a file in the repo. A header goes only to the origin of --url: a request the page
 // makes to any other origin does not carry it. A cookie is set for the host of --url, always with
@@ -18,7 +32,16 @@
 // URL, unless it is this machine's.
 
 import { spawn } from 'node:child_process';
-import { accessSync, constants, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  accessSync,
+  appendFileSync,
+  constants,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { delimiter, dirname, join, relative, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
@@ -48,6 +71,7 @@ function readArguments() {
       wait: { type: 'string', default: '0' },
       header: { type: 'string', multiple: true, default: [] },
       cookie: { type: 'string', multiple: true, default: [] },
+      steps: { type: 'string' },
     },
   });
   const size = /^(\d+)x(\d+)$/.exec(values.viewport);
@@ -76,6 +100,7 @@ function readArguments() {
     wait: Number(values.wait),
     headers: values.header.map((header) => pair(header, ':', '--header')),
     cookies: values.cookie.map((cookie) => pair(cookie, '=', '--cookie')),
+    steps: values.steps ? JSON.parse(readFileSync(values.steps, 'utf8')) : [],
   };
 }
 
@@ -104,6 +129,16 @@ async function withChrome(options, capture) {
     const page = await browser.newPage();
     await page.setViewport({ width: options.width, height: options.height });
     const { hostname, origin } = new URL(options.url);
+    const hosts = new Set();
+    page.on('request', (request) => hosts.add(new URL(request.url()).host));
+    // Copy is proved by reading the clipboard back.
+    await browser
+      .defaultBrowserContext()
+      .overridePermissions(origin, [
+        'clipboard-read',
+        'clipboard-write',
+        'clipboard-sanitized-write',
+      ]);
     if (options.headers.length > 0) {
       const extra = Object.fromEntries(
         options.headers.map(({ name, value }) => [name.toLowerCase(), value]),
@@ -126,6 +161,13 @@ async function withChrome(options, capture) {
       status: response?.status() ?? null,
       evaluate: (expression) => page.evaluate(expression),
       screenshot: async () => Buffer.from(await page.screenshot({ fullPage: options.fullPage })),
+      hosts: () => [...hosts].sort(),
+      setViewport: (width, height) => page.setViewport({ width, height }),
+      act: async (step) => {
+        if (step.hover) await page.hover(step.hover);
+        else if (step.click) await page.click(step.click);
+        else if (step.press) await page.keyboard.press(step.press);
+      },
     });
   } finally {
     await browser.close();
@@ -161,6 +203,7 @@ async function withFirefox(options, capture) {
     }
 
     const { hostname, origin } = new URL(options.url);
+    const hosts = new Set();
     const text = (value) => ({ type: 'string', value });
     const extra = options.headers.map(({ name, value }) => ({ name, value: text(value) }));
 
@@ -182,7 +225,10 @@ async function withFirefox(options, capture) {
         else done(message.result);
       } else if (message.method === 'network.responseCompleted' && message.params.navigation) {
         statusOf.set(message.params.navigation, message.params.response.status);
-      } else if (message.method === 'network.beforeRequestSent' && message.params.isBlocked) {
+      } else if (message.method === 'network.beforeRequestSent') {
+        hosts.add(new URL(message.params.request.url).host);
+      }
+      if (message.method === 'network.beforeRequestSent' && message.params.isBlocked) {
         // Every request waits here; only one to the target's own origin gets the extra headers.
         const { request, url, headers } = message.params.request;
         const overrides = sameOrigin(url, origin) ? { headers: [...headers, ...extra] } : {};
@@ -191,14 +237,15 @@ async function withFirefox(options, capture) {
     });
 
     await send('session.new', { capabilities: {} });
-    await send('session.subscribe', { events: ['network.responseCompleted'] });
+    await send('session.subscribe', {
+      events: ['network.responseCompleted', 'network.beforeRequestSent'],
+    });
     const { context } = await send('browsingContext.create', { type: 'tab' });
     await send('browsingContext.setViewport', {
       context,
       viewport: { width: options.width, height: options.height },
     });
     if (extra.length > 0) {
-      await send('session.subscribe', { events: ['network.beforeRequestSent'] });
       await send('network.addIntercept', { phases: ['beforeRequestSent'], contexts: [context] });
     }
     for (const cookie of options.cookies) {
@@ -233,6 +280,12 @@ async function withFirefox(options, capture) {
         });
         return Buffer.from(shot.data, 'base64');
       },
+      hosts: () => [...hosts].sort(),
+      setViewport: (width, height) =>
+        send('browsingContext.setViewport', { context, viewport: { width, height } }),
+      act: async () => {
+        throw new Error('hover, click and press are for Chrome only.');
+      },
     });
   } finally {
     try {
@@ -250,7 +303,46 @@ const options = readArguments();
 mkdirSync(dirname(options.out), { recursive: true });
 const withBrowser = options.browser === 'chrome' ? withChrome : withFirefox;
 
-const result = await withBrowser(options, async ({ cookies, status, evaluate, screenshot }) => {
+// The steps of --steps, after the first shot.
+async function runSteps(page) {
+  const log = `${options.out}-steps.txt`;
+  writeFileSync(log, '');
+  const note = (line) => appendFileSync(log, `${line}\n`);
+  const saveShot = async (name) => {
+    const visibleText = await page.evaluate('document.body.innerText');
+    writeFileSync(
+      `${options.out}-${name}.txt`,
+      visibleText.endsWith('\n') ? visibleText : `${visibleText}\n`,
+    );
+    writeFileSync(`${options.out}-${name}.png`, await page.screenshot());
+    note(`shot ${name}`);
+  };
+  for (const step of options.steps) {
+    if (step.shot) await saveShot(step.shot);
+    else if (step.eval) {
+      note(`${step.label ?? step.eval}: ${JSON.stringify(await page.evaluate(step.eval))}`);
+    } else if (step.waitFor) {
+      const deadline = Date.now() + (step.timeout ?? 120_000);
+      while (!(await page.evaluate(`!!(${step.waitFor})`))) {
+        if (Date.now() > deadline) throw new Error(`Timed out waiting for ${step.waitFor}`);
+        await sleep(250);
+      }
+      note(`waited for ${step.waitFor}`);
+    } else if (step.sleep) await sleep(step.sleep);
+    else if (step.viewport) {
+      const [width, height] = step.viewport.split('x').map(Number);
+      await page.setViewport(width, height);
+      note(`viewport ${step.viewport}`);
+    } else if (step.hosts) note(`hosts: ${JSON.stringify(page.hosts())}`);
+    else {
+      await page.act(step);
+      note(`did ${JSON.stringify(step)}`);
+    }
+  }
+}
+
+const result = await withBrowser(options, async (page) => {
+  const { cookies, status, evaluate, screenshot } = page;
   if (options.wait > 0) await sleep(options.wait);
   const visibleText = await evaluate('document.body.innerText');
   writeFileSync(
@@ -258,6 +350,10 @@ const result = await withBrowser(options, async ({ cookies, status, evaluate, sc
     visibleText.endsWith('\n') ? visibleText : `${visibleText}\n`,
   );
   writeFileSync(`${options.out}.png`, await screenshot());
+  if (options.steps.length > 0) {
+    writeFileSync(`${options.out}-ready`, '');
+    await runSteps(page);
+  }
   return {
     browser: options.browser,
     url: options.url,
