@@ -1,0 +1,142 @@
+The proof runs of issue #5 on the preview of commit aaf7675cd29b12f3f230b5be95566bab16481746:
+https://article-summarizer-3j4lr6k6p-retyk.vercel.app (deployment dpl_8AQ4X1hdftTFvAUQpTLTzPbt6q2n,
+fra1), 2026-12-12 between 18:05 and 18:08 UTC.
+
+This branch's preview deployments use the PRODUCTION database (kxvbsdkkykeuplsagnyr) with its
+secret key, so the two articles below are real summaries that stay in the production list. Before
+the runs that list was empty. Nothing was deleted, and nothing was written through the MCP: the
+database was only read, with `select`s through the Supabase MCP.
+
+Real articles submitted (two new summaries, two attempts):
+  https://paulgraham.com/greatwork.html                       (via "Try an example"; long: first part only)
+  https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1   (Hebrew Wikipedia, "פיתגורס")
+
+The preview sits behind Vercel's login; every request carried the header
+x-vercel-protection-bypass, whose value is not written here.
+
+Run 1: criteria 1, 2 and 8 (two browsers)
+-----------------------------------------
+Firefox opened the page first and only watched (c1-observer-firefox*). Then Chrome
+(c1-submitter-chrome*) pressed "Try an example", pressed Summarize, waited, and pressed Summarize
+again with the same link. From the capture's step log, c1-submitter-chrome-steps.txt:
+
+  after Try an example: {"field":"https://paulgraham.com/greatwork.html","focused":"Summarize",
+    "said":"Example link added: paulgraham.com/greatwork.html"}
+  while waiting: {"button":"Summarizing…","ariaDisabled":"true","disabled":false,
+    "focusOnButton":true,"fieldReadOnly":true,
+    "plate":"Fetching and summarizing the article. This usually takes under 20 seconds.",
+    "plateLink":"paulgraham.com/greatwork.html"}
+  after the first submission: {"plate":"Summarized. It's at the top of the list.",
+    "firstRow":"How to Do Great Work","tags":["first part only","new"],"classes":"dossier is-new"}
+  after the same link again: {"plate":"Already summarized. It's highlighted in the list.",
+    "rows":1,"tags":["first part only","already summarized"],"classes":"dossier is-hit"}
+
+The second browser, Firefox, from c1-observer-firefox-steps.txt. It set a value on `window` when the
+page loaded, and found it still there when the row arrived, with one navigation in all: the row
+came in without a reload.
+  page loaded; navigations so far: 1
+  after the row arrived, without a reload: {"sameDocument":true,"navigations":1,
+    "firstRow":"How to Do Great Work","firstRowUrl":"https://paulgraham.com/greatwork.html","rows":1}
+
+The two requests' log lines, through the Vercel MCP (get_runtime_logs for the deployment):
+
+  2026-12-12T18:06:13.316Z POST /api/summarize
+  {"request_id":"b532aa9c-40b4-4cb3-9264-1ff562164fa4","outcome_code":"created","status":201,
+   "hit":false,"url_host":"paulgraham.com","upstream_status":200,"provider":"gemini",
+   "model":"gemini-3.5-flash-lite","attempts":1,"truncated":true,"extracted_chars":29877,
+   "steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":false,
+   "durations_ms":{"door":3,"lookup":230,"limits":113,"text":83,"fetch":555,"extract":121,
+   "llm":1447,"save":149,"prune":54}}
+
+  2026-12-12T18:06:14.306Z POST /api/summarize
+  {"request_id":"1ef04abe-96ed-46bc-96b0-1429619ffbc6","outcome_code":"hit","status":200,
+   "hit":true,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini",
+   "model":"gemini-3.5-flash-lite","attempts":0,"truncated":null,"extracted_chars":null,
+   "steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":null,
+   "durations_ms":{"door":1,"lookup":76}}
+
+The second request made no fetch (no fetch duration, no upstream status) and no LLM call
+(attempts 0), and stopped at the lookup.
+
+The saved row, read through the Supabase MCP on the production project:
+  select id, url, steer, steer_key, title, language, takeaway, key_points, truncated, created_at
+  from public.summaries order by created_at desc;
+  id          45620ade-03ad-4588-825c-4f285bfd8734
+  url         https://paulgraham.com/greatwork.html
+  steer       ''          steer_key ''
+  title       How to Do Great Work
+  language    en
+  takeaway    Doing great work requires choosing a field with natural aptitude and deep interest,
+              reaching its frontier, and exploring promising gaps.
+  key_points  [Figuring out what to work on is difficult and demands active exploration,
+               curiosity, and starting projects of your own.,
+               Great work requires consistency and sustained effort, driven by curiosity, delight,
+               and the desire to do something impressive.,
+               Originality is a habit of mind where new ideas seem both novel and obvious once you
+               fix broken models of the world.]
+  truncated   true
+  created_at  2026-12-12 18:06:13.22555+00
+
+  select url, title, truncated, char_length(text), created_at from private.article_texts;
+  https://paulgraham.com/greatwork.html | How to Do Great Work | true | 29877 | 2026-12-12 18:06:13.22555+00
+
+The counters after both requests (the IP counter's key is shown without its hash). One unit of
+the day and one charge of the IP: the hit charged neither.
+  day                 2026-12-12 08:00:00+00  n = 1
+  ip:<hash withheld>  2026-12-12 18:00:00+00  n = 1
+
+Criterion 2 and criterion 7, the response itself
+------------------------------------------------
+The same article again, with tracking parameters, by curl with the preview's own Origin:
+  POST /api/summarize  {"url":"https://paulgraham.com/greatwork.html?utm_source=proof&utm_medium=curl"}
+  HTTP/2 200
+  cache-control: no-store
+  content-type: application/json
+  x-request-id: 444f15f9-79df-4b1e-b280-004a54f3ebf0
+  body: {"summary": {...}, "cached": true, "requestId": "444f15f9-79df-4b1e-b280-004a54f3ebf0"}
+  summary's keys: id, url, steer, title, language, takeaway, key_points, truncated, created_at
+  summary.id  45620ade-03ad-4588-825c-4f285bfd8734
+  summary.url https://paulgraham.com/greatwork.html
+Its log line: {"request_id":"444f15f9-79df-4b1e-b280-004a54f3ebf0","outcome_code":"hit",
+  "status":200,"hit":true,"url_host":"paulgraham.com","upstream_status":null,...,"attempts":0,
+  ...,"durations_ms":{"door":0,"lookup":391}}
+
+Run 2: criterion 3 and 8 on the page (Chrome, c3-states-chrome*)
+----------------------------------------------------------------
+From c3-states-chrome-steps.txt:
+
+  "not a link" was typed. With no scheme, https:// was put in front, and the server refused it:
+  refusal under the field: {"underField":"That doesn't look like a link to a web page. Check it
+    and try again.","ariaLive":"polite","ariaInvalid":"true","describedBy":"url-err notice status",
+    "focusOnField":true,"field":"https://not a link","plate":""}
+
+  "http://localhost/admin" was typed:
+  failure on the plate: {"plate":"That address can't be summarized.","plateLink":"localhost/admin",
+    "linkLineHidden":"true","underField":"","ariaInvalid":null,"field":"http://localhost/admin"}
+
+  The Hebrew article was typed without a scheme:
+  sent: {"fieldAfterSend":"https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1",
+    "plate":"Fetching and summarizing the article. This usually takes under 20 seconds."}
+  after the Hebrew article: {"plate":"Summarized. It's at the top of the list.","firstRow":"פיתגורס",
+    "lang":"he","dir":"rtl","tags":["new"],"rows":2}
+
+Their log lines:
+  {"request_id":"a7ce9321-9a88-4be4-bab3-048a58d8369c","outcome_code":"invalid_url","status":400,
+   ...,"attempts":0,...,"durations_ms":{"door":1}}
+  {"request_id":"ee0a0a98-4338-4a3e-a9b2-cdd24d6ea7fa","outcome_code":"blocked_address","status":400,
+   ...,"attempts":0,...,"durations_ms":{"door":0}}
+  {"request_id":"5b3f81d2-ae4d-4eb8-9cb2-8b1429611b16","outcome_code":"created","status":201,
+   "hit":false,"url_host":"he.wikipedia.org","upstream_status":200,"provider":"gemini",
+   "model":"gemini-3.5-flash-lite","attempts":1,"truncated":false,"extracted_chars":12753,
+   "steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":false,
+   "durations_ms":{"door":1,"lookup":89,"limits":68,"text":65,"fetch":196,"extract":271,
+   "llm":1494,"save":78,"prune":54}}
+
+The Hebrew row, read through the Supabase MCP:
+  id 99553a91-a33f-49fb-b942-7e7e4ee1de7c, language he, truncated false,
+  url https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1, title פיתגורס,
+  takeaway פיתגורס הקים באיטליה קהילה דתית־פילוסופית שהאמינה שניתן לתאר את כל העולם באמצעות יחסים
+  מתמטיים ומספרים טבעיים., created_at 2026-12-12 18:07:05.988291+00
+
+The 10 s wording and the give-up at 60 s did not occur on the preview: the attempts took about
+1.5 s. They are proved by the tests with fake timers (proof/5/tests.txt, criterion 8).

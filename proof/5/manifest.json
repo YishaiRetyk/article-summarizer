@@ -1,0 +1,210 @@
+{
+  "issue": 5,
+  "pull_request": 20,
+  "commit": "aaf7675cd29b12f3f230b5be95566bab16481746",
+  "target": "https://article-summarizer-3j4lr6k6p-retyk.vercel.app",
+  "environment": "preview",
+  "captured_at": "2026-12-12T18:08:00Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "On this branch's preview, which uses the production database, a fresh real article (paulgraham.com/greatwork.html) submitted in Chrome returned 201 per its log line and its row appeared at the top of the list in Firefox, open since before the submission, without a reload.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/5/c1-observer-firefox.png",
+          "text_path": "proof/5/c1-observer-firefox.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/5/c1-submitter-chrome.png",
+          "text_path": "proof/5/c1-submitter-chrome.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/5/c1-submitter-chrome-new.png",
+          "text_path": "proof/5/c1-submitter-chrome-new.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/5/c1-observer-firefox-row-arrived.png",
+          "text_path": "proof/5/c1-observer-firefox-row-arrived.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/5/c3-states-chrome-hebrew.png",
+          "text_path": "proof/5/c3-states-chrome-hebrew.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/c1-observer-firefox-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/c1-submitter-chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/preview-runs.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "Submitting the same link again returned 200 with cached true, its log line shows no fetch, no attempt and only the door and the lookup, the day and IP counters stayed at 1, and the existing row was highlighted and tagged already summarized.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/5/c1-submitter-chrome-hit.png",
+          "text_path": "proof/5/c1-submitter-chrome-hit.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/c1-submitter-chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/preview-runs.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "The ci run passed a test per reachable failure-table row asserting status, code and sentence, and on the preview the invalid_url refusal showed under the field with the focus there while a blocked address showed on the status plate with its link on its own line.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/5/tests.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/5/c3-states-chrome-refusal.png",
+          "text_path": "proof/5/c3-states-chrome-refusal.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/5/c3-states-chrome-plate-failure.png",
+          "text_path": "proof/5/c3-states-chrome-plate-failure.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/c3-states-chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/preview-runs.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "The ci run passed the 13 tests of the group \"Criterion 4: the retry rule, with the fake provider\", which count attempts, waits and reservations.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/5/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 5,
+      "shows": "The ci run passed the 5 tests of the group \"Criterion 5: the per-IP limit and the daily cap\", run against a fake store that behaves like the SQL of migration 0002, whose own behaviour on a database is in db-functions.txt.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/5/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/db-functions.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 6,
+      "shows": "The ci run passed the 18 tests of the group \"Criterion 6: output validation (spec 8.3)\", one for each rejection the criterion lists.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/5/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 7,
+      "shows": "The ci run passed the normalization test, and on the preview the saved row holds https://paulgraham.com/greatwork.html only while a submission with utm parameters was a hit on it with cached true.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/5/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/preview-runs.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 8,
+      "shows": "On the preview the button read Summarizing… with aria-disabled true, not disabled, and kept the focus while the field was read-only, and the ci run passed the fake-timer tests of the change at 10 s and the give-up at 60 s.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/5/c1-submitter-chrome-example.png",
+          "text_path": "proof/5/c1-submitter-chrome-example.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/5/c1-submitter-chrome-waiting.png",
+          "text_path": "proof/5/c1-submitter-chrome-waiting.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/c1-submitter-chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 9,
+      "shows": "The ci run passed the 14 sentinel tests, which plant a path, a query, article text, the prompt, a summary, its id, an IP and its hash in every outcome and find none of them in any log line, and the log lines on the preview hold only the allowed fields.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/5/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/preview-runs.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 10,
+      "shows": "The bundle test built the app with marker values and found no server variable name or value in any of the 29 files the browser can be sent, while finding the public values that are meant to be there.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/5/bundle-test.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/5/tests.txt"
+        }
+      ]
+    }
+  ]
+}

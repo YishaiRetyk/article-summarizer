@@ -1,0 +1,13 @@
+did {"click":"button.quiet"}
+shot example
+after Try an example: {"field":"https://paulgraham.com/greatwork.html","focused":"Summarize","said":"Example link added: paulgraham.com/greatwork.html"}
+did {"click":"button.go"}
+shot waiting
+while waiting: {"button":"Summarizing…","ariaDisabled":"true","disabled":false,"focusOnButton":true,"fieldReadOnly":true,"plate":"Fetching and summarizing the article. This usually takes under 20 seconds.","plateLink":"paulgraham.com/greatwork.html"}
+waited for /Summarized\.|Already summarized|went wrong|couldn|No reply|busy|can't|isn't|doesn't|too/.test(document.getElementById('status').textContent) && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+shot new
+after the first submission: {"plate":"Summarized. It's at the top of the list.","firstRow":"How to Do Great Work","tags":["first part only","new"],"classes":"dossier is-new"}
+did {"click":"button.go"}
+waited for /Already summarized/.test(document.getElementById('status').textContent) && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+shot hit
+after the same link again: {"plate":"Already summarized. It's highlighted in the list.","rows":1,"tags":["first part only","already summarized"],"classes":"dossier is-hit"}
