@@ -1,3 +1,5 @@
+import type { FailureBody } from './api';
+
 /**
  * The one error map of the summary route (spec 6.11): code, status and the sentence the visitor
  * sees. Rows used by later issues (`region_unavailable`, `invalid_steer`,
@@ -94,9 +96,7 @@ export const FAILURES: Record<FailureCode, { status: number; sentence: Sentence 
 /** A failure as the route answers it. `retryAfterSeconds` is set for every 429 and 503. */
 export type Failure = { code: FailureCode; retryAfterSeconds?: number };
 
-export type FailureBody = {
-  error: { code: FailureCode; message: string; requestId: string; retryAfterSeconds?: number };
-};
+export type { FailureBody } from './api';
 
 export function failureStatus(code: FailureCode): number {
   return FAILURES[code].status;

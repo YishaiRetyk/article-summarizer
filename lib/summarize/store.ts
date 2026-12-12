@@ -4,22 +4,8 @@
  * use a fake that behaves like that SQL.
  */
 
-/** A row of `public.summaries`, every column, as the list read returns it. */
-export type SummaryRow = {
-  id: string;
-  url: string;
-  steer: string;
-  steer_key: string;
-  title: string;
-  language: string;
-  takeaway: string;
-  key_points: string[];
-  truncated: boolean;
-  created_at: string;
-};
-
-export const SUMMARY_COLUMNS =
-  'id, url, steer, steer_key, title, language, takeaway, key_points, truncated, created_at';
+export { SUMMARY_COLUMNS, type SummaryRow } from './api';
+import type { SummaryRow } from './api';
 
 export type PreflightOutcome = 'ok' | 'ip_limited' | 'cap_reached';
 

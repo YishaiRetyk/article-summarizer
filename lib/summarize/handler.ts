@@ -25,7 +25,8 @@ import { normalizeUrl } from '../url/url-rules';
 import { failureResponse, type Failure, type FailureCode } from './errors';
 import { clientNetwork, hashNetwork } from './ip';
 import { buildLogLine, type LogFields, type Step } from './log';
-import { StoreError, type SummaryRow, type SummaryStore } from './store';
+import type { SummarizeSuccess } from './api';
+import { StoreError, type SummaryStore } from './store';
 
 /** What needs the server's configuration. Null when a server variable is missing. */
 export type Backend = {
@@ -67,8 +68,7 @@ const BUDGETS = {
   save: SAVE_MS,
 };
 
-/** The success body of spec 6.1. */
-export type SummarizeSuccess = { summary: SummaryRow; cached: boolean; requestId: string };
+export type { SummarizeSuccess } from './api';
 
 /** Thrown when a stage's budget runs out. */
 class StageTimeout extends Error {}

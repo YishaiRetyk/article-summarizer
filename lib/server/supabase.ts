@@ -87,7 +87,7 @@ export function createSupabaseStore(options: { url: string; secretKey: string })
     },
 
     async saveSummary(input, signal) {
-      const row = await one<SummaryRow & { created: boolean }>(
+      const row = await one<SummaryRow & { steer_key: string; created: boolean }>(
         db
           .rpc('save_summary', {
             p_url: input.url,
@@ -102,8 +102,19 @@ export function createSupabaseStore(options: { url: string; secretKey: string })
           })
           .abortSignal(signal),
       );
-      const { created, ...summary } = row;
-      return { row: summary, created: created === true };
+      // The row as the list read returns it: `steer_key` is not one of its columns.
+      const summary: SummaryRow = {
+        id: row.id,
+        url: row.url,
+        steer: row.steer,
+        title: row.title,
+        language: row.language,
+        takeaway: row.takeaway,
+        key_points: row.key_points,
+        truncated: row.truncated,
+        created_at: row.created_at,
+      };
+      return { row: summary, created: row.created === true };
     },
   };
 }

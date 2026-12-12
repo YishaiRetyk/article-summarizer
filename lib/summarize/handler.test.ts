@@ -635,6 +635,27 @@ describe('The responses and the log line of spec 6.1 and 6.12', () => {
     expect(JSON.parse(h.logs[1])).toMatchObject({ outcome_code: 'hit', hit: true, status: 200 });
   });
 
+  test('the summary is the row as the list read returns it: nine columns, no steer_key', async () => {
+    const h = createHarness();
+    const nine = [
+      'id',
+      'url',
+      'steer',
+      'title',
+      'language',
+      'takeaway',
+      'key_points',
+      'truncated',
+      'created_at',
+    ];
+    expect(Object.keys((await h.submit({ url: ARTICLE })).json.summary).sort()).toEqual(
+      nine.sort(),
+    );
+    expect(Object.keys((await h.submit({ url: ARTICLE })).json.summary).sort()).toEqual(
+      nine.sort(),
+    );
+  });
+
   test('a lost race is 200 with cached false and outcome lost_race (spec 18 item 6)', async () => {
     const h = createHarness();
     await h.submit({ url: ARTICLE });
@@ -698,7 +719,7 @@ describe('The responses and the log line of spec 6.1 and 6.12', () => {
       sessionId: 's',
     });
     expect(result.status).toBe(201);
-    expect(result.json.summary).toMatchObject({ steer: '', steer_key: '' });
+    expect(result.json.summary).toMatchObject({ steer: '' });
     expect(h.provider.requests[0].userMessage).not.toContain('<steer>');
     expect(JSON.parse(h.logs[0])).toMatchObject({ steer_sent: true, steer_applied: false });
   });

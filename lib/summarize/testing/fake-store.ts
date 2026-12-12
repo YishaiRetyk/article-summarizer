@@ -28,6 +28,9 @@ export function createFakeStore(options: { now: () => number; dayStart?: number 
   const dayStart = options.dayStart ?? Date.parse('2026-12-12T08:00:00Z');
   const counters = new Map<string, number>();
   const rows: SummaryRow[] = [];
+  /** Each row's steer key, by id: a column of the table, not of the row the route returns. */
+  const steerKeys = new Map<string, string>();
+  const keyOf = (r: SummaryRow) => steerKeys.get(r.id);
   const texts = new Map<string, StoredText & { createdAt: number }>();
   const calls: string[] = [];
   /** A method named here throws `StoreError` with the given kind, once per entry. */
@@ -63,7 +66,7 @@ export function createFakeStore(options: { now: () => number; dayStart?: number 
   const store: SummaryStore = {
     async lookup(url, steerKey) {
       step('lookup');
-      return rows.find((r) => r.url === url && r.steer_key === steerKey) ?? null;
+      return rows.find((r) => r.url === url && keyOf(r) === steerKey) ?? null;
     },
 
     async preflight(ipHash, ipLimit, cap) {
@@ -113,13 +116,12 @@ export function createFakeStore(options: { now: () => number; dayStart?: number 
           createdAt: options.now(),
         });
       }
-      const existing = rows.find((r) => r.url === input.url && r.steer_key === input.steerKey);
+      const existing = rows.find((r) => r.url === input.url && keyOf(r) === input.steerKey);
       if (existing) return { row: { ...existing }, created: false };
       const row: SummaryRow = {
         id: `00000000-0000-4000-8000-${String(nextId++).padStart(12, '0')}`,
         url: input.url,
         steer: input.steer,
-        steer_key: input.steerKey,
         title: input.title,
         language: input.language,
         takeaway: input.takeaway,
@@ -128,6 +130,7 @@ export function createFakeStore(options: { now: () => number; dayStart?: number 
         created_at: new Date(options.now()).toISOString(),
       };
       rows.push(row);
+      steerKeys.set(row.id, input.steerKey);
       return { row: { ...row }, created: true };
     },
 
