@@ -1,0 +1,50 @@
+Tests of issue #5, part one (the server side), at commit 628365d9e99481b57816e9702cbb2e31c612b6f7.
+
+From the Test step (`vitest run`) of the ci run, which passed:
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/49005921180
+Vercel's status on the same commit: success.
+
+The files of this issue, as the ci log lists them:
+ ✓ lib/summarize/handler.test.ts (77 tests) 386ms
+ ✓ lib/llm/gemini.test.ts (11 tests) 18ms
+ ✓ lib/llm/validate.test.ts (18 tests) 13ms
+ ✓ lib/llm/messages.test.ts (9 tests) 12ms
+ ✓ lib/summarize/errors.test.ts (34 tests) 62ms
+ ✓ lib/server/client-source.test.ts (10 tests) 11ms
+ ✓ lib/summarize/ip.test.ts (5 tests) 43ms
+ ✓ lib/summarize/log.test.ts (3 tests) 7ms
+ ✓ lib/server/env.test.ts (4 tests) 6ms
+ ✓ lib/llm/prompts.test.ts (3 tests) 6ms
+ Test Files  33 passed (33)
+      Tests  886 passed (886)
+
+The ci log names files, not tests. Each file's tests stand in groups; counted on the author's
+machine at the same commit with `vitest run --reporter=json`, all passed:
+
+Criterion 3, every failure the route can produce (status, code, exact sentence, Retry-After):
+  lib/summarize/handler.test.ts  "Criterion 3: every failure the route can produce..."   35 tests
+  lib/summarize/errors.test.ts   "Criterion 3: the error map of spec 6.11, one test per row"   25 tests
+  lib/summarize/errors.test.ts   "N in a sentence: rounded up, never below 1, singular for 1"   9 tests
+Criterion 4, the retry rule with the fake provider and a fake sleep:
+  lib/summarize/handler.test.ts  "Criterion 4: the retry rule, with the fake provider"   13 tests
+Criterion 5, the eleventh submission and DAILY_REQUEST_CAP=0, with a fake store that behaves like
+the SQL of 0002 (lib/summarize/testing/fake-store.ts):
+  lib/summarize/handler.test.ts  "Criterion 5: the per-IP limit and the daily cap"   5 tests
+Criterion 6, each validation rejection:
+  lib/llm/validate.test.ts       "Criterion 6: output validation (spec 8.3)"   18 tests
+Criterion 7, normalization end to end:
+  lib/summarize/handler.test.ts  "Criterion 7: normalization end to end"   1 test
+Criterion 9, sentinels in every outcome, absent from every log line:
+  lib/summarize/handler.test.ts  "Criterion 9: no log line holds anything private (sentinels)"   14 tests
+  lib/summarize/log.test.ts      "The log line of spec 6.12"   3 tests
+Criterion 10, the server half (no server variable's name in client-reachable source; the check
+on the built client files comes with part two):
+  lib/server/client-source.test.ts  "Criterion 10 (server half)..."   10 tests
+
+Supporting tests of the same issue:
+  lib/summarize/handler.test.ts  "The responses and the log line of spec 6.1 and 6.12"   9 tests
+  lib/llm/prompts.test.ts        Appendix A.1 to A.3, byte for byte against docs/spec.md   3 tests
+  lib/llm/messages.test.ts       the preparation of spec 8.2 and both forms of A.2   9 tests
+  lib/llm/gemini.test.ts         the call of Appendix B and the mapping to the six kinds   11 tests
+  lib/summarize/ip.test.ts       the IP rule of spec 6.8   5 tests
+  lib/server/env.test.ts         the server environment, failing closed   4 tests
