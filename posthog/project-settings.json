@@ -1,0 +1,17 @@
+{
+  "autocapture_opt_out": true,
+  "autocapture_exceptions_opt_in": false,
+  "autocapture_web_vitals_opt_in": false,
+  "capture_console_log_opt_in": false,
+  "capture_performance_opt_in": false,
+  "session_recording_opt_in": false,
+  "heatmaps_opt_in": false,
+  "capture_dead_clicks": false,
+  "surveys_opt_in": false,
+  "anonymize_ips": true,
+  "test_account_filters": [
+    { "key": "environment", "operator": "exact", "type": "event", "value": ["production"] },
+    { "key": "is_proof", "operator": "is_not", "type": "event", "value": ["true"] }
+  ],
+  "test_account_filters_default_checked": true
+}
