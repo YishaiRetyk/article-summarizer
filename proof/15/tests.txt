@@ -1,11 +1,14 @@
 Issue 15, criterion 1: the tests that reproduce each item, and their lines.
 
 Lines from a verbose Vitest run (`npx vitest run --reporter=verbose`) at commit
-a4ea4e170a2785899dd629e8e5d978f5c8facabc, the commit the ci run below tested.
-Its totals: Tests  943 passed (943)
+c885dab76b3abca0f3dcf05bcec121f1f3c43fb0, the commit the ci run below tested. Lines over 200 characters are cut, marked ….
+Its totals: Tests  955 passed (955)
+
+Item 16 also lists the tests of the class review round 9 on #13 found (an XHTML page counted
+by its XML reading), which the same rework closes.
 
 == Item 1: URL rules: a literal leading ? in the first name survives; normalizing twice is the same URL
-✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > every URL of these tables, normalized twice, is the same URL 6ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > every URL of these tables, normalized twice, is the same URL 7ms
 ✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > https://example.com/article??id=7 becomes https://example.com/article??id=7 0ms
 ✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > https://example.com/article???a=1 becomes https://example.com/article???a=1 0ms
 ✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > https://example.com/article??id=7&b=2&a=1 becomes https://example.com/article??id=7&a=1&b=2 0ms
@@ -13,38 +16,38 @@ Its totals: Tests  943 passed (943)
 ✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > https://example.com/article?utm_source=x&?id=7 becomes https://example.com/article??id=7 0ms
 ✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > https://example.com/article?=1&b=2 becomes https://example.com/article?=1&b=2 0ms
 ✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > https://example.com/article?a=b=c becomes https://example.com/article?a=b=c 0ms
-✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > normalizing any odd query twice gives the same URL, and every parameter is kept as it was 241ms
+✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > normalizing any odd query twice gives the same URL, and every parameter is kept as it was 507ms
 
 == Item 3: a 200 that is not HTML is not_html whatever its content encoding
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 3: a 200 in br that is not HTML (application/pdf) is not_html 3ms
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 3: a 200 in zstd that is not HTML (application/pdf) is not_html 3ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 3: a 200 in br that is not HTML (application/pdf) is not_html 4ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 3: a 200 in zstd that is not HTML (application/pdf) is not_html 4ms
 ✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 3: a 200 in gzip, br that is not HTML (text/plain) is not_html 3ms
 ✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 3: a 200 in br that is not HTML (text/html, application/json) is not_html 3ms
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a 200 that is not HTML is not_html whatever its Content-Length 10ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a 200 that is not HTML is not_html whatever its Content-Length 11ms
 
 == Item 4: the word-boundary cut finds a boundary exactly at the limit
 ✓ lib/extract/extract.test.ts > Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries > item 4: a boundary that falls exactly at the limit is used 2ms
 
 == Item 5: a <meta charset> inside a comment is not a declaration
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 5, a declaration inside a comment does not hide the real declaration 1ms
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 5, an unclosed-looking comment does not hide the real declaration 1ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 5, an unclosed-looking comment does not hide the real declaration 0ms
 
 == Item 6: a combined Content-Type is judged by its last valid media type
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (item 6, combined with a comma) is not_html 3ms
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (two header lines) is not_html 3ms
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (the last valid one after an invalid one) is not_html 2ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (item 6, combined with a co…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (two header lines) is not_h…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (the last valid one after a…
 ✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (after */*) is not_html 3ms
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (no valid media type at all) is not_html 3ms
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a combined content type whose last valid media type is HTML (the last one is HTML) is read 3ms
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a combined content type whose last valid media type is HTML (*/* and invalid values are skipped) is read 3ms
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a combined content type whose last valid media type is HTML (a comma inside a quoted parameter splits nothing) is read 3ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (no valid media type at all…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a combined content type whose last valid media type is HTML (the last one is HTML)…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a combined content type whose last valid media type is HTML (*/* and invalid value…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a combined content type whose last valid media type is HTML (a comma inside a quot…
 
 == Item 7: no body chunk reaches a decoder before the status and content type are judged
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 7: a gzip PDF whose first chunk arrives with its headers never reaches the decoder 55ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 7: a gzip PDF whose first chunk arrives with its headers never reaches the de…
 ✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 7: a gzip body of a 404 never reaches the decoder: upstream_not_found 5ms
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 7: a gzip body of a 403 never reaches the decoder: upstream_forbidden 3ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 7: a gzip body of a 403 never reaches the decoder: upstream_forbidden 4ms
 ✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 7: a gzip body of a 500 never reaches the decoder: fetch_failed 4ms
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 7: neither does the gzip body of a redirect; the page it leads to is decoded 10ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 7: neither does the gzip body of a redirect; the page it leads to is decoded …
 
 == Item 8: the no-network suite submits trailing-dot IP spellings as the first URL
 ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses https://127.1../, an IP literal once its trailing dots go, before any lookup 0ms
@@ -108,7 +111,7 @@ Its totals: Tests  943 passed (943)
 ✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <th, caption> starts and ends a paragraph 0ms
 ✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <hr> starts and ends a paragraph 0ms
 ✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <plaintext> starts and ends a paragraph 0ms
-✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <span> does not 1ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <span> does not 0ms
 ✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <b> does not 0ms
 ✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <a> does not 0ms
 ✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <font> does not 0ms
@@ -121,25 +124,25 @@ Its totals: Tests  943 passed (943)
 ✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <time> does not 0ms
 
 == Item 10: charset= inside another tag is not a declaration
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 10, charset= in the text of another tag does not hide the real declaration 7ms
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 10, in an attribute of another element does not hide the real declaration 1ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 10, charset= in the text of another tag does not hide the real declaration 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 10, in an attribute of another element does not hide the real declaration 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 10, in the text of the title does not hide the real declaration 0ms
 
 == Item 12: with a content encoding, only the decoded count decides
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 12: with a content encoding, only the decoded count decides, not Content-Length 90ms
-✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 12: without one, or with identity, the early reject on Content-Length stands 4ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 12: with a content encoding, only the decoded count decides, not Content-Leng…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 12: without one, or with identity, the early reject on Content-Length stands 7ms
 
 == Item 13: a quoted > does not end the tag before its charset
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 13, a quoted > before the charset: read 1ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 13, a quoted > before the charset: read 0ms
 
 == Item 14: the cut uses Unicode word boundaries, never inside a word or a letter
-✓ lib/extract/extract.test.ts > Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries > item 14: Thai words between zero-width spaces are never cut inside a word 5ms
-✓ lib/extract/extract.test.ts > Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries > a script without spaces is cut where Intl.Segmenter finds a word boundary 48ms
-✓ lib/extract/extract.test.ts > Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries > with no boundary within the limit, the cut is at the limit, on a character 15ms
+✓ lib/extract/extract.test.ts > Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries > item 14: Thai words between zero-width spaces are never cut inside a word 6ms
+✓ lib/extract/extract.test.ts > Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries > a script without spaces is cut where Intl.Segmenter finds a word boundary 40ms
+✓ lib/extract/extract.test.ts > Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries > with no boundary within the limit, the cut is at the limit, on a character 19ms
 ✓ lib/extract/extract.test.ts > Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries > with no boundary, a base letter is never parted from its combining marks 4ms
 
 == Item 15: an XHTML page is decoded by its XML declaration
-✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > an XHTML page is decoded by its XML declaration: <?xml version="1.0" encoding="windows-1255"?> 1ms
+✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > an XHTML page is decoded by its XML declaration: <?xml version="1.0" encoding="windows-1255"?> 3ms
 ✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > an XHTML page is decoded by its XML declaration: <?xml version='1.0' encoding='WINDOWS-1255' standalone='yes'?> 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > an XHTML page is decoded by its XML declaration: <?xml version="1.0"   encoding = "windows-1255" ?> 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > the header still comes first, and the declaration before a <meta> 0ms
@@ -147,12 +150,12 @@ Its totals: Tests  943 passed (943)
 ✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > a declaration inside a comment is not one: UTF-8 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > a declaration with no version first is not one: UTF-8 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > a declaration never closed is not one: UTF-8 0ms
-✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > a text/html page is not decoded by an XML declaration, which HTML does not read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > a text/html page is not decoded by an XML declaration, which HTML does not read 1ms
 ✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > an XHTML page with no declaration falls back to its <meta>, then UTF-8 0ms
-✓ lib/fetch/safe-fetch.test.ts > Issue 15, items 15 and 16: an XHTML page, from the bytes on the wire to the text > decoded by its XML declaration, and its CDATA read as text 21ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15, items 15 and 16: an XHTML page, from the bytes on the wire to the text > decoded by its XML declaration, and its CDATA read as text 30ms
 
 == Item 16: an XHTML page is read with CDATA as text
-✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > the reviewer’s page: four paragraphs of 8,000 characters in CDATA; the first three are kept 12ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > the reviewer’s page: four paragraphs of 8,000 characters in CDATA; the first three are kept 13ms
 ✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > several sections in one paragraph 1ms
 ✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > markup in a section is text 1ms
 ✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > a section ends at its first ]]>, which XML does not nest 1ms
@@ -162,69 +165,82 @@ Its totals: Tests  943 passed (943)
 ✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > a section in an attribute value is not the article’s text 1ms
 ✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > a section in a script, which also cannot end the script early is not the article’s text 1ms
 ✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > a section in a style is not the article’s text 1ms
-✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > self-closing elements close: 100 <span/> in a row are not 100 levels deep 5ms
-✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > the element cap and the depth limit still apply, before any tree is built 182ms
-✓ lib/fetch/safe-fetch.test.ts > Issue 15, items 15 and 16: an XHTML page, from the bytes on the wire to the text > decoded by its XML declaration, and its CDATA read as text 21ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > self-closing elements close: 100 <span/> in a row are not 100 levels deep 9ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > the element cap and the depth limit still apply, before any tree is built 288ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > the reviewer’s page: 64 self-closing <div/> anchors, then 30,000+ characters, is read a…
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > depth: <p> in <p>, 70 deep, is 70 levels in XML and refused; HTML reads them as sibling…
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > elements: exactly 12,000 in the XML reading are read, 12,001 are not, whatever HTML wou…
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: blocks inside paragraphs 1ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: table parts without their parents 0ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: lists, definitions and ruby 0ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: form controls 0ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: void elements with children 0ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: raw text with elements in it 0ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: foreign content 0ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: upper case names 0ms
+✓ lib/extract/extract.test.ts > XHTML: a reference in the title is decoded once, and an element in it is not text of its own 1ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15, items 15 and 16: an XHTML page, from the bytes on the wire to the text > decoded by its XML declaration, and its CDATA read as text 30ms
 
 == Item 17: the whole-chain timeout test runs on a test clock, not wall time
-✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > slower than the deadline, hops of 100 ms each: one deadline for the whole chain 16ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > slower than the deadline, hops of 100 ms each: one deadline for the whole chain 9ms
 
 == Other cases of the same classes, closed in the same change
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > in a script does not hide the real declaration 1ms
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a meta with no declaration in it does not hide the real declaration 1ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > in a script does not hide the real declaration 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a meta with no declaration in it does not hide the real declaration 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a content charset without http-equiv does not hide the real declaration 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > an http-equiv that is not content-type does not hide the real declaration 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > an unknown label, skipped for the next does not hide the real declaration 0ms
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a label TextDecoder refuses (UTF-7) does not hide the real declaration 8ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a label TextDecoder refuses (UTF-7) does not hide the real declaration 11ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a replacement label (ISO-2022-KR) does not hide the real declaration 1ms
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a quoted > in single quotes: read 2ms
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > mixed case: read 1ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a quoted > in single quotes: read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > mixed case: read 2ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > single quotes: read 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > no quotes: read 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a slash between attributes: read 1ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > spaces around the label: read 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > http-equiv in any case, content unquoted inside: read 0ms
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > http-equiv, the charset quoted inside content: read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > http-equiv, the charset quoted inside content: read 1ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > the first attribute of a name is the one: read 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > an alias label: read 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > the first real declaration that names a known charset wins 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a <meta> wholly in the first 1,024 bytes is read; one that ends or starts after is not 1ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a UTF-16 label in a <meta> means UTF-8, as the standard says; x-user-defined means windows-1252 1ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a UTF-8 byte-order mark decides, over the header and a <meta> 0ms
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a UTF-16LE byte-order mark decides, over the header and a <meta> 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a UTF-16LE byte-order mark decides, over the header and a <meta> 1ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a UTF-16BE byte-order mark decides, over the header and a <meta> 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > the header charset of the media type that decides is the one used 0ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a header label TextDecoder refuses ("utf-7") is skipped for the page, then UTF-8 2ms
 ✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a header label TextDecoder refuses ("iso-2022-kr") is skipped for the page, then UTF-8 1ms
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a header label TextDecoder refuses ("replacement") is skipped for the page, then UTF-8 0ms
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a header label TextDecoder refuses ("klingon") is skipped for the page, then UTF-8 0ms
-✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a header label TextDecoder refuses ("") is skipped for the page, then UTF-8 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a header label TextDecoder refuses ("replacement") is skipped for the page, then UTF-8 6ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a header label TextDecoder refuses ("klingon") is skipped for the page, then UTF-8 1ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a header label TextDecoder refuses ("") is skipped for the page, then UTF-8 2ms
 
-== The ci run: https://github.com/YishaiRetyk/article-summarizer/actions/runs/49009884476
+== The ci run: https://github.com/YishaiRetyk/article-summarizer/actions/runs/49011749884
 Its test step reports by file (lines as logged, colour codes removed):
-ci	Typecheck	2026-12-12T18:26:32.8005906Z ✓ Types generated successfully
-ci	Test	2026-12-12T18:26:35.0290357Z  ✓ review/lib/decide.test.mjs (63 tests) 29ms
-ci	Test	2026-12-12T18:26:35.1748145Z  ✓ review/lib/pack.test.mjs (36 tests) 31ms
-ci	Test	2026-12-12T18:26:35.4653749Z  ✓ review/lib/review.test.mjs (94 tests) 405ms
-ci	Test	2026-12-12T18:26:35.8688587Z  ✓ lib/url/url-rules.test.ts (151 tests) 226ms
-ci	Test	2026-12-12T18:26:36.0140270Z  ✓ lib/fetch/charset.test.ts (58 tests) 18ms
-ci	Test	2026-12-12T18:26:36.0584179Z  ✓ lib/extract/extract.test.ts (91 tests) 624ms
-ci	Test	2026-12-12T18:26:36.1914844Z  ✓ review/lib/proof.test.mjs (15 tests) 21ms
-ci	Test	2026-12-12T18:26:36.4738122Z  ✓ lib/fetch/safe-fetch.refusals.test.ts (174 tests) 85ms
-ci	Test	2026-12-12T18:26:36.5892005Z  ✓ review/lib/private-terms.test.mjs (19 tests) 11ms
-ci	Test	2026-12-12T18:26:36.5953147Z  ✓ review/lib/git.test.mjs (17 tests) 466ms
-ci	Test	2026-12-12T18:26:36.7047161Z  ✓ review/lib/criteria.test.mjs (19 tests) 8ms
-ci	Test	2026-12-12T18:26:36.7218292Z  ✓ review/lib/spec.test.mjs (20 tests) 14ms
-ci	Test	2026-12-12T18:26:36.8292667Z  ✓ review/lib/github.test.mjs (10 tests) 9ms
-ci	Test	2026-12-12T18:26:36.9492471Z  ✓ review/lib/comments.test.mjs (12 tests) 7ms
-ci	Test	2026-12-12T18:26:37.0258079Z  ✓ lib/fetch/safe-fetch.test.ts (94 tests) 1496ms
-ci	Test	2026-12-12T18:26:37.0915936Z  ✓ review/lib/diff.test.mjs (11 tests) 6ms
-ci	Test	2026-12-12T18:26:37.2095856Z  ✓ scripts/prove/credentials.test.mjs (5 tests) 4ms
-ci	Test	2026-12-12T18:26:37.3378004Z  ✓ review/lib/codex.test.mjs (7 tests) 6ms
-ci	Test	2026-12-12T18:26:37.3897920Z  ✓ review/lib/exec.test.mjs (10 tests) 243ms
-ci	Test	2026-12-12T18:26:37.4727771Z  ✓ review/lib/vercel.test.mjs (4 tests) 8ms
-ci	Test	2026-12-12T18:26:37.4896592Z  ✓ scripts/check-agents-md.test.mjs (12 tests) 687ms
-ci	Test	2026-12-12T18:26:37.5065176Z  ✓ review/lib/gate-files.test.mjs (19 tests) 4ms
-ci	Test	2026-12-12T18:26:37.5933633Z  ✓ app/page.test.tsx (2 tests) 6ms
-ci	Test	2026-12-12T18:26:37.5983541Z  Test Files  23 passed (23)
-ci	Test	2026-12-12T18:26:37.5988583Z       Tests  943 passed (943)
+ ✓ review/lib/review.test.mjs (94 tests) 885ms
+ ✓ review/lib/decide.test.mjs (63 tests) 33ms
+ ✓ lib/extract/extract.test.ts (103 tests) 1229ms
+   ✓ Criterion 6: the element cap, applied before the document is parsed (2)
+     ✓ a document of exactly 12,000 elements is read; one more and it is refused, unparsed 415ms
+ ✓ review/lib/pack.test.mjs (36 tests) 49ms
+ ✓ lib/fetch/charset.test.ts (58 tests) 33ms
+ ✓ lib/url/url-rules.test.ts (151 tests) 300ms
+ ✓ review/lib/proof.test.mjs (15 tests) 33ms
+ ✓ lib/fetch/safe-fetch.test.ts (94 tests) 1842ms
+ ✓ review/lib/private-terms.test.mjs (19 tests) 22ms
+ ✓ review/lib/criteria.test.mjs (19 tests) 20ms
+ ✓ lib/fetch/safe-fetch.refusals.test.ts (174 tests) 183ms
+ ✓ review/lib/git.test.mjs (17 tests) 1030ms
+ ✓ review/lib/spec.test.mjs (20 tests) 26ms
+ ✓ review/lib/github.test.mjs (10 tests) 13ms
+ ✓ review/lib/comments.test.mjs (12 tests) 11ms
+ ✓ review/lib/diff.test.mjs (11 tests) 11ms
+ ✓ scripts/prove/credentials.test.mjs (5 tests) 10ms
+ ✓ review/lib/codex.test.mjs (7 tests) 9ms
+ ✓ review/lib/exec.test.mjs (10 tests) 395ms
+ ✓ review/lib/vercel.test.mjs (4 tests) 12ms
+ ✓ review/lib/gate-files.test.mjs (19 tests) 12ms
+ ✓ scripts/check-agents-md.test.mjs (12 tests) 1019ms
+ ✓ app/page.test.tsx (2 tests) 10ms
+ Test Files  23 passed (23)
+      Tests  955 passed (955)
