@@ -21,7 +21,9 @@ import {
   ASK_SENTENCES,
   ASK_SLOW_AFTER_MS,
   askQuestion,
+  withinQuestionLimit,
 } from '../lib/follow-up/ask';
+import { MAX_QUESTION_CHARS } from '../lib/limits';
 import { dirOf } from '../lib/summaries/summary';
 
 type FollowUp = { answers: AnswerStore; ask: typeof askQuestion };
@@ -154,14 +156,13 @@ export function AskColumn({ id }: { id: string }) {
             id={`q-${id}`}
             name="q"
             type="text"
-            maxLength={300}
             lang=""
             dir="auto"
             autoComplete="off"
             enterKeyHint="send"
             value={draft}
             readOnly={waiting}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => setDraft(withinQuestionLimit(e.target.value, MAX_QUESTION_CHARS))}
             aria-invalid={failed && follow.invalid ? true : undefined}
             aria-describedby={`t-${id} h-${id} f-${id}${failed ? ` st-${id}` : ''}`}
           />

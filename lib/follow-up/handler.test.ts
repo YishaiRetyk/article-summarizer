@@ -439,6 +439,34 @@ describe('The retry rule of spec 8.2, shared with the summary route', () => {
     expect(h.db.counter('day:ask')).toBe(2);
   });
 
+  test('a retry after the 30 s LLM stage is over reserves nothing and answers llm_timeout', async () => {
+    const h = createFollowUpHarness();
+    const id = await h.seed();
+    let calls = 0;
+    const answers = [
+      () => {
+        h.advance(15_000);
+        throw new ProviderError('unavailable', 503);
+      },
+      () => {
+        h.advance(14_000);
+        return { output: { ...ANSWERED, answer: '' } };
+      },
+      () => ({ output: ANSWERED }),
+    ];
+    h.deps.backend!.provider = {
+      name: 'fake',
+      model: 'fake-model',
+      generate: async () => answers[calls++](),
+    };
+    expectFailure(await h.ask({ summaryId: id, question: Q }), 504, 'llm_timeout', LLM);
+    // 15 s, a 1.5 s wait, 14 s: 30.5 s. The invalid output would earn a retry, but the stage is over.
+    expect(calls).toBe(2);
+    expect(h.sleeps).toEqual([1_500]);
+    expect(h.db.counter('day')).toBe(2);
+    expect(h.db.counter('day:ask')).toBe(2);
+  });
+
   test('an invalid answer (an RTL code for an English question), then a valid one', async () => {
     const h = createFollowUpHarness({
       steps: [{ output: { ...ANSWERED, language: 'he' } }, { output: ANSWERED }],

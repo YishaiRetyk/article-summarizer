@@ -16,6 +16,21 @@ export const ASK_SENTENCES = {
   empty: FOLLOW_UP_FAILURES.invalid_question.sentence as string,
 } as const;
 
+/** Characters as the server counts a question (spec 7.1 step 2): code points after NFC. */
+export function questionCharacters(question: string): number {
+  return [...question.normalize('NFC')].length;
+}
+
+/**
+ * The ask field's own limit, in place of `maxlength`, which counts UTF-16 units and so would stop
+ * 151 emoji at 150. A value within the limit is kept as typed; one over it keeps the first `limit`
+ * characters of its NFC form, which is what the server would count.
+ */
+export function withinQuestionLimit(value: string, limit: number): string {
+  if (questionCharacters(value) <= limit) return value;
+  return [...value.normalize('NFC')].slice(0, limit).join('');
+}
+
 /** The wording changes after 10 s; the page gives up at 40 s (spec 7.2, 11.4). */
 export const ASK_SLOW_AFTER_MS = 10_000;
 export const ASK_GIVE_UP_AFTER_MS = 40_000;

@@ -82,6 +82,10 @@ export async function attemptWithRetries<T, C extends string>(
   });
 
   for (;;) {
+    // The LLM stage is over (its budget, or the request's deadline): no further unit is reserved,
+    // and the answer is the timeout's.
+    if (stage.signal.aborted || now() - stage.start >= budgetMs) return fail('llm_timeout');
+
     const reserved = await reserve();
     if (!reserved.ok) return reserved;
     const { reservation } = reserved;

@@ -85,7 +85,8 @@ describe('The follow-up column (spec 11.4, 11.7)', () => {
     show([s]);
     const input = screen.getByRole('textbox', { name: 'Ask about this article' });
     expect(input).toBe(field(s));
-    expect(input.getAttribute('maxlength')).toBe('300');
+    // No maxlength: it counts UTF-16 units; the field keeps 300 characters as the server counts.
+    expect(input.hasAttribute('maxlength')).toBe(false);
     expect(input.getAttribute('dir')).toBe('auto');
     expect(input.getAttribute('lang')).toBe('');
     expect(input.getAttribute('enterkeyhint')).toBe('send');
@@ -121,6 +122,27 @@ describe('The follow-up column (spec 11.4, 11.7)', () => {
     expect(statusOf(s).textContent).toBe('Ask one question of up to 300 characters.');
     expect(field(s).getAttribute('aria-invalid')).toBe('true');
     expect(document.activeElement).toBe(field(s));
+  });
+});
+
+describe('The field counts as the server does: code points after NFC (spec 7.1 step 2)', () => {
+  test('300 emoji stay whole; a 301st is not taken', () => {
+    const s = summary();
+    show([s]);
+    fireEvent.change(field(s), { target: { value: '😀'.repeat(300) } });
+    expect([...field(s).value]).toHaveLength(300);
+    fireEvent.change(field(s), { target: { value: '😀'.repeat(301) } });
+    expect(field(s).value).toBe('😀'.repeat(300));
+  });
+
+  test('300 decomposed letters (600 code points, 300 after NFC) are kept as typed', () => {
+    const s = summary();
+    show([s]);
+    const decomposed = 'e\u0301'.repeat(300);
+    fireEvent.change(field(s), { target: { value: decomposed } });
+    expect(field(s).value).toBe(decomposed);
+    fireEvent.change(field(s), { target: { value: `${decomposed}x` } });
+    expect(field(s).value.normalize('NFC')).toHaveLength(300);
   });
 });
 

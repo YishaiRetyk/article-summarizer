@@ -113,5 +113,10 @@ export function createHarness(options: HarnessOptions = {}) {
     return { response, json, status: response.status };
   }
 
-  return { deps, db, provider, fetches, extractions, sleeps, logs, submit };
+  /** Moves the clock, as time spent inside an attempt would. */
+  const advance = (ms: number) => {
+    clock += ms;
+  };
+
+  return { deps, db, provider, fetches, extractions, sleeps, logs, submit, advance };
 }

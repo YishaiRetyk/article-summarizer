@@ -1,19 +1,19 @@
 {
   "issue": 5,
   "pull_request": 20,
-  "commit": "1c9725940786a2850ccc607413bfdfd056b5f428",
-  "target": "https://article-summarizer-ny10n1nvy-retyk.vercel.app",
+  "commit": "8df00ca7f4182797a55e4212fc3dbc6aa47e9719",
+  "target": "https://article-summarizer-dg88u6zg2-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T19:18:00Z",
+  "captured_at": "2026-12-12T21:26:00Z",
   "entries": [
     {
       "criterion": 1,
-      "shows": "On this branch's preview, which uses the production database, a fresh real article (paulgraham.com/hwh.html) submitted in Chrome returned 201 per its log line, and its row appeared at the top of the list in Firefox, open since before the submission, without a reload.",
+      "shows": "On this branch's preview, which uses the production database, Firefox loaded the list (9 rows, shot before), then a fresh real article (paulgraham.com/genius.html) submitted in Chrome returned 201 per its log line, and its row arrived at the top of the Firefox list in the same document with no navigation.",
       "evidence": [
         {
           "kind": "screenshot",
-          "path": "proof/5/c1-observer-firefox.png",
-          "text_path": "proof/5/c1-observer-firefox.txt",
+          "path": "proof/5/c1-observer-firefox-before.png",
+          "text_path": "proof/5/c1-observer-firefox-before.txt",
           "browser": "firefox"
         },
         {
@@ -98,7 +98,7 @@
     },
     {
       "criterion": 4,
-      "shows": "The ci run passed the 13 tests of the group \"Criterion 4: the retry rule, with the fake provider\", which count attempts, waits and reservations.",
+      "shows": "The ci run passed the 14 tests of the group \"Criterion 4: the retry rule, with the fake provider\", which count attempts, waits and reservations.",
       "evidence": [
         {
           "kind": "text",
@@ -132,7 +132,7 @@
     },
     {
       "criterion": 7,
-      "shows": "The ci run passed the normalization test, and on the preview the saved row holds https://paulgraham.com/hwh.html only while a submission with utm and fbclid parameters was a hit on it with cached true.",
+      "shows": "The ci run passed the normalization test, and on the preview the saved row holds https://paulgraham.com/genius.html only while a submission with utm and fbclid parameters was a hit on it with cached true.",
       "evidence": [
         {
           "kind": "text",
@@ -186,7 +186,7 @@
     },
     {
       "criterion": 10,
-      "shows": "The bundle test built the app with marker values and found no server variable name or value in any of the 29 files the browser can be sent, while finding the public values that are meant to be there.",
+      "shows": "The ci run's Test step ran the bundle test, which built the app with a marker value in every server variable and found no server variable's name or value in any of the 29 files the browser can be sent, while finding the public values that are meant to be there.",
       "evidence": [
         {
           "kind": "text",

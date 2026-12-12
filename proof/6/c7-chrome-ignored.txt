@@ -1,0 +1,37 @@
+Extract of document.body.innerText of c7-chrome-ignored.png: the form, the status plate and the first row of the list; the rows below are left out.
+Article summaries
+Paste an article link
+Try an example
+
+Steer the summary (optional)
+
+For a beginner
+Just the numbers
+For an expert
+Summarize
+
+Links, steers and summaries become public, and the article's text is stored. The text, your steer and your questions go to Google's Gemini free tier, which may use them to improve its products.
+
+he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7…
+
+That steer asked for more than a summary can change, so here is the ordinary summary. A steer can choose what to emphasize or who it's for.
+
+paulgraham.com
+·
+12 Dec, 23:49
+first part only
+Copy
+How to Do Great Work
+(opens in new tab)
+⁠
+i
+
+Choosing what to work on requires picking something you have a natural aptitude and deep interest in, which you figure out by actually doing work.
+
+To find out what to work on when you are young, you must take action, guess, and try multiple things rather than drifting passively.
+A field should become increasingly interesting as you learn more about it, and you should optimize for interestingness over safety or prestige.
+If you discover another topic that is more exciting while working on something, you should not be afraid to switch fields.
+paulgraham.com
+·
+12 Dec, 23:49
+first part only

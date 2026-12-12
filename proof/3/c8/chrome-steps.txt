@@ -5,7 +5,7 @@ text before anything: ""
 did {"hover":"[id='s-d6f64b67-d054-4af8-8392-aeec660b7fdf'] .info-btn"}
 text on hover: "Steered by a visitor: for someone who heats their home with oil"
 the steer's element: "<bdi dir=\"auto\" lang=\"\">for someone who heats their home with oil</bdi>"
-before the shot: "popup box 783,336,1092,394 in a viewport of 1280x900: inside the screenshot true"
+before the shot: "popup box 783,337,1092,395 in a viewport of 1280x900: inside the screenshot true"
 shot hover
 did {"press":"Escape"}
 text after Escape, pointer still over the i: ""
@@ -15,7 +15,7 @@ focus put on the row's title link: undefined
 did {"press":"Tab"}
 the i has keyboard focus: true
 text on keyboard focus: "Steered by a visitor: for someone who heats their home with oil"
-before the shot: "popup box 783,470,1092,528 in a viewport of 1280x900: inside the screenshot true"
+before the shot: "popup box 783,471,1092,529 in a viewport of 1280x900: inside the screenshot true"
 shot keyboard-focus
 did {"press":"Escape"}
 text after Escape, focus still on the i: ""
@@ -25,7 +25,7 @@ text after the focus left: ""
 did {"click":"[id='s-d6f64b67-d054-4af8-8392-aeec660b7fdf'] .info-btn"}
 did {"hover":"[id='s-d6f64b67-d054-4af8-8392-aeec660b7fdf'] .takeaway"}
 text after a press, pointer moved away: "Steered by a visitor: for someone who heats their home with oil"
-before the shot: "popup box 783,470,1092,528 in a viewport of 1280x900: inside the screenshot true"
+before the shot: "popup box 783,471,1092,529 in a viewport of 1280x900: inside the screenshot true"
 shot pressed
 did {"press":"Escape"}
 text after Escape: ""
