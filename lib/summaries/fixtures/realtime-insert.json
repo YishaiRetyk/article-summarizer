@@ -1,0 +1,99 @@
+{
+  "observed_at": "2026-12-12",
+  "project": "preview",
+  "note": "One INSERT on public.summaries as the publishable key received it through Realtime (scripts/prove/realtime-payload.mjs). wire is the frame before @supabase/realtime-js converts it; payload is what the page receives.",
+  "wire": {
+    "data": {
+      "table": "summaries",
+      "type": "INSERT",
+      "record": {
+        "id": "0e1f6586-d015-4359-a084-3f91394022c1",
+        "url": "https://proof.example/3/realtime-payload-wire",
+        "steer": "",
+        "title": "Proof: a title with \"quotes\", a comma and a {brace}",
+        "language": "en",
+        "takeaway": "A takeaway with a comma, a \"quote\" and a back\\slash.",
+        "steer_key": "",
+        "truncated": false,
+        "created_at": "2026-12-12T17:02:36.777384+00:00",
+        "key_points": [
+          "Plain point.",
+          "A point with a comma, a \"quote\", a {brace} and a back\\slash.",
+          "נקודה בעברית, עם פסיק"
+        ]
+      },
+      "columns": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "url",
+          "type": "text"
+        },
+        {
+          "name": "steer",
+          "type": "text"
+        },
+        {
+          "name": "steer_key",
+          "type": "text"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "language",
+          "type": "text"
+        },
+        {
+          "name": "takeaway",
+          "type": "text"
+        },
+        {
+          "name": "key_points",
+          "type": "_text"
+        },
+        {
+          "name": "truncated",
+          "type": "bool"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        }
+      ],
+      "errors": null,
+      "schema": "public",
+      "commit_timestamp": "2026-12-12T17:02:36.785Z"
+    },
+    "ids": [
+      119844952
+    ]
+  },
+  "payload": {
+    "schema": "public",
+    "table": "summaries",
+    "commit_timestamp": "2026-12-12T17:02:36.785Z",
+    "eventType": "INSERT",
+    "new": {
+      "id": "0e1f6586-d015-4359-a084-3f91394022c1",
+      "url": "https://proof.example/3/realtime-payload-wire",
+      "steer": "",
+      "title": "Proof: a title with \"quotes\", a comma and a {brace}",
+      "language": "en",
+      "takeaway": "A takeaway with a comma, a \"quote\" and a back\\slash.",
+      "steer_key": "",
+      "truncated": false,
+      "created_at": "2026-12-12T17:02:36.777384+00:00",
+      "key_points": [
+        "Plain point.",
+        "A point with a comma, a \"quote\", a {brace} and a back\\slash.",
+        "נקודה בעברית, עם פסיק"
+      ]
+    },
+    "old": {},
+    "errors": null
+  }
+}
