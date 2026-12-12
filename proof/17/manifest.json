@@ -1,30 +1,50 @@
 {
   "issue": 17,
   "pull_request": 18,
-  "commit": "bcd3090db26ef69ab229cd9677ba078d908684cb",
-  "target": "https://article-summarizer-2gnqnwdy1-retyk.vercel.app",
+  "commit": "6103ad191ba36011e046c9d4470b702b358f9347",
+  "target": "https://article-summarizer-6ght1sp9s-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T17:39:46Z",
+  "captured_at": "2026-12-12T17:46:56Z",
   "entries": [
     {
       "criterion": 1,
-      "shows": "review/instructions.md defines blocking by the four cases (security, a criterion failing for an input that counts, the spec contradicted, the proof missing, stale or not showing its criterion) and non-blocking as every other defect, says a non-blocking finding is still reported in full with its failure scenario and does not make a criterion met: false, and says that in doubt a security finding is blocking and any other is non-blocking.",
-      "evidence": [{ "kind": "text", "path": "review/instructions.md" }]
+      "shows": "review/instructions.md defines blocking by four cases (security, a criterion failing for an input that counts, the spec contradicted, and proof that is missing, stale or does not show its criterion) and non-blocking as every other defect, says that a non-blocking finding is still reported in full with its failure scenario and does not make a criterion met: false, and says that in doubt a security finding is blocking and any other is non-blocking.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "review/instructions.md"
+        }
+      ]
     },
     {
       "criterion": 2,
-      "shows": ".claude/commands/triage-review.md gives a non-blocking finding a disposition, fix or defer with the issue that carries it, and says that deferring one does not escalate and needs no ruling.",
-      "evidence": [{ "kind": "text", "path": ".claude/commands/triage-review.md" }]
+      "shows": ".claude/commands/triage-review.md gives a non-blocking finding the same three dispositions as any finding, fix, rebut or defer, and says that deferring a non-blocking finding does not escalate and needs no ruling.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": ".claude/commands/triage-review.md"
+        }
+      ]
     },
     {
       "criterion": 3,
-      "shows": "docs/pipeline.md states the rule in its Verdict section under Messages, and its known limits record that the rule was changed on 2026-12-12 because under the first wording every defect was blocking, with the round counts of #10, #12 and #13 as the reason.",
-      "evidence": [{ "kind": "text", "path": "docs/pipeline.md" }]
+      "shows": "docs/pipeline.md states the rule after the verdict table in its Messages section, and its known limits record that the rule was changed on 2026-12-12, with the round counts of #10, #12 and #13 under the first wording as the reason.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "docs/pipeline.md"
+        }
+      ]
     },
     {
       "criterion": 4,
-      "shows": "The ci run on the proof's commit passed all 375 tests in 18 files, and the diff against main changes only review/instructions.md, .claude/commands/triage-review.md, docs/pipeline.md and the two briefs, so no code or test of the review script changed.",
-      "evidence": [{ "kind": "text", "path": "proof/17/ci-and-changed-files.txt" }]
+      "shows": "The push ci run on the proof's commit passed all 375 tests in 18 files, and the diff against main changes no file under review/ but review/instructions.md, so the review script's code and tests are unchanged.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/17/ci-and-changed-files.txt"
+        }
+      ]
     }
   ]
 }

@@ -1,73 +1,81 @@
-The ci run for commit bcd3090db26ef69ab229cd9677ba078d908684cb on branch issue-17-blocking-rule
+The ci run for commit 6103ad191ba36011e046c9d4470b702b358f9347 on branch issue-17-blocking-rule
 
-Run: https://github.com/YishaiRetyk/article-summarizer/actions/runs/49004588724
+Run: https://github.com/YishaiRetyk/article-summarizer/actions/runs/49005717299
 Workflow: ci; event: push; job: ci; conclusion: success
-The run's head commit (gh run view 49004588724 --json headSha): bcd3090db26ef69ab229cd9677ba078d908684cb
+The run's head commit (gh run view 49005717299 --json headSha): 6103ad191ba36011e046c9d4470b702b358f9347
 
-## The run's summary (gh run view 49004588724)
+## The run's summary (gh run view 49005717299)
 
 
-✓ issue-17-blocking-rule ci · 49004588724
+✓ issue-17-blocking-rule ci #18 · 49005717299
 
 JOBS
-✓ ci in 39s (ID 150729051537)
+✓ ci in 33s (ID 150732691981)
 
-For more information about the job, try: gh run view --job=150729051537
-View this run on GitHub: https://github.com/YishaiRetyk/article-summarizer/actions/runs/49004588724
+For more information about the job, try: gh run view --job=150732691981
+View this run on GitHub: https://github.com/YishaiRetyk/article-summarizer/actions/runs/49005717299
 
-## The Test step's lines, as the run logged them (gh run view 49004588724 --log), colour codes removed; the runner's workspace path is written <runner workspace>
+## The Test step's lines, as the run logged them (gh run view 49005717299 --log), colour codes removed; the runner's workspace path is written <runner workspace>
 
-2026-12-12T17:35:11.9661908Z ##[group]Run npm test
-2026-12-12T17:35:11.9662187Z npm test
-2026-12-12T17:35:11.9693323Z shell: /usr/bin/bash -e {0}
-2026-12-12T17:35:11.9693733Z env:
-2026-12-12T17:35:11.9694182Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-2026-12-12T17:35:11.9694668Z ##[endgroup]
-2026-12-12T17:35:12.0471430Z 
-2026-12-12T17:35:12.0472515Z > article-summarizer@0.1.0 test
-2026-12-12T17:35:12.0473041Z > vitest run
-2026-12-12T17:35:12.0473445Z 
-2026-12-12T17:35:12.2759540Z 
-2026-12-12T17:35:12.2762942Z  RUN  v5.1.2 <runner workspace>
-2026-12-12T17:35:12.2763645Z 
-2026-12-12T17:35:12.5298551Z  ✓ review/lib/decide.test.mjs (63 tests) 27ms
-2026-12-12T17:35:12.5553900Z  ✓ review/lib/pack.test.mjs (36 tests) 35ms
-2026-12-12T17:35:12.7379440Z  ✓ review/lib/proof.test.mjs (15 tests) 32ms
-2026-12-12T17:35:12.9095069Z  ✓ review/lib/private-terms.test.mjs (19 tests) 18ms
-2026-12-12T17:35:13.0123089Z  ✓ review/lib/review.test.mjs (94 tests) 480ms
-2026-12-12T17:35:13.1018296Z  ✓ review/lib/criteria.test.mjs (19 tests) 11ms
-2026-12-12T17:35:13.1645332Z  ✓ review/lib/spec.test.mjs (20 tests) 16ms
-2026-12-12T17:35:13.2866387Z  ✓ review/lib/github.test.mjs (10 tests) 8ms
-2026-12-12T17:35:13.3929067Z  ✓ review/lib/comments.test.mjs (12 tests) 5ms
-2026-12-12T17:35:13.4956917Z  ✓ review/lib/diff.test.mjs (11 tests) 5ms
-2026-12-12T17:35:13.6146554Z  ✓ review/lib/git.test.mjs (17 tests) 929ms
-2026-12-12T17:35:13.7348565Z  ✓ scripts/prove/credentials.test.mjs (5 tests) 5ms
-2026-12-12T17:35:13.8538368Z  ✓ review/lib/codex.test.mjs (7 tests) 5ms
-2026-12-12T17:35:13.8750917Z  ✓ review/lib/exec.test.mjs (10 tests) 272ms
-2026-12-12T17:35:13.9743836Z  ✓ review/lib/vercel.test.mjs (4 tests) 6ms
-2026-12-12T17:35:13.9747987Z  ✓ scripts/check-agents-md.test.mjs (12 tests) 749ms
-2026-12-12T17:35:13.9948015Z  ✓ review/lib/gate-files.test.mjs (19 tests) 5ms
-2026-12-12T17:35:14.0951317Z  ✓ app/page.test.tsx (2 tests) 6ms
-2026-12-12T17:35:14.1023225Z 
-2026-12-12T17:35:14.1027561Z  Test Files  18 passed (18)
-2026-12-12T17:35:14.1028843Z       Tests  375 passed (375)
-2026-12-12T17:35:14.1029579Z    Start at  17:35:12
-2026-12-12T17:35:14.1033236Z    Duration  1.82s (tests 80%, transform 9%, import 8%, worker 2%)
-2026-12-12T17:35:14.1040951Z 
-2026-12-12T17:35:14.1042020Z     Isolate  18 workers spawned · ~98ms startup each (spawn + environment, per file)
-2026-12-12T17:35:14.1043239Z              at least ~491ms faster with isolate: false — reuses workers across files instead of one per file
-2026-12-12T17:35:14.1043924Z 
+2026-12-12T17:46:01.2774718Z ##[group]Run npm test
+2026-12-12T17:46:01.2775026Z npm test
+2026-12-12T17:46:01.2818497Z shell: /usr/bin/bash -e {0}
+2026-12-12T17:46:01.2818788Z env:
+2026-12-12T17:46:01.2819295Z   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+2026-12-12T17:46:01.2819858Z ##[endgroup]
+2026-12-12T17:46:01.4040539Z 
+2026-12-12T17:46:01.4041285Z > article-summarizer@0.1.0 test
+2026-12-12T17:46:01.4041877Z > vitest run
+2026-12-12T17:46:01.4042116Z 
+2026-12-12T17:46:01.7416304Z 
+2026-12-12T17:46:01.7419216Z  RUN  v5.1.2 <runner workspace>
+2026-12-12T17:46:01.7420079Z 
+2026-12-12T17:46:02.1082686Z  ✓ review/lib/decide.test.mjs (63 tests) 41ms
+2026-12-12T17:46:02.1397891Z  ✓ review/lib/pack.test.mjs (36 tests) 46ms
+2026-12-12T17:46:02.4218948Z  ✓ review/lib/proof.test.mjs (15 tests) 44ms
+2026-12-12T17:46:02.6290532Z  ✓ review/lib/private-terms.test.mjs (19 tests) 21ms
+2026-12-12T17:46:02.8250955Z  ✓ review/lib/criteria.test.mjs (19 tests) 14ms
+2026-12-12T17:46:02.8396660Z  ✓ review/lib/review.test.mjs (94 tests) 712ms
+2026-12-12T17:46:03.0534275Z  ✓ review/lib/spec.test.mjs (20 tests) 28ms
+2026-12-12T17:46:03.2539200Z  ✓ review/lib/github.test.mjs (10 tests) 15ms
+2026-12-12T17:46:03.2656001Z  ✓ review/lib/git.test.mjs (17 tests) 931ms
+2026-12-12T17:46:03.4497965Z  ✓ review/lib/comments.test.mjs (12 tests) 11ms
+2026-12-12T17:46:03.4555023Z  ✓ review/lib/diff.test.mjs (11 tests) 11ms
+2026-12-12T17:46:03.6447560Z  ✓ scripts/prove/credentials.test.mjs (5 tests) 9ms
+2026-12-12T17:46:03.8115752Z  ✓ review/lib/codex.test.mjs (7 tests) 9ms
+2026-12-12T17:46:03.9838448Z  ✓ review/lib/vercel.test.mjs (4 tests) 12ms
+2026-12-12T17:46:04.0217626Z  ✓ review/lib/exec.test.mjs (10 tests) 388ms
+2026-12-12T17:46:04.0303145Z  ✓ scripts/check-agents-md.test.mjs (12 tests) 1010ms
+2026-12-12T17:46:04.1482270Z  ✓ review/lib/gate-files.test.mjs (19 tests) 10ms
+2026-12-12T17:46:04.2029504Z  ✓ app/page.test.tsx (2 tests) 9ms
+2026-12-12T17:46:04.2088989Z 
+2026-12-12T17:46:04.2102031Z  Test Files  18 passed (18)
+2026-12-12T17:46:04.2103229Z       Tests  375 passed (375)
+2026-12-12T17:46:04.2104081Z    Start at  17:46:01
+2026-12-12T17:46:04.2107645Z    Duration  2.45s (tests 76%, transform 12%, import 9%, worker 2%)
+2026-12-12T17:46:04.2120517Z 
+2026-12-12T17:46:04.2121838Z     Isolate  18 workers spawned · ~139ms startup each (spawn + environment, per file)
+2026-12-12T17:46:04.2123056Z              at least ~695ms faster with isolate: false — reuses workers across files instead of one per file
+2026-12-12T17:46:04.2123551Z 
 
 ## Test totals
 
 Test Files  18 passed (18)
 Tests  375 passed (375)
 
-## Files changed: git diff --stat origin/main...bcd3090db26ef69ab229cd9677ba078d908684cb (origin/main was 1136520405fe655251e8dcbabeca116878665a8d)
+## Files changed: git diff --stat origin/main...6103ad191ba36011e046c9d4470b702b358f9347 (origin/main was 1136520405fe655251e8dcbabeca116878665a8d)
 
- .claude/commands/triage-review.md |  7 +++++--
+ .claude/commands/triage-review.md |  7 ++--
+ GLOSSARY.md                       |  2 +-
  docs/briefs/lane.md               |  2 +-
- docs/briefs/meta-orchestrator.md  |  4 ++--
- docs/pipeline.md                  | 13 +++++++++----
- review/instructions.md            | 11 +++++++++--
- 5 files changed, 26 insertions(+), 11 deletions(-)
+ docs/briefs/meta-orchestrator.md  |  4 +--
+ docs/pipeline.md                  | 15 +++++---
+ docs/spec.md                      |  6 ++--
+ proof/17/ci-and-changed-files.txt | 73 +++++++++++++++++++++++++++++++++++++++
+ proof/17/manifest.json            | 30 ++++++++++++++++
+ review/instructions.md            | 11 ++++--
+ 9 files changed, 134 insertions(+), 16 deletions(-)
+
+## Files changed under review/: git diff --name-only origin/main...6103ad191ba36011e046c9d4470b702b358f9347 -- review/
+
+review/instructions.md
