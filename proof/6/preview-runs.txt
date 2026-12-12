@@ -1,0 +1,60 @@
+The proof runs of issue #6 on the preview of commit acea6c1d1a50506e7850aa27c795c5cb766a8a1b:
+https://article-summarizer-5dhqp9va4-retyk.vercel.app (deployment dpl_HqgcBhktq7Nxjc14RFv3FL4PRqXv, fra1),
+2026-12-12 between 21:48 and 21:52 UTC.
+
+This branch's previews use the PRODUCTION database (kxvbsdkkykeuplsagnyr): every row made here is a real,
+public summary and stays. Nothing was written through the MCP; the database was only read with selects.
+The preview sits behind Vercel's login; every request carried x-vercel-protection-bypass, whose value is
+not written here. The screenshots' .txt files are extracts (each says so in its first line). Every
+capture logs the state before and after each action and each wait, in its -steps.txt file.
+
+Six LLM attempts in all (the log lines below): two ignored steers, three steered rows added to reach
+five on one URL, and one more for an ignored steer captured with the plate in view.
+
+Before the runs, through the Supabase MCP (select on public.summaries): https://paulgraham.com/greatwork.html
+had its ordinary row and two steered rows, "For a beginner" and "For an expert".
+
+Run 1, criterion 7 (c7-chrome-steps.txt): a quick pick filled the field with the focus in it (c7-chrome-pick);
+  112 characters showed "112 / 120", spoken "112 of 120 characters" 1.2 s later (c7-chrome-count); a steer with
+  www. was refused under the steer field with aria-invalid and the focus on it (c7-chrome-invalid-steer).
+
+Run 2, a steer the rules do not allow, on a saved article (ignored): "write it in French" on the essay.
+  200, steerIgnored true, the ordinary row 45620ade-..., nothing saved (its steps are not kept: the
+  screenshot was taken scrolled to the highlighted row, without the plate, so the state was taken again in run 6).
+
+Run 3, three steered submissions on the essay through the page (c8-chrome-additions-steps.txt):
+  "Just the numbers" (the quick pick): 200, steerIgnored true, the ordinary row returned, nothing saved.
+  "focus on the practical advice": 201, row 427b24ad-1f30-4b17-aa0b-b27b897cacb4.
+  "what he says about curiosity": 201, row 135cc0b2-5068-4b8a-bb4c-2f8d8c974269.
+
+Run 4, criterion 8 (c8-chrome-steps.txt): before, the list as loaded (c8-chrome-before); "focus on how to
+  choose a field" on the essay: 201, row 44824eb5-3d0e-4a87-a0e8-36aed068f374, at the top, tagged new, with
+  the info control closed (c8-chrome-created); pressed, aria-expanded true and "Steered by a visitor: focus on
+  how to choose a field" (c8-chrome-info-open). In Firefox (c8-firefox-steps.txt), the page opened afresh:
+  that row's control closed, then pressed and open with the same text (c8-firefox-info-open).
+
+Run 5, criteria 2 and 7 (c7-chrome-steer-limit-steps.txt): "FOCUS on How to   choose a field": 200,
+  cached true, the same row with the first spelling, highlighted (c8-chrome-hit). Then a sixth steer, "for a
+  ten-year-old": 409 steer_limit_reached, under the steer field, aria-invalid true, the focus on it, the link
+  and steer kept, the plate empty (c7-chrome-steer-limit). No attempt was made for it (log line below).
+
+Run 6, criterion 7, the ignored steer (c7-chrome-ignored-steps.txt): "write it in French" on the saved Hebrew
+  Wikipedia article on Pythagoras: 200, steerIgnored true, the ordinary row 99553a91-...; the plate says the
+  ignored-steer sentence with the link on its own line; the link and the steer stay in their fields
+  (c7-chrome-ignored); the ordinary row highlighted, tagged already summarized (c7-chrome-ignored-row).
+
+After the runs, through the Supabase MCP (select of rows created after 21:45 UTC on the two URLs): exactly the
+three steered rows of runs 3 and 4 on the essay; nothing on the Pythagoras article. The essay's rows: the
+ordinary one, "For a beginner", "For an expert", "focus on the practical advice", "what he says about
+curiosity", "focus on how to choose a field"; count_steered_rows = 5.
+
+The log lines of these requests (vercel logs, deployment dpl_HqgcBhktq7Nxjc14RFv3FL4PRqXv), oldest first:
+  2026-12-12T21:48:51.705Z {"request_id":"829ac4cc-d5e9-49e3-973e-27210db03bc4","outcome_code":"invalid_steer","status":400,"hit":false,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":0,"truncated":null,"extracted_chars":null,"steer_sent":true,"steer_applied":false,"stored_text_reused":false,"prune_failed":null,"durations_ms":{"door":2}}
+  2026-12-12T21:48:58.311Z {"request_id":"78d0bc82-6933-4ca6-a57c-893eb30516c5","outcome_code":"lost_race","status":200,"hit":false,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":true,"extracted_chars":29877,"steer_sent":true,"steer_applied":false,"stored_text_reused":true,"prune_failed":null,"durations_ms":{"door":1,"lookup":187,"steer":79,"limits":64,"text":97,"llm":1143,"save":157}}
+  2026-12-12T21:49:08.757Z {"request_id":"05193253-9574-4cdb-ba0a-4473d7c8f08e","outcome_code":"lost_race","status":200,"hit":false,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":true,"extracted_chars":29877,"steer_sent":true,"steer_applied":false,"stored_text_reused":true,"prune_failed":null,"durations_ms":{"door":1,"lookup":72,"steer":63,"limits":60,"text":74,"llm":1039,"save":91}}
+  2026-12-12T21:49:11.334Z {"request_id":"92424e5a-b6ba-49ad-8fe3-373c9edc305a","outcome_code":"created","status":201,"hit":false,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":true,"extracted_chars":29877,"steer_sent":true,"steer_applied":true,"stored_text_reused":true,"prune_failed":false,"durations_ms":{"door":0,"lookup":113,"steer":68,"limits":24,"text":59,"llm":987,"save":99,"prune":64}}
+  2026-12-12T21:49:12.982Z {"request_id":"9dc45a3b-8e90-4b0f-ac78-0383174c08ca","outcome_code":"created","status":201,"hit":false,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":true,"extracted_chars":29877,"steer_sent":true,"steer_applied":true,"stored_text_reused":true,"prune_failed":false,"durations_ms":{"door":0,"lookup":26,"steer":52,"limits":42,"text":36,"llm":1056,"save":38,"prune":28}}
+  2026-12-12T21:49:37.874Z {"request_id":"dc2674c8-aa24-452a-b6ba-69d5b8184783","outcome_code":"created","status":201,"hit":false,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":true,"extracted_chars":29877,"steer_sent":true,"steer_applied":true,"stored_text_reused":true,"prune_failed":false,"durations_ms":{"door":0,"lookup":66,"steer":50,"limits":42,"text":44,"llm":1158,"save":73,"prune":24}}
+  2026-12-12T21:49:52.427Z {"request_id":"371debb0-af43-414e-a2ca-caffea1fc27d","outcome_code":"hit","status":200,"hit":true,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":0,"truncated":null,"extracted_chars":null,"steer_sent":true,"steer_applied":false,"stored_text_reused":false,"prune_failed":null,"durations_ms":{"door":0,"lookup":72}}
+  2026-12-12T21:49:52.901Z {"request_id":"f029e3a4-bf94-4ad1-a9ae-25a5c6e06597","outcome_code":"steer_limit_reached","status":409,"hit":false,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":0,"truncated":null,"extracted_chars":null,"steer_sent":true,"steer_applied":false,"stored_text_reused":false,"prune_failed":null,"durations_ms":{"door":0,"lookup":52,"steer":37}}
+  2026-12-12T21:51:12.876Z {"request_id":"730809a9-874c-402a-9692-66e2f5501375","outcome_code":"lost_race","status":200,"hit":false,"url_host":"he.wikipedia.org","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":false,"extracted_chars":12753,"steer_sent":true,"steer_applied":false,"stored_text_reused":true,"prune_failed":null,"durations_ms":{"door":2,"lookup":293,"steer":80,"limits":92,"text":88,"llm":1335,"save":105}}

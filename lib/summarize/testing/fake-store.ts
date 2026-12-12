@@ -1,3 +1,4 @@
+import { MAX_STEERED_ROWS } from '../../limits';
 import {
   StoreError,
   type SaveInput,
@@ -18,8 +19,12 @@ const DAY_MS = 24 * HOUR_MS;
  *   that charge on a refusal), then reads the `day` counter: `cap_reached` when the cap is 0 or
  *   the counter has reached it;
  * - `reserveAttempt` charges `day` once; `exhaustDailyCap` sets that day to the cap with greatest;
- * - `saveSummary` inserts the text first writer wins, inserts the row unless (url, steer_key)
- *   exists, and otherwise returns the existing row with `created: false`;
+ * - `countSteeredRows` counts the URL's rows with a steer key;
+ * - `saveSummary` (as migration 0003 left it), for a steered row, first returns the row of the
+ *   same (url, steer_key) if there is one, then with five steered rows already there inserts
+ *   nothing, not even the text, and answers `steerLimitReached`; otherwise it inserts the text
+ *   first writer wins, inserts the row unless (url, steer_key) exists, and otherwise returns the
+ *   existing row with `created: false`;
  * - `pruneArticleTexts` keeps the newest texts.
  *
  * The Pacific day is fixed by `dayStart` (a test does not cross midnight); the clock is `now`.
@@ -69,6 +74,11 @@ export function createFakeStore(options: { now: () => number; dayStart?: number 
       return rows.find((r) => r.url === url && keyOf(r) === steerKey) ?? null;
     },
 
+    async countSteeredRows(url) {
+      step('countSteeredRows');
+      return rows.filter((r) => r.url === url && keyOf(r) !== '').length;
+    },
+
     async preflight(ipHash, ipLimit, cap) {
       step('preflight');
       for (const id of counters.keys()) {
@@ -108,6 +118,12 @@ export function createFakeStore(options: { now: () => number; dayStart?: number 
 
     async saveSummary(input: SaveInput) {
       step('saveSummary');
+      if (input.steerKey !== '') {
+        const same = rows.find((r) => r.url === input.url && keyOf(r) === input.steerKey);
+        if (same) return { row: { ...same }, created: false };
+        const steered = rows.filter((r) => r.url === input.url && keyOf(r) !== '').length;
+        if (steered >= MAX_STEERED_ROWS) return { steerLimitReached: true };
+      }
       if (!texts.has(input.url)) {
         texts.set(input.url, {
           title: input.title,

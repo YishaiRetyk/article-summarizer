@@ -1,7 +1,7 @@
 /**
  * The database calls of the summary route, as the flow sees them. lib/server/supabase.ts is the
- * real one, over the functions of supabase/migrations/0002_limits_and_save.sql; the route's tests
- * use a fake that behaves like that SQL.
+ * real one, over the functions of supabase/migrations/0002_limits_and_save.sql and
+ * 0003_steer_limit.sql; the route's tests use a fake that behaves like that SQL.
  */
 
 export { SUMMARY_COLUMNS, type SummaryRow } from './api';
@@ -35,10 +35,18 @@ export class StoreError extends Error {
   }
 }
 
+/**
+ * What `save_summary` answers: the row, new or existing, or, for a steered row, the refusal of
+ * migration 0003 when the URL already has five steered rows (the function returns no row).
+ */
+export type SaveResult = { row: SummaryRow; created: boolean } | { steerLimitReached: true };
+
 /** Every method throws a `StoreError` and nothing else. */
 export interface SummaryStore {
   /** Step 3: the row for a URL and steer key, or null. */
   lookup(url: string, steerKey: string, signal: AbortSignal): Promise<SummaryRow | null>;
+  /** Step 5: `public.count_steered_rows`, the URL's steered rows. */
+  countSteeredRows(url: string, signal: AbortSignal): Promise<number>;
   /** Step 6: `public.preflight`. */
   preflight(
     ipHash: string,
@@ -58,8 +66,5 @@ export interface SummaryStore {
   /** After a save that created a row: `public.prune_article_texts`, keeping the newest `keep`. */
   pruneArticleTexts(keep: number, signal: AbortSignal): Promise<void>;
   /** Step 13: `public.save_summary`. */
-  saveSummary(
-    input: SaveInput,
-    signal: AbortSignal,
-  ): Promise<{ row: SummaryRow; created: boolean }>;
+  saveSummary(input: SaveInput, signal: AbortSignal): Promise<SaveResult>;
 }

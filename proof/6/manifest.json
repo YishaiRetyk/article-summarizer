@@ -1,0 +1,212 @@
+{
+  "issue": 6,
+  "pull_request": 21,
+  "commit": "acea6c1d1a50506e7850aa27c795c5cb766a8a1b",
+  "target": "https://article-summarizer-5dhqp9va4-retyk.vercel.app",
+  "environment": "preview",
+  "captured_at": "2026-12-12T21:55:00Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "The ci run of the proof commit passed lib/summarize/steer.test.ts and steer-route.test.ts, which hold the steer rules table (case, whitespace, 120 and 121 characters, a line break, a tab and other control characters, bidi overrides and isolates, <, >, ://, www. and an empty steer meaning none) and the lower-casing cases, as proof/6/tests.txt shows.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "The ci run passed steer-route.test.ts, whose criterion 2 tests show a case and spacing variant of a saved steer is a hit with no LLM call that keeps the first spelling (proof/6/tests.txt), and on the preview \"FOCUS on How to   choose a field\" returned the \"focus on how to choose a field\" row with cached true and zero attempts (proof/6/preview-runs.txt, c8-chrome-hit).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/preview-runs.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c8-chrome-hit.png",
+          "text_path": "proof/6/c8-chrome-hit.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/c7-chrome-steer-limit-steps.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "The ci run passed steer-route.test.ts, whose criterion 3 test shows a new steer on a saved URL never calls the fetch or the extraction and logs stored_text_reused true (proof/6/tests.txt), and on the preview every steered submission's log line shows stored_text_reused true with no fetch step (proof/6/preview-runs.txt).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/preview-runs.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "The ci run passed steer-route.test.ts, whose criterion 4 tests show steer_applied false saves no steered row, saves or returns the ordinary row, and answers steerIgnored true (proof/6/tests.txt), and on the preview \"write it in French\" and \"Just the numbers\" each returned the ordinary row with steerIgnored true and saved nothing (proof/6/preview-runs.txt).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/preview-runs.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 5,
+      "shows": "The ci run passed echo.test.ts and steer-route.test.ts, which hold the echo check's table (planted canary, planted Hebrew phrase, clean summary, falling against fallen, four-letter boundaries) and its outcomes, with the echo check run before the flag so an output that echoes the steer is never saved whatever steer_applied says: the ordinary row returned unsaved, one more unsteered attempt saved, llm_invalid_output with no attempt left, and llm_timeout without a reservation once the LLM stage is over, as proof/6/tests.txt shows.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 6,
+      "shows": "The ci run passed steer-route.test.ts and lib/server/supabase.test.ts, which show a sixth steered row refused with 409 steer_limit_reached before any counter is charged and the save's refusal answered the same way (proof/6/tests.txt), on the preview project save_summary of migration 0003 made five steered rows and returned no row for a sixth, its advisory lock serializing simultaneous saves (proof/6/migration-preview.txt), and on the production-backed preview a sixth steer on the essay was refused with 409 and no attempt (proof/6/preview-runs.txt).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/migration-preview.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/preview-runs.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 7,
+      "shows": "On the preview in Chrome, with every state logged before and after, a quick pick filled the steer field with the focus in it (c7-chrome-pick), 112 characters showed \"112 / 120\" and were spoken as \"112 of 120 characters\" a second later (c7-chrome-count), a steer with www. showed invalid_steer under the steer field with aria-invalid and the focus on it (c7-chrome-invalid-steer), a sixth steer on the essay showed steer_limit_reached under the steer field the same way (c7-chrome-steer-limit), and \"write it in French\" on a saved article showed the ignored-steer sentence on the plate with the link and the steer kept in their fields (c7-chrome-ignored, c7-chrome-ignored-row), with the steps in the -steps.txt files, the runs in proof/6/preview-runs.txt, the form unit tests in proof/6/tests.txt and the layout at 390x800 in proof/6/layout.txt.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c7-chrome-pick.png",
+          "text_path": "proof/6/c7-chrome-pick.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c7-chrome-count.png",
+          "text_path": "proof/6/c7-chrome-count.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c7-chrome-invalid-steer.png",
+          "text_path": "proof/6/c7-chrome-invalid-steer.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/c7-chrome-steps.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c7-chrome-steer-limit.png",
+          "text_path": "proof/6/c7-chrome-steer-limit.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/c7-chrome-steer-limit-steps.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c7-chrome-ignored.png",
+          "text_path": "proof/6/c7-chrome-ignored.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c7-chrome-ignored-row.png",
+          "text_path": "proof/6/c7-chrome-ignored-row.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/c7-chrome-ignored-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/preview-runs.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/layout.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 8,
+      "shows": "On the preview the steered submission of the saved essay \"How to Do Great Work\" with \"focus on how to choose a field\" returned 201 with the steered row (response, log line and the rows read through the Supabase MCP in proof/6/preview-runs.txt), it appeared at the top of a list that did not have it before (c8-chrome-before, c8-chrome-created), and the open info control showed \"Steered by a visitor: focus on how to choose a field\" in Chrome (c8-chrome-info-open) and Firefox (c8-firefox-info-open).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/6/preview-runs.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c8-chrome-before.png",
+          "text_path": "proof/6/c8-chrome-before.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c8-chrome-created.png",
+          "text_path": "proof/6/c8-chrome-created.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c8-chrome-info-open.png",
+          "text_path": "proof/6/c8-chrome-info-open.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c8-firefox-info-open.png",
+          "text_path": "proof/6/c8-firefox-info-open.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/c8-chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/c8-firefox-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/6/c8-chrome-additions-steps.txt"
+        }
+      ]
+    }
+  ]
+}

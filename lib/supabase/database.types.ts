@@ -59,7 +59,61 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      count_steered_rows: { Args: { p_url: string }; Returns: number }
+      exhaust_daily_cap: {
+        Args: { p_cap: number; p_window_start: string }
+        Returns: undefined
+      }
+      preflight: {
+        Args: { p_cap: number; p_ip_hash: string; p_ip_limit: number }
+        Returns: {
+          outcome: string
+          retry_after_seconds: number
+        }[]
+      }
+      prune_article_texts: { Args: { p_keep: number }; Returns: number }
+      read_article_text: {
+        Args: { p_url: string }
+        Returns: {
+          text: string
+          title: string
+          truncated: boolean
+        }[]
+      }
+      reserve_attempt: {
+        Args: { p_cap: number }
+        Returns: {
+          allowed: boolean
+          retry_after_seconds: number
+          window_start: string
+        }[]
+      }
+      save_summary: {
+        Args: {
+          p_key_points: string[]
+          p_language: string
+          p_steer: string
+          p_steer_key: string
+          p_takeaway: string
+          p_text: string
+          p_title: string
+          p_truncated: boolean
+          p_url: string
+        }
+        Returns: {
+          created: boolean
+          created_at: string
+          id: string
+          key_points: string[]
+          language: string
+          steer: string
+          steer_key: string
+          takeaway: string
+          title: string
+          truncated: boolean
+          url: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

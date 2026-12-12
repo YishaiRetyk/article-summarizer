@@ -1,0 +1,15 @@
+waited for document.querySelector('.list > li h2')
+record: "recording POST /api/summarize responses"
+typed link: "https://paulgraham.com/greatwork.html"
+shot before
+typed steer: "focus on how to choose a field"
+before focus on how to choose a field: {"link":"https://paulgraham.com/greatwork.html","steerField":"focus on how to choose a field","underSteer":"","steerAriaInvalid":null,"focusInSteer":false,"plateTone":"","plate":"","plateLink":"","highlighted":null,"firstRows":[{"title":"How to Do Great Work (opens in new tab)","steered":true,"tags":["first part only"],"classes":"dossier"},{"title":"How to Do Great Work (opens in new tab)","steered":true,"tags":["first part only"],"classes":"dossier"},{"title":"פיתגורס (opens in new tab)","steered":true,"tags":[],"classes":"dossier"}]}
+did {"click":"button.go"}
+waited for window.__r.length === 1 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+response 1: {"status":201,"requestId":"dc2674c8-aa24-452a-b6ba-69d5b8184783","cached":false,"summaryId":"44824eb5-3d0e-4a87-a0e8-36aed068f374","steer":"focus on how to choose a field"}
+after focus on how to choose a field: {"link":"https://paulgraham.com/greatwork.html","steerField":"focus on how to choose a field","underSteer":"","steerAriaInvalid":null,"focusInSteer":false,"plateTone":"ok","plate":"Summarized. It's at the top of the list.","plateLink":"paulgraham.com/greatwork.html","highlighted":null,"firstRows":[{"title":"How to Do Great Work (opens in new tab)","steered":true,"tags":["first part only","new"],"classes":"dossier is-new"},{"title":"How to Do Great Work (opens in new tab)","steered":true,"tags":["first part only"],"classes":"dossier"},{"title":"How to Do Great Work (opens in new tab)","steered":true,"tags":["first part only"],"classes":"dossier"}]}
+shot created
+before pressing the first row's info control: {"title":"How to Do Great Work (opens in new tab)","tags":["first part only","new"],"expanded":"false","infoText":""}
+did {"click":".list > li:first-child button[aria-label='How this summary was steered']"}
+after pressing the first row's info control: {"title":"How to Do Great Work (opens in new tab)","tags":["first part only","new"],"expanded":"true","infoText":"Steered by a visitor: focus on how to choose a field"}
+shot info-open
