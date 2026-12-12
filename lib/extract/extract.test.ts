@@ -162,6 +162,50 @@ describe('Criterion 6: extraction', () => {
     expect(titleOf('A story\u0000 about the harbour')).toBe('A story about the harbour');
   });
 
+  describe('issue #28: the title and the text are always well-formed', () => {
+    const wellFormed = (value: string) =>
+      !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(value);
+
+    test('a title over 200 characters with a surrogate pair exactly at the cut keeps the pair whole', () => {
+      // 198 letters, then the emoji as the 199th character: the last one kept before the ellipsis.
+      const title = titleOf(`${'a'.repeat(198)}😀${'b'.repeat(60)}`);
+      expect(title).toBe(`${'a'.repeat(198)}😀…`);
+      expect(wellFormed(title)).toBe(true);
+      // One letter fewer: the emoji is the 200th character and the cut falls just before it.
+      const before = titleOf(`${'a'.repeat(199)}😀${'b'.repeat(60)}`);
+      expect(before).toBe(`${'a'.repeat(199)}…`);
+      expect(wellFormed(before)).toBe(true);
+    });
+
+    test.each(['&#xD800;', '&#xDE00;', '&#55296;'])(
+      'a surrogate character reference (%s) in the title becomes U+FFFD',
+      (reference) => {
+        const title = titleOf(`A story ${reference} about the harbour`);
+        expect(title).toBe('A story \uFFFD about the harbour');
+      },
+    );
+
+    test('a lone surrogate in the string given to the extractor never reaches the title or the text', () => {
+      const result = extracted(
+        page(`<p>Lone \uD800 high and \uDE00 low. ${words(600)}</p>`, 'A \uD800 story \uDE00'),
+      );
+      expect(result.title).toBe('A \uFFFD story \uFFFD');
+      expect(wellFormed(result.text)).toBe(true);
+      expect(result.text.startsWith('Lone \uFFFD high and \uFFFD low.')).toBe(true);
+    });
+
+    test('a single paragraph cut at 30,000 characters with a surrogate pair at the cut stays well-formed', () => {
+      // No space anywhere: no word boundary, so the cut falls back to a grapheme boundary.
+      for (const lead of [29_998, 29_999, 30_000]) {
+        const { text, truncated } = extracted(
+          page(`<p>${'a'.repeat(lead)}😀${'b'.repeat(500)}</p>`),
+        );
+        expect(truncated).toBe(true);
+        expect(wellFormed(text)).toBe(true);
+      }
+    });
+  });
+
   test("a site suffix is left alone: nothing is cleaned beyond Readability's own title", () => {
     expect(titleOf('Harbour reopens - Example News')).toBe('Harbour reopens - Example News');
     expect(titleOf('Harbour reopens | Example News')).toBe('Harbour reopens | Example News');

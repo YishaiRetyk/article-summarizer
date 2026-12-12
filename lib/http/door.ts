@@ -69,15 +69,21 @@ async function readCapped(
   });
   const chunks: Uint8Array[] = [];
   let size = 0;
+  const giveUp = (): typeof DEADLINE => {
+    // Not awaited: a source whose cancel never settles must not hold the answer.
+    reader.cancel().catch(() => {});
+    return DEADLINE;
+  };
   for (;;) {
+    // Checked on every turn: a stream whose reads are always ready would otherwise win every race.
+    if (signal.aborted) return giveUp();
     const next = await Promise.race([reader.read(), expired]);
-    if (next === DEADLINE) {
-      // Not awaited: a source whose cancel never settles must not hold the answer.
-      reader.cancel().catch(() => {});
-      return DEADLINE;
-    }
+    if (next === DEADLINE) return giveUp();
     const { done, value } = next;
     if (done) break;
+    // Let the timers run, so the deadline can fire even when every read is ready at once.
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    if (value.byteLength === 0) continue;
     size += value.byteLength;
     if (size > MAX_BODY_BYTES) {
       await reader.cancel();

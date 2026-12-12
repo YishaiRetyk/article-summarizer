@@ -140,3 +140,34 @@ describe('Criterion 4: the client address', () => {
     expect(h.db.counter(`ask:${hashNetwork('198.51.100.1', IP_SECRET)}`)).toBe(1);
   });
 });
+
+describe("Issue #28 review: a body whose reads are always ready still ends at the door's deadline", () => {
+  test('a stream that enqueues empty chunks forever: the deadline ends it and the stream is cancelled', async () => {
+    const h = createFollowUpHarness();
+    h.deps.budgets = { doorLimitsLoad: 50 };
+    let cancelled = false;
+    let sent = false;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        // Every read is ready at once; the size never passes the cap.
+        controller.enqueue(sent ? new Uint8Array(0) : new TextEncoder().encode('{"summaryId":'));
+        sent = true;
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const request = new Request(`${APP}/api/follow-up`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-vercel-forwarded-for': '203.0.113.7' },
+      body,
+      duplex: 'half',
+    } as RequestInit);
+    const response = await handleFollowUp(request, h.deps);
+    expect(response.status).toBe(503);
+    expect((await response.json()).error.code).toBe('service_unavailable');
+    expect(cancelled).toBe(true);
+    expect(h.db.calls).toEqual([]);
+    expect(h.provider.requests).toEqual([]);
+  }, 5_000);
+});
