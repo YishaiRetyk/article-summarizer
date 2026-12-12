@@ -40,7 +40,9 @@ export const REQUEST_DEADLINE_MS = 55_000;
 export const DOOR_LOOKUP_LIMITS_MS = 3_000;
 /** Spec 6.10: one reservation. */
 export const RESERVATION_MS = 1_000;
-/** Spec 6.10: one save, retried once. */
+/** Spec 9.2: the most article texts kept; the oldest beyond this are deleted after a save. */
+export const MAX_STORED_TEXTS = 3_000;
+/** Spec 6.10: one save, retried once. Also the budget of the prune that follows it. */
 export const SAVE_MS = 3_000;
 /**
  * `Retry-After` for `service_unavailable` and `save_failed`, which the spec sends with a 503

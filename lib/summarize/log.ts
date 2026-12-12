@@ -14,6 +14,7 @@ export const STEPS = [
   'extract',
   'llm',
   'save',
+  'prune',
 ] as const;
 export type Step = (typeof STEPS)[number];
 
@@ -34,6 +35,8 @@ export type LogFields = {
   steer_sent: boolean;
   steer_applied: boolean;
   stored_text_reused: boolean;
+  /** Whether pruning the stored texts failed after a save; null when it did not run. */
+  prune_failed: boolean | null;
   durations_ms: Partial<Record<Step, number>>;
 };
 
@@ -69,6 +72,7 @@ export function buildLogLine(fields: LogFields): string {
     steer_sent: flag(fields.steer_sent),
     steer_applied: flag(fields.steer_applied),
     stored_text_reused: flag(fields.stored_text_reused),
+    prune_failed: flag(fields.prune_failed),
     durations_ms: durations,
   });
 }

@@ -10,6 +10,7 @@ import {
   LLM_STAGE_MS,
   MAX_ATTEMPTS,
   MAX_BODY_BYTES,
+  MAX_STORED_TEXTS,
   REQUEST_DEADLINE_MS,
   RESERVATION_MS,
   SAVE_MS,
@@ -124,6 +125,7 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
     steer_sent: false,
     steer_applied: false,
     stored_text_reused: false,
+    prune_failed: null,
     durations_ms: durations,
   };
 
@@ -256,6 +258,21 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
         }
       }
     });
+
+    // Spec 9.2: at most 3,000 texts are kept. Best effort, after a save that created a row: a
+    // failure is logged and never changes the response.
+    if (created) {
+      await timed('prune', async () => {
+        try {
+          await withinBudget(budgets.save, deadline, (signal) =>
+            store.pruneArticleTexts(MAX_STORED_TEXTS, signal),
+          );
+          fields.prune_failed = false;
+        } catch {
+          fields.prune_failed = true;
+        }
+      });
+    }
 
     // `cached` is true only for a hit at the lookup (spec 18 item 6).
     return {

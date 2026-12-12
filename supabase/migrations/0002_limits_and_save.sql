@@ -90,7 +90,8 @@ as $$
 $$;
 
 -- Saves the article text and the row in one transaction and returns the row, new or existing,
--- with `created`. Keeps the newest 3,000 texts.
+-- with `created`. The texts beyond the newest 3,000 are deleted by prune_article_texts, which
+-- the route calls after a save that created a row.
 create function public.save_summary(
   p_url text,
   p_steer text,
@@ -145,13 +146,6 @@ begin
     where s.url = p_url and s.steer_key = p_steer_key;
   end if;
 
-  delete from private.article_texts as t
-  where t.url in (
-    select k.url from private.article_texts as k
-    order by k.created_at desc, k.url desc
-    offset 3000
-  );
-
   return query select r.id, r.url, r.steer, r.steer_key, r.title, r.language, r.takeaway,
     r.key_points, r.truncated, r.created_at, v_created;
 end;
@@ -170,6 +164,26 @@ as $$
   where t.url = p_url;
 $$;
 
+-- Keeps the newest p_keep texts and deletes the rest (spec 9.2: at most 3,000). Returns the
+-- number of texts deleted.
+create function public.prune_article_texts(p_keep int)
+returns bigint
+language sql
+security invoker
+set search_path = ''
+as $$
+  with pruned as (
+    delete from private.article_texts as t
+    where t.url in (
+      select k.url from private.article_texts as k
+      order by k.created_at desc, k.url desc
+      offset p_keep
+    )
+    returning 1
+  )
+  select count(*) from pruned;
+$$;
+
 -- 9.5 Access: revoke first, then grant the minimum.
 revoke all on function public.preflight(text, int, int) from public, anon, authenticated;
 revoke all on function public.reserve_attempt(int) from public, anon, authenticated;
@@ -177,6 +191,7 @@ revoke all on function public.exhaust_daily_cap(timestamptz, int) from public, a
 revoke all on function public.save_summary(text, text, text, text, text, text, text[], boolean, text)
   from public, anon, authenticated;
 revoke all on function public.read_article_text(text) from public, anon, authenticated;
+revoke all on function public.prune_article_texts(int) from public, anon, authenticated;
 
 grant execute on function public.preflight(text, int, int) to service_role;
 grant execute on function public.reserve_attempt(int) to service_role;
@@ -184,3 +199,4 @@ grant execute on function public.exhaust_daily_cap(timestamptz, int) to service_
 grant execute on function public.save_summary(text, text, text, text, text, text, text[], boolean, text)
   to service_role;
 grant execute on function public.read_article_text(text) to service_role;
+grant execute on function public.prune_article_texts(int) to service_role;

@@ -81,6 +81,11 @@ export function createSupabaseStore(options: { url: string; secretKey: string })
       if (error) throw new StoreError('unavailable');
     },
 
+    async pruneArticleTexts(keep, signal) {
+      const { error } = await db.rpc('prune_article_texts', { p_keep: keep }).abortSignal(signal);
+      if (error) throw new StoreError('unavailable');
+    },
+
     async saveSummary(input, signal) {
       const row = await one<SummaryRow & { created: boolean }>(
         db

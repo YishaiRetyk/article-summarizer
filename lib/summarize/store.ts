@@ -69,6 +69,8 @@ export interface SummaryStore {
   ): Promise<{ allowed: boolean; windowStart: string; retryAfterSeconds: number }>;
   /** Spec 6.8: `public.exhaust_daily_cap`, with the reservation's day. */
   exhaustDailyCap(windowStart: string, cap: number, signal: AbortSignal): Promise<void>;
+  /** After a save that created a row: `public.prune_article_texts`, keeping the newest `keep`. */
+  pruneArticleTexts(keep: number, signal: AbortSignal): Promise<void>;
   /** Step 13: `public.save_summary`. */
   saveSummary(
     input: SaveInput,
