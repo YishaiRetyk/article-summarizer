@@ -40,7 +40,7 @@ flowchart TD
 
 Two checks block the merge: `ci` and `cross-model-review`. The ruleset requires both, so auto-merge does not merge a pull request until both are green on its head commit. A pull request that changes a gate file never gets a green `cross-model-review`: it leaves this flow before step 8 and is merged by hand ([below](#what-was-delegated-for-this-build)).
 
-A verdict is answered by a triage, which gives every finding one disposition. `fix` sends the finding back to an author; the fix is a new commit, a new commit has no `cross-model-review` status, and the flow returns to step 2. A pull request escalates to the meta-orchestrator, with the label `escalated:meta`, when a finding is rebutted or deferred, and at the third round without a green check. An upheld finding stays open until it is fixed. An overruled finding is closed on this pull request: the review script hands the ruling to the reviewer as settled in its next run. A `security` finding is never overruled: it is fixed, or the ruling sends it to the human.
+A verdict is answered by a triage, which gives every finding one disposition. `fix` sends the finding back to an author; the fix is a new commit, a new commit has no `cross-model-review` status, and the flow returns to step 2. A pull request escalates to the meta-orchestrator, with the label `escalated:meta`, when a finding is rebutted or a blocking finding is deferred, and at the third round without a green check. An upheld finding stays open until it is fixed. An overruled finding is closed on this pull request: the review script hands the ruling to the reviewer as settled in its next run. A `security` finding is never overruled: it is fixed, or the ruling sends it to the human.
 
 ## Roles
 
@@ -63,7 +63,7 @@ An orchestrator is not the party under review: authors write all the code, so th
 - **The orchestrator** is one interactive Claude Code session. It writes no code, fixes included; it takes approved issues, briefs authors, opens the pull request, arms auto-merge, runs the review script and triages verdicts.
 - **Authors** are subagents of that session, one per issue, started from `.claude/agents/author.md`. Authors are Claude models.
 - **The reviewer** is `gpt-6.2-sol`, another vendor's model, run by the review script through `codex exec` at high reasoning effort. It judges only.
-- **The meta-orchestrator** is a separate agent session, started when a finding is rebutted or deferred, and at the third round without a green check, so the party that rules is never the party that triaged.
+- **The meta-orchestrator** is a separate agent session, started when a finding is rebutted or a blocking finding is deferred, and at the third round without a green check, so the party that rules is never the party that triaged.
 - **Proof** against the preview is captured and committed by the author, when the orchestrator asks: the capture ends in a commit, and the orchestrator writes no file of the repo. After the merge the orchestrator runs the check on production and posts it as a comment.
 - **GitHub holds all state:** every decision between agents is a label, a comment or a check.
 - Agents act under the owner's login and sign their comments with their role, and the review status is posted under that login.
@@ -132,6 +132,8 @@ The reviewer's JSON output, in the shape of `review/verdict.schema.json`: every 
 | `criteria[].evidence_accepted` | boolean                                       | Rule 7.                                                           |
 | `criteria[].note`              | string                                        | Why not, when either is false; otherwise an empty string.         |
 
+`review/instructions.md` defines `severity`. A finding is `blocking` only in four cases: security; a numbered criterion that fails for an input the criterion, the issue's Proof section or a named spec section mentions, or that ordinary use of the app produces; a named spec section contradicted for such an input; and proof that is missing, stale or does not show its criterion. Every other defect is `non-blocking`: it is still reported in full, with its failure scenario, and it does not make a criterion unmet; in doubt, a `security` finding is blocking and any other is non-blocking.
+
 ### Triage
 
 A comment by the orchestrator, written with `/triage-review`, in exactly this format, with one line per finding:
@@ -146,9 +148,11 @@ A comment by the orchestrator, written with `/triage-review`, in exactly this fo
 
 - `fix`: the finding goes back to an author.
 - `rebut`, with a reason: the finding is outside the issue and the spec sections the context pack names, or it is moot, or its failure scenario does not happen. A `security` finding is never rebutted: it is fixed, or the pull request is labelled `escalated:human`.
-- `defer`, with the issue opened for it: the finding is real and belongs to other work.
+- `defer`, with the issue that carries it, opened or extended first: the finding is real and belongs to other work.
 
-A verdict with no finding still gets a triage: the first line, then `No findings.` When a criterion is marked not met, or its evidence not accepted, and no finding says why, the triage adds the line `- criterion <number>: fix`. Rebut and defer escalate to the meta-orchestrator: the pull request is labelled `escalated:meta`. On #10 a triage also carries free text after its lines, and round 1 has a second triage, posted after the ruling, that sends the upheld finding back for a fix.
+A non-blocking finding gets one of these like any other.
+
+A verdict with no finding still gets a triage: the first line, then `No findings.` When a criterion is marked not met, or its evidence not accepted, and no finding says why, the triage adds the line `- criterion <number>: fix`. A rebuttal, and the deferral of a blocking finding, escalate to the meta-orchestrator: the pull request is labelled `escalated:meta`. The deferral of a non-blocking finding does not escalate and needs no ruling; spec 13.5, which says that rebut and defer escalate, does not yet carry that exception. On #10 a triage also carries free text after its lines, and round 1 has a second triage, posted after the ruling, that sends the upheld finding back for a fix.
 
 ### Ruling
 
@@ -237,6 +241,7 @@ The table is that of spec 13.4, with each row said as the code on `main` has it.
 - **The review script reads rulings, not the human's answer.** A comment that starts `**Decision**` is not in the review pack.
 - **Seven findings from the third round on #10 are open.** Issue #11 carries them: they are about the review script, the secret scan and the proof for #1. Until it merges, by the conditions the ruling set: no issue is edited while a review of its pull request runs; a review run that exits 2 with no status set is repeated; and a pull request that turns a file that is not text into text at the same path waits.
 - **A ruleset edit does not re-evaluate a waiting pull request.** That takes a new status event.
+- **The rule for a blocking finding was changed on 2026-12-12** (#17). Under the first wording every defect the reviewer could construct was blocking. #10 took 3 review rounds, #12 took 7, and #13 had taken 6 by that date; as #17 records, each round raised a more remote case, which then needed an issue, a triage and a ruling before the next round.
 
 ## The rehearsal
 
