@@ -5,6 +5,7 @@ import { parseHTML } from 'linkedom';
 import { countCharacters, firstCharacters } from '../characters';
 import { MAX_TEXT_CHARS, MAX_TITLE_CHARS, MIN_TEXT_CHARS } from '../limits';
 import { isOverTheElementCap } from './document-size';
+import { xhtmlAsHtml } from './xhtml';
 
 /** Extraction, spec 6.6. `chars` is the length of `text` in characters, after any cut. */
 export type Extraction =
@@ -30,14 +31,21 @@ const SKIPPED_ELEMENTS = new Set(['script', 'style', 'template']);
 /**
  * From a page's HTML to the article's title and text; the HTML itself is used for nothing
  * else. `url` is the URL the page was fetched for: its host stands in for an empty title.
+ * `mediaType` is the one the page was served as: a page served as `application/xhtml+xml` is
+ * read as XHTML, its CDATA sections as text (see xhtml.ts).
  */
-export function extractArticle(html: string, url: string): Extraction {
+export function extractArticle(
+  html: string,
+  url: string,
+  mediaType: 'text/html' | 'application/xhtml+xml' = 'text/html',
+): Extraction {
   const host = new URL(url).hostname;
-  if (isOverTheElementCap(html)) return UNREADABLE;
+  const source = mediaType === 'application/xhtml+xml' ? xhtmlAsHtml(html) : html;
+  if (source === null || isOverTheElementCap(source)) return UNREADABLE;
 
   let article: { title: string | null | undefined; content: Node | null | undefined } | null;
   try {
-    const { document } = parseHTML(html);
+    const { document } = parseHTML(source);
     article = new Readability<Node>(document, { serializer: (node) => node }).parse();
   } catch {
     // Readability gives up on a document by throwing.

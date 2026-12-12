@@ -503,3 +503,34 @@ describe('Issue 15: the status and the content type are judged before any body i
     expect(await get(1)).toEqual({ ok: false, kind: 'page_too_large', upstreamStatus: 200 });
   });
 });
+
+describe('Issue 15, items 15 and 16: an XHTML page, from the bytes on the wire to the text', () => {
+  const sentence = 'בעלי החנויות פותחים את התריסים ומחכים לקונים הראשונים של הבוקר.';
+  const paragraphs = Array.from({ length: 4 }, (_, n) => `${n + 1}. ${sentence.repeat(130)}`);
+  const page =
+    '<?xml version="1.0" encoding="windows-1255"?>\n' +
+    '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>העיר העתיקה</title></head><body>' +
+    `<article>${paragraphs.map((text) => `<p><![CDATA[${text}]]></p>`).join('')}</article></body></html>`;
+
+  test('decoded by its XML declaration, and its CDATA read as text', async () => {
+    expect(paragraphs[0].length).toBeGreaterThan(8_000);
+    serve(1, html(windows1255(page), { 'content-type': 'application/xhtml+xml' }));
+    const fetched = await get(1, '/ir/atika');
+    expect(fetched).toEqual({
+      ok: true,
+      html: page,
+      upstreamStatus: 200,
+      mediaType: 'application/xhtml+xml',
+    });
+    const url = `http://${name(1)}/ir/atika`;
+    const extraction = fetched.ok && extractArticle(fetched.html, url, fetched.mediaType);
+    const text = paragraphs.slice(0, 3).join('\n\n');
+    expect(extraction).toEqual({
+      ok: true,
+      title: 'העיר העתיקה',
+      text,
+      truncated: true,
+      chars: text.length,
+    });
+  });
+});

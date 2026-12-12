@@ -191,3 +191,83 @@ describe('Criterion 6: the element cap, applied before the document is parsed', 
     expect(parseHTML).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('Issue 15, item 16: a page served as XHTML is read as XHTML', () => {
+  const XHTML = 'application/xhtml+xml';
+  const xhtml = (body: string, title = 'A story about the harbour') =>
+    `<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n` +
+    `<html xmlns="http://www.w3.org/1999/xhtml"><head><title>${title}</title></head>` +
+    `<body><article>${body}</article></body></html>`;
+  const cdata = (text: string) => `<p><![CDATA[${text}]]></p>`;
+  const asXhtml = (html: string) => extractArticle(html, URL_OF_PAGE, XHTML);
+
+  test('the reviewer’s page: four paragraphs of 8,000 characters in CDATA; the first three are kept', () => {
+    const four = [1, 2, 3, 4].map((n) => `Part ${n}. ${words(7_992)}`);
+    const page = xhtml(four.map(cdata).join(''));
+    expect(asXhtml(page)).toEqual({
+      ok: true,
+      title: 'A story about the harbour',
+      text: four.slice(0, 3).join('\n\n'),
+      truncated: true,
+      chars: 24_004,
+    });
+    // Read as HTML, a CDATA section is a comment: that is what an HTML page gets.
+    expect(extract(page)).toEqual(UNREADABLE);
+  });
+
+  test.each([
+    [
+      'several sections in one paragraph',
+      `<p><![CDATA[First]]> and <![CDATA[second]]>.</p>`,
+      'First and second.',
+    ],
+    [
+      'markup in a section is text',
+      '<p><![CDATA[<b>bold</b> & <i>co</i>]]></p>',
+      '<b>bold</b> & <i>co</i>',
+    ],
+    [
+      'a section ends at its first ]]>, which XML does not nest',
+      '<p><![CDATA[x<![CDATA[y]]>z]]></p>',
+      'x<![CDATA[yz]]>',
+    ],
+    ['an empty section', '<p>a<![CDATA[]]>b</p>', 'ab'],
+    [
+      'references outside a section are decoded, inside it they are not',
+      '<p>&amp;&#x41;<![CDATA[&amp;]]></p>',
+      '&A&amp;',
+    ],
+  ])('%s', (_case, paragraph, text) => {
+    const result = asXhtml(xhtml(`${paragraph}${paragraphs(words(600))}`));
+    expect(result.ok && result.text.split('\n\n')[0]).toBe(text);
+  });
+
+  test.each([
+    ['in a comment', '<!-- <![CDATA[hidden]]> -->'],
+    ['in an attribute value', '<p title="<![CDATA[hidden]]>"></p>'],
+    [
+      'in a script, which also cannot end the script early',
+      '<script><![CDATA[ document.write("</script><p>hidden</p>") ]]></script>',
+    ],
+    ['in a style', '<style><![CDATA[ p::after { content: "hidden" } ]]></style>'],
+  ])('a section %s is not the article’s text', (_case, markup) => {
+    const result = asXhtml(xhtml(`${markup}${paragraphs(words(600))}`));
+    expect(result.ok && result.text).toBe(words(600));
+  });
+
+  test('self-closing elements close: 100 <span/> in a row are not 100 levels deep', () => {
+    const page = xhtml(`<p>${'<span/>'.repeat(100)}${words(600)}<br/>end</p>`);
+    expect(asXhtml(page)).toMatchObject({ ok: true, text: `${words(600)} end` });
+    expect(extract(page)).toEqual(UNREADABLE); // as HTML they nest, past the depth limit
+  });
+
+  test('the element cap and the depth limit still apply, before any tree is built', () => {
+    vi.mocked(parseHTML).mockClear();
+    expect(asXhtml(xhtml(`${cdata(words(600))}${'<i/>'.repeat(12_000)}`))).toEqual(UNREADABLE);
+    expect(
+      asXhtml(xhtml(`${'<div>'.repeat(64)}${cdata(words(600))}${'</div>'.repeat(64)}`)),
+    ).toEqual(UNREADABLE);
+    expect(parseHTML).not.toHaveBeenCalled();
+    expect(asXhtml(xhtml(`${cdata(words(600))}${'<i/>'.repeat(11_000)}`)).ok).toBe(true);
+  });
+});
