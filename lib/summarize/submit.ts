@@ -25,9 +25,21 @@ export const STEER_COUNT_FROM = 100;
 /** The spoken count waits this long after the typing stops (spec 11.2). */
 export const STEER_COUNT_SPOKEN_AFTER_MS = 1_000;
 
-/** Characters as the server counts them: code points, so an emoji is one. */
+/**
+ * Characters as the server counts them (spec 6.4): code points after NFC, so an emoji is one and
+ * a decomposed "é" is one.
+ */
 export function steerCharacters(steer: string): number {
-  return [...steer].length;
+  return [...steer.normalize('NFC')].length;
+}
+
+/**
+ * The steer field's own limit, in place of `maxlength`, which counts UTF-16 units and so would
+ * stop 61 emoji at 60. A value over 120 characters keeps its first 120 code points as typed,
+ * which are never more than 120 characters after NFC.
+ */
+export function withinSteerLimit(value: string, limit: number): string {
+  return steerCharacters(value) <= limit ? value : [...value].slice(0, limit).join('');
 }
 
 /** The example link of "Try an example" (as the prototype). */

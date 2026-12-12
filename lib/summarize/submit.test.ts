@@ -1,5 +1,12 @@
 import { describe, expect, test, vi } from 'vitest';
-import { sentenceFor, shortLink, steerCharacters, submitSummary, withScheme } from './submit';
+import {
+  sentenceFor,
+  shortLink,
+  steerCharacters,
+  submitSummary,
+  withinSteerLimit,
+  withScheme,
+} from './submit';
 
 const row = {
   id: '00000000-0000-4000-8000-000000000001',
@@ -44,6 +51,22 @@ describe('The request the page sends', () => {
       '{"url":"https://a.example/b","steer":" For a beginner "}',
       '{"url":"https://a.example/b"}',
     ]);
+  });
+
+  test('counted after NFC, as the server counts: a decomposed é is one character', () => {
+    // 90 letters and five decomposed é: 100 code points as typed, 95 after NFC.
+    const steer = 'a'.repeat(90) + 'e\u0301'.repeat(5);
+    expect([...steer]).toHaveLength(100);
+    expect(steerCharacters(steer)).toBe(95);
+  });
+
+  test('the steer field keeps at most 120 characters, counted in code points, not UTF-16 units', () => {
+    expect(withinSteerLimit('😀'.repeat(120), 120)).toBe('😀'.repeat(120));
+    expect(withinSteerLimit('😀'.repeat(121), 120)).toBe('😀'.repeat(120));
+    expect(withinSteerLimit('a'.repeat(121), 120)).toBe('a'.repeat(120));
+    // 121 code points as typed but 120 after NFC: within the limit, kept whole.
+    const decomposed = 'a'.repeat(119) + 'e\u0301';
+    expect(withinSteerLimit(decomposed, 120)).toBe(decomposed);
   });
 
   test('characters are counted as the server counts them: an emoji is one', async () => {

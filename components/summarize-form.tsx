@@ -18,6 +18,7 @@ import {
   STEER_COUNT_FROM,
   STEER_COUNT_SPOKEN_AFTER_MS,
   steerCharacters,
+  withinSteerLimit,
   submitSummary,
   withScheme,
 } from '../lib/summarize/submit';
@@ -77,7 +78,8 @@ export function SummarizeForm({
 
   // The steer and its count. On screen the count follows every change; the copy a screen reader
   // hears is a hidden status region, filled one second after the typing stops.
-  const changeSteer = (value: string) => {
+  const changeSteer = (typed: string) => {
+    const value = withinSteerLimit(typed, MAX_STEER_CHARS);
     setSteer(value);
     clearTimeout(countTimer.current);
     const n = steerCharacters(value);
@@ -234,7 +236,6 @@ export function SummarizeForm({
             id="steer"
             name="steer"
             type="text"
-            maxLength={MAX_STEER_CHARS}
             dir="auto"
             enterKeyHint="go"
             autoComplete="off"
