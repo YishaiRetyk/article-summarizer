@@ -63,12 +63,27 @@ An orchestrator is not the party under review: authors write all the code, so th
 - **The orchestrator** is one interactive Claude Code session. It writes no code, fixes included; it takes approved issues, briefs authors, opens the pull request, arms auto-merge, runs the review script and triages verdicts.
 - **Authors** are subagents of that session, one per issue, started from `.claude/agents/author.md`. Authors are Claude models.
 - **The reviewer** is `gpt-6.2-sol`, another vendor's model, run by the review script through `codex exec` at high reasoning effort. It judges only.
+- **The second reviewer** is `gemini-4-neon-high`, also another vendor's model, run by the review script through the Antigravity CLI, `agy`. It was added on 2026-12-12 (#25), when the first reviewer's usage limit was reached in the middle of round 13 on #13, and the owner allowed it for the build. [Below](#the-second-reviewer) is how and when it runs.
 - **The meta-orchestrator** is a separate agent session, started when a finding is rebutted or a blocking finding is deferred, and at the third round without a green check, so the party that rules is never the party that triaged.
 - **Proof** against the preview is captured and committed by the author, when the orchestrator asks: the capture ends in a commit, and the orchestrator writes no file of the repo. After the merge the orchestrator runs the check on production and posts it as a comment.
 - **GitHub holds all state:** every decision between agents is a label, a comment or a check.
 - Agents act under the owner's login and sign their comments with their role, and the review status is posted under that login.
 
 The two briefs, the one-off documents that start the meta-orchestrator and the lane's orchestrator, are [`briefs/meta-orchestrator.md`](briefs/meta-orchestrator.md) and [`briefs/lane.md`](briefs/lane.md).
+
+## The second reviewer
+
+**When.** The orchestrator runs the first reviewer, `node review/run.mjs <pull request>`, as before. When the first reviewer cannot run, because its usage limit is reached, the orchestrator chooses the second for that run: `node review/run.mjs <pull request> --reviewer gemini`. The choice is per run; the next run is the first reviewer's again unless it is chosen once more. Any other value of `--reviewer` is refused before anything is read or posted.
+
+**How.** Everything but the reviewer's own command is the same run: the same review pack, read from the same places; the same private-term check, size limit and gate-file rule; the same decision on the same verdict schema; the same status, `cross-model-review`. The second reviewer:
+
+- runs `agy` with the model `gemini-4-neon-high`, whose effort is in its name, in an empty temporary directory, with no directory added;
+- may use no tool: every tool action needs permission, which a run without a person to ask denies, and writing files, running commands and reading files are denied outright; the sandbox is on;
+- reads the pack on standard input from a file, as stream-JSON messages. `agy` cuts one message after about 200 KB, so the pack is split at line ends into parts of at most 150,000 bytes, one message and one turn each, and only the last asks for the answer;
+- is not shown the screenshots: `agy` takes text only. The pack names each one as not shown to it, beside its text version, and that alone does not fail the status;
+- answers under the verdict schema, which `agy` enforces. A non-zero exit, a timeout (50 minutes), a turn missing, or an answer that does not pass the schema ends as a reviewer error does: a failing status, and no comment.
+
+The verdict comment's first line names the reviewer that ran, `gpt-6.2-sol` or `gemini-4-neon-high`. Rounds are counted across both reviewers, and rulings and triage are the same for both.
 
 ## What was delegated for this build
 
@@ -235,6 +250,7 @@ The table is that of spec 13.4, with each row said as the code on `main` has it.
 ## Known limits
 
 - **The reviewer sees only the review pack** ([spec 19](spec.md#19-changes-during-the-build), item 1). On the build machine its sandbox cannot run a shell command, so it cannot open a file of the checkout.
+- **The second reviewer sees no screenshot,** only the text version beside each. **It can still search the web:** no permission rule that was tried stops `agy`'s web search, which reads and changes nothing. **`agy` keeps the conversation** on the machine, with no flag to keep nothing.
 - **`cross-model-review` is a commit status posted under the owner's login,** and the ruleset accepts it from any source. That the review script set it, and that no session typed it, rests on convention.
 - **Gate changes are merged by hand, by convention.** The failing status keeps such a pull request from auto-merging; nothing mechanical decides who then merges it with `--admin`, or on what verdict.
 - **The hand merge of a pull request that changes a gate file has no mechanical check beyond the commit binding of `--match-head-commit`,** with which GitHub refuses a head that is not the commit the command names. Four review rounds on this pull request each found a gap in a written checklist for that merge, so the checklist was removed. A merge mode in the review script, which reads the head, the closing-issue links, the linked issue, `ci` and Vercel's status again at merge time and merges bound to that commit or refuses, is tracked in #11.

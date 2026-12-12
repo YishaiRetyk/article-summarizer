@@ -379,7 +379,8 @@ describe('Criterion 7: the steer field (spec 11.2)', () => {
     const input = steerField();
     expect(input.id).toBe('steer');
     expect(input.type).toBe('text');
-    expect(input.getAttribute('maxlength')).toBe('120');
+    // No maxlength: it counts UTF-16 units; the field keeps 120 code points itself.
+    expect(input.hasAttribute('maxlength')).toBe(false);
     expect(input.getAttribute('dir')).toBe('auto');
     expect(input.getAttribute('enterkeyhint')).toBe('go');
     expect(input.getAttribute('autocomplete')).toBe('off');
@@ -460,6 +461,25 @@ describe('Criterion 7: the count (spec 11.2)', () => {
     expect(count().textContent).toBe('120 / 120');
     expect(count().hasAttribute('data-full')).toBe(true);
     expect(count().getAttribute('aria-hidden')).toBe('true');
+  });
+
+  test('the field takes 120 emoji and no 121st (code points, not UTF-16 units)', async () => {
+    await setup();
+    await typeSteer('😀'.repeat(120));
+    expect(steerField().value).toBe('😀'.repeat(120));
+    expect(count().textContent).toBe('120 / 120');
+    expect(count().hasAttribute('data-full')).toBe(true);
+    await typeSteer('😀'.repeat(121));
+    expect(steerField().value).toBe('😀'.repeat(120));
+    expect(count().textContent).toBe('120 / 120');
+  });
+
+  test('a decomposed steer is counted after NFC, as the server counts it', async () => {
+    await setup();
+    await typeSteer('a'.repeat(90) + 'e\u0301'.repeat(5));
+    expect(count().hidden).toBe(true);
+    await typeSteer('a'.repeat(95) + 'e\u0301'.repeat(5));
+    expect(count().textContent).toBe('100 / 120');
   });
 
   test('counted in code points, as the server counts: an emoji is one character', async () => {

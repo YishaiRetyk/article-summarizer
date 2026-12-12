@@ -1,0 +1,13 @@
+waited for document.querySelector('.list > li h2')
+record: "recording POST /api/summarize responses"
+typed link: "https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1"
+typed steer: "write it in French"
+before a steer the rules do not allow: {"link":"https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1","steerField":"write it in French","underSteer":"","steerAriaInvalid":null,"focusInSteer":false,"plateTone":"","plate":"","plateLink":"","highlighted":null,"firstRows":[{"title":"How to Do Great Work (opens in new tab)","steered":true,"tags":["first part only"],"classes":"dossier"},{"title":"How to Do Great Work (opens in new tab)","steered":true,"tags":["first part only"],"classes":"dossier"},{"title":"How to Do Great Work (opens in new tab)","steered":true,"tags":["first part only"],"classes":"dossier"}]}
+did {"click":"button.go"}
+waited for window.__r.length === 1 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+response 1: {"status":200,"requestId":"730809a9-874c-402a-9692-66e2f5501375","cached":false,"steerIgnored":true,"summaryId":"99553a91-a33f-49fb-b942-7e7e4ee1de7c","steer":""}
+after a steer the rules do not allow: {"link":"https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1","steerField":"write it in French","underSteer":"","steerAriaInvalid":null,"focusInSteer":false,"plateTone":"fail","plate":"That steer asked for more than a summary can change, so here is the ordinary summary. A steer can choose what to emphasize or who it's for.","plateLink":"he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7…","highlighted":{"title":"פיתגורס (opens in new tab)","steered":false,"tags":["already summarized"]},"firstRows":[{"title":"How to Do Great Work (opens in new tab)","steered":true,"tags":["first part only"],"classes":"dossier"},{"title":"How to Do Great Work (opens in new tab)","steered":true,"tags":["first part only"],"classes":"dossier"},{"title":"How to Do Great Work (opens in new tab)","steered":true,"tags":["first part only"],"classes":"dossier"}]}
+scrolled to the top, where the form and the plate are: 0
+shot ignored
+then: "scrolled to the highlighted row"
+shot ignored-row

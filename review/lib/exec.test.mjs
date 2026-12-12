@@ -68,4 +68,12 @@ describe('exec', () => {
   test('runs in the directory it was created for', () => {
     expect(createExec('/').call(null, node, ['-e', 'console.log(process.cwd())'])).toBe('/\n');
   });
+
+  test('runs in another directory when one is given for that command', () => {
+    const run = createExec('/');
+    expect(run(node, ['-e', 'console.log(process.cwd())'], { cwd: directory })).toBe(
+      `${directory}\n`,
+    );
+    expect(run(node, ['-e', 'console.log(process.cwd())'])).toBe('/\n');
+  });
 });

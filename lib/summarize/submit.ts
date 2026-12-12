@@ -26,9 +26,21 @@ export const STEER_COUNT_FROM = 100;
 /** The spoken count waits this long after the typing stops (spec 11.2). */
 export const STEER_COUNT_SPOKEN_AFTER_MS = 1_000;
 
-/** Characters as the server counts them: code points, so an emoji is one. */
+/**
+ * Characters as the server counts them (spec 6.4): code points after NFC, so an emoji is one and
+ * a decomposed "é" is one.
+ */
 export function steerCharacters(steer: string): number {
-  return [...steer].length;
+  return [...steer.normalize('NFC')].length;
+}
+
+/**
+ * The steer field's own limit, in place of `maxlength`, which counts UTF-16 units and so would
+ * stop 61 emoji at 60. A value over 120 characters keeps its first 120 code points as typed,
+ * which are never more than 120 characters after NFC.
+ */
+export function withinSteerLimit(value: string, limit: number): string {
+  return steerCharacters(value) <= limit ? value : [...value].slice(0, limit).join('');
 }
 
 /** The example link of "Try an example" (as the prototype). */
@@ -57,10 +69,18 @@ export type SubmitOutcome =
   /** The signal fired: the page gave up. */
   | { kind: 'aborted' };
 
-/** A link typed without a scheme gets `https://` in front; a mistyped scheme is left alone. */
+/**
+ * A link typed without a scheme gets `https://` in front; anything that starts like a scheme
+ * (`name:`) is left as typed, so a mistyped one (`https:/x`, `htp://x`) reaches the server as typed.
+ * `example.com:8080/path` and `localhost:3000` start like a scheme but are a host and a port: as the
+ * URL standard reads a port, one or more digits follow the colon, up to `/`, `?`, `#` or the end.
+ */
 export function withScheme(typed: string): string {
   const link = typed.trim();
-  return /^[a-z][a-z\d+.-]*:\/\//i.test(link) ? link : `https://${link}`;
+  const scheme = /^[a-z][a-z\d+.-]*:/i.exec(link);
+  if (!scheme) return `https://${link}`;
+  const hostAndPort = /^\d+(?:[/?#]|$)/.test(link.slice(scheme[0].length));
+  return hostAndPort ? `https://${link}` : link;
 }
 
 /** The short form of a link the plate and the hidden status line show (as the prototype). */
