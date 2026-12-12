@@ -1,0 +1,117 @@
+{
+  "issue": 8,
+  "pull_request": 23,
+  "commit": "115717776790acdedf284f32ce2c6f5eb5104d72",
+  "target": "https://article-summarizer-hom6jkfez-retyk.vercel.app",
+  "environment": "preview",
+  "captured_at": "2026-12-12T22:33:28Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "The ci run's own test output at this commit: a refused country gets 451 region_unavailable on both routes with no counter charged, no fetch and no provider call, a saved pair is still a hit, and a request with no country header is served. A refusal cannot be provoked on the preview, where Vercel sets the country header.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/8/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "The ci run's own test output: for a refused region the server render marks the page off, posthog-js is never loaded and no browser event is sent; after a 451 the refused row shows its sentence and the other ask columns hide. A regional refusal cannot be provoked on the preview (Vercel sets the country header), so this rests on ci.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/8/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "The ci run's own test output: one terminal event per response and one attempt event per attempt with exactly the properties of spec 10.2, one test per row of the 6.11 and 7.3 failure tables.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/8/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "The ci run's own test output: a planted path, query, article text, summary, summary id, steer, question and answer appear in no event payload of either route.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/8/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 5,
+      "shows": "The ci run's own test output: with a missing or malformed browser id the request proceeds and its events use server:<request_id> with has_browser_id false.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/8/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 6,
+      "shows": "The ci run's own test output: with PostHog unreachable the response is the same and delivery ends within the 3 s shutdown bound in after(); with no token nothing is sent.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/8/tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 7,
+      "shows": "On the preview, with no row for the link before, a new submission's events are found in PostHog by its request_id and the browser's distinct id with environment preview and is_proof true, and the resubmission is a hit with no attempt events; all six within the five-minute window.",
+      "evidence": [
+        {
+          "kind": "query",
+          "path": "proof/8/c7-posthog.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/8/c7-firefox-steps.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/8/c7-firefox-before.png",
+          "text_path": "proof/8/c7-firefox-before.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/8/c7-firefox-created.png",
+          "text_path": "proof/8/c7-firefox-created.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/8/c7-firefox-hit.png",
+          "text_path": "proof/8/c7-firefox-hit.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/8/c7-logs.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 8,
+      "shows": "The funnel and the failure breakdown, read back through the PostHog MCP, are on one dashboard as the committed JSON defines them, filtered to production and not-proof. No dashboard screenshot: it needs a human signed in to PostHog (no MCP image export, no API key created, no sharing changed); ruled on and tracked in issue #27, and c8-readback.txt says what the human does.",
+      "evidence": [
+        {
+          "kind": "query",
+          "path": "proof/8/c8-readback.txt"
+        }
+      ]
+    }
+  ]
+}

@@ -183,12 +183,10 @@ describe('Criterion 1: every failure of spec 7.3 the route can reach, with statu
   });
 
   test('451 region_unavailable, with no writes and no provider call (spec 15)', async () => {
-    const h = createFollowUpHarness({
-      regionalCheck: () => ({ code: 'region_unavailable' }),
-    });
+    const h = createFollowUpHarness();
     const id = await h.seed();
     expectFailure(
-      await h.ask({ summaryId: id, question: Q }),
+      await h.ask({ summaryId: id, question: Q }, { headers: { 'x-vercel-ip-country': 'DE' } }),
       451,
       'region_unavailable',
       "Follow-up questions aren't available in your region.",

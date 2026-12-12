@@ -1,0 +1,9 @@
+{
+  "name": "Article summaries",
+  "description": "Whether visitors get a summary, and why submissions fail.",
+  "insights": ["insights/summary-funnel.json", "insights/summary-failures.json"],
+  "layout": [
+    { "insight": "insights/summary-funnel.json", "x": 0, "y": 0, "w": 6, "h": 5 },
+    { "insight": "insights/summary-failures.json", "x": 6, "y": 0, "w": 6, "h": 5 }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Summary failures by outcome code",
+  "description": "Failed submissions, production only, proof runs left out.",
+  "query": {
+    "kind": "InsightVizNode",
+    "source": {
+      "kind": "TrendsQuery",
+      "series": [{ "kind": "EventsNode", "event": "summary_request_failure", "math": "total" }],
+      "properties": [
+        { "key": "environment", "operator": "exact", "type": "event", "value": ["production"] },
+        { "key": "is_proof", "operator": "is_not", "type": "event", "value": ["true"] }
+      ],
+      "dateRange": { "date_from": "-30d" },
+      "breakdownFilter": { "breakdown": "outcome_code", "breakdown_type": "event" },
+      "trendsFilter": { "display": "ActionsBarValue" },
+      "filterTestAccounts": false
+    }
+  }
+}

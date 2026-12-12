@@ -1,6 +1,8 @@
+import { after } from 'next/server';
+import { deliverEvents, type ServerEvent } from '../../../lib/analytics/deliver';
 import { handleFollowUp, type FollowUpBackend } from '../../../lib/follow-up/handler';
 import { createProvider } from '../../../lib/llm/registry';
-import { readServerConfig } from '../../../lib/server/env';
+import { readAnalyticsConfig, readServerConfig } from '../../../lib/server/env';
 import { createSupabaseStore } from '../../../lib/server/supabase';
 import { setTimeout as wait } from 'node:timers/promises';
 
@@ -23,12 +25,21 @@ function backend(): FollowUpBackend | null {
 }
 
 function handle(request: Request): Promise<Response> {
+  const analytics = readAnalyticsConfig();
+  const requestId = crypto.randomUUID();
+  const events: ServerEvent[] = [];
+  const log = (line: string) => console.log(line);
+  // Spec 10.5: registered first, so it runs on every path once the response is sent.
+  after(() => deliverEvents(events, { ...analytics, requestId, log }));
+
   return handleFollowUp(request, {
     backend: backend(),
     now: () => performance.now(),
     sleep: (ms, signal) => wait(ms, undefined, { signal }),
-    log: (line) => console.log(line),
-    newRequestId: () => crypto.randomUUID(),
+    log,
+    newRequestId: () => requestId,
+    record: (event) => events.push(event),
+    environment: analytics.environment,
   });
 }
 

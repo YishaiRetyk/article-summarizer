@@ -217,6 +217,8 @@ export function createFakeStore(options: { now: () => number; dayStart?: number 
     texts,
     calls,
     failures,
+    /** Every counter charged, by key and window. */
+    counters: counters as ReadonlyMap<string, number>,
     /** The value of a counter in its current window (`day`, `day:ask`, `ip:<hash>`, `ask:<hash>`). */
     counter(key: string) {
       const window = key === 'day' || key === 'day:ask' ? dayStart : hourStart();

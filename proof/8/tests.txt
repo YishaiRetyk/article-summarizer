@@ -1,0 +1,76 @@
+Tests of issue #8 at commit 115717776790acdedf284f32ce2c6f5eb5104d72, the commit the proof names.
+
+Extracts of the Test step (npm test: vitest run, then the bundle test) of the ci run on pull request 23,
+which passed: https://github.com/YishaiRetyk/article-summarizer/actions/runs/49034532349
+Vercel's status on the same commit: success. Every line below is copied from that run's log, ANSI colours
+removed. The unit run's log names files, not tests: each criterion lists the files whose tests assert it
+(the test names, under 'Criterion N', are in those files).
+
+Criterion 1 (A refused country gets 451 on both routes with nothing charged, fetched or called; a saved pair is still a hit; no header is served):
+  ✓ lib/region.test.ts (5 tests) 31ms
+  ✓ lib/summarize/events.test.ts (47 tests) 196ms
+  ✓ lib/follow-up/events.test.ts (28 tests) 138ms
+  ✓ lib/summarize/handler.test.ts (86 tests) 548ms
+  ✓ lib/follow-up/handler.test.ts (46 tests) 221ms
+
+Criterion 2 (For a refused region the page loads no analytics script and sends no browser event):
+  ✓ app/page.test.tsx (8 tests) 12ms
+  ✓ lib/analytics/browser.test.ts (12 tests) 22ms
+  ✓ components/summarize-form.test.tsx (37 tests) 2174ms
+  ✓ components/ask-column.test.tsx (22 tests) 886ms
+
+  A regional refusal cannot be provoked on the preview: Vercel sets x-vercel-ip-country itself, and a
+  request cannot carry another. What a refused visitor sees (round 1, F1) rests on the tests of
+  components/ask-column.test.tsx and components/summarize-form.test.tsx above: after a 451 from the
+  follow-up route, that row shows "Follow-up questions aren't available in your region." in place of its
+  field with the focus on it, and every other row's ask column is hidden; after a 451 from the summary
+  route, its sentence is on the plate, the focus stays on Summarize, and every ask column is hidden.
+
+Criterion 3 (One terminal event per response and one attempt event per attempt, with exactly the properties of 10.2; one test per row of both failure tables):
+  ✓ lib/analytics/events.test.ts (21 tests) 13ms
+  ✓ lib/summarize/events.test.ts (47 tests) 196ms
+  ✓ lib/follow-up/events.test.ts (28 tests) 138ms
+  ✓ lib/summarize/submit.test.ts (17 tests) 71ms
+  ✓ lib/follow-up/ask.test.ts (9 tests) 41ms
+
+Criterion 4 (Sentinels: a planted path, query, article text, summary, summary id, steer, question and answer appear in no event):
+  ✓ lib/summarize/events.test.ts (47 tests) 196ms
+  ✓ lib/follow-up/events.test.ts (28 tests) 138ms
+
+Criterion 5 (A missing or malformed browser id: the request proceeds as server:<request_id>, has_browser_id false):
+  ✓ lib/analytics/identity.test.ts (10 tests) 6ms
+  ✓ lib/summarize/events.test.ts (47 tests) 196ms
+  ✓ lib/follow-up/events.test.ts (28 tests) 138ms
+
+Criterion 6 (PostHog unreachable: same response, delivery within the 3 s bound; no token, nothing sent):
+  ✓ lib/analytics/deliver.test.ts (5 tests) 346ms
+  ✓ app/api/summarize/route.test.ts (3 tests) 3030ms
+  ✓ app/api/follow-up/route.test.ts (3 tests) 3054ms
+  ✓ lib/server/env.test.ts (10 tests) 7ms
+
+The bundle test, verbose, as the same run printed it (no secret in the client files; the PostHog
+token and host, issue #8's public values, do reach them):
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the client files were found: the scripts; the page itself is rendered per request 3ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the public values do reach it, so a value in the bundle would be found 1ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name SUPABASE_SECRET_KEY is in no client file 1ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name GEMINI_API_KEY is in no client file 1ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name LLM_PROVIDER is in no client file 1ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name LLM_MODEL is in no client file 1ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name DAILY_REQUEST_CAP is in no client file 1ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name FOLLOWUP_DAILY_SHARE is in no client file 0ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name IP_HASH_SECRET is in no client file 1ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name CRON_SECRET is in no client file 1ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of SUPABASE_SECRET_KEY is in no client file 1ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of GEMINI_API_KEY is in no client file 0ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of LLM_PROVIDER is in no client file 0ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of LLM_MODEL is in no client file 0ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of DAILY_REQUEST_CAP is in no client file 0ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of FOLLOWUP_DAILY_SHARE is in no client file 0ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of IP_HASH_SECRET is in no client file 0ms
+  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of CRON_SECRET is in no client file 0ms
+
+Totals, as the run printed them:
+  Test Files  63 passed (63)
+  Tests  1716 passed (1716)
+  Test Files  1 passed (1)
+  Tests  18 passed (18)

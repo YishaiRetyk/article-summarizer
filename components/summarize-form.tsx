@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { pageMarks, type MarkStore } from '../lib/summaries/marks';
 import { placeSubmitted } from '../lib/summaries/place';
 import { EMPTY_PLATE, pagePlate, type PlateStore } from '../lib/summaries/plate';
+import { pageRegion, type RegionStore } from '../lib/summaries/region';
 import { pageSummaries, type SummaryStore } from '../lib/summaries/store';
 import {
   EXAMPLE_URL,
@@ -28,6 +29,8 @@ type Props = {
   store?: SummaryStore;
   marks?: MarkStore;
   plate?: PlateStore;
+  /** Set on a regional refusal, which hides the ask fields for the visit (spec 18 item 14). */
+  region?: RegionStore;
   submit?: typeof submitSummary;
 };
 
@@ -35,6 +38,7 @@ export function SummarizeForm({
   store = pageSummaries,
   marks = pageMarks,
   plate = pagePlate,
+  region = pageRegion,
   submit = submitSummary,
 }: Props) {
   const [link, setLink] = useState('');
@@ -167,6 +171,7 @@ export function SummarizeForm({
       return;
     }
     // After any failure the link and the steer stay in their fields.
+    if (outcome.kind === 'failure' && outcome.code === 'region_unavailable') region.refuse();
     if (outcome.kind === 'failure' && outcome.field === 'url') return refuseField(outcome.message);
     if (outcome.kind === 'failure' && outcome.field === 'steer') {
       return refuseSteer(outcome.message);

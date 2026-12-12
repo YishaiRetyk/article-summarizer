@@ -4,12 +4,16 @@
  */
 import type { FollowUpFailureCode } from './errors';
 
-/** The request body. `distinctId` and `sessionId` come with issue #8. */
+/**
+ * The request body. `distinctId` and `sessionId` are the browser's PostHog ids (spec 10.3);
+ * `isProof` marks a proof run (spec 18 item 9). All three are untrusted labels for the events.
+ */
 export type FollowUpRequest = {
   summaryId: string;
   question: string;
   distinctId?: string;
   sessionId?: string;
+  isProof?: true;
 };
 
 /**

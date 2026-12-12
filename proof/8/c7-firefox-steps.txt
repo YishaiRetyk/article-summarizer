@@ -1,0 +1,22 @@
+waited for document.querySelector('.list > li h2')
+record: "recording POST /api/summarize"
+rows for this link before the submission: 0
+plate before: ""
+before at: "2026-12-12T22:30:08.443Z"
+shot before
+typed link: "https://paulgraham.com/when.html"
+pressed Summarize at: "2026-12-12T22:30:08.516Z"
+waited for window.__r.length === 1 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+response 1: {"at":"2026-12-12T22:30:11.698Z","status":201,"requestId":"dbee2150-87ef-47ae-961b-cf400fc101b9","sentDistinctId":"01a26c60-a80f-78b8-bd1a-6c74c0bcaa7e","sentSessionId":"01a26c60-a81c-7568-a019-91411ba707fe","sentIsProof":true,"body":"{\"summary\":{\"id\":\"35edacde-09fe-45c6-be0c-fd6b350bf16d\",\"url\":\"https://paulgraham.com/when.html\",\"steer\":\"\",\"title\":\"When To Do What You Love\",\"language\":\"en\",\"takeaway\":\"Deciding whether to follow your passion depends on your financial goals, as working on what interests you most can either hinder moderate wealth or unlock billions.\",\"key_points\":[\"Aiming for moderate wealth usually prevents you "}
+plate: "Summarized. It's at the top of the list."
+shot created
+pressed Summarize again at: "2026-12-12T22:30:11.977Z"
+waited for window.__r.length === 2 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
+response 2: {"at":"2026-12-12T22:30:12.200Z","status":200,"requestId":"9bbc737a-f388-4e58-97fd-90fceb62be61","sentDistinctId":"01a26c60-a80f-78b8-bd1a-6c74c0bcaa7e","sentSessionId":"01a26c60-a81c-7568-a019-91411ba707fe","sentIsProof":true,"body":"{\"summary\":{\"id\":\"35edacde-09fe-45c6-be0c-fd6b350bf16d\",\"url\":\"https://paulgraham.com/when.html\",\"steer\":\"\",\"title\":\"When To Do What You Love\",\"language\":\"en\",\"takeaway\":\"Deciding whether to follow your passion depends on your financial goals, as working on what interests you most can either hinder moderate wealth or unlock billions.\",\"key_points\":[\"Aiming for moderate wealth usually prevents you "}
+plate: "Already summarized. It's highlighted in the list."
+shot hit
+hosts: ["article-summarizer-hom6jkfez-retyk.vercel.app","eu.i.posthog.com","kxvbsdkkykeuplsagnyr.supabase.co"]
+websocket hosts: ["kxvbsdkkykeuplsagnyr.supabase.co"]
+request: https://eu.i.posthog.com/e/
+request: https://eu.i.posthog.com/e/
+request: https://eu.i.posthog.com/e/
