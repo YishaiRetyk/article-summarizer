@@ -1,10 +1,10 @@
 {
   "issue": 3,
   "pull_request": 16,
-  "commit": "613b8aef627568f6502b91871473650676beae4c",
-  "target": "https://article-summarizer-1jdagrkxm-retyk.vercel.app",
+  "commit": "8edf5c0f5854cc42c406159c710e6ce2392ac7fe",
+  "target": "https://article-summarizer-evhyv89ra-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T17:52:00Z",
+  "captured_at": "2026-12-12T18:08:00Z",
   "entries": [
     {
       "criterion": 1,
@@ -44,7 +44,7 @@
     },
     {
       "criterion": 3,
-      "shows": "On the preview deployment, a marked row ('Live insert, run 5', URL on proof.example) inserted through the Supabase MCP while the page was open in Chrome and in Firefox appeared at the top of both pages without a reload, as the window marker set before the insert and the single navigation entry show.",
+      "shows": "On the preview deployment, a marked row ('Live insert, run 7', URL on proof.example) inserted through the Supabase MCP while the page was open in Chrome and in Firefox appeared at the top of both pages without a reload, as the window marker set before the insert and the single navigation entry show.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -90,17 +90,21 @@
     },
     {
       "criterion": 4,
-      "shows": "The unit test 'criterion 4: a row that stays keeps its DOM node when another arrives' in components/summary-list.test.tsx passes at the proof commit, asserting with toBe that a row's li and title link are the same nodes after another row is upserted and after a refetch.",
+      "shows": "The unit test 'criterion 4: a row that stays keeps its DOM node when another arrives' in components/summary-list.test.tsx passes at the proof commit, locally and in that commit's ci run, asserting with toBe that a row's li and title link are the same nodes after another row is upserted and after a refetch.",
       "evidence": [
         {
           "kind": "text",
           "path": "proof/3/c4/unit-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/3/c4/ci-run.txt"
         }
       ]
     },
     {
       "criterion": 5,
-      "shows": "On the preview deployment, with 267 rows of which all but one are marked proof rows, the page first shows 100 rows, 'Show older' pressed by keyboard loads the next full 100 (200 shown) by the request whose or= filter is the (created_at, id) cursor of row 100 and hands the focus to row 101, and a second press loads the last 67 (267 shown), focuses row 201 and replaces the button with 'No older summaries.'.",
+      "shows": "On the preview deployment, with 269 rows of which all but one are marked proof rows, the page first shows 100 rows, 'Show older' pressed by keyboard loads the next full 100 (200 shown) by the request whose or= filter is the (created_at, id) cursor of row 100 and hands the focus to row 101, and a second press loads the last 69 (269 shown), focuses row 201 and replaces the button with 'No older summaries.'.",
       "evidence": [
         {
           "kind": "screenshot",

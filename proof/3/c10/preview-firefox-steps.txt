@@ -11,5 +11,5 @@ viewport 320x800
 scrolled the long-word row into view: "done"
 320 px, long-word row: ["title: 158 characters, right edge 273 inside the card right edge 292: true, clipped: false","takeaway: 200 characters, right edge 275 inside the card right edge 292: true, clipped: false","key point 1: 200 characters, right edge 275 inside the card right edge 292: true, clipped: false"]
 shot 320-long-words
-hosts: ["article-summarizer-1jdagrkxm-retyk.vercel.app","hhbbwibnnoelvajzizfr.supabase.co"]
+hosts: ["article-summarizer-evhyv89ra-retyk.vercel.app","hhbbwibnnoelvajzizfr.supabase.co"]
 websocket hosts: ["hhbbwibnnoelvajzizfr.supabase.co"]

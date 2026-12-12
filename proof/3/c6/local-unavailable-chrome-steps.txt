@@ -12,9 +12,9 @@ did {"press":"Enter"}
 after a second press while waiting (ignored): "Loading summaries… | focus on: Try again"
 waited for document.querySelectorAll('.list > li').length > 0
 after Try again: "100 rows | status region: \"\" | Try again buttons: 0"
-top row (the row that arrived over Realtime while unavailable, merged): "Insert while unavailable, run 6 (opens in new tab)"
-focus is on (the first row that arrived): "Insert while unavailable, run 6 (opens in new tab) | row 1"
+top row (the row that arrived over Realtime while unavailable, merged): "Insert while unavailable, run 8 (opens in new tab)"
+focus is on (the first row that arrived): "Insert while unavailable, run 8 (opens in new tab) | row 1"
 paging after the retry: "1 Show older button(s)"
 shot recovered
-hosts: ["localhost:3109","localhost:54399"]
+hosts: ["localhost:3111","localhost:54399"]
 websocket hosts: ["localhost:54399"]

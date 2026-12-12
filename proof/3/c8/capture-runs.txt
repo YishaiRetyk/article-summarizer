@@ -1,1 +1,1 @@
-{"browser":"chrome","url":"https://article-summarizer-1jdagrkxm-retyk.vercel.app/","final_url":"https://article-summarizer-1jdagrkxm-retyk.vercel.app/","status":200,"title":"Article summaries","viewport":"1280x900","cookies":[],"png":"proof/3/c8/chrome.png","txt":"proof/3/c8/chrome.txt"}
+{"browser":"chrome","url":"https://article-summarizer-evhyv89ra-retyk.vercel.app/","final_url":"https://article-summarizer-evhyv89ra-retyk.vercel.app/","status":200,"title":"Article summaries","viewport":"1280x900","cookies":[],"png":"proof/3/c8/chrome.png","txt":"proof/3/c8/chrome.txt"}
