@@ -186,7 +186,7 @@ A bullet holds the finding's id; `upheld` or `overruled`; the basis, which is `s
 - F5 (security): the deferral to #11 is accepted. <the reason>
 ```
 
-**Caps.** Three rounds without a green check escalate to the meta-orchestrator. It is then started even when no finding is rebutted or deferred. At the third round without a green check, the meta-orchestrator rules on what holds the check up: every blocking finding of the latest verdict, whatever its disposition, every criterion not met and every criterion whose evidence is not accepted; it decides what must be fixed in this pull request and what may move to a tracked issue. A non-blocking finding that the triage deferred is not sent for a ruling. Two further rounds after its ruling escalate to the human.
+**Caps.** Three rounds without a green check escalate to the meta-orchestrator. It is then started even when no finding is rebutted or deferred. At the third round without a green check, the meta-orchestrator rules on every blocking finding of the latest verdict, whatever its disposition, and decides what must be fixed in this pull request and what may move to a tracked issue; a non-blocking finding that the triage deferred is not sent for a ruling. Two further rounds after its ruling escalate to the human.
 
 ### Review pack
 

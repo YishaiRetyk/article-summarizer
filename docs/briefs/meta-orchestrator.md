@@ -14,7 +14,7 @@ Before you rule on a finding, establish at the commit reviewed whether its failu
 
 ## Rule
 
-Rule on every finding the triage rebutted, and every blocking finding it deferred. At the third round without a green check, rule on what holds the check up: every blocking finding of the latest verdict, whatever its disposition, every criterion not met and every criterion whose evidence is not accepted; decide what must be fixed in this pull request and what may move to a tracked issue. A non-blocking finding that the triage deferred is not sent for a ruling.
+Rule on every finding the triage rebutted, and every blocking finding it deferred. At the third round without a green check, the meta-orchestrator rules on every blocking finding of the latest verdict, whatever its disposition, and decides what must be fixed in this pull request and what may move to a tracked issue; a non-blocking finding that the triage deferred is not sent for a ruling.
 
 - `upheld`: the finding stays open until it is fixed in this pull request.
 - `overruled`: the finding is closed on this pull request, and the reviewer does not raise it again. Rule freely on scope and mootness. A true finding that may move to a tracked issue is `overruled, basis: scope`: name the issue in your answer, and if none carries it yet, open it first (`gh issue create`) with the finding's claim and failure scenario.
