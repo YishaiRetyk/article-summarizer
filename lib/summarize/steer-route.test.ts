@@ -248,6 +248,27 @@ describe('Criterion 5: the echo check and its outcomes', () => {
     expect(h.db.rows).toEqual([]);
   });
 
+  test('the extra attempt after the 30 s LLM stage is over reserves nothing and answers llm_timeout', async () => {
+    const h = createHarness();
+    let calls = 0;
+    h.deps.backend!.provider = {
+      name: 'fake',
+      model: 'fake-model',
+      summarize: async () => {
+        calls += 1;
+        // The steered attempt uses up the whole stage, and the echo check fires on its output.
+        h.advance(30_000);
+        return structuredClone(ECHOED);
+      },
+    };
+    const result = await h.submit({ url: ARTICLE, steer: ECHO_STEER });
+    expect(result.status).toBe(504);
+    expect(result.json.error.code).toBe('llm_timeout');
+    expect(calls).toBe(1);
+    expect(h.db.counter('day')).toBe(1);
+    expect(h.db.rows).toEqual([]);
+  });
+
   test('the extra attempt finds the daily cap reached: daily_cap_reached, nothing saved', async () => {
     const h = createHarness({ steps: [ECHOED, { output: VALID_OUTPUT }], cap: 1 });
     const result = await h.submit({ url: ARTICLE, steer: ECHO_STEER });

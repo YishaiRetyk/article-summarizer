@@ -1,33 +1,44 @@
-The bundle test of criterion 10 (`npm run test:bundle`, tests/bundle/client-bundle.bundle.ts),
-run by the author at commit 1c9725940786a2850ccc607413bfdfd056b5f428. CI does not run it: it builds the app (`next build`) with a
-marker value in every server variable of .env.example, then searches every file the browser can
-be sent (.next/static/**, and the prerendered pages' HTML and RSC payloads under
-.next/server/app, outside app/api) for each server variable's name and value. The public Supabase
-URL and publishable key were given marker values too, and must be found: that shows the search
-finds a value that is in the bundle. The run's output, colour codes removed:
+The bundle test of criterion 10 (tests/bundle/client-bundle.bundle.ts), from the same ci run as
+tests.txt: https://github.com/YishaiRetyk/article-summarizer/actions/runs/49027957820, at commit
+8df00ca7f4182797a55e4212fc3dbc6aa47e9719. `npm test` is `vitest run && npm run test:bundle`, so the ci job's Test step runs it after
+the unit tests; the whole step took 16 s (21:23:46 to 21:24:02 UTC).
 
-✓ Compiled successfully in 681ms
-Route (app)
+It builds the app (`next build`) with a marker value of its own in every server variable of
+.env.example, LLM_PROVIDER included, then searches every file the browser can be sent
+(.next/static/**, and the prerendered pages' HTML and RSC payloads under .next/server/app, outside
+app/api) for each server variable's name and value. The public Supabase URL and publishable key get
+marker values too, and must be found: that shows the search finds a value that is in the bundle.
+It needs no secret. Its lines from the ci log, colour codes removed:
+
+> vitest run && npm run test:bundle
+Test Files  42 passed (42)
+Tests  1300 passed (1300)
+Duration  7.35s (tests 68%, environment 13%, import 11%, transform 7%, worker 1%)
+> article-summarizer@0.1.0 test:bundle
+> vitest run --config vitest.bundle.config.mts --reporter verbose
+✓ Compiled successfully in 3.4s
 ┌ ○ /
 ├ ○ /_not-found
 └ ƒ /api/summarize
 searched 29 client files
-✓ Criterion 10: no secret reaches the browser bundle > the client files were found: scripts and the prerendered page 6ms
-✓ Criterion 10: no secret reaches the browser bundle > the public values do reach it, so a value in the bundle would be found 1ms
-✓ Criterion 10: no secret reaches the browser bundle > the name SUPABASE_SECRET_KEY is in no client file 2ms
-✓ Criterion 10: no secret reaches the browser bundle > the name GEMINI_API_KEY is in no client file 1ms
-✓ Criterion 10: no secret reaches the browser bundle > the name LLM_PROVIDER is in no client file 1ms
-✓ Criterion 10: no secret reaches the browser bundle > the name LLM_MODEL is in no client file 1ms
-✓ Criterion 10: no secret reaches the browser bundle > the name DAILY_REQUEST_CAP is in no client file 1ms
-✓ Criterion 10: no secret reaches the browser bundle > the name FOLLOWUP_DAILY_SHARE is in no client file 4ms
-✓ Criterion 10: no secret reaches the browser bundle > the name IP_HASH_SECRET is in no client file 1ms
-✓ Criterion 10: no secret reaches the browser bundle > the name CRON_SECRET is in no client file 1ms
-✓ Criterion 10: no secret reaches the browser bundle > the value of SUPABASE_SECRET_KEY is in no client file 1ms
-✓ Criterion 10: no secret reaches the browser bundle > the value of GEMINI_API_KEY is in no client file 1ms
-✓ Criterion 10: no secret reaches the browser bundle > the value of LLM_MODEL is in no client file 1ms
+✓ Criterion 10: no secret reaches the browser bundle > the client files were found: scripts and the prerendered page 3ms
+✓ Criterion 10: no secret reaches the browser bundle > the public values do reach it, so a value in the bundle would be found 0ms
+✓ Criterion 10: no secret reaches the browser bundle > the name SUPABASE_SECRET_KEY is in no client file 1ms
+✓ Criterion 10: no secret reaches the browser bundle > the name GEMINI_API_KEY is in no client file 0ms
+✓ Criterion 10: no secret reaches the browser bundle > the name LLM_PROVIDER is in no client file 0ms
+✓ Criterion 10: no secret reaches the browser bundle > the name LLM_MODEL is in no client file 0ms
+✓ Criterion 10: no secret reaches the browser bundle > the name DAILY_REQUEST_CAP is in no client file 0ms
+✓ Criterion 10: no secret reaches the browser bundle > the name FOLLOWUP_DAILY_SHARE is in no client file 0ms
+✓ Criterion 10: no secret reaches the browser bundle > the name IP_HASH_SECRET is in no client file 0ms
+✓ Criterion 10: no secret reaches the browser bundle > the name CRON_SECRET is in no client file 0ms
+✓ Criterion 10: no secret reaches the browser bundle > the value of SUPABASE_SECRET_KEY is in no client file 0ms
+✓ Criterion 10: no secret reaches the browser bundle > the value of GEMINI_API_KEY is in no client file 0ms
+✓ Criterion 10: no secret reaches the browser bundle > the value of LLM_PROVIDER is in no client file 0ms
+✓ Criterion 10: no secret reaches the browser bundle > the value of LLM_MODEL is in no client file 0ms
 ✓ Criterion 10: no secret reaches the browser bundle > the value of DAILY_REQUEST_CAP is in no client file 0ms
 ✓ Criterion 10: no secret reaches the browser bundle > the value of FOLLOWUP_DAILY_SHARE is in no client file 0ms
-✓ Criterion 10: no secret reaches the browser bundle > the value of IP_HASH_SECRET is in no client file 1ms
+✓ Criterion 10: no secret reaches the browser bundle > the value of IP_HASH_SECRET is in no client file 0ms
 ✓ Criterion 10: no secret reaches the browser bundle > the value of CRON_SECRET is in no client file 0ms
 Test Files  1 passed (1)
-Tests  17 passed (17)
+Tests  18 passed (18)
+Duration  7.76s (tests 99%)

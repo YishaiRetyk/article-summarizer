@@ -13,7 +13,7 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && npm run test:bundle",
     "test:access": "vitest run --config vitest.access.config.mts --reporter verbose",
     "test:bundle": "vitest run --config vitest.bundle.config.mts --reporter verbose",
     "check:agents": "node scripts/check-agents-md.mjs",
