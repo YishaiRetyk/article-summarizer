@@ -211,10 +211,11 @@ The review script, which is not part of the app and is never deployed, reads `PR
 ## Free-tier notes
 
 - **The Supabase pause.** A free Supabase project pauses after about a week of low activity. Vercel's cron calls `/api/keep-awake` once a day ([`vercel.json`](vercel.json); on Hobby it runs at some time within the 05:00 UTC hour), and the route makes one read through the Data API. Supabase does not document whether such a read counts as activity, so its warning email, sent before a pause, is the real backstop. To resume a paused project, open it in the Supabase dashboard and restore it (or call `restore_project` through the Supabase MCP); the page's list shows its unavailable state until then. The free tier has no backups.
-- **The cron runs only on production.** Vercel runs Cron Jobs on the production deployment only, at most once a day on Hobby. To call the route by hand: `curl -H "Authorization: Bearer $CRON_SECRET" https://summarize-articles.vercel.app/api/keep-awake`.
+- **The cron runs only on production.** Vercel runs Cron Jobs on the production deployment only, at most once a day on Hobby, and registers this one from `vercel.json` only when a production deployment is built from it. To call the route by hand: `curl -H "Authorization: Bearer $CRON_SECRET" https://summarize-articles.vercel.app/api/keep-awake`.
 - **Visitors with blockers are missing from the funnel.** PostHog runs in the browser with no reverse proxy, so a visitor whose blocker stops it sends no browser events, while their server events still arrive.
 - **Two throwaway migrations** (`mcp_trial_throwaway` and `drop_mcp_trial_throwaway`) stay in the production project's migration history, from trying the Supabase MCP before the build.
 - **Gemini's free tier** allowed the project 500 requests a day when the spec was written (read from AI Studio, [spec 4](docs/spec.md#4-stack-and-limits)), shared by production and previews; hence the caps of 380 and 20. Free-tier input may be used by Google to improve its products, which the page's notice says.
+- **Vercel's daily deployment limit** on Hobby was reached on 2026-12-12, after a day of many branches each pushing proof commits, every push a preview build. Vercel then refused every new deployment for 24 hours; a merge to `main` after that reaches production only when the limit resets.
 - **Vercel Hobby** pauses the account if the monthly allowance is overrun. Runtime logs are kept for an hour.
 
 ## Running locally
