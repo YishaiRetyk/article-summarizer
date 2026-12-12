@@ -100,3 +100,37 @@ describe('The question the page sends (spec 7)', () => {
     });
   });
 });
+
+describe('Issue #8: followup_submitted before the POST, and the ids in its body (spec 10.1, 10.3)', () => {
+  test('the event comes immediately before the POST, with nothing of the question', async () => {
+    const order: string[] = [];
+    const analytics = {
+      capture: vi.fn((name: string) => void order.push(`event:${name}`)),
+      ids: () => ({
+        distinctId: '019b1f2e-3c4d-7a5b-8c6d-7e8f9a0b1c2d',
+        sessionId: '019b1f2e-4444-7a5b-8c6d-7e8f9a0b1c2d',
+        isProof: true as const,
+      }),
+    };
+    const fetchImpl = vi.fn(async () => {
+      order.push('POST');
+      return new Response(
+        JSON.stringify({
+          answer: { text: 'Yes.', answered: true, language: 'en' },
+          requestId: 'r',
+        }),
+        { status: 200 },
+      );
+    }) as unknown as typeof fetch;
+    await askQuestion({ summaryId: ID, question: 'Why?' }, signal(), fetchImpl, analytics);
+    expect(order).toEqual(['event:followup_submitted', 'POST']);
+    expect(analytics.capture).toHaveBeenCalledWith('followup_submitted', {});
+    expect(JSON.parse(String(vi.mocked(fetchImpl).mock.calls[0][1]!.body))).toEqual({
+      summaryId: ID,
+      question: 'Why?',
+      distinctId: '019b1f2e-3c4d-7a5b-8c6d-7e8f9a0b1c2d',
+      sessionId: '019b1f2e-4444-7a5b-8c6d-7e8f9a0b1c2d',
+      isProof: true,
+    });
+  });
+});

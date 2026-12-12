@@ -69,7 +69,10 @@ export function normalizeUrl(typed: string): { ok: true; url: string } | UrlRefu
   const { url } = validated;
   url.hostname = hostWithoutTrailingDots(url) ?? url.hostname;
   url.hash = '';
-  url.search = normalizeQuery(url.search);
+  // The `search` setter drops one leading `?` from what it is given. So the query is handed
+  // over with its own `?` before it, and a first parameter named `?id` keeps its name.
+  const query = normalizeQuery(url.search);
+  url.search = query === '' ? '' : `?${query}`;
 
   // Percent-encoding can lengthen a URL, so the limit is checked again. The URL is ASCII by
   // now, so its length is its count of characters.

@@ -9,19 +9,19 @@ $ npm run test:access   (the repo root path in the RUN line is replaced by <repo
 stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > summaries can be read
 select summaries: status 200, 100 rows, error none
 
- ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > summaries can be read 153ms
+ ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > summaries can be read 226ms
 stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing can be inserted into summaries
 insert summaries: status 401, error 42501: permission denied for table summaries
 
- ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing can be inserted into summaries 151ms
+ ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing can be inserted into summaries 160ms
 stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing in summaries can be updated
 update summaries: status 401, error 42501: permission denied for table summaries
 
- ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing in summaries can be updated 255ms
+ ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing in summaries can be updated 248ms
 stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing in summaries can be deleted
 delete summaries: status 401, error 42501: permission denied for table summaries
 
- ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing in summaries can be deleted 405ms
+ ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > nothing in summaries can be deleted 422ms
 stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.rate_counters cannot be reached through the Data API
 select private.rate_counters: status 406, error PGRST106: Invalid schema: private
 
@@ -31,7 +31,7 @@ select public.rate_counters: status 404, error PGRST205: Could not find the tabl
 stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.rate_counters cannot be reached through the Data API
 insert private.rate_counters: status 406, error PGRST106
 
- ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.rate_counters cannot be reached through the Data API 364ms
+ ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.rate_counters cannot be reached through the Data API 352ms
 stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.article_texts cannot be reached through the Data API
 select private.article_texts: status 406, error PGRST106: Invalid schema: private
 
@@ -41,11 +41,11 @@ select public.article_texts: status 404, error PGRST205: Could not find the tabl
 stdout | tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.article_texts cannot be reached through the Data API
 insert private.article_texts: status 406, error PGRST106
 
- ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.article_texts cannot be reached through the Data API 309ms
+ ✓ tests/access/publishable-key.access.ts > the publishable key on hhbbwibnnoelvajzizfr.supabase.co > private.article_texts cannot be reached through the Data API 285ms
 
  Test Files  1 passed (1)
       Tests  6 passed (6)
-   Start at  19:51:31
-   Duration  2.42s (tests 89%, import 7%, transform 4%)
+   Start at  20:45:18
+   Duration  2.57s (tests 90%, import 6%, transform 4%)
 
 exit=0

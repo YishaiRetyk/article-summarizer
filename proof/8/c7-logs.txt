@@ -1,0 +1,10 @@
+Runtime logs of deployment dpl_8jNBFmodYyKMpQQvLw7UQitM3pei (commit 85662a1, preview, fra1), read through the
+Vercel MCP (get_runtime_logs) for 19:23 to 19:38 UTC. Every log line of that window: the two log lines of the
+two submissions, and no "posthog_delivery":"failed" line, so after() delivered both requests' events without
+an error.
+
+2026-12-12T19:37:55.312Z POST /api/summarize
+{"request_id":"b2fda654-c6a6-4f28-9592-f63f91d12be5","outcome_code":"created","status":201,"hit":false,"url_host":"paulgraham.com","upstream_status":200,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":false,"extracted_chars":3124,"steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":false,"durations_ms":{"door":3,"lookup":244,"limits":84,"text":85,"fetch":2162,"extract":31,"llm":1333,"save":61,"prune":67}}
+
+2026-12-12T19:37:55.889Z POST /api/summarize
+{"request_id":"b30af62c-39b6-4b70-b2d4-1fbc6e88fbe0","outcome_code":"hit","status":200,"hit":true,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":0,"truncated":null,"extracted_chars":null,"steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":null,"durations_ms":{"door":1,"lookup":64}}

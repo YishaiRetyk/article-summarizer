@@ -1,5 +1,5 @@
 import { createFakeProvider, type FakeStep } from '../../llm/fake';
-import type { RegionalCheck } from '../../summarize/handler';
+import type { ServerEvent } from '../../analytics/deliver';
 import { createFakeStore } from '../../summarize/testing/fake-store';
 import { APP, ARTICLE_TEXT, IP_SECRET } from '../../summarize/testing/harness';
 import { handleFollowUp, type FollowUpDeps } from '../handler';
@@ -19,7 +19,6 @@ type HarnessOptions = {
   cap?: number;
   share?: number;
   backend?: false;
-  regionalCheck?: RegionalCheck;
   /** Shares a database with another harness (the summary route's), as both routes do. */
   db?: ReturnType<typeof createFakeStore>;
   now?: () => number;
@@ -36,6 +35,8 @@ export function createFollowUpHarness(options: HarnessOptions = {}) {
   const provider = createFakeProvider(options.steps ?? [{ output: ANSWERED }]);
   const sleeps: number[] = [];
   const logs: string[] = [];
+  /** Every event the route recorded, in order, as `after()` would deliver them. */
+  const events: ServerEvent[] = [];
   let ids = 0;
 
   const deps: FollowUpDeps = {
@@ -56,7 +57,9 @@ export function createFollowUpHarness(options: HarnessOptions = {}) {
     },
     log: (line) => logs.push(line),
     newRequestId: () => `00000000-0000-4000-b000-${String(++ids).padStart(12, '0')}`,
-    regionalCheck: options.regionalCheck,
+    record: (event) => events.push(event),
+    environment: 'preview',
+    wallClock: now,
   };
 
   /** Saves a summary and its text, as the summary route would. Returns the row's id. */
@@ -103,5 +106,5 @@ export function createFollowUpHarness(options: HarnessOptions = {}) {
     return { response, json, status: response.status };
   }
 
-  return { deps, db, provider, sleeps, logs, seed, ask };
+  return { deps, db, provider, sleeps, logs, events, seed, ask };
 }

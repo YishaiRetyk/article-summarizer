@@ -179,6 +179,18 @@ describe('Criterion 2: normalization, every rule of spec 6.3', () => {
     });
   }
 
+  // Issue 15, item 1: normalizing is idempotent on every row above.
+  test('every URL of these tables, normalized twice, is the same URL', () => {
+    const typed = [
+      ...Object.values(changed).flatMap((rows) => rows.flatMap(([from, to]) => [from, to])),
+      ...Object.values(leftAlone).flat(),
+    ];
+    for (const url of typed) {
+      const once = normalizeUrl(url);
+      expect(once.ok && normalizeUrl(once.url), url).toEqual(once);
+    }
+  });
+
   test('the URL parser itself writes the empty path as a slash', () => {
     expect(normalizeUrl('https://example.com')).toEqual({ ok: true, url: 'https://example.com/' });
   });
@@ -202,5 +214,53 @@ describe('Criterion 2: normalization, every rule of spec 6.3', () => {
     test('a URL over 2,048 characters as typed is refused even if normalizing would shorten it', () => {
       expect(normalizeUrl(`${A}?utm_source=${'x'.repeat(2_100)}`)).toEqual(INVALID);
     });
+  });
+});
+
+describe('Issue 15, item 1: rebuilding the query changes no parameter', () => {
+  const A = 'https://example.com/article';
+
+  test.each([
+    [`${A}??id=7`, `${A}??id=7`], // the first parameter is named `?id`
+    [`${A}???a=1`, `${A}???a=1`],
+    [`${A}??id=7&b=2&a=1`, `${A}??id=7&a=1&b=2`], // `?` sorts before letters
+    [`${A}?b=2&?a=1`, `${A}??a=1&b=2`], // and keeps its `?` when it comes first
+    [`${A}?utm_source=x&?id=7`, `${A}??id=7`],
+    [`${A}?=1&b=2`, `${A}?=1&b=2`], // an empty name is a name
+    [`${A}?a=b=c`, `${A}?a=b=c`],
+  ])('%s becomes %s', (typed, url) => {
+    expect(normalizeUrl(typed)).toEqual({ ok: true, url });
+    expect(normalizeUrl(url)).toEqual({ ok: true, url });
+  });
+
+  /** The query's parameters as the parser left them: split on `&`, the empty ones dropped. */
+  const parametersOf = (url: string) =>
+    new URL(url).search
+      .slice(1)
+      .split('&')
+      .filter((parameter) => parameter !== '');
+
+  // A seeded generator, so a failure names a query that can be run again.
+  function* oddQueries(count: number) {
+    const pieces = ['a', 'B', 'id', '?', '??', '=', '==', '&', '&&', '+', ' ', '%20', '%2b', '%2B'];
+    pieces.push('%3d', '%3D', '%26', '%3F', '%e2%9c%93', '%E2%9C%93', '%FF', '%', '%G1', 'é', '~');
+    let seed = 15;
+    const next = () => (seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648);
+    for (let n = 0; n < count; n += 1) {
+      const length = next() % 9;
+      yield Array.from({ length }, () => pieces[next() % pieces.length]).join('');
+    }
+  }
+
+  test('normalizing any odd query twice gives the same URL, and every parameter is kept as it was', () => {
+    for (const query of oddQueries(3_000)) {
+      const typed = `${A}?${query}`;
+      const once = normalizeUrl(typed);
+      expect(once.ok, typed).toBe(true);
+      if (!once.ok) continue;
+      expect(normalizeUrl(once.url), typed).toEqual(once);
+      // No name or value changed: the same parameters, character for character, reordered.
+      expect(parametersOf(once.url).sort(), typed).toEqual(parametersOf(typed).sort());
+    }
   });
 });

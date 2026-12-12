@@ -4,7 +4,13 @@ import {
   MAX_ATTEMPTS,
   UNAVAILABLE_RETRY_DELAYS_MS,
 } from './limits';
-import { ProviderError, type LlmProvider, type LlmRequest } from './provider';
+import {
+  ProviderError,
+  type LlmProvider,
+  type LlmRequest,
+  type LlmResult,
+  type ProviderErrorKind,
+} from './provider';
 
 /**
  * The retry rule of spec 8.2, shared by both routes so that it cannot vary between them: up to
@@ -21,6 +27,17 @@ export type LlmFailureCode =
 export type StageFailure<C extends string> = {
   code: C | LlmFailureCode;
   retryAfterSeconds?: number;
+};
+
+/**
+ * One attempt, as it ended: its number, how long it took, the seam's usage, and the error's kind
+ * (null when the output passed validation). The routes record each one as an event (spec 10.5).
+ */
+export type AttemptRecord = {
+  attempt: number;
+  durationMs: number;
+  usage: LlmResult['usage'];
+  errorKind: ProviderErrorKind | null;
 };
 
 /** A reservation the route made before one attempt. */
@@ -69,6 +86,8 @@ export type AttemptsOptions<T, C extends string> = {
   exhaust: (reservation: Reservation) => Promise<void>;
   /** The validated output, or null when the output fails validation. */
   validate: (output: unknown) => T | null;
+  /** Told of every attempt once it has ended, success or failure; never of a refused reservation. */
+  onAttempt?: (record: AttemptRecord) => void;
 };
 
 /** Attempts until one output passes validation, or the retry rule ends the stage. */
@@ -76,6 +95,13 @@ export async function attemptWithRetries<T, C extends string>(
   options: AttemptsOptions<T, C>,
 ): Promise<{ ok: true; value: T } | { ok: false; failure: StageFailure<C> }> {
   const { stage, provider, request, budgetMs, now, sleep, reserve, exhaust, validate } = options;
+  const ended = (from: number, usage: LlmResult['usage'], errorKind: ProviderErrorKind | null) =>
+    options.onAttempt?.({
+      attempt: stage.attempts,
+      durationMs: Math.round(now() - from),
+      usage,
+      errorKind,
+    });
   const fail = (code: LlmFailureCode, retryAfterSeconds?: number) => ({
     ok: false as const,
     failure: { code, retryAfterSeconds },
@@ -87,16 +113,25 @@ export async function attemptWithRetries<T, C extends string>(
     const { reservation } = reserved;
 
     stage.attempts += 1;
+    // Recorded by hand, above the seam: local validation decides whether the attempt succeeded,
+    // and the tokens come from the seam's usage (spec 10.5).
+    const from = now();
     let failure: ProviderError;
+    let usage: LlmResult['usage'];
     try {
       const result = await provider.generate(request, stage.signal);
+      usage = result.usage;
       const value = validate(result.output);
-      if (value !== null) return { ok: true, value };
+      if (value !== null) {
+        ended(from, usage, null);
+        return { ok: true, value };
+      }
       failure = new ProviderError('invalid_output');
     } catch (error) {
       // The seam throws only `ProviderError`; anything else is treated as a provider fault.
       failure = error instanceof ProviderError ? error : new ProviderError('unavailable');
     }
+    ended(from, usage, failure.kind);
 
     switch (failure.kind) {
       case 'timeout':

@@ -1,0 +1,47 @@
+Criterion 7 on the preview of commit 85662a1461d116dd1b9a1be8d2429afb78c06eef:
+https://article-summarizer-but6na2v9-retyk.vercel.app (deployment dpl_8jNBFmodYyKMpQQvLw7UQitM3pei, fra1).
+PostHog project 392845 (EU), read through the PostHog MCP (execute-sql), each poll a different query.
+
+This branch's previews use the PRODUCTION database: the row made here is a real, public summary and stays.
+One new summary was made (one LLM attempt), then the same link was submitted again for the hit.
+
+The run (Firefox, headless, page opened with ?proof=1; step log c7-firefox-steps.txt):
+  19:37:50.479Z  Summarize pressed with https://paulgraham.com/writes.html, a link not in the list before.
+  19:37:55.472Z  201, X-Request-Id b2fda654-c6a6-4f28-9592-f63f91d12be5.
+  19:37:55.724Z  Summarize pressed again.
+  19:37:55.897Z  200, X-Request-Id b30af62c-39b6-4b70-b2d4-1fbc6e88fbe0, the same row (a hit).
+  Both POST bodies carried distinctId 01a26bc2-ea95-725a-8cfe-d19c8339dbd6, sessionId
+  01a26bc2-eaa4-7ec7-be4a-cfb568f0cf47 and isProof true: the browser's own PostHog ids.
+  Hosts the page sent requests to: its own, kxvbsdkkykeuplsagnyr.supabase.co and eu.i.posthog.com
+  (only /e/). WebSocket: Supabase only.
+
+Queries (extract): SELECT event, timestamp, created_at, distinct_id, properties.request_id,
+  properties.environment, properties.is_proof, properties.has_browser_id, properties.$session_id,
+  properties.outcome_code, properties.http_status, properties.cached, properties.attempts,
+  properties.attempt, properties.success, properties.input_tokens, properties.output_tokens,
+  properties.has_steer, properties.url_host
+  FROM events WHERE timestamp between 19:36:30 and 19:39:00 on 2026-12-12
+  AND (distinct_id = '01a26bc2-ea95-725a-8cfe-d19c8339dbd6' OR properties.request_id IN (the two ids))
+
+Result: six events, every one with distinct_id 01a26bc2-ea95-725a-8cfe-d19c8339dbd6 (the browser's),
+environment preview, is_proof True and $session_id 01a26bc2-eaa4-7ec7-be4a-cfb568f0cf47:
+  $pageview               19:37:46.194
+  summary_submitted       19:37:50.557  has_steer False
+  gemini_summary_success  19:37:55.192  request b2fda654-...  has_browser_id True  attempt 1  success True
+                          input_tokens 1774  output_tokens 134  has_steer False
+  summary_request_success 19:37:55.323  request b2fda654-...  has_browser_id True  outcome_code created
+                          http_status 201  cached False  attempts 1  url_host paulgraham.com
+  summary_submitted       19:37:55.806  has_steer False
+  summary_request_success 19:37:55.893  request b30af62c-...  has_browser_id True  outcome_code hit
+                          http_status 200  cached True  attempts 0  url_host paulgraham.com
+No gemini_summary_* event carries the hit's request_id b30af62c-39b6-4b70-b2d4-1fbc6e88fbe0.
+
+Delay between sending and seeing. PostHog's created_at is 0.5 to 4 s after each event's timestamp; the
+polls, by the time each returned:
+  19:38:46, 19:39:29  nothing
+  19:40:1x  gemini_summary_success
+  19:40:4x  plus summary_request_success (created), summary_request_success (hit), the second
+            summary_submitted (about 2 min 50 s after sending)
+  19:41:4x  plus $pageview and the first summary_submitted (about 3 min 55 s after the page view)
+The run on 4b3cfe5 earlier the same evening measured 76 s to 3 min 19 s. Both fit the five-minute window of
+spec 13.6 (section 19 item 10).

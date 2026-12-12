@@ -1,4 +1,4 @@
 page loaded; navigations so far: 1
-waited for document.querySelector('.list a[href="https://paulgraham.com/greatwork.html"]')
+waited for document.querySelector('.list a[href="https://paulgraham.com/hwh.html"]')
 shot row-arrived
-after the row arrived, without a reload: {"sameDocument":true,"navigations":1,"firstRow":"How to Do Great Work","firstRowUrl":"https://paulgraham.com/greatwork.html","rows":1}
+after the row arrived, without a reload: {"sameDocument":true,"navigations":1,"firstRow":"How to Work Hard","firstRowUrl":"https://paulgraham.com/hwh.html","rows":6}

@@ -1,12 +1,17 @@
 // The page's list of summaries, keyed by row id (spec 9.6). Every way a row arrives goes through
 // `upsert`: the row parser, then the upsert by id. A payload the parser refuses is dropped.
-import { parseSummary, upsertById, type Summary } from './summary';
+import { mergeFirstPage, parseSummary, upsertById, type Summary } from './summary';
 
 export type SummaryStore = {
   getSnapshot(): Summary[];
   subscribe(listener: () => void): () => void;
   /** Parses each raw row, drops what fails, upserts the rest. Returns the rows that parsed. */
   upsert(raws: readonly unknown[]): Summary[];
+  /**
+   * A first-page read: parsed, then joined to the rows held, or, across a gap, put in their place
+   * (see mergeFirstPage). `full` says whether the read returned a full page.
+   */
+  mergeFirstPage(raws: readonly unknown[], full: boolean): { parsed: Summary[]; gap: boolean };
 };
 
 const NONE: Summary[] = [];
@@ -28,6 +33,15 @@ export function createSummaryStore(): SummaryStore {
         listeners.forEach((l) => l());
       }
       return parsed;
+    },
+    mergeFirstPage(raws, full) {
+      const parsed = raws.map(parseSummary).filter((s): s is Summary => s !== null);
+      const { rows: next, gap } = mergeFirstPage(rows, parsed, full);
+      if (next !== rows) {
+        rows = next;
+        listeners.forEach((l) => l());
+      }
+      return { parsed, gap };
     },
   };
 }

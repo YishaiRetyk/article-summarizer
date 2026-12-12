@@ -22,15 +22,27 @@ import {
   ASK_SLOW_AFTER_MS,
   askQuestion,
 } from '../lib/follow-up/ask';
+import { pageRegion, type RegionStore } from '../lib/summaries/region';
 import { dirOf } from '../lib/summaries/summary';
 
-type FollowUp = { answers: AnswerStore; ask: typeof askQuestion };
+/** `region`: set by a regional refusal from either route; it hides every ask field (spec 11.4). */
+type FollowUp = { answers: AnswerStore; ask: typeof askQuestion; region: RegionStore };
 
-const FollowUpContext = createContext<FollowUp>({ answers: pageAnswers, ask: askQuestion });
+const FollowUpContext = createContext<FollowUp>({
+  answers: pageAnswers,
+  ask: askQuestion,
+  region: pageRegion,
+});
 
-/** Gives the columns another answer store and route, for tests. The page uses the defaults. */
-export function FollowUpProvider({ children, ...value }: FollowUp & { children: ReactNode }) {
-  return <FollowUpContext.Provider value={value}>{children}</FollowUpContext.Provider>;
+/** Gives the columns another answer store, route and region, for tests. The page uses the defaults. */
+export function FollowUpProvider({
+  children,
+  region = pageRegion,
+  ...value
+}: Omit<FollowUp, 'region'> & { region?: RegionStore; children: ReactNode }) {
+  return (
+    <FollowUpContext.Provider value={{ ...value, region }}>{children}</FollowUpContext.Provider>
+  );
 }
 
 /** Interface text keeps its own language and direction inside a right-to-left row. */
@@ -41,7 +53,8 @@ const En = ({ children }: { children: ReactNode }) => (
 );
 
 export function AskColumn({ id }: { id: string }) {
-  const { answers, ask } = useContext(FollowUpContext);
+  const { answers, ask, region } = useContext(FollowUpContext);
+  const refused = useSyncExternalStore(region.subscribe, region.getSnapshot, () => false);
   const follow: Follow | undefined = useSyncExternalStore(
     answers.subscribe,
     () => answers.get(id),
@@ -106,6 +119,8 @@ export function AskColumn({ id }: { id: string }) {
     const outcome = await ask({ summaryId: id, question }, controller.signal);
     timers.forEach((t) => window.clearTimeout(t));
     request.current = null;
+    // After one regional refusal every ask field is hidden for the visit.
+    if (outcome.kind === 'failure' && outcome.code === 'region_unavailable') region.refuse();
 
     // When an answer lands, the focus moves to it if it was anywhere in this row's form.
     const inForm = !!form.current && form.current.contains(document.activeElement);
@@ -143,7 +158,7 @@ export function AskColumn({ id }: { id: string }) {
   };
 
   return (
-    <div className="ask" lang="en" data-s={follow?.s ?? 'idle'}>
+    <div className="ask" lang="en" data-s={follow?.s ?? 'idle'} hidden={refused}>
       <form ref={form} className="ask-form" noValidate hidden={answered} onSubmit={onSubmit}>
         <label htmlFor={`q-${id}`}>
           <En>Ask about this article</En>

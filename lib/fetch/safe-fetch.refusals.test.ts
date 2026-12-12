@@ -49,6 +49,25 @@ describe('Criterion 3: safeFetch, with no network', () => {
     expect(dns.queries).toEqual([]);
   });
 
+  // Issue 15, item 8: the parser reads each of these as a name, not an address, until its
+  // trailing dots are removed; as the first URL each is refused on its URL alone.
+  test.each([
+    ...['https://127.1../', 'https://0xa9.0xfe.0xa9.0xfe../', 'http://2130706433../'],
+    ...[
+      'http://127.0.0.1../',
+      'http://127.0.0.1.../',
+      'http://0x7f.1../',
+      'http://017700000001../',
+    ],
+    ...['http://169.254.169.254../latest/meta-data/', 'http://0../', 'http://10.1../'],
+    ...['http://%31%32%37.0.0.1../', 'http://１２７.０.０.１../', 'http://127。0。0。1。。/'],
+    ...['http://93.184.216.34../', 'https://example.123../'], // a public one; one the parser rejects
+  ])('refuses %s, an IP literal once its trailing dots go, before any lookup', async (url) => {
+    expect(await get(url)).toEqual(BLOCKED);
+    expect(dns.queries).toEqual([]);
+    expect(dialed).toEqual([]);
+  });
+
   test.each(SPECIAL_PURPOSE)('refuses a name that resolves into $range', async ({ addresses }) => {
     for (const [index, address] of addresses.entries()) {
       dns.set(`host-${index}.example.test`, [address]);

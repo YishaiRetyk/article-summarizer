@@ -4,6 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { createAnswerStore, type AnswerStore } from '../lib/follow-up/answers';
 import type { AskOutcome } from '../lib/follow-up/ask';
 import type { ListenStatus, SummarySource } from '../lib/summaries/source';
+import { createRegionStore, type RegionStore } from '../lib/summaries/region';
 import { createSummaryStore } from '../lib/summaries/store';
 import { parseSummary, type Summary } from '../lib/summaries/summary';
 import { FollowUpProvider } from './ask-column';
@@ -49,10 +50,14 @@ function summary(n = 1, extra: Record<string, unknown> = {}): Summary {
   return s;
 }
 
-function show(rows: Summary[], answers: AnswerStore = createAnswerStore()) {
+function show(
+  rows: Summary[],
+  answers: AnswerStore = createAnswerStore(),
+  region: RegionStore = createRegionStore(),
+) {
   const route = fakeAsk();
   render(
-    <FollowUpProvider answers={answers} ask={route.ask}>
+    <FollowUpProvider answers={answers} ask={route.ask} region={region}>
       <ol className="list">
         {rows.map((s) => (
           <SummaryRow key={s.id} summary={s} />
@@ -60,7 +65,7 @@ function show(rows: Summary[], answers: AnswerStore = createAnswerStore()) {
       </ol>
     </FollowUpProvider>,
   );
-  return { ...route, answers };
+  return { ...route, answers, region };
 }
 
 const column = (s: Summary) => document.getElementById(`s-${s.id}`)!.querySelector('.ask')!;
@@ -363,5 +368,96 @@ describe('Criterion 7: a new summary arriving leaves every follow-up as it was',
     expect(document.activeElement).toBe(field(one));
     // The new row has its own idle column.
     expect(field(summary(4)).value).toBe('');
+  });
+
+  test('a reconnect (a second SUBSCRIBED re-reading the first page) and "Show older" leave them too', async () => {
+    let onStatus: (st: ListenStatus) => void = () => {};
+    // The first page is full (100 rows), so "Show older" is offered; the re-read after the
+    // reconnect brings one newer row; "Show older" brings the two oldest.
+    const reads = [page(3, 102), page(4, 103), page(1, 2)];
+    const source: SummarySource = {
+      readPage: async () => reads.shift() ?? [],
+      listen(_insert, st) {
+        onStatus = st;
+        return () => {};
+      },
+    };
+    const route = fakeAsk();
+    render(
+      <FollowUpProvider answers={createAnswerStore()} ask={route.ask}>
+        <SummaryList source={source} store={createSummaryStore()} />
+      </FollowUpProvider>,
+    );
+    await act(async () => onStatus('SUBSCRIBED'));
+    const [answered, failed, typed] = [summary(102), summary(101), summary(100)];
+    await askByKeyboard(answered, 'Answered?');
+    await route.pending[0].settle({ kind: 'answered', text: 'Yes, answered.', language: 'en' });
+    await askByKeyboard(failed, 'Failed?');
+    await route.pending[1].settle({
+      kind: 'failure',
+      code: 'llm_busy',
+      message: 'Answers are busy. Try again in a minute.',
+    });
+    fireEvent.change(field(typed), { target: { value: 'Half-typ' } });
+    field(typed).focus();
+    const nodes = [answered, failed, typed].map((s) => document.getElementById(`s-${s.id}`));
+
+    const unchanged = () => {
+      expect([answered, failed, typed].map((s) => document.getElementById(`s-${s.id}`))).toEqual(
+        nodes,
+      );
+      expect(out(answered).querySelector('.ask-a')!.textContent).toBe('Yes, answered.');
+      expect(statusOf(failed).textContent).toBe('Answers are busy. Try again in a minute.');
+      expect(field(failed).value).toBe('Failed?');
+      expect(field(typed).value).toBe('Half-typ');
+    };
+
+    // The channel is cut and rejoins: the first page is read again and merged.
+    await act(async () => onStatus('CLOSED'));
+    await act(async () => onStatus('SUBSCRIBED'));
+    expect(document.getElementById(`s-${summary(103).id}`)).not.toBeNull();
+    unchanged();
+    expect(document.activeElement).toBe(field(typed));
+
+    // "Show older" pages in the two oldest rows below.
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Show older' }));
+    });
+    expect(document.getElementById(`s-${summary(1).id}`)).not.toBeNull();
+    unchanged();
+  });
+});
+
+describe('Issue #8: after one regional refusal every ask field is hidden (spec 11.4, 18 item 14)', () => {
+  test('a refusal from the follow-up route hides the ask fields of every row', async () => {
+    const [a, b] = [summary(1), summary(2)];
+    const t = show([a, b]);
+    expect(column(a).hasAttribute('hidden')).toBe(false);
+    await askByKeyboard(a, 'Who approved it?');
+    await t.pending[0].settle({
+      kind: 'failure',
+      code: 'region_unavailable',
+      message: "Follow-up questions aren't available in your region.",
+    });
+    expect(t.region.getSnapshot()).toBe(true);
+    expect(column(a).hasAttribute('hidden')).toBe(true);
+    expect(column(b).hasAttribute('hidden')).toBe(true);
+  });
+
+  test('a refusal from the summary route hides them too, and rows that arrive later', async () => {
+    const region = createRegionStore();
+    const [a] = [summary(1)];
+    show([a], createAnswerStore(), region);
+    await act(async () => region.refuse());
+    expect(column(a).hasAttribute('hidden')).toBe(true);
+  });
+
+  test('another failure leaves them shown', async () => {
+    const [a] = [summary(1)];
+    const t = show([a]);
+    await askByKeyboard(a, 'Who approved it?');
+    await t.pending[0].settle({ kind: 'failure', code: 'llm_busy', message: 'x' });
+    expect(t.region.getSnapshot()).toBe(false);
+    expect(column(a).hasAttribute('hidden')).toBe(false);
   });
 });

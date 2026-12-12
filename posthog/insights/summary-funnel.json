@@ -1,0 +1,30 @@
+{
+  "name": "Summary funnel: page view to saved summary",
+  "description": "Unique visitors, within one hour, production only, proof runs left out. Split by cached at the last step.",
+  "query": {
+    "kind": "InsightVizNode",
+    "source": {
+      "kind": "FunnelsQuery",
+      "series": [
+        { "kind": "EventsNode", "event": "$pageview" },
+        { "kind": "EventsNode", "event": "summary_submitted" },
+        { "kind": "EventsNode", "event": "summary_request_success" }
+      ],
+      "properties": [
+        { "key": "environment", "operator": "exact", "type": "event", "value": ["production"] },
+        { "key": "is_proof", "operator": "is_not", "type": "event", "value": ["true"] }
+      ],
+      "dateRange": { "date_from": "-30d" },
+      "funnelsFilter": {
+        "funnelOrderType": "ordered",
+        "funnelWindowInterval": 1,
+        "funnelWindowIntervalUnit": "hour",
+        "funnelVizType": "steps",
+        "breakdownAttributionType": "step",
+        "breakdownAttributionValue": 2
+      },
+      "breakdownFilter": { "breakdown": "cached", "breakdown_type": "event" },
+      "filterTestAccounts": false
+    }
+  }
+}

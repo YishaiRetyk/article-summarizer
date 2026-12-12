@@ -1,5 +1,6 @@
 // The page's side of `POST /api/follow-up` (spec 7, 11.4, 11.5): one request, never retried by
 // the client, and the sentence for whatever comes back. Reads no environment.
+import { browserAnalytics, type BrowserAnalytics } from '../analytics/browser';
 import type { FollowUpFailureBody, FollowUpRequest, FollowUpSuccess } from './api';
 import { FOLLOW_UP_FAILURES, followUpFailureMessage, type FollowUpFailureCode } from './errors';
 
@@ -37,9 +38,13 @@ export async function askQuestion(
   { summaryId, question }: Pick<FollowUpRequest, 'summaryId' | 'question'>,
   signal: AbortSignal,
   fetchImpl: typeof fetch = fetch,
+  analytics: Pick<BrowserAnalytics, 'capture' | 'ids'> = browserAnalytics,
 ): Promise<AskOutcome> {
-  // The server normalizes and judges the question.
-  const body: FollowUpRequest = { summaryId, question };
+  // The server normalizes and judges the question. The body carries the browser's PostHog ids,
+  // when the script has loaded, and the proof run's label (spec 10.3).
+  const body: FollowUpRequest = { summaryId, question, ...analytics.ids() };
+  // Spec 10.1: on asking, immediately before the POST. Nothing of the question or the row.
+  analytics.capture('followup_submitted', {});
   let response: Response;
   try {
     response = await fetchImpl('/api/follow-up', {

@@ -1,5 +1,6 @@
 // The page's side of `POST /api/summarize` (spec 6.1, 11.2, 11.5): one request, never retried by
 // the client, and the sentence for whatever comes back. Reads no environment.
+import { browserAnalytics, type BrowserAnalytics } from '../analytics/browser';
 import type { FailureBody, SummarizeRequest, SummarizeSuccess } from './api';
 import { FAILURES, failureMessage, type FailureCode } from './errors';
 
@@ -88,9 +89,16 @@ export async function submitSummary(
   { url, steer }: SubmitInput,
   signal: AbortSignal,
   fetchImpl: typeof fetch = fetch,
+  analytics: Pick<BrowserAnalytics, 'capture' | 'ids'> = browserAnalytics,
 ): Promise<SubmitOutcome> {
-  // The server normalizes and judges the steer; an empty one is not sent.
-  const body: SummarizeRequest = steer === '' ? { url } : { url, steer };
+  // The server normalizes and judges the steer; an empty one is not sent. The body carries the
+  // browser's PostHog ids, when the script has loaded, and the proof run's label (spec 10.3).
+  const body: SummarizeRequest = {
+    ...(steer === '' ? { url } : { url, steer }),
+    ...analytics.ids(),
+  };
+  // Spec 10.1: on submit, immediately before the POST. Nothing about the URL.
+  analytics.capture('summary_submitted', { has_steer: steer !== '' });
   let response: Response;
   try {
     response = await fetchImpl('/api/summarize', {

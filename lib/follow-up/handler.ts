@@ -1,5 +1,8 @@
 import 'server-only';
 
+import type { ServerEvent } from '../analytics/deliver';
+import { buildEvent, type Environment, type EventInput } from '../analytics/events';
+import { identityFrom, serverIdentity, type Identity } from '../analytics/identity';
 import { withinBudget } from '../http/budget';
 import { passDoor } from '../http/door';
 import {
@@ -12,9 +15,9 @@ import {
 } from '../llm/limits';
 import { buildFollowUpRequest } from '../llm/messages';
 import type { LlmProvider } from '../llm/provider';
-import { attemptWithRetries, startStage } from '../llm/retry';
+import { attemptWithRetries, startStage, type AttemptRecord } from '../llm/retry';
 import { validateAnswer } from '../llm/validate';
-import { regionalCheckNotYetBuilt, type RegionalCheck } from '../summarize/handler';
+import { isRefusedRegion } from '../region';
 import { clientNetwork, hashNetwork } from '../summarize/ip';
 import type { FollowUpSuccess } from './api';
 import { followUpFailureResponse, type FollowUpFailure, type FollowUpFailureCode } from './errors';
@@ -42,8 +45,15 @@ export type FollowUpDeps = {
   /** Receives the one log line of the request. */
   log: (line: string) => void;
   newRequestId: () => string;
-  /** Step 3, the regional check of spec 6.9: the summary route's hook, built by issue #8. */
-  regionalCheck?: RegionalCheck;
+  /**
+   * Receives each event of spec 10 as it happens: one terminal event per response, one per LLM
+   * attempt. The route delivers them in `after()` (spec 10.5).
+   */
+  record: (event: ServerEvent) => void;
+  /** Vercel's environment, on every event. */
+  environment: Environment;
+  /** Milliseconds since the epoch, for the time each event happened. `Date.now` by default. */
+  wallClock?: () => number;
   /** Spec 7.2's budgets; a test may shorten them. */
   budgets?: Partial<typeof BUDGETS>;
 };
@@ -82,7 +92,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  */
 export async function handleFollowUp(request: Request, deps: FollowUpDeps): Promise<Response> {
   const budgets = { ...BUDGETS, ...deps.budgets };
+  const startedAt = deps.now();
+  const wallClock = deps.wallClock ?? Date.now;
   const requestId = deps.newRequestId();
+  /** The server's until the body is read; the browser's when it sent good ids (spec 10.3). */
+  let identity: Identity = serverIdentity(requestId);
   const deadline = AbortSignal.timeout(budgets.deadline);
   const durations: Partial<Record<FollowUpStep, number>> = {};
   const fields: FollowUpLogFields = {
@@ -106,6 +120,17 @@ export async function handleFollowUp(request: Request, deps: FollowUpDeps): Prom
     }
   }
 
+  /** The properties every server event carries (spec 10.2). */
+  const serverProperties = () => ({
+    environment: deps.environment,
+    is_proof: identity.isProof,
+    request_id: requestId,
+    has_browser_id: identity.hasBrowserId,
+    ...(identity.sessionId ? { $session_id: identity.sessionId } : {}),
+  });
+  const record = (event: ReturnType<typeof buildEvent>) =>
+    deps.record({ ...event, distinctId: identity.distinctId, at: wallClock() });
+
   // The one place where the route's outcome is decided.
   let response: Response;
   try {
@@ -124,14 +149,69 @@ export async function handleFollowUp(request: Request, deps: FollowUpDeps): Prom
   }
   fields.status = response.status;
   deps.log(buildFollowUpLogLine(fields));
+  recordTerminal(response.status);
   return response;
+
+  /**
+   * The one terminal event of this response (spec 10.1, 10.2). Nothing of the question, the
+   * answer or the summary's id: none of them has a property in the schema.
+   */
+  function recordTerminal(status: number) {
+    const ms = (step: FollowUpStep) => durations[step] ?? null;
+    const properties: EventInput<'followup_request_failure'> = {
+      ...serverProperties(),
+      outcome_code: fields.outcome_code,
+      http_status: status,
+      attempts: fields.attempts,
+      truncated: fields.truncated,
+      duration_ms: Math.round(deps.now() - startedAt),
+      limits_ms: ms('limits'),
+      lookup_ms: ms('load'),
+      llm_ms: ms('llm'),
+      provider: fields.provider,
+      model: fields.model,
+    };
+    record(
+      buildEvent(
+        status === 200 ? 'followup_request_success' : 'followup_request_failure',
+        properties,
+      ),
+    );
+  }
+
+  /** One attempt event: `gemini_followup_success`, or `_failure` with its kind. */
+  function recordAttempt(
+    provider: LlmProvider,
+    truncated: boolean,
+    { attempt, durationMs, usage, errorKind }: AttemptRecord,
+  ) {
+    const properties = {
+      ...serverProperties(),
+      provider: provider.name,
+      model: provider.model,
+      attempt,
+      success: errorKind === null,
+      duration_ms: durationMs,
+      truncated,
+      input_tokens: usage?.inputTokens ?? null,
+      output_tokens: usage?.outputTokens ?? null,
+    };
+    record(
+      errorKind === null
+        ? buildEvent('gemini_followup_success', properties)
+        : buildEvent('gemini_followup_failure', { ...properties, error_kind: errorKind }),
+    );
+  }
 
   async function run(): Promise<{ body: FollowUpSuccess; outcome: 'answered' | 'not_answered' }> {
     // The door, the limits and the load share one budget.
     const early = AbortSignal.any([deadline, AbortSignal.timeout(budgets.doorLimitsLoad)]);
 
     // 1. Door.
-    const { summaryId, question: typed } = await timed('door', () => readDoor(request));
+    // The browser's ids are read as soon as there is a body (spec 10.3).
+    const { summaryId, question: typed } = await timed('door', () =>
+      readDoor(request, (raw) => (identity = identityFrom(raw, requestId))),
+    );
 
     // Missing server configuration fails closed, before anything is charged.
     const backend = deps.backend ?? unavailable();
@@ -142,8 +222,8 @@ export async function handleFollowUp(request: Request, deps: FollowUpDeps): Prom
     if (!judged.ok) return refuse('invalid_question');
     const question = judged.question;
 
-    // 3. Regional check. There is no free path: every question means an LLM call.
-    if ((deps.regionalCheck ?? regionalCheckNotYetBuilt)(request)) refuse('region_unavailable');
+    // 3. Regional check (spec 6.9). There is no free path: every question means an LLM call.
+    if (isRefusedRegion(request.headers)) refuse('region_unavailable');
 
     // 4. Per-IP limit for questions, charged and never refunded, and a read of the daily cap and
     // the daily share.
@@ -212,6 +292,7 @@ export async function handleFollowUp(request: Request, deps: FollowUpDeps): Prom
             const validated = validateAnswer(output, question);
             return validated.ok ? validated.answer : null;
           },
+          onAttempt: (attempt) => recordAttempt(provider, article.truncated, attempt),
         });
       } finally {
         fields.attempts = stage.attempts;
@@ -251,11 +332,16 @@ export async function handleFollowUp(request: Request, deps: FollowUpDeps): Prom
 /**
  * Step 1, the door the summary route stands behind (lib/http/door.ts), then a JSON object with a
  * string `summaryId` that is a UUID and a string `question`. Anything else there is malformed
- * (`invalid_request`). `distinctId`, `sessionId` and any other field are accepted and ignored.
+ * (`invalid_request`). The parsed object goes to `onBody` first, for the browser's ids (spec
+ * 10.3), which never refuse anything; any other field is ignored.
  */
-async function readDoor(request: Request): Promise<{ summaryId: string; question: string }> {
+async function readDoor(
+  request: Request,
+  onBody: (body: Record<string, unknown>) => void,
+): Promise<{ summaryId: string; question: string }> {
   const door = await passDoor(request);
   if (!door.ok) return refuse(door.code);
+  onBody(door.body);
   const { summaryId, question } = door.body;
   if (typeof summaryId !== 'string' || !UUID.test(summaryId)) return refuse('invalid_request');
   if (typeof question !== 'string') return refuse('invalid_request');

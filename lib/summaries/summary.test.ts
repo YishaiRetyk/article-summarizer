@@ -6,6 +6,7 @@ import {
   hostOf,
   parseSummary,
   timeKey,
+  mergeFirstPage,
   upsertById,
   type Summary,
 } from './summary';
@@ -167,5 +168,78 @@ describe('a row', () => {
         'https://go.dev/blog/slices-intro',
       ].join('\n'),
     );
+  });
+});
+
+describe('a first-page read against the rows held (review round 3, F1 and F2)', () => {
+  // The rows held are an unbroken run of the table from its newest row down.
+  const at = (n: number) =>
+    row(
+      `${String(n).padStart(8, '0')}-0000-4000-8000-000000000000`,
+      new Date(Date.UTC(2026, 11, 1) + n * 60_000).toISOString().replace('Z', '+00:00'),
+    );
+  const run = (from: number, to: number) => {
+    const rows: Summary[] = [];
+    for (let n = to; n >= from; n -= 1) rows.push(at(n));
+    return rows;
+  };
+  const ns = (rows: Summary[]) => rows.map((s) => Number(s.id.slice(0, 8)));
+
+  test('a page that shares a row with the rows held is merged, with no gap', () => {
+    const held = run(1, 101); // the first load and one "Show older"
+    const { rows, gap } = mergeFirstPage(held, run(2, 101), true);
+    expect(gap).toBe(false);
+    expect(rows).toBe(held); // nothing new: the same array, every row kept as it was
+  });
+
+  test('a full page that shares no row with the rows held replaces them, keeping newer rows', () => {
+    const held = run(1, 100);
+    const page = run(102, 201); // 101 rows saved during a cut; row 101 lies in the gap
+    const { rows, gap } = mergeFirstPage(held, page, true);
+    expect(gap).toBe(true);
+    expect(ns(rows)).toEqual(ns(page));
+    expect(rows.at(-1)?.id).toBe(at(102).id); // "Show older" pages on from the page's last row
+  });
+
+  test('in a gap, a row that arrived over Realtime after the read keeps its place', () => {
+    const held = [at(300), ...run(1, 100)]; // row 300 arrived between the read and the merge
+    const { rows, gap } = mergeFirstPage(held, run(102, 201), true);
+    expect(gap).toBe(true);
+    expect(ns(rows)).toEqual([300, ...ns(run(102, 201))]);
+    expect(rows[0]).toBe(held[0]);
+  });
+
+  test('a page shorter than a full page is the whole table: merged, no gap', () => {
+    const held = run(1, 3);
+    const { rows, gap } = mergeFirstPage(held, run(1, 5), false);
+    expect(gap).toBe(false);
+    expect(ns(rows)).toEqual([5, 4, 3, 2, 1]);
+    expect(rows[2]).toBe(held[0]); // a row that stays is the same object
+  });
+
+  test('nothing held and a full page: a gap, so older rows may exist', () => {
+    expect(mergeFirstPage([], run(2, 101), true).gap).toBe(true);
+  });
+
+  test('rows held only from Realtime, older than a full page that does not hold them: a gap', () => {
+    const { rows, gap } = mergeFirstPage([at(1)], run(2, 101), true);
+    expect(gap).toBe(true);
+    expect(ns(rows)).toEqual(ns(run(2, 101)));
+  });
+
+  test('sharing a row is not enough: the page must reach down to a row held', () => {
+    // Row 150 came over Realtime, so the page shares it, but row 101 is still missing: a gap.
+    const held = [at(150), ...run(1, 100)];
+    const { rows, gap } = mergeFirstPage(held, run(102, 201), true);
+    expect(gap).toBe(true);
+    expect(ns(rows)).toEqual(ns(run(102, 201)));
+    expect(rows.find((s) => s.id === at(150).id)).toBe(held[0]); // still the same object
+  });
+
+  test('a full page whose last row is held joins the rows held: merged, no gap', () => {
+    const held = run(1, 100);
+    const { rows, gap } = mergeFirstPage(held, run(41, 140), true); // 40 rows saved meanwhile
+    expect(gap).toBe(false);
+    expect(ns(rows)).toEqual(ns(run(1, 140)));
   });
 });

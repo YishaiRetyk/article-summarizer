@@ -1,27 +1,52 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, test, vi } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import RootLayout, { metadata, viewport } from './layout';
 import Page from './page';
 
 // next/font/local is a build-time transform that only Next.js's compiler can run. Vitest hoists
 // this above the imports.
 vi.mock('next/font/local', () => ({ default: () => ({ className: '', style: {} }) }));
+// The request's headers, as Vercel sends them: only the country is read.
+const requestHeaders = vi.hoisted(() => ({ current: new Headers() }));
+vi.mock('next/headers', () => ({ headers: async () => requestHeaders.current }));
 
-const html = renderToStaticMarkup(
-  <RootLayout>
-    <Page />
-  </RootLayout>,
-);
+async function render(headers: Record<string, string> = {}) {
+  requestHeaders.current = new Headers(headers);
+  return renderToStaticMarkup(await RootLayout({ children: <Page /> }));
+}
+
+const html = await render();
+
+describe('Criterion 2: the page learns its region from the server render (spec 18 item 10)', () => {
+  test('a refused region: the document says analytics are off', async () => {
+    for (const country of ['DE', 'GB', 'CH', 'NO', 'fr']) {
+      expect(await render({ 'x-vercel-ip-country': country }), country).toMatch(
+        /^<html lang="en" data-analytics="off">/,
+      );
+    }
+  });
+
+  test('another region, or none reported: on', async () => {
+    expect(await render({ 'x-vercel-ip-country': 'US' })).toMatch(
+      /^<html lang="en" data-analytics="on">/,
+    );
+    expect(html).toMatch(/^<html lang="en" data-analytics="on">/);
+  });
+
+  test('the page itself holds no analytics script: posthog-js is loaded on demand, or not at all', () => {
+    expect(html).not.toMatch(/posthog-js|posthog\.com|<script/i);
+  });
+});
 
 test('the page is an English document with the heading, the form, the list and the footer line', () => {
-  expect(html).toMatch(/^<html lang="en">/);
+  expect(html).toMatch(/^<html lang="en"/);
   expect(html).toContain('<header class="top"><h1>Article summaries</h1><div class="well">');
   expect(html).toContain('<footer>Anonymous usage analytics (PostHog, EU)</footer>');
 });
 
 test('before the script runs, the list says it is loading', () => {
   expect(html).toContain(
-    '<div class="blank" data-shown=""><div role="status"><p>Loading summaries…</p></div></div>',
+    '<div class="blank" data-shown=""><div role="status" tabindex="-1"><p>Loading summaries…</p></div></div>',
   );
   expect(html).toContain('<ol class="list"></ol>');
 });

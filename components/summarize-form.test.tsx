@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createMarkStore } from '../lib/summaries/marks';
 import { createPlateStore } from '../lib/summaries/plate';
+import { createRegionStore } from '../lib/summaries/region';
 import type { ListenStatus, SummarySource } from '../lib/summaries/source';
 import { createSummaryStore } from '../lib/summaries/store';
 import type { SubmitInput, SubmitOutcome } from '../lib/summarize/submit';
@@ -34,10 +35,12 @@ function fakeSubmit() {
 }
 
 /** The form, the plate and the list, as on the page, with a source that has `rows` loaded. */
-async function setup(rows: unknown[] = page(1, 3)) {
+async function setup(initial: unknown[] = page(1, 3)) {
+  let rows = initial;
   const store = createSummaryStore();
   const marks = createMarkStore();
   const plate = createPlateStore();
+  const region = createRegionStore();
   const fake = fakeSubmit();
   let status: (s: ListenStatus) => void = () => {};
   const older: unknown[][] = [];
@@ -50,13 +53,31 @@ async function setup(rows: unknown[] = page(1, 3)) {
   };
   render(
     <>
-      <SummarizeForm store={store} marks={marks} plate={plate} submit={fake.submit} />
+      <SummarizeForm
+        store={store}
+        marks={marks}
+        plate={plate}
+        region={region}
+        submit={fake.submit}
+      />
       <StatusPlate plate={plate} />
       <SummaryList source={source} store={store} marks={marks} />
     </>,
   );
   await act(async () => status('SUBSCRIBED'));
-  return { ...fake, store, marks, plate, older };
+  return {
+    ...fake,
+    store,
+    marks,
+    plate,
+    region,
+    older,
+    /** The source's next first page, and a rejoin that reads it, as after a cut connection. */
+    rejoin: (next: unknown[]) => {
+      rows = next;
+      return act(async () => status('SUBSCRIBED'));
+    },
+  };
 }
 
 const field = () => screen.getByLabelText('Paste an article link') as HTMLInputElement;
@@ -292,6 +313,19 @@ describe('Success (spec 11.5)', () => {
     await h.answer({ kind: 'success', created: true, summary: rawRow(4), steerIgnored: false });
     expect(tagsOf(2)).toEqual([]);
     expect(tagsOf(4)).toEqual(['new']);
+  });
+
+  test('a pinned row stays at the top through a rejoin whose first page leaves a gap', async () => {
+    const h = await setup(page(101, 200));
+    await type('https://proof.example/rows/50');
+    await press();
+    await h.answer({ kind: 'success', created: false, summary: rawRow(50), steerIgnored: false });
+    // A full first page that does not reach the rows held: the list keeps that page only.
+    await h.rejoin(page(301, 400));
+    expect(titles()[0]).toBe('Row 50');
+    expect(titles()[1]).toBe('Row 400');
+    expect(titles()).toHaveLength(101);
+    expect(tagsOf(50)).toEqual(['saved earlier']);
   });
 
   test('200 on a row older than the loaded ones: at the top, tagged saved earlier, for the visit, and not shown twice', async () => {
@@ -577,5 +611,30 @@ describe('Criterion 7: an ignored steer (spec 11.5)', () => {
     expect(
       rowOf(4).querySelector('button[aria-label="How this summary was steered"]'),
     ).not.toBeNull();
+  });
+});
+
+describe('Issue #8: a regional refusal (spec 11.4, 18 item 14)', () => {
+  test('shows its sentence on the plate and hides the ask fields for the rest of the visit', async () => {
+    const t = await setup();
+    expect(t.region.getSnapshot()).toBe(false);
+    await type('https://news.example.com/a');
+    fireEvent.submit(go().form!);
+    await t.answer({
+      kind: 'failure',
+      code: 'region_unavailable',
+      message: "New summaries aren't available in your region.",
+      field: null,
+    });
+    expect(plateText()).toBe("New summaries aren't available in your region.");
+    expect(t.region.getSnapshot()).toBe(true);
+  });
+
+  test('any other failure leaves the ask fields alone', async () => {
+    const t = await setup();
+    await type('https://news.example.com/a');
+    fireEvent.submit(go().form!);
+    await t.answer({ kind: 'failure', code: 'fetch_failed', message: 'x', field: null });
+    expect(t.region.getSnapshot()).toBe(false);
   });
 });

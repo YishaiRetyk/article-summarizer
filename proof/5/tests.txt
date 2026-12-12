@@ -1,25 +1,25 @@
-Tests of issue #5 at commit aaf7675cd29b12f3f230b5be95566bab16481746, the commit the proof names.
+Tests of issue #5 at commit 1c9725940786a2850ccc607413bfdfd056b5f428, the commit the proof names.
 
 From the Test step (`vitest run`) of the ci run on the pull request, which passed:
-https://github.com/YishaiRetyk/article-summarizer/actions/runs/49007596523
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/49014912410
 Vercel's status on the same commit: success.
 
 The files of this issue, as the ci log lists them:
- ✓ lib/summarize/handler.test.ts (78 tests) 252ms
- ✓ components/summarize-form.test.tsx (16 tests) 511ms
- ✓ lib/llm/gemini.test.ts (11 tests) 19ms
- ✓ lib/summarize/submit.test.ts (8 tests) 41ms
- ✓ lib/llm/validate.test.ts (18 tests) 8ms
- ✓ lib/llm/messages.test.ts (9 tests) 8ms
- ✓ lib/summarize/errors.test.ts (34 tests) 51ms
- ✓ lib/server/client-source.test.ts (10 tests) 11ms
- ✓ app/page.test.tsx (5 tests) 5ms
- ✓ lib/summarize/ip.test.ts (5 tests) 33ms
- ✓ lib/summarize/log.test.ts (3 tests) 6ms
- ✓ lib/server/env.test.ts (4 tests) 4ms
- ✓ lib/llm/prompts.test.ts (3 tests) 4ms
+ ✓ lib/summarize/handler.test.ts (79 tests) 306ms
+ ✓ components/summarize-form.test.tsx (17 tests) 792ms
+ ✓ lib/llm/gemini.test.ts (11 tests) 13ms
+ ✓ lib/summarize/submit.test.ts (8 tests) 36ms
+ ✓ lib/llm/validate.test.ts (18 tests) 7ms
+ ✓ lib/llm/messages.test.ts (9 tests) 6ms
+ ✓ lib/summarize/errors.test.ts (34 tests) 44ms
+ ✓ lib/server/client-source.test.ts (10 tests) 7ms
+ ✓ lib/summarize/ip.test.ts (5 tests) 30ms
+ ✓ app/page.test.tsx (5 tests) 3ms
+ ✓ lib/summarize/log.test.ts (3 tests) 5ms
+ ✓ lib/server/env.test.ts (4 tests) 7ms
+ ✓ lib/llm/prompts.test.ts (3 tests) 3ms
  Test Files  40 passed (40)
- Tests  1041 passed (1041)
+ Tests  1266 passed (1266)
 
 The ci log names files, not tests. Each file's tests stand in groups; counted on the author's
 machine at the same commit with `vitest run --reporter=json`, all passed:
@@ -30,7 +30,7 @@ where the page shows the sentence:
   lib/summarize/errors.test.ts        "Criterion 3: the error map of spec 6.11, one test per row"   25 tests
   lib/summarize/errors.test.ts        "N in a sentence: rounded up, never below 1, singular for 1"   9 tests
   components/summarize-form.test.tsx  "Criterion 3 on the page: where a sentence shows (spec 11.5)"   6 tests
-  lib/summarize/submit.test.ts        what comes back and its sentence, N from retryAfterSeconds   8 tests
+  lib/summarize/submit.test.ts        the request and what comes back, N from retryAfterSeconds   8 tests
 Criterion 4, the retry rule with the fake provider and a fake sleep:
   lib/summarize/handler.test.ts       "Criterion 4: the retry rule, with the fake provider"   13 tests
 Criterion 5, the eleventh submission and DAILY_REQUEST_CAP=0, with a fake store that behaves like
@@ -40,7 +40,7 @@ Criterion 6, each validation rejection:
   lib/llm/validate.test.ts            "Criterion 6: output validation (spec 8.3)"   18 tests
 Criterion 7, normalization end to end:
   lib/summarize/handler.test.ts       "Criterion 7: normalization end to end"   1 test
-Criterion 8, while waiting (fake timers):
+Criterion 8, while waiting (fake timers for 10 s and 60 s):
   components/summarize-form.test.tsx  "Criterion 8: while waiting"   4 tests
 Criterion 9, sentinels in every outcome, absent from every log line:
   lib/summarize/handler.test.ts       "Criterion 9: no log line holds anything private (sentinels)"   14 tests
@@ -49,8 +49,11 @@ Criterion 10, the source half (the built bundle is in proof/5/bundle-test.txt):
   lib/server/client-source.test.ts    "Criterion 10 (server half)..."   10 tests
 
 Supporting tests of the same issue:
-  lib/summarize/handler.test.ts       "The responses and the log line of spec 6.1 and 6.12"   10 tests
-  components/summarize-form.test.tsx  "The form (spec 11.2)" 2 tests, "Success (spec 11.5)" 4 tests
+  lib/summarize/handler.test.ts       "The responses and the log line of spec 6.1 and 6.12"   11 tests
+                                      (among them: a hit charges no counter, nine columns, the
+                                      media type reaches extraction)
+  components/summarize-form.test.tsx  "The form (spec 11.2)" 2 tests, "Success (spec 11.5)" 5 tests
+                                      (among them: a pinned row survives a rejoin with a gap)
   app/page.test.tsx                   the form in the header, the plate above the list   5 tests
   lib/llm/prompts.test.ts             Appendix A.1 to A.3, byte for byte against docs/spec.md   3 tests
   lib/llm/messages.test.ts            the preparation of spec 8.2 and both forms of A.2   9 tests

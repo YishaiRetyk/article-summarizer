@@ -1,8 +1,11 @@
 import 'server-only';
 
+import type { ServerEvent } from '../analytics/deliver';
+import { buildEvent, type Environment, type EventInput } from '../analytics/events';
+import { identityFrom, serverIdentity, type Identity } from '../analytics/identity';
 import { countCharacters } from '../characters';
 import type { Extraction } from '../extract/extract';
-import type { SafeFetch } from '../fetch/safe-fetch';
+import type { HtmlMediaType, SafeFetch } from '../fetch/safe-fetch';
 import { passDoor } from '../http/door';
 import { withinBudget } from '../http/budget';
 import {
@@ -18,8 +21,9 @@ import {
 } from '../llm/limits';
 import { buildSummaryRequest } from '../llm/messages';
 import type { LlmProvider } from '../llm/provider';
-import { attemptWithRetries, startStage, type LlmStage } from '../llm/retry';
+import { attemptWithRetries, startStage, type AttemptRecord, type LlmStage } from '../llm/retry';
 import { validateSummary, type ValidSummary } from '../llm/validate';
+import { isRefusedRegion } from '../region';
 import { normalizeUrl } from '../url/url-rules';
 import { echoCheckFires } from './echo';
 import { failureResponse, type Failure, type FailureCode } from './errors';
@@ -38,18 +42,12 @@ export type Backend = {
   ipHashSecret: string;
 };
 
-/**
- * Step 4, the regional check of spec 6.9, belongs to issue #8. Until then this hook lets every
- * request through. It answers a failure to refuse one.
- */
-export type RegionalCheck = (request: Request) => Failure | null;
-export const regionalCheckNotYetBuilt: RegionalCheck = () => null;
-
 /** Everything the summary route depends on, so a test can run it with fakes. */
 export type SummarizeDeps = {
   backend: Backend | null;
   safeFetch: SafeFetch;
-  extractArticle: (html: string, url: string) => Extraction;
+  /** Spec 6.6. The media type is safeFetch's: a page served as XHTML is read as XML. */
+  extractArticle: (html: string, url: string, mediaType: HtmlMediaType) => Extraction;
   /** Milliseconds, for the durations and the LLM stage's budget. */
   now: () => number;
   /** Waits before a retry. Rejects when the signal fires. */
@@ -57,7 +55,15 @@ export type SummarizeDeps = {
   /** Receives the one log line of the request. */
   log: (line: string) => void;
   newRequestId: () => string;
-  regionalCheck?: RegionalCheck;
+  /**
+   * Receives each event of spec 10 as it happens: one terminal event per response, one per LLM
+   * attempt. The route delivers them in `after()` (spec 10.5).
+   */
+  record: (event: ServerEvent) => void;
+  /** Vercel's environment, on every event. */
+  environment: Environment;
+  /** Milliseconds since the epoch, for the time each event happened. `Date.now` by default. */
+  wallClock?: () => number;
   /** Spec 6.10's budgets; a test may shorten them. */
   budgets?: Partial<typeof BUDGETS>;
 };
@@ -72,15 +78,28 @@ const BUDGETS = {
 
 export type { SummarizeSuccess } from './api';
 
-/** A failure that ends the request. Thrown inside the flow, answered by the handler. */
+/**
+ * A failure that ends the request. Thrown inside the flow, answered by the handler. `causeError`
+ * is the error behind an `internal_error`, whose class name alone goes on the event.
+ */
 class Refusal extends Error {
-  constructor(readonly failure: Failure) {
+  constructor(
+    readonly failure: Failure,
+    readonly causeError?: unknown,
+  ) {
     super(failure.code);
   }
 }
-const refuse = (code: FailureCode, retryAfterSeconds?: number): never => {
-  throw new Refusal({ code, retryAfterSeconds });
+const refuse = (code: FailureCode, retryAfterSeconds?: number, cause?: unknown): never => {
+  throw new Refusal({ code, retryAfterSeconds }, cause);
 };
+
+/** An error's class name, and never its message (spec 10.2, `error_class`). */
+export function errorClass(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null) return null;
+  const name = (error as { constructor?: { name?: unknown } }).constructor?.name;
+  return typeof name === 'string' && name !== '' ? name : null;
+}
 /** The database could not be reached: fail closed. */
 const unavailable = (): never => refuse('service_unavailable', SHORTLY_RETRY_AFTER_SECONDS);
 
@@ -90,7 +109,13 @@ const unavailable = (): never => refuse('service_unavailable', SHORTLY_RETRY_AFT
  */
 export async function handleSummarize(request: Request, deps: SummarizeDeps): Promise<Response> {
   const budgets = { ...BUDGETS, ...deps.budgets };
+  const startedAt = deps.now();
+  const wallClock = deps.wallClock ?? Date.now;
   const requestId = deps.newRequestId();
+  /** The server's until the body is read; the browser's when it sent good ids (spec 10.3). */
+  let identity: Identity = serverIdentity(requestId);
+  /** True once the URL and the steer passed validation, so the host may leave (spec 10.2). */
+  let validated = false;
   const deadline = AbortSignal.timeout(budgets.deadline);
   const durations: Partial<Record<Step, number>> = {};
   const fields: LogFields = {
@@ -125,30 +150,113 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
     }
   }
 
+  /** The properties every server event carries (spec 10.2). */
+  const serverProperties = () => ({
+    environment: deps.environment,
+    is_proof: identity.isProof,
+    request_id: requestId,
+    has_browser_id: identity.hasBrowserId,
+    ...(identity.sessionId ? { $session_id: identity.sessionId } : {}),
+  });
+  const record = (event: ReturnType<typeof buildEvent>) =>
+    deps.record({ ...event, distinctId: identity.distinctId, at: wallClock() });
+
   let response: Response;
+  let cached = false;
+  let errorClassName: string | null = null;
   try {
     const { status, body, outcome } = await run();
     fields.outcome_code = outcome;
+    cached = body.cached;
     response = Response.json(body, {
       status,
       headers: { 'X-Request-Id': requestId, 'Cache-Control': 'no-store' },
     });
   } catch (error) {
-    // Anything not foreseen is `internal_error`; the error itself is never logged.
+    // Anything not foreseen is `internal_error`; the error itself is never logged or sent, only
+    // its class name on the event.
     const failure: Failure = error instanceof Refusal ? error.failure : { code: 'internal_error' };
+    if (failure.code === 'internal_error') {
+      errorClassName = errorClass(error instanceof Refusal ? error.causeError : error);
+    }
     fields.outcome_code = failure.code;
     response = failureResponse(failure, requestId);
   }
   fields.status = response.status;
   deps.log(buildLogLine(fields));
+  recordTerminal(response.status);
   return response;
+
+  /** The one terminal event of this response (spec 10.1, 10.2). */
+  function recordTerminal(status: number) {
+    const sum = (...steps: Step[]) =>
+      steps.some((s) => durations[s] !== undefined)
+        ? steps.reduce((total, s) => total + (durations[s] ?? 0), 0)
+        : null;
+    const properties: EventInput<'summary_request_failure'> = {
+      ...serverProperties(),
+      outcome_code: fields.outcome_code,
+      http_status: status,
+      url_host: validated ? fields.url_host : null,
+      upstream_status: fields.upstream_status,
+      provider: fields.provider,
+      model: fields.model,
+      attempts: fields.attempts,
+      truncated: fields.truncated,
+      extracted_chars: fields.extracted_chars,
+      has_steer: fields.steer_sent,
+      steer_applied: fields.steer_applied,
+      text_reused: fields.stored_text_reused,
+      duration_ms: Math.round(deps.now() - startedAt),
+      lookup_ms: sum('lookup', 'text'),
+      limits_ms: sum('steer', 'limits'),
+      fetch_ms: sum('fetch'),
+      extract_ms: sum('extract'),
+      llm_ms: sum('llm'),
+      save_ms: sum('save', 'prune'),
+    };
+    if (status === 200 || status === 201) {
+      record(buildEvent('summary_request_success', { ...properties, cached }));
+    } else {
+      if (errorClassName) properties.error_class = errorClassName;
+      record(buildEvent('summary_request_failure', properties));
+    }
+  }
+
+  /** One attempt event: `gemini_summary_success`, or `_failure` with its kind. */
+  function recordAttempt(
+    provider: LlmProvider,
+    truncated: boolean,
+    hasSteer: boolean,
+    { attempt, durationMs, usage, errorKind }: AttemptRecord,
+  ) {
+    const properties = {
+      ...serverProperties(),
+      provider: provider.name,
+      model: provider.model,
+      attempt,
+      success: errorKind === null,
+      duration_ms: durationMs,
+      truncated,
+      input_tokens: usage?.inputTokens ?? null,
+      output_tokens: usage?.outputTokens ?? null,
+      has_steer: hasSteer,
+    };
+    record(
+      errorKind === null
+        ? buildEvent('gemini_summary_success', properties)
+        : buildEvent('gemini_summary_failure', { ...properties, error_kind: errorKind }),
+    );
+  }
 
   async function run(): Promise<{ status: number; body: SummarizeSuccess; outcome: string }> {
     // The door, the lookup, the limits and the stored-text read share one budget (spec 6.10).
     const early = AbortSignal.any([deadline, AbortSignal.timeout(budgets.doorLookupLimits)]);
 
-    // 1. Door.
-    const body = await timed('door', () => readDoor(request));
+    // 1. Door. The browser's ids are read as soon as there is a body (spec 10.3).
+    const body = await timed('door', () =>
+      readDoor(request, (raw) => (identity = identityFrom(raw, requestId))),
+    );
     const { url: typed, steer } = body;
 
     // Missing server configuration fails closed, before anything is looked up.
@@ -163,6 +271,7 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
     const judged = judgeSteer(steer);
     fields.steer_sent = !judged.ok || judged.steer !== null;
     if (!judged.ok) return refuse('invalid_steer');
+    validated = true;
     const steered = judged.steer;
     const steerKey = steered?.key ?? '';
 
@@ -175,9 +284,9 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
       return { status: 200, body: { summary: saved, cached: true, requestId }, outcome: 'hit' };
     }
 
-    // 4. Regional check (issue #8).
-    const regional = (deps.regionalCheck ?? regionalCheckNotYetBuilt)(request);
-    if (regional) throw new Refusal(regional);
+    // 4. Regional check (spec 6.9): every path that would cause an LLM call is refused for a
+    // refused region, before anything is counted, charged or fetched. A hit was served above.
+    if (isRefusedRegion(request.headers)) return refuse('region_unavailable');
 
     // 5. Steer limit: a new steer on a URL that has five steered rows is refused, before any
     // limit is charged (spec 18 item 1). save_summary checks again inside its transaction.
@@ -216,7 +325,9 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
       if (!fetched.ok) return refuse(fetched.kind);
 
       // 9. Extract.
-      const extraction = await timed('extract', () => deps.extractArticle(fetched.html, url));
+      const extraction = await timed('extract', () =>
+        deps.extractArticle(fetched.html, url, fetched.mediaType),
+      );
       if (!extraction.ok) return refuse(extraction.kind);
       article = { title: extraction.title, text: extraction.text, truncated: extraction.truncated };
       fields.extracted_chars = extraction.chars;
@@ -271,7 +382,9 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
           );
         } catch (error) {
           // A row the database refuses is a bug: `internal_error`, not retried.
-          if (error instanceof StoreError && error.kind === 'rejected') refuse('internal_error');
+          if (error instanceof StoreError && error.kind === 'rejected') {
+            refuse('internal_error', undefined, error);
+          }
           if (tries === 2) refuse('save_failed', SHORTLY_RETRY_AFTER_SECONDS);
         }
       }
@@ -369,9 +482,11 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
             store.exhaustDailyCap(reservation.windowStart, cap, signal),
           ),
         validate: (output) => {
-          const validated = validateSummary(output, article.text);
-          return validated.ok ? validated.summary : null;
+          const checked = validateSummary(output, article.text);
+          return checked.ok ? checked.summary : null;
         },
+        onAttempt: (attempt) =>
+          recordAttempt(provider, article.truncated, steer !== undefined, attempt),
       });
       if (!result.ok) return refuse(result.failure.code, result.failure.retryAfterSeconds);
       return result.value;
@@ -386,11 +501,16 @@ type DoorBody = { url: string; steer?: string };
 
 /**
  * Step 1, the door (lib/http/door.ts), then a JSON object with a string `url` and, if present, a
- * string `steer`. `distinctId`, `sessionId` and any other field are accepted and ignored.
+ * string `steer`. The parsed object goes to `onBody` first, for the browser's ids (spec 10.3),
+ * which never refuse anything; any other field is ignored.
  */
-async function readDoor(request: Request): Promise<DoorBody> {
+async function readDoor(
+  request: Request,
+  onBody: (body: Record<string, unknown>) => void,
+): Promise<DoorBody> {
   const door = await passDoor(request);
   if (!door.ok) return refuse(door.code);
+  onBody(door.body);
   const { url, steer } = door.body;
   if (typeof url !== 'string') return refuse('invalid_request');
   if (steer !== undefined && typeof steer !== 'string') return refuse('invalid_request');

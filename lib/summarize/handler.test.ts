@@ -132,10 +132,10 @@ describe('Criterion 3: every failure the route can produce, with status, code an
     });
   });
 
-  test('451 region_unavailable, through the hook issue #8 fills in', async () => {
-    const h = createHarness({ regionalCheck: () => ({ code: 'region_unavailable' }) });
+  test('451 region_unavailable, for a refused country (spec 6.9)', async () => {
+    const h = createHarness();
     expectFailure(
-      await h.submit({ url: ARTICLE }),
+      await h.submit({ url: ARTICLE }, { headers: { 'x-vercel-ip-country': 'DE' } }),
       451,
       'region_unavailable',
       "New summaries aren't available in your region.",
@@ -713,6 +713,15 @@ describe('The responses and the log line of spec 6.1 and 6.12', () => {
     expect(Object.keys((await h.submit({ url: ARTICLE })).json.summary).sort()).toEqual(
       nine.sort(),
     );
+  });
+
+  test("safeFetch's media type reaches extraction: a page served as XHTML is read as XHTML", async () => {
+    const xhtml = createHarness({ mediaType: 'application/xhtml+xml' });
+    await xhtml.submit({ url: ARTICLE });
+    expect(xhtml.extractions.map((e) => e.mediaType)).toEqual(['application/xhtml+xml']);
+    const html = createHarness();
+    await html.submit({ url: ARTICLE });
+    expect(html.extractions.map((e) => e.mediaType)).toEqual(['text/html']);
   });
 
   test('a lost race is 200 with cached false and outcome lost_race (spec 18 item 6)', async () => {
