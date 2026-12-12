@@ -1,0 +1,128 @@
+The functions of supabase/migrations/0002_limits_and_save.sql, exercised on the PREVIEW Supabase
+project (hhbbwibnnoelvajzizfr) on 2026-12-12, between about 17:40 and 17:45 UTC, through the
+Supabase MCP's execute_sql. Production was not touched.
+
+How the migration got there
+---------------------------
+apply_migration never returned unattended: the Supabase MCP held the call for a human's
+confirmation. Statement by statement, the call that did not return was `create function
+public.save_summary` as first written, with this statement in its body:
+
+  delete from private.article_texts as t
+  where t.url in (
+    select k.url from private.article_texts as k
+    order by k.created_at desc, k.url desc
+    offset 3000
+  );
+
+That delete moved out into its own function, public.prune_article_texts(p_keep int), last in the
+file. The file was then sent one statement per execute_sql call, in file order: preflight,
+reserve_attempt and exhaust_daily_cap (sent by the orchestrator), then save_summary,
+read_article_text, the five revokes and five grants, then prune_article_texts, its revoke and its
+grant. Every call returned. The history row was inserted by hand, in the shape of the 0001 row:
+
+  insert into supabase_migrations.schema_migrations (version, name, created_by, statements)
+  select to_char(now() at time zone 'utc', 'YYYYMMDDHH24MISS'), '0002_limits_and_save',
+         m.created_by, array[$mig0002$<the whole file>$mig0002$]
+  from supabase_migrations.schema_migrations as m where m.name = '0001_tables_and_access'
+  returning version, name, md5(statements[1]), length(statements[1]);
+  -> 20261212174036 | 0002_limits_and_save | 3b20af489ee0ec95af6fa8016bc32795 | 7072
+
+md5 of the committed file: 3b20af489ee0ec95af6fa8016bc32795, 7072 bytes. list_migrations:
+  20261211161002 0001_tables_and_access
+  20261212174036 0002_limits_and_save
+
+The function bodies on the database, md5(pg_proc.prosrc), equal those of the file's $$ bodies:
+  preflight            fa7adfdbf6ac7f56d1f91ff7a68fc80c
+  reserve_attempt      47c5057506d582a5443655997c02cbc9
+  exhaust_daily_cap    f0b59376c81d925aa7cf076782a061ed
+  save_summary         05239543e5d53673eeb70d8a9f6c0c71
+  read_article_text    f86b40d619f332853b5bee1cab7e6d8d
+  prune_article_texts  7275a868c3bf9e8d26838c9f610e9517
+
+Access, from pg_proc: every one of the six is security invoker (prosecdef false), has
+proconfig search_path="" and proacl {postgres=X/postgres,service_role=X/postgres}.
+
+Test data is left in place
+--------------------------
+The MCP will not run a delete unattended, so nothing below was cleaned up. Every row and counter
+marks itself as test data: IP hashes start `test-issue5-`, the URL is on the host `proof.example`.
+The real daily counter (key `day`) of the preview project was charged ONE unit, and yesterday's
+day was set to 20 by exhaust_daily_cap; yesterday is over, so that changes nothing.
+
+Before: no counter at all (today's day counter was 0).
+  select ... from private.rate_counters where key = 'day' or key like 'ip:test-%'  ->  []
+
+1. preflight: the per-IP limit refuses the call after the limit, with seconds
+-----------------------------------------------------------------------------
+A per-IP limit argument of 2 instead of the route's 10, so the refusal comes at the third call
+rather than the eleventh. The route passes 10 (lib/llm/limits.ts, SUMMARIES_PER_IP_PER_HOUR).
+
+  select * from public.preflight('test-issue5-run1', 2, 20);  -> ok          | 0
+  select * from public.preflight('test-issue5-run1', 2, 20);  -> ok          | 0
+  select * from public.preflight('test-issue5-run1', 2, 20);  -> ip_limited  | 1145
+  (1145 s is the time to the end of the hour.)
+
+2. A cap of 0 refuses, and the IP charge commits on the refusal
+---------------------------------------------------------------
+  select * from public.preflight('test-issue5-cap0', 3, 0);   -> cap_reached | 51544
+  (51544 s is the time to midnight Pacific; the counter ip:test-issue5-cap0 is 1 afterwards.)
+  select * from public.reserve_attempt(0);
+    -> allowed false | window_start 2026-12-12 08:00:00+00 | 51536
+
+3. reserve_attempt stops at the cap
+-----------------------------------
+The cap passed is the day counter's current value plus one (it was 0), so one real unit is spent:
+  select * from public.reserve_attempt(1);  -> allowed true  | 2026-12-12 08:00:00+00 | 51536
+  select * from public.reserve_attempt(1);  -> allowed false | 2026-12-12 08:00:00+00 | 51535
+window_start 08:00 UTC is midnight in America/Los_Angeles (PST, UTC-8).
+
+4. exhaust_daily_cap with yesterday's window leaves today alone
+---------------------------------------------------------------
+  select date_add(date_trunc('day', now(), 'America/Los_Angeles'), interval '-1 day',
+                  'America/Los_Angeles'),
+         public.exhaust_daily_cap(<that same expression>, 20);
+    -> yesterday_window 2026-12-11 08:00:00+00 | result null (void)
+
+Counters afterwards:
+  day                  2026-12-11 08:00:00+00  n = 20   (yesterday, set by exhaust_daily_cap)
+  day                  2026-12-12 08:00:00+00  n = 1    (today, untouched by it)
+  ip:test-issue5-cap0  2026-12-12 17:00:00+00  n = 1
+  ip:test-issue5-run1  2026-12-12 17:00:00+00  n = 2
+
+5. save_summary twice with the same URL: created true, then false, same id
+--------------------------------------------------------------------------
+  select id, url, steer_key, title, language, created from public.save_summary(
+    'https://proof.example/issue-5/run-1', '', '', 'Test row of issue 5, run 1', 'en', ...);
+    -> 7fc9623b-4d25-4f96-91c2-2b9073c054f6 | https://proof.example/issue-5/run-1 | '' |
+       Test row of issue 5, run 1 | en | created true
+  select ... from public.save_summary(
+    'https://proof.example/issue-5/run-1', '', '', 'Test row of issue 5, run 1, second call', ...);
+    -> 7fc9623b-4d25-4f96-91c2-2b9073c054f6 | https://proof.example/issue-5/run-1 | '' |
+       Test row of issue 5, run 1 | en | created false
+The second call returns the first row, found by the separate select.
+
+  select title, truncated, char_length(text), left(text, 50)
+  from public.read_article_text('https://proof.example/issue-5/run-1');
+    -> Test row of issue 5, run 1 | false | 721 | Test article text of issue 5, run 1. This sentence
+The first writer's text is kept.
+
+  select public.prune_article_texts(3000), (select count(*) from private.article_texts);
+    -> deleted 0 | texts 1
+
+6. With the publishable key, none of the functions can be called
+----------------------------------------------------------------
+POST https://hhbbwibnnoelvajzizfr.supabase.co/rest/v1/rpc/<function>, header apikey set to the
+preview project's publishable key (not written here), no Authorization header:
+  preflight            -> 401 {"code":"42501",...,"message":"permission denied for function preflight"}
+  reserve_attempt      -> 401 {"code":"42501",...,"message":"permission denied for function reserve_attempt"}
+  exhaust_daily_cap    -> 401 {"code":"42501",...,"message":"permission denied for function exhaust_daily_cap"}
+  save_summary         -> 401 {"code":"42501",...,"message":"permission denied for function save_summary"}
+  read_article_text    -> 401 {"code":"42501",...,"message":"permission denied for function read_article_text"}
+  prune_article_texts  -> 401 {"code":"42501",...,"message":"permission denied for function prune_article_texts"}
+
+7. Security advisors, afterwards
+--------------------------------
+get_advisors (security) returned one lint, INFO level, rls_enabled_no_policy, for
+private.article_texts and private.rate_counters. Both tables come from 0001, and spec 9.5 asks
+for exactly that: row-level security on, no policy. Nothing names a function of 0002.

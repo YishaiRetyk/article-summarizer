@@ -3,6 +3,7 @@
 // POST response (issue #5) also feeds through `upsertSummary`.
 import { browserClient } from '../lib/supabase/browser';
 import { supabaseSource, type SummarySource } from '../lib/summaries/source';
+import { pageMarks } from '../lib/summaries/marks';
 import { pageSummaries } from '../lib/summaries/store';
 import { SummaryList } from './summary-list';
 
@@ -15,5 +16,5 @@ const lazySource: SummarySource = {
 };
 
 export function LiveList() {
-  return <SummaryList source={lazySource} store={pageSummaries} />;
+  return <SummaryList source={lazySource} store={pageSummaries} marks={pageMarks} />;
 }

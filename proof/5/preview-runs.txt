@@ -1,0 +1,121 @@
+The proof runs of issue #5 on the preview of commit 8df00ca7f4182797a55e4212fc3dbc6aa47e9719 (the
+fixes of review round 1): https://article-summarizer-dg88u6zg2-retyk.vercel.app (deployment
+dpl_JD1riv8UfYfy7u59i3iH6yU4vw8M, fra1), 2026-12-12 between 21:24 and 21:26 UTC. Extracts; the
+full step logs are the -steps.txt files beside this one.
+
+This branch's preview deployments use the PRODUCTION database (kxvbsdkkykeuplsagnyr) with its
+secret key, so the article below is a real summary that stays in the production list. Nothing was
+deleted, and nothing was written through the MCP: the database was only read, with `select`s.
+Other branches' previews share that database and its counters.
+
+One new article was submitted, with one LLM attempt in all: https://paulgraham.com/genius.html
+("The Bus Ticket Theory of Genius"). Every other request was a hit or a refusal at the door. Earlier runs of this
+branch saved paulgraham.com/greatwork.html, hwh.html, kids.html and the Hebrew Wikipedia
+article on Pythagoras; those rows stay too.
+
+The preview sits behind Vercel's login; every request carried the header
+x-vercel-protection-bypass, whose value is not written here.
+
+Run 1: criteria 1, 2 and 8 (two browsers)
+-----------------------------------------
+Firefox opened the page first and only watched (c1-observer-firefox*). It waited until the list had
+loaded, took its "before" shot with the rows shown, and logged them; only then did Chrome
+(c1-submitter-chrome*) submit the new article, submit it again, then press "Try an example" and
+Summarize. From c1-submitter-chrome-steps.txt:
+
+  while waiting: {"button":"Summarizing…","ariaDisabled":"true","disabled":false,
+    "focusOnButton":true,"fieldReadOnly":true,"exampleAriaDisabled":"true",
+    "plate":"Fetching and summarizing the article. This usually takes under 20 seconds.",
+    "plateLink":"paulgraham.com/genius.html"}
+  after the first submission: {"plate":"Summarized. It's at the top of the list.",
+    "marked":[{"title":"The Bus Ticket Theory of Genius","tags":["new"],"classes":"dossier is-new"}]}
+  after the same link again: {"plate":"Already summarized. It's highlighted in the list.",
+    "marked":[{"title":"The Bus Ticket Theory of Genius","tags":["already summarized"],
+    "classes":"dossier is-hit"}]}
+  after Try an example: {"field":"https://paulgraham.com/greatwork.html","focused":"Summarize",
+    "said":"Example link added: paulgraham.com/greatwork.html"}
+  after Try an example and Summarize: {"plate":"Already summarized. It's highlighted in the list.",
+    "plateLink":"paulgraham.com/greatwork.html","marked":[{"title":"How to Do Great Work",
+    "tags":["first part only","already summarized"],"classes":"dossier is-hit"}]}
+
+The second browser, Firefox, from c1-observer-firefox-steps.txt. It set a value on `window` once the
+list had loaded and found it still there when the row arrived, with one navigation in all: the row
+came in over Realtime without a reload.
+  the list loaded, before the other browser submits: {"navigations":1,"rows":9,
+    "firstRow":"Having Kids","newRowPresent":false}
+  after the row arrived, without a reload: {"sameDocument":true,"navigations":1,"rows":10,
+    "firstRow":"The Bus Ticket Theory of Genius","firstRowUrl":"https://paulgraham.com/genius.html"}
+
+The log lines, through the Vercel MCP (get_runtime_logs for the deployment):
+
+  2026-12-12T21:24:56.229Z  the new article
+  {"request_id":"212a75cf-ce9f-4794-a402-4eedcbf99484","outcome_code":"created","status":201,
+   "hit":false,"url_host":"paulgraham.com","upstream_status":200,"provider":"gemini",
+   "model":"gemini-3.5-flash-lite","attempts":1,"truncated":false,"extracted_chars":15054,
+   "steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":false,
+   "durations_ms":{"door":2,"lookup":200,"limits":110,"text":67,"fetch":472,"extract":53,
+   "llm":1024,"save":125,"prune":74}}
+
+  2026-12-12T21:24:57.379Z  the same link again
+  {"request_id":"e0f3f8ba-0e8c-47dc-b58c-b5fba4e0b711","outcome_code":"hit","status":200,
+   "hit":true,"url_host":"paulgraham.com","upstream_status":null,...,"attempts":0,
+   "truncated":null,"extracted_chars":null,...,"durations_ms":{"door":0,"lookup":74}}
+
+  2026-12-12T21:24:58.929Z  "Try an example" (greatwork)
+  {"request_id":"e3155a55-ede4-4761-9984-5f9640ec4e55","outcome_code":"hit","status":200,
+   "hit":true,...,"attempts":0,...,"durations_ms":{"door":0,"lookup":86}}
+
+A hit stops at the lookup: no `limits` step (no counter charged), no fetch (no fetch duration, no
+upstream status), and no LLM call (attempts 0). The route test "a new summary is 201 with cached
+false; the same again is a hit with cached true" asserts the counters unchanged (tests.txt). The
+database counters cannot show it here, because other branches' previews share them.
+
+The saved row, read through the Supabase MCP on the production project:
+  select id, url, steer, steer_key, title, language, takeaway, key_points, truncated, created_at
+  from public.summaries where url = 'https://paulgraham.com/genius.html';
+  id          ec09f702-a5d0-48b9-b547-34c14f095616
+  url         https://paulgraham.com/genius.html
+  steer ''    steer_key ''    title The Bus Ticket Theory of Genius    language en    truncated false
+  takeaway    An obsessive, disinterested interest in a specific topic acts as a proxy for ability
+              and a substitute for determination in producing great work.
+  key_points  [People who achieve great work often begin with an intense curiosity about seemingly
+               pointless subjects, much like bus ticket collectors., Unlike following conventional
+               ambitions, pursuing a private obsession helps discover hidden paths and yields new
+               ideas., Cultivating interest rather than relying solely on hard work and natural
+               ability may offer a way to encourage genius.]
+  created_at  2026-12-12 21:24:56.116796+00
+
+Criterion 2 and criterion 7, the response itself
+------------------------------------------------
+The same article with tracking parameters, by curl with the preview's own Origin:
+  POST /api/summarize  {"url":"https://paulgraham.com/genius.html?utm_source=proof&fbclid=abc"}
+  HTTP/2 200
+  cache-control: no-store
+  content-type: application/json
+  x-request-id: 69d98033-a1a5-4827-b8d1-8f7b1aa27ae5
+  body: {"summary": {...}, "cached": true, "requestId": "69d98033-a1a5-4827-b8d1-8f7b1aa27ae5"}
+  summary's keys: id, url, steer, title, language, takeaway, key_points, truncated, created_at
+  summary.id  ec09f702-a5d0-48b9-b547-34c14f095616
+  summary.url https://paulgraham.com/genius.html
+Its log line: hit, status 200, attempts 0, durations {"door":2,"lookup":141}.
+
+Run 2: criterion 3 on the page (Chrome, c3-states-chrome*)
+----------------------------------------------------------
+From c3-states-chrome-steps.txt. Both are refusals at the door, so no counter was charged and no
+LLM was called.
+
+  "not a link" was typed. With no scheme, https:// was put in front, and the server refused it:
+  refusal under the field: {"underField":"That doesn't look like a link to a web page. Check it
+    and try again.","ariaLive":"polite","ariaInvalid":"true","describedBy":"url-err notice status",
+    "focusOnField":true,"field":"https://not a link","plate":""}
+
+  "http://localhost/admin" was typed:
+  failure on the plate: {"plate":"That address can't be summarized.","plateLink":"localhost/admin",
+    "linkLineHidden":"true","underField":"","ariaInvalid":null,"field":"http://localhost/admin"}
+
+Their log lines: invalid_url, status 400, attempts 0, durations {"door":0}
+(c76a8224-b804-4e30-afe1-86eec3bf8cdc); blocked_address, status 400, attempts 0,
+durations {"door":0} (5251e9eb-8bdd-4dd0-be56-06cfcc5ff781).
+
+The 10 s wording and the give-up at 60 s did not occur on the preview: the attempt took about
+1.0 s. They are proved by the tests with fake timers (tests.txt, criterion 8).

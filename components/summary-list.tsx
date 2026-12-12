@@ -40,11 +40,14 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { PAGE_SIZE, type ListenStatus, type SummarySource } from '../lib/summaries/source';
+import { markOf, NO_MARKS, type MarkStore } from '../lib/summaries/marks';
 import type { SummaryStore } from '../lib/summaries/store';
 import type { Summary } from '../lib/summaries/summary';
 import { SummaryRow } from './summary-row';
 
 const NONE: Summary[] = [];
+const noMarks = () => NO_MARKS;
+const noSubscription = () => () => {};
 const titleLink = (id: string) =>
   document.getElementById(`s-${id}`)?.querySelector<HTMLElement>('.title a') ?? null;
 
@@ -54,8 +57,22 @@ const focusIsFreeOr = (control: HTMLElement | null) => {
   return active === null || active === document.body || (control !== null && active === control);
 };
 
-export function SummaryList({ source, store }: { source: SummarySource; store: SummaryStore }) {
+export function SummaryList({
+  source,
+  store,
+  marks: markStore,
+}: {
+  source: SummarySource;
+  store: SummaryStore;
+  /** What submissions mark (issue #5). Without it, no row is marked. */
+  marks?: MarkStore;
+}) {
   const rows = useSyncExternalStore(store.subscribe, store.getSnapshot, () => NONE);
+  const marks = useSyncExternalStore(
+    markStore?.subscribe ?? noSubscription,
+    markStore?.getSnapshot ?? noMarks,
+    noMarks,
+  );
   const [phase, setPhase] = useState<'loading' | 'ready' | 'unavailable'>('loading');
   const [retrying, setRetrying] = useState(false);
   const [older, setOlder] = useState<'more' | 'busy' | 'end'>('more');
@@ -175,7 +192,15 @@ export function SummaryList({ source, store }: { source: SummarySource; store: S
   // Rows show only once a first page has loaded. A row that Realtime delivers before then is kept
   // in the store and merged when the first page arrives, and never takes the place of the
   // loading or unavailable state, nor of "Try again".
-  const shown = phase === 'ready' ? rows : NONE;
+  // A pinned row (issue #5: a hit older than every loaded row) is shown at the top for the visit.
+  // It is held by the marks, not by the store, so the store's rows stay one unbroken run of the
+  // table; when "Show older" reaches its place it is not shown there a second time.
+  const shown =
+    phase !== 'ready'
+      ? NONE
+      : marks.pinned.length === 0
+        ? rows
+        : [...marks.pinned, ...rows.filter((s) => !marks.pinned.some((p) => p.id === s.id))];
   const sentence =
     shown.length > 0 ? null : phase === 'loading' || retrying ? (
       <p>Loading summaries…</p>
@@ -210,7 +235,7 @@ export function SummaryList({ source, store }: { source: SummarySource; store: S
       </div>
       <ol className="list" ref={list}>
         {shown.map((s) => (
-          <SummaryRow key={s.id} summary={s} />
+          <SummaryRow key={s.id} summary={s} mark={markOf(marks, s.id)} />
         ))}
       </ol>
       <div className="older">
