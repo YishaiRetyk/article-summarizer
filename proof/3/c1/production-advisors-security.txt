@@ -1,0 +1,8 @@
+Production project (kxvbsdkkykeuplsagnyr), read 2026-12-12T17:32Z through the Supabase MCP.
+
+mcp__supabase__get_advisors, type security:
+{"result":{"lints":[{"name":"rls_enabled_no_policy","title":"RLS Enabled No Policy","level":"INFO","facing":"EXTERNAL","categories":["SECURITY"],"description":"Detects cases where row level security (RLS) has been enabled on a table but no RLS policies have been created.","remediation":"https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy","count":2,"findings":[{"detail":"Table \\`private.article_texts\\` has RLS enabled, but no policies exist","metadata":{"name":"article_texts","type":"table","schema":"private"},"observed_at":"2026-12-12T17:32:31.427Z"},{"detail":"Table \\`private.rate_counters\\` has RLS enabled, but no policies exist","metadata":{"name":"rate_counters","type":"table","schema":"private"},"observed_at":"2026-12-12T17:32:31.427Z"}]}]}}
+
+Reading: the only notices are the two rls_enabled_no_policy notices on private.article_texts and
+private.rate_counters, which criterion 1 excepts by name: row-level security on with no policy is
+the state spec 9.5 asks for. Nothing else, and nothing about public.summaries.

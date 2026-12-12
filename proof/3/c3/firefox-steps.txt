@@ -1,0 +1,9 @@
+waited for document.querySelector('.dossier')
+navigations before: 1
+top row before: "Long words, run 4: abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij (opens in new tab)"
+shot before
+waited for document.body.innerText.includes('Live insert, run 5')
+top row after: "Live insert, run 5: Go slices and their arrays (opens in new tab)"
+marker set before the insert, still there (no reload): "set before the insert"
+navigations after: 1
+shot after
