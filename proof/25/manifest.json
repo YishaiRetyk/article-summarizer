@@ -1,0 +1,40 @@
+{
+  "issue": 25,
+  "pull_request": null,
+  "commit": "a55da0d",
+  "target": "the review script, run on the build machine",
+  "environment": "local",
+  "captured_at": "2026-12-12T20:15:55Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "Without --reviewer, the test pins every argument and the standard input codex gets, and that agy is not run (review.test.mjs, criterion 1); codex.test.mjs pins codexArguments as before.",
+      "evidence": [{ "kind": "text", "path": "proof/25/tests.txt" }]
+    },
+    {
+      "criterion": 2,
+      "shows": "With --reviewer gemini, a stand-in agy: the test asserts its arguments, its empty working directory, the schema and the pack fed in as text messages from a file, and that the schema-valid answer becomes the verdict comment naming gemini-4-neon-high.",
+      "evidence": [{ "kind": "text", "path": "proof/25/tests.txt" }]
+    },
+    {
+      "criterion": 3,
+      "shows": "A non-zero exit, a timeout (finished_reason print_timeout) and an answer without structured output each end in the failing status of a reviewer error, with no comment: one test each.",
+      "evidence": [{ "kind": "text", "path": "proof/25/tests.txt" }]
+    },
+    {
+      "criterion": 4,
+      "shows": "run.mjs refuses an unknown --reviewer, one named twice, one with no value and --reviewer=, with its usage line and exit 2, started with no tool on its PATH; review() refuses one before its first command.",
+      "evidence": [{ "kind": "text", "path": "proof/25/tests.txt" }]
+    },
+    {
+      "criterion": 5,
+      "shows": "gemini-4-neon-high reviewed the 472,582-byte pack of #13 in 330.6 s and returned verdict pass with 0 findings, valid against the schema; the three posts were caught and nothing was posted.",
+      "evidence": [
+        { "kind": "text", "path": "proof/25/real-run.txt" },
+        { "kind": "text", "path": "proof/25/verdict.json" },
+        { "kind": "text", "path": "proof/25/run.log" },
+        { "kind": "text", "path": "proof/25/caught.json" }
+      ]
+    }
+  ]
+}

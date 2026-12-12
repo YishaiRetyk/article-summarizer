@@ -1,0 +1,34 @@
+npx vitest run review --reporter=verbose, at the head of the branch; the issue 25 tests:
+ ✓ review/lib/agy.test.mjs > the second reviewer is gemini-4-neon-high
+ ✓ review/lib/agy.test.mjs > the arguments are the form that was tried
+ ✓ review/lib/agy.test.mjs > no argument carries the pack, and permissions are never skipped
+ ✓ review/lib/agy.test.mjs > the settings let no tool run: every action asks, and headless asking is a denial; writes and commands are denied outright
+ ✓ review/lib/agy.test.mjs > the input > a small pack is one message, whole
+ ✓ review/lib/agy.test.mjs > the input > a large pack is split at line ends into parts under the limit, one message each, and nothing is lost
+ ✓ review/lib/agy.test.mjs > the input > a line longer than a part is cut, and still nothing is lost
+ ✓ review/lib/agy.test.mjs > the input > each image is named as not shown to this reviewer, with its text version standing beside it
+ ✓ review/lib/agy.test.mjs > the input > no images, no note
+ ✓ review/lib/agy.test.mjs > the verdict > is the structured output of the last result, as JSON text
+ ✓ review/lib/agy.test.mjs > the verdict > throws when there is no result
+ ✓ review/lib/agy.test.mjs > the verdict > throws when it stopped before the last part
+ ✓ review/lib/agy.test.mjs > the verdict > throws when it ended in an error
+ ✓ review/lib/agy.test.mjs > the verdict > throws when it timed out
+ ✓ review/lib/agy.test.mjs > the verdict > throws when its answer did not pass the schema
+ ✓ review/lib/agy.test.mjs > the verdict > throws when its answer is not an object
+ ✓ review/run.test.mjs > refuses an unknown reviewer before anything is read or posted (issue 25, criterion 4)
+ ✓ review/run.test.mjs > refuses a reviewer named twice before anything is read or posted (issue 25, criterion 4)
+ ✓ review/lib/comments.test.mjs > nextRound > counts the verdicts of both reviewers in one sequence (issue 25)
+ ✓ review/run.test.mjs > refuses --reviewer with no value before anything is read or posted (issue 25, criterion 4)
+ ✓ review/run.test.mjs > refuses --reviewer= written as one word before anything is read or posted (issue 25, criterion 4)
+ ✓ review/lib/review.test.mjs > without --reviewer, the first reviewer runs exactly as before (issue 25, criterion 1) > codex gets the same arguments and the same standard input, and agy is not run
+ ✓ review/lib/review.test.mjs > without --reviewer, the first reviewer runs exactly as before (issue 25, criterion 1) > --reviewer codex is the same run
+ ✓ review/lib/review.test.mjs > with --reviewer gemini, the second reviewer runs (issue 25, criterion 2) > agy gets its arguments, runs in an empty temporary directory, and is fed the same pack on standard input from a file
+ ✓ review/lib/review.test.mjs > with --reviewer gemini, the second reviewer runs (issue 25, criterion 2) > a schema-valid answer becomes the verdict comment, naming gemini-4-neon-high
+ ✓ review/lib/review.test.mjs > with --reviewer gemini, the second reviewer runs (issue 25, criterion 2) > its verdict is judged by the same rules: a failing verdict fails the status
+ ✓ review/lib/review.test.mjs > with --reviewer gemini, the second reviewer runs (issue 25, criterion 2) > the rounds are counted across both reviewers
+ ✓ review/lib/review.test.mjs > a second reviewer that fails ends as a reviewer error does (issue 25, criterion 3) > a non-zero exit
+ ✓ review/lib/review.test.mjs > a second reviewer that fails ends as a reviewer error does (issue 25, criterion 3) > a timeout
+ ✓ review/lib/review.test.mjs > a second reviewer that fails ends as a reviewer error does (issue 25, criterion 3) > an answer that fails the schema
+ ✓ review/lib/review.test.mjs > an unknown reviewer is refused before anything is read or posted (issue 25, criterion 4) > review() refuses it before its first command
+ Test Files  17 passed (17)
+      Tests  388 passed (388)

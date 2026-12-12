@@ -1,0 +1,28 @@
+Issue 25, criterion 5: a real run of the second reviewer, with nothing posted.
+
+Command, from the branch issue-25-second-reviewer (review/ as at commit a55da0d; the run
+started a minute before those commits were made, on the same files):
+
+  node proof/25/dry-run.mjs 13 <output directory>
+
+It runs the review script's own review() with reviewer gemini. gh reads, git, vercel and agy ran
+for real; the three gh writes (two statuses, one comment) were caught and not run (caught.json),
+and so was the check that review/ is as on origin/main. Nothing was posted on #13.
+
+Pull request:  #13, "Safe fetch and extraction", head 1e2817d66cbec0e13b1273097a6682672c51decc
+Pack:          472,582 bytes (the script's own pack builder), fed as 4 parts
+Model:         gemini-4-neon-high, agy 1.5.30
+agy command:   see run.log; the line starting "Command: agy"
+Duration:      330.6 s for the agy command; agy's own figure 325.9 s
+Tokens:        input 186,646; output 41,082; thinking 40,845; cache read 1,287,086; total 227,728
+Tools used:    none (no tool step in agy-output.ndjson)
+Verdict:       pass, 0 findings, criteria 1 to 8 met with evidence accepted (verdict.json)
+Schema:        valid; agy enforced it, and it was checked again against review/verdict.schema.json
+               with the Python jsonschema package
+Round:         13 (counted across both reviewers: 12 verdicts were already on #13)
+Status the script decided: success, "Verdict pass: all 8 criteria met, evidence accepted."
+               Not posted.
+
+Files: run.log (what the script printed), agy-output.ndjson (what agy printed),
+would-be-comment.md (the comment that would have been posted), verdict.json, caught.json.
+The name of the temporary directory is replaced by "<temporary directory>" in these files.
