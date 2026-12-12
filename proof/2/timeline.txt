@@ -1,4 +1,4 @@
-The timeline of pull request 12, read at 2026-12-11T17:46:39Z. One line per event, as gh printed it. For a
+The timeline of pull request 12, read at 2026-12-12T16:27:51Z. One line per event, as gh printed it. For a
 "committed" event the time is the commit's own committer date, not the time of the push; for
 every other event it is the time GitHub recorded.
 
@@ -20,3 +20,10 @@ $ gh api --paginate repos/YishaiRetyk/article-summarizer/issues/12/timeline --jq
 {"actor":null,"at":"2026-12-11T17:44:17Z","commit":"14552a308ae96a66eba4b589025034d4a4494352","event":"committed"}
 {"actor":null,"at":"2026-12-11T17:44:17Z","commit":"e02f1e769a10f511544a0a67f5b817ca373beff1","event":"committed"}
 {"actor":null,"at":"2026-12-11T17:45:34Z","commit":"8244e049df775122b998741fdaf354a2577c959d","event":"committed"}
+{"actor":null,"at":"2026-12-11T17:47:33Z","commit":"10fbdd442d45f2987aa332921cf1e58a0abae389","event":"committed"}
+{"actor":"YishaiRetyk","at":"2026-12-11T17:51:16Z","commit":null,"event":"commented"}
+{"actor":"YishaiRetyk","at":"2026-12-11T17:52:13Z","commit":null,"event":"commented"}
+{"actor":"YishaiRetyk","at":"2026-12-11T17:54:07Z","commit":null,"event":"commented"}
+{"actor":"YishaiRetyk","at":"2026-12-11T17:54:08Z","commit":null,"event":"labeled"}
+{"actor":"YishaiRetyk","at":"2026-12-11T18:00:49Z","commit":null,"event":"commented"}
+{"actor":"YishaiRetyk","at":"2026-12-11T18:00:53Z","commit":null,"event":"unlabeled"}

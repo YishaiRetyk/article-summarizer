@@ -1,0 +1,99 @@
+The comment that the review script posted on pull request #12 in round 2, at commit 10fbdd442d45f2987aa332921cf1e58a0abae389.
+Fetched at 2026-12-12T16:27:51Z with: gh api repos/YishaiRetyk/article-summarizer/issues/comments/7629515436
+
+URL: https://github.com/YishaiRetyk/article-summarizer/pull/12#issuecomment-7629515436
+Posted by: YishaiRetyk (OWNER)
+Posted at: 2026-12-11T17:51:16Z, and not edited since
+
+The body of the comment, from its first line to its last:
+
+**Verdict** (reviewer: gpt-6.2-sol, run by the orchestrator), round 2, commit 10fbdd442d45f2987aa332921cf1e58a0abae389
+
+```json
+{
+  "verdict": "fail",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "docs/pipeline.md",
+      "claim": "The rehearsal record leaves the proof-refusal state as a placeholder.",
+      "failure_scenario": "A reader auditing PR #12 can trace the CI and review failures. The third row gives them no blocked commit, proof-refusal verdict link, or clearing commit."
+    },
+    {
+      "id": "F2",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "proof/2/manifest.json",
+      "claim": "The auto-merge evidence covers only two of the three required blocked states.",
+      "failure_scenario": "The saved snapshots show PR #12 open with auto-merge armed on `1a53c43` and `aefe438`. The evidence ends before any snapshot, checks, or statuses establish that state for the proof-refusal block."
+    },
+    {
+      "id": "F3",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "proof/2/manifest.json",
+      "claim": "Criterion 5 names only the committed ruleset definition. The pack lacks the live `gh api` response and the list of GitHub-added defaults.",
+      "failure_scenario": "If the live `ci` requirement had a different integration ID, the evidence would still show the same committed value of `15368`. A reader cannot verify parity or identify the defaults from the supplied file."
+    },
+    {
+      "id": "F4",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "docs/pipeline.md",
+      "claim": "The planted review defect did not cause the review block required by spec 13.4.",
+      "failure_scenario": "On `aefe438`, CI passed and the reviewer marked the planted defect non-blocking. The review status failed on unrelated findings and incomplete criteria, so the run did not demonstrate that the planted defect could stop the merge."
+    },
+    {
+      "id": "F5",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "docs/briefs/lane.md",
+      "claim": "The manual gate-file merge procedure omits a check that the pull request still links exactly one issue, as required by spec 13.4.",
+      "failure_scenario": "A gate-file pull request receives a passing verdict and green CI, then its closing issue link is removed without changing the head commit. The brief's stated conditions still allow the orchestrator to merge it with `--admin`."
+    },
+    {
+      "id": "F6",
+      "severity": "blocking",
+      "kind": "correctness",
+      "file": "docs/briefs/lane.md",
+      "claim": "The admin merge command does not bind the merge to the commit whose verdict and CI the orchestrator checked.",
+      "failure_scenario": "An author pushes a new head after the orchestrator verifies the old head and before GitHub processes the admin merge. The bypass can merge the new commit before it receives its own verdict or green CI."
+    }
+  ],
+  "criteria": [
+    {
+      "number": 1,
+      "met": true,
+      "evidence_accepted": true,
+      "note": ""
+    },
+    {
+      "number": 2,
+      "met": true,
+      "evidence_accepted": true,
+      "note": ""
+    },
+    {
+      "number": 3,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "The third row lacks a blocked commit, a proof-refusal verdict link, and a clearing commit. The saved timeline and check evidence cover only the earlier states."
+    },
+    {
+      "number": 4,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "The PR snapshots establish that auto-merge was armed and the PR stayed open for the first two blocks. The third block has no corresponding snapshot, checks, or statuses."
+    },
+    {
+      "number": 5,
+      "met": false,
+      "evidence_accepted": false,
+      "note": "The manifest names the committed definition alone. The live `gh api` output and the list of parameters GitHub adds by default are missing, so parity cannot be verified."
+    }
+  ]
+}
+```
+

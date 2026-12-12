@@ -1,0 +1,152 @@
+The check runs and the commit statuses of commit 10fbdd442d45f2987aa332921cf1e58a0abae389, the head of the pull request in its
+third blocked state. Read twice with the same commands: at 2026-12-11T17:55:46Z, after round 2 of the review, and at
+2026-12-12T16:27:51Z, a day later and before the next push. Each answer is as gh printed it, indented with jq
+for reading.
+
+First reading, at 2026-12-11T17:55:46Z:
+
+$ gh api repos/YishaiRetyk/article-summarizer/commits/10fbdd442d45f2987aa332921cf1e58a0abae389/check-runs --jq '[.check_runs[] | {name, status, conclusion, app: .app.slug, head_sha, started_at, completed_at, html_url}]'
+
+[
+  {
+    "app": "vercel",
+    "completed_at": "2026-12-11T17:47:53Z",
+    "conclusion": "success",
+    "head_sha": "10fbdd442d45f2987aa332921cf1e58a0abae389",
+    "html_url": "https://github.com/YishaiRetyk/article-summarizer/runs/150177847298",
+    "name": "Vercel Preview Comments",
+    "started_at": "2026-12-11T17:47:53Z",
+    "status": "completed"
+  },
+  {
+    "app": "github-actions",
+    "completed_at": "2026-12-11T17:48:22Z",
+    "conclusion": "success",
+    "head_sha": "10fbdd442d45f2987aa332921cf1e58a0abae389",
+    "html_url": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48840183205/job/150177709870",
+    "name": "ci",
+    "started_at": "2026-12-11T17:47:43Z",
+    "status": "completed"
+  },
+  {
+    "app": "github-actions",
+    "completed_at": "2026-12-11T17:48:20Z",
+    "conclusion": "success",
+    "head_sha": "10fbdd442d45f2987aa332921cf1e58a0abae389",
+    "html_url": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48840177511/job/150177690914",
+    "name": "ci",
+    "started_at": "2026-12-11T17:47:41Z",
+    "status": "completed"
+  }
+]
+
+$ gh api repos/YishaiRetyk/article-summarizer/commits/10fbdd442d45f2987aa332921cf1e58a0abae389/statuses --jq '[.[] | {context, state, description, creator: .creator.login, created_at, target_url}]'
+
+[
+  {
+    "context": "cross-model-review",
+    "created_at": "2026-12-11T17:51:19Z",
+    "creator": "YishaiRetyk",
+    "description": "Verdict: fail. 6 blocking findings. Criteria not met: 3, 4, 5. Evidence not accepted for: 3, 4, 5.",
+    "state": "failure",
+    "target_url": "https://github.com/YishaiRetyk/article-summarizer/pull/12#issuecomment-7629515436"
+  },
+  {
+    "context": "cross-model-review",
+    "created_at": "2026-12-11T17:49:38Z",
+    "creator": "YishaiRetyk",
+    "description": "The review is running.",
+    "state": "pending",
+    "target_url": null
+  },
+  {
+    "context": "Vercel",
+    "created_at": "2026-12-11T17:47:52Z",
+    "creator": "vercel[bot]",
+    "description": "Deployment has completed",
+    "state": "success",
+    "target_url": "https://vercel.com/retyk/article-summarizer/2XsnEqwd4RctdfCtNqEAPKmXxJGN"
+  },
+  {
+    "context": "Vercel",
+    "created_at": "2026-12-11T17:47:37Z",
+    "creator": "vercel[bot]",
+    "description": "Vercel is deploying your app",
+    "state": "pending",
+    "target_url": "https://vercel.com/retyk/article-summarizer/2XsnEqwd4RctdfCtNqEAPKmXxJGN"
+  }
+]
+
+Second reading, at 2026-12-12T16:27:51Z:
+
+$ gh api repos/YishaiRetyk/article-summarizer/commits/10fbdd442d45f2987aa332921cf1e58a0abae389/check-runs --jq '[.check_runs[] | {name, status, conclusion, app: .app.slug, head_sha, started_at, completed_at, html_url}]'
+
+[
+  {
+    "app": "vercel",
+    "completed_at": "2026-12-11T17:47:53Z",
+    "conclusion": "success",
+    "head_sha": "10fbdd442d45f2987aa332921cf1e58a0abae389",
+    "html_url": "https://github.com/YishaiRetyk/article-summarizer/runs/150177847298",
+    "name": "Vercel Preview Comments",
+    "started_at": "2026-12-11T17:47:53Z",
+    "status": "completed"
+  },
+  {
+    "app": "github-actions",
+    "completed_at": "2026-12-11T17:48:22Z",
+    "conclusion": "success",
+    "head_sha": "10fbdd442d45f2987aa332921cf1e58a0abae389",
+    "html_url": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48840183205/job/150177709870",
+    "name": "ci",
+    "started_at": "2026-12-11T17:47:43Z",
+    "status": "completed"
+  },
+  {
+    "app": "github-actions",
+    "completed_at": "2026-12-11T17:48:20Z",
+    "conclusion": "success",
+    "head_sha": "10fbdd442d45f2987aa332921cf1e58a0abae389",
+    "html_url": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48840177511/job/150177690914",
+    "name": "ci",
+    "started_at": "2026-12-11T17:47:41Z",
+    "status": "completed"
+  }
+]
+
+$ gh api repos/YishaiRetyk/article-summarizer/commits/10fbdd442d45f2987aa332921cf1e58a0abae389/statuses --jq '[.[] | {context, state, description, creator: .creator.login, created_at, target_url}]'
+
+[
+  {
+    "context": "cross-model-review",
+    "created_at": "2026-12-11T17:51:19Z",
+    "creator": "YishaiRetyk",
+    "description": "Verdict: fail. 6 blocking findings. Criteria not met: 3, 4, 5. Evidence not accepted for: 3, 4, 5.",
+    "state": "failure",
+    "target_url": "https://github.com/YishaiRetyk/article-summarizer/pull/12#issuecomment-7629515436"
+  },
+  {
+    "context": "cross-model-review",
+    "created_at": "2026-12-11T17:49:38Z",
+    "creator": "YishaiRetyk",
+    "description": "The review is running.",
+    "state": "pending",
+    "target_url": null
+  },
+  {
+    "context": "Vercel",
+    "created_at": "2026-12-11T17:47:52Z",
+    "creator": "vercel[bot]",
+    "description": "Deployment has completed",
+    "state": "success",
+    "target_url": "https://vercel.com/retyk/article-summarizer/2XsnEqwd4RctdfCtNqEAPKmXxJGN"
+  },
+  {
+    "context": "Vercel",
+    "created_at": "2026-12-11T17:47:37Z",
+    "creator": "vercel[bot]",
+    "description": "Vercel is deploying your app",
+    "state": "pending",
+    "target_url": "https://vercel.com/retyk/article-summarizer/2XsnEqwd4RctdfCtNqEAPKmXxJGN"
+  }
+]

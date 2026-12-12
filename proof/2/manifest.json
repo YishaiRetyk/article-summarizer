@@ -4,7 +4,7 @@
   "commit": "8244e049df775122b998741fdaf354a2577c959d",
   "target": "https://article-summarizer-o93lm63ot-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T16:26:05Z",
+  "captured_at": "2026-12-12T16:27:51Z",
   "entries": [
     {
       "criterion": 1,
@@ -40,7 +40,7 @@
     },
     {
       "criterion": 3,
-      "shows": "The rehearsal table of docs/pipeline.md names two blocked states, each with its link and the commits that cleared it: the failing test of commit 1a53c43, with its two failing ci runs, and the failing round 1 verdict on commit aefe438, whose comment is saved here; the row of the third blocked state is not filled at this commit, so this record is not complete.",
+      "shows": "The rehearsal table of docs/pipeline.md names two blocked states, each with its link and the commits that cleared it: the failing test of commit 1a53c43, with its two failing ci runs, and the failing round 1 verdict on commit aefe438; the third blocked state is the round 2 verdict on commit 10fbdd4, which refused the evidence for criterion 5, and its comment and the checks and statuses of that commit are saved here, but its row in the table is not filled at this commit, so the record is not complete.",
       "evidence": [
         {
           "kind": "text",
@@ -56,13 +56,21 @@
         },
         {
           "kind": "text",
+          "path": "proof/2/blocked-c-checks.txt"
+        },
+        {
+          "kind": "text",
           "path": "proof/2/round-1-verdict-comment.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/2/round-2-verdict-comment.txt"
         }
       ]
     },
     {
       "criterion": 4,
-      "shows": "The pull request was open, with auto-merge armed since 17:28:00 UTC on 2026-12-11 and the merge state BLOCKED, both when read at 17:34:03 UTC with commit 1a53c43 as its head, where ci had failed, and when read at 17:44:31 UTC with commit aefe438 as its head, where cross-model-review had failed, and the timeline read at 17:46:39 UTC holds no merge and no close; these are the first two of the three blocked states, and the evidence of the third is not in this manifest yet.",
+      "shows": "The pull request was open and not a draft, with auto-merge armed since 17:28:00 UTC on 2026-12-11 and the merge state BLOCKED, each time it was read with a blocked commit as its head: at 17:34:03 UTC on 2026-12-11 with 1a53c43, where ci had failed; at 17:44:31 UTC on 2026-12-11 with aefe438, where cross-model-review had failed; and at 17:55:46 UTC on 2026-12-11 and again at 16:27:51 UTC on 2026-12-12 with 10fbdd4, where cross-model-review had failed; and the timeline, read at 16:27:51 UTC on 2026-12-12, holds one auto_squash_enabled event and no event that disarms auto-merge, closes the pull request or merges it.",
       "evidence": [
         {
           "kind": "text",
@@ -79,6 +87,14 @@
         {
           "kind": "text",
           "path": "proof/2/blocked-b-checks.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/2/blocked-c-pull-request.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/2/blocked-c-checks.txt"
         },
         {
           "kind": "text",
