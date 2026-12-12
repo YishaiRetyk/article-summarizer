@@ -1,7 +1,7 @@
 // Runs a command and returns its standard output, as text or, with `bytes`, as a Buffer; throws
 // when it fails. Standard input is one of three things, none of which can leave the child
 // waiting: a file (`stdinFile`), which ends; text to send (`input`), after which the pipe is
-// closed; or nothing at all, when it is closed.
+// closed; or nothing at all, when it is closed. `cwd` runs that one command in another directory.
 
 import { spawnSync } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
@@ -10,12 +10,12 @@ export function createExec(cwd) {
   return function exec(
     command,
     args,
-    { input, stdinFile, show = false, quiet = false, bytes = false } = {},
+    { input, stdinFile, show = false, quiet = false, bytes = false, cwd: directory = cwd } = {},
   ) {
     const file = stdinFile === undefined ? null : openSync(stdinFile, 'r');
     try {
       const result = spawnSync(command, args, {
-        cwd,
+        cwd: directory,
         encoding: bytes ? 'buffer' : 'utf8',
         input: file === null ? input : undefined,
         stdio: [

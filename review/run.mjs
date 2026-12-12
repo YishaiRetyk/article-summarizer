@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // The review script (spec 13.4). The orchestrator calls it and never types a result.
 //
-//   node review/run.mjs <pull request number> [--bootstrap]
+//   node review/run.mjs <pull request number> [--bootstrap] [--reviewer codex|gemini]
 //
 // Run it from a checkout of main, so that a pull request cannot change the script that judges
 // it. It needs four tools on the machine: git; gh, logged in to GitHub; codex, logged in, which
-// runs the reviewer; and vercel, logged in, which tells a preview from a production build. Every
+// runs the reviewer; and vercel, logged in, which tells a preview from a production build. With
+// --reviewer gemini, agy, signed in, runs the second reviewer instead of codex (review/lib/agy.mjs
+// says how); without the flag, codex runs, as before. Every
 // git command runs with hooks off, so no hook that a pull request brings can run here.
 // What it does, in order:
 //
@@ -52,19 +54,26 @@ import { dirname, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { createExec } from './lib/exec.mjs';
-import { EXIT, review } from './lib/review.mjs';
+import { EXIT, REVIEWERS, review } from './lib/review.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const args = process.argv.slice(2);
+const given = process.argv.slice(2);
+// --reviewer takes the next argument as its value; it is taken out before the rest is read.
+const at = given.indexOf('--reviewer');
+const reviewer = at === -1 ? 'codex' : given[at + 1];
+const args = at === -1 ? given : given.filter((_arg, index) => index !== at && index !== at + 1);
 const numbers = args.filter((arg) => /^[1-9]\d*$/.test(arg));
 const flags = args.filter((arg) => arg.startsWith('--'));
 
 if (
   numbers.length !== 1 ||
   flags.some((flag) => flag !== '--bootstrap') ||
-  numbers.length + flags.length !== args.length
+  numbers.length + flags.length !== args.length ||
+  !Object.hasOwn(REVIEWERS, reviewer ?? '')
 ) {
-  console.error('Usage: node review/run.mjs <pull request number> [--bootstrap]');
+  console.error(
+    'Usage: node review/run.mjs <pull request number> [--bootstrap] [--reviewer codex|gemini]',
+  );
   process.exit(EXIT.error);
 }
 
@@ -72,6 +81,7 @@ try {
   process.exitCode = await review({
     number: Number(numbers[0]),
     bootstrap: flags.includes('--bootstrap'),
+    reviewer,
     env: process.env,
     exec: createExec(root),
     root,
