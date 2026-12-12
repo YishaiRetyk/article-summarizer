@@ -1,14 +1,14 @@
 {
   "issue": 9,
   "pull_request": 24,
-  "commit": "00972acaf51c4244e713f10df8961bcfb2f17a5c",
+  "commit": "c59caf6536a02c3675da59d9348a351d6708636c",
   "target": "https://article-summarizer-git-issue-9-keep-awake-readme-finish-retyk.vercel.app (criterion 1); https://summarize-articles.vercel.app (criteria 6 to 8)",
   "environment": "preview",
   "captured_at": "2026-12-12T22:55:00Z",
   "entries": [
     {
       "criterion": 1,
-      "shows": "The keep-awake route answered 401 without the secret and 200 with it on this branch's preview of c558ef7, the last commit Vercel built before its daily deployment limit refused the later commits, with the route and vercel.json unchanged since; the ci run of 00972ac passes the tests of the one read and the daily schedule; the cron's entry is read through the Vercel MCP after the merge, once the next production deployment, built when the limit resets, carries this vercel.json.",
+      "shows": "The keep-awake route answered 401 without the secret and 200 with it on this branch's preview of c558ef7, the last commit Vercel built before its daily deployment limit refused the later commits, with the route and vercel.json unchanged since; the ci run of c59caf6 passes the tests of the one read and the daily schedule; the cron's entry is read through the Vercel MCP after the merge, once the next production deployment, built when the limit resets, carries this vercel.json.",
       "evidence": [
         {
           "kind": "text",
