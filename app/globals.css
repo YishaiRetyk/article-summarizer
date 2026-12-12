@@ -1,4 +1,382 @@
+/* The page's stylesheet (spec 11.1, 11.7, 11.8): the prototype's (docs/prototype/page.html) rules
+   for the masthead, the list and a row, with style C's values and nothing of styles A and B.
+   "Stacked serif dossiers", dark only: one lime accent on neutral greys. Hand-written, custom
+   properties, logical properties throughout. The form, the status plate and the follow-up column
+   come with their issues. */
+:root {
+  --ground: #111111;
+  --well: #0a0a0a;
+  --card: #191919;
+  --line: #2b2b2b;
+  --edge: #505050;
+  --rim: #707070; /* every edge that marks a control (fields, ghost buttons, tags): 3:1 or more against the surfaces */
+  --text: #f0f0f0;
+  --soft: #cdcdcd;
+  --muted: #a3a3a3;
+  --accent: #c8f26b;
+  /* Titles in Frank Ruhl Libre, Latin and Hebrew; Hebrew text in Heebo; the rest in the system
+     stacks. Each face covers only its own unicode-range (app/fonts.ts), so a letter it lacks
+     falls through to the next name. */
+  --serif:
+    'Frank Ruhl Libre Latin', 'Frank Ruhl Libre', 'Iowan Old Style', Charter, 'Palatino Linotype',
+    'Book Antiqua', Georgia, 'Times New Roman', serif;
+  --sans: 'Heebo', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  color-scheme: dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
 body {
-  background: #111111;
-  color: #f0f0f0;
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font: 1rem/1.55 var(--sans);
+}
+.wrap {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(1.75rem, 4vw, 3rem) clamp(1rem, 3vw, 1.5rem) 6.5rem;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Masthead. */
+.top {
+  margin-block-end: 1.75rem;
+}
+h1 {
+  margin: 0;
+  font: 400 clamp(1.75rem, 3.8vw, 2.375rem) / 1.12 var(--serif);
+  letter-spacing: -0.015em;
+}
+
+/* Real borders, not inset shadows: forced-colours mode keeps borders and drops shadows. */
+.ghost {
+  border: 1px solid var(--rim);
+  border-radius: 4px;
+  padding: calc(0.6875rem - 1px) calc(1.125rem - 1px);
+  background: var(--card);
+  color: var(--text);
+  font: 600 0.875rem/1 var(--sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ghost:hover:not([aria-disabled='true']) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* While waiting a button is aria-disabled, not disabled: it keeps the focus and can still be found, and the script ignores the press. */
+.ghost[aria-disabled='true'] {
+  background: transparent;
+  color: var(--soft);
+  border-color: var(--rim);
+  cursor: progress;
+}
+
+/* Loading, empty and unavailable. Empty, the box takes no room. */
+.blank:empty,
+.older:empty {
+  display: none;
+}
+.blank:not(:empty) {
+  padding: 2.5rem 1.75rem;
+  border-radius: 6px;
+  border: 1px dashed var(--edge);
+  background: var(--well);
+}
+.blank p {
+  margin: 0;
+  font: 400 1.25rem/1.35 var(--serif);
+  color: var(--text);
+}
+.blank .sub {
+  margin-block-start: 0.5rem;
+  font: 0.9375rem/1.5 var(--sans);
+  color: var(--muted);
+}
+.blank .ghost {
+  margin-block-start: 1.25rem;
+}
+
+/* Single-column stack of elevated dossier plates: zero reshuffle when a new one arrives.
+   Each is a grid: the source bar across the top, then the summary. The follow-up column (issue #7)
+   is not there yet, and no room is kept for it: the row is full width.
+   text-align: start has to stay. The HTML standard gives list items text-align: match-parent, which takes the list's
+   direction, not the row's own; Firefox follows it, so without this rule a right-to-left row aligns left there. */
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.dossier {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  text-align: start;
+}
+.dossier-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.375rem 1rem;
+  padding: 0.625rem 1.375rem;
+  background: var(--well);
+  border-block-end: 1px solid var(--line);
+  font: 0.75rem/1.4 var(--mono);
+  color: var(--muted);
+}
+.meta-src,
+.meta-tags,
+.bar-end {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+}
+.meta-tags:empty {
+  display: none;
+}
+.meta-src .sep {
+  color: var(--edge);
+}
+/* Copy: a small button at the end of the source bar, with a status region beside it that says "Copied" or that it failed.
+   The bar is a flex row, so both mirror in a right-to-left row. Negative margins keep the bar's height. */
+.copy-btn {
+  margin-block: -0.25rem;
+  border: 1px solid var(--rim);
+  border-radius: 3px;
+  padding: calc(0.25rem - 1px) 0.5rem;
+  background: none;
+  color: var(--soft);
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.copy-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.copy-say {
+  color: var(--accent);
+}
+.copy-say[data-bad] {
+  color: var(--text);
+}
+.tag {
+  padding: 0.0625rem 0.4375rem;
+  border: 1px solid var(--rim);
+  border-radius: 3px;
+  color: var(--soft);
+}
+
+.dossier-core {
+  grid-area: 2 / 1;
+  padding: 1.25rem 1.375rem 1.375rem;
+}
+/* The heading is inline inside .head so that a steered row's info control can follow the title's last word. */
+.head {
+  position: relative;
+  font: 400 clamp(1.375rem, 2.3vw, 1.5625rem) / 1.28 var(--serif);
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.title {
+  display: inline;
+  margin: 0;
+  font: inherit;
+}
+.title a {
+  color: inherit;
+  text-decoration: none;
+}
+.title a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.takeaway {
+  margin: 0.6875rem 0 0;
+  max-width: 66ch;
+  font: 1rem/1.55 var(--sans);
+  color: var(--soft);
+  text-wrap: pretty;
+}
+
+/* A steered row's info control: a circled "i" after the title, and the text it shows. The button is 24px square for the
+   pointer and the finger; the circle drawn inside it is smaller. Negative margins keep it from making the title's line taller. */
+.info {
+  white-space: nowrap;
+}
+.info-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-block: -0.375rem;
+  margin-inline: 0.25rem 0;
+  padding: 0;
+  vertical-align: middle;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.info-btn span {
+  display: grid;
+  place-items: center;
+  width: 1.1875rem;
+  height: 1.1875rem;
+  border: 1px solid;
+  border-radius: 50%;
+  font: 700 0.75rem/1 var(--serif);
+  letter-spacing: 0;
+}
+.info-btn:hover,
+.info-btn[aria-expanded='true'] {
+  color: var(--accent);
+}
+.info-btn:focus-visible {
+  outline-offset: 0;
+} /* the ring stays clear of the title's last letter */
+/* The text is a status region that is always in the page and filled only while open. The script sets left and top:
+   under the "i", kept inside the title's box so the row's rounded clip never cuts it. left and top are physical on
+   purpose: the script measures them in physical pixels for both directions, and an inline-start inset would be the
+   right edge in a right-to-left row and override the script's left. */
+.info-tip {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(22rem, 100%);
+  font: 0.875rem/1.45 var(--sans);
+  letter-spacing: 0;
+  white-space: normal;
+  text-wrap: wrap;
+  text-align: start;
+  color: var(--text);
+}
+.info-tip:not(:empty) {
+  padding: 0.5rem 0.75rem 0.5625rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line));
+  border-radius: 4px;
+  background: var(--well);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.55);
+}
+.info-tip:not(:empty)::before {
+  content: '';
+  position: absolute;
+  inset: -0.5rem 0 100%;
+} /* bridges the gap, so the pointer can go from the "i" to the text */
+.info-k,
+.info-v {
+  display: block;
+}
+.info-k {
+  margin-block-end: 0.125rem;
+  font: 0.75rem/1.4 var(--mono);
+  color: var(--muted);
+}
+.info-v {
+  overflow-wrap: anywhere;
+}
+
+/* The key points are a numbered list down the main column, about 60 characters to a line, each with its mono number
+   hanging at the start. The rule above the list stays, so the plate still has its tray. There are no rules between
+   the points: the numbers and the space already part them. */
+.points {
+  grid-area: 3 / 1;
+  list-style: none;
+  margin: 0;
+  padding: 1.0625rem 1.375rem 1.375rem;
+  border-block-start: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.625rem;
+  align-content: start;
+  counter-reset: pt;
+}
+.points li {
+  display: grid;
+  grid-template-columns: 1.375rem minmax(0, 28.5rem);
+  column-gap: 0.75rem;
+  align-items: baseline; /* rem, not ch: a ch is wider in a Hebrew row in Firefox */
+  font: 0.9375rem/1.5 var(--sans);
+  color: var(--soft);
+  text-wrap: pretty;
+  counter-increment: pt;
+}
+.points li::before {
+  content: '0' counter(pt);
+  font: 0.75rem/1 var(--mono);
+  color: var(--muted);
+}
+
+.older {
+  margin-block-start: 1.5rem;
+  font: 0.8125rem/1.4 var(--mono);
+  color: var(--muted);
+}
+.older p {
+  margin: 0;
+}
+footer {
+  margin-block-start: 3rem;
+  padding-block-start: 1.125rem;
+  border-block-start: 1px solid var(--line);
+  font: 0.75rem/1.5 var(--mono);
+  color: var(--muted);
+}
+
+/* Breakpoints are in em so they move with the visitor's font size (45em is 720px at the usual 16px). */
+@media (max-width: 45em) {
+  .dossier-bar,
+  .dossier-core,
+  .points {
+    padding-inline: 1rem;
+  }
+  .points li {
+    font-size: 0.875rem;
+  } /* a phone's line is short enough already */
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

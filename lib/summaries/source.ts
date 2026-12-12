@@ -23,6 +23,9 @@ export const olderThan = (c: Cursor): string =>
   `created_at.lt."${c.created_at}",and(created_at.eq."${c.created_at}",id.lt."${c.id}")`;
 
 export function supabaseSource(client: BrowserClient): SummarySource {
+  // Each subscription gets a topic of its own, so one made by "Try again" never meets the
+  // channel it replaces while that one is still being removed.
+  let joins = 0;
   return {
     async readPage(before) {
       let query = client
@@ -40,7 +43,7 @@ export function supabaseSource(client: BrowserClient): SummarySource {
       // wait: SUBSCRIBED comes only once the server is streaming changes, so the read that
       // follows it cannot miss an insert made in between.
       const channel = client
-        .channel('summaries', { config: { postgres_changes_options: { wait: true } } })
+        .channel(`summaries-${++joins}`, { config: { postgres_changes_options: { wait: true } } })
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'summaries' }, (p) =>
           onInsert(p.new),
         )

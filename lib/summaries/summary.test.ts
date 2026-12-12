@@ -122,7 +122,11 @@ describe('upsert by id', () => {
       row('00000001-0000-4000-8000-000000000000', '2026-12-09T10:00:00+00:00'),
       row('00000002-0000-4000-8000-000000000000', '2026-12-08T10:00:00+00:00'),
     ];
-    expect(upsertById([c, b], older).map((r) => r.id)).toEqual([c.id, b.id, ...older.map((r) => r.id)]);
+    expect(upsertById([c, b], older).map((r) => r.id)).toEqual([
+      c.id,
+      b.id,
+      ...older.map((r) => r.id),
+    ]);
   });
 
   test('equal times are ordered by id, descending', () => {

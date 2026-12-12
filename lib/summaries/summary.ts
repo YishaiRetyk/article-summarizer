@@ -31,7 +31,11 @@ export function timeKey(value: string): number | null {
   if (!m) return null;
   const [, day, clock, fraction = '', zone] = m;
   const offset =
-    zone === 'Z' ? 'Z' : zone.length === 3 ? `${zone}:00` : zone.replace(/^([+-]\d{2})(\d{2})$/, '$1:$2');
+    zone === 'Z'
+      ? 'Z'
+      : zone.length === 3
+        ? `${zone}:00`
+        : zone.replace(/^([+-]\d{2})(\d{2})$/, '$1:$2');
   const ms = Date.parse(`${day}T${clock}${offset}`);
   if (Number.isNaN(ms)) return null;
   return ms * 1000 + Number(fraction.padEnd(6, '0'));
@@ -113,4 +117,5 @@ const WHEN = new Intl.DateTimeFormat('en-GB', {
 });
 
 /** The time in the source bar, in the visitor's own time zone: "10 Dec, 17:43". */
-export const whenOf = (s: Summary): string => WHEN.format(Math.floor(timeKey(s.created_at)! / 1000));
+export const whenOf = (s: Summary): string =>
+  WHEN.format(Math.floor(timeKey(s.created_at)! / 1000));
