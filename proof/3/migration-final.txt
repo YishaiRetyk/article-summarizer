@@ -1,1 +1,5 @@
-MIGRATION FINAL: supabase/migrations/0001_tables_and_access.sql
+MIGRATION FINAL: 0001_tables_and_access.sql
+
+The file is unchanged since it was applied to the preview project: the body recorded in
+supabase_migrations.schema_migrations there has the same md5 as the file
+(5a4eb4695f0f1cb3fe9c99eb3962a9bd). Nothing differs between the preview project and the file.
