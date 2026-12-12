@@ -255,7 +255,7 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
 
     // 1. Door. The browser's ids are read as soon as there is a body (spec 10.3).
     const body = await timed('door', () =>
-      readDoor(request, (raw) => (identity = identityFrom(raw, requestId))),
+      readDoor(request, early, (raw) => (identity = identityFrom(raw, requestId))),
     );
     const { url: typed, steer } = body;
 
@@ -298,7 +298,7 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
     }
 
     // 6. Per-IP limit, charged and never refunded, and a read of the daily cap.
-    const network = clientNetwork(request.headers);
+    const network = clientNetwork(request.headers, deps.environment);
     if (network === null) return unavailable();
     const ipHash = hashNetwork(network, backend.ipHashSecret);
     const limits = await timed('limits', () =>
@@ -343,9 +343,11 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
     const outcome = steered ? steerOutcome(steered.text, summary, text) : 'none';
     fields.steer_applied = outcome === 'applied';
     const steerIgnored = outcome === 'flag_false' || outcome === 'echo';
-    if (outcome === 'echo') {
-      // The echo check fired: this output is not saved. The unsteered row if the URL has one;
-      // otherwise one more attempt with no steer, an ordinary attempt (spec 18 item 4).
+    if (steerIgnored) {
+      // The steer was not applied (the echo check fired, or the model set steer_applied false):
+      // this output is never saved, because the ordinary row comes only from a call made without
+      // a steer (issue #28). The ordinary row if the URL has one; otherwise one more attempt with
+      // no steer, in the same LLM stage, under the same attempt limit and reservation rule.
       const unsteered = await timed('lookup', async () => {
         try {
           return await withinBudget(budgets.save, deadline, (signal) =>
@@ -359,7 +361,8 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
       if (fields.attempts >= MAX_ATTEMPTS) return refuse('llm_invalid_output');
       summary = await timed('llm', () => summarize(store, provider, cap, text));
     }
-    // Only an applied steer makes a steered row; an ignored one saves or returns the ordinary row.
+    // Only an applied steer makes a steered row. After an ignored one, `summary` is the output of
+    // the call made without a steer, saved as the ordinary row.
     const saveSteer = outcome === 'applied' && steered ? steered : null;
 
     // 13. Save the text and the row in one transaction, retried once.
@@ -446,7 +449,7 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
     steer?: string,
   ): Promise<ValidSummary> {
     // One LLM stage and one count of retries for the whole submission, so the extra attempt
-    // after an echo check shares the 30 s and the three attempts.
+    // after an ignored steer shares the 30 s and the three attempts.
     llm ??= startStage(deps.now(), deadline, budgets.llm);
     const stage = llm;
     try {
@@ -500,16 +503,18 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
 type DoorBody = { url: string; steer?: string };
 
 /**
- * Step 1, the door (lib/http/door.ts), then a JSON object with a string `url` and, if present, a
+ * Step 1, the door (lib/http/door.ts), within the early deadline, then a JSON object with a string `url` and, if present, a
  * string `steer`. The parsed object goes to `onBody` first, for the browser's ids (spec 10.3),
  * which never refuse anything; any other field is ignored.
  */
 async function readDoor(
   request: Request,
+  early: AbortSignal,
   onBody: (body: Record<string, unknown>) => void,
 ): Promise<DoorBody> {
-  const door = await passDoor(request);
-  if (!door.ok) return refuse(door.code);
+  const door = await passDoor(request, early);
+  // A body still open when the early deadline passes ends as that deadline ends a lookup.
+  if (!door.ok) return door.code === 'deadline' ? unavailable() : refuse(door.code);
   onBody(door.body);
   const { url, steer } = door.body;
   if (typeof url !== 'string') return refuse('invalid_request');
@@ -519,10 +524,10 @@ async function readDoor(
 
 /**
  * Spec 6.7, in its order, for every valid output of a steered call:
- * 1. `echo` when the echo check fires, whatever `steer_applied` says: that output is never saved,
- *    as a steered or an ordinary row;
+ * 1. `echo` when the echo check fires, whatever `steer_applied` says;
  * 2. otherwise `flag_false` when the model set `steer_applied` false;
  * 3. otherwise `applied`. So an applied steer always has a steer and a passed echo check.
+ * In cases 1 and 2 that output is never saved, as a steered or an ordinary row.
  */
 function steerOutcome(
   steer: string,

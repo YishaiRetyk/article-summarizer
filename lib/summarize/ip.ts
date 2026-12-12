@@ -3,14 +3,21 @@ import 'server-only';
 import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
 
+import type { Environment } from '../analytics/events';
+
 /**
- * The IP of spec 6.8: `x-vercel-forwarded-for`, else the first `x-forwarded-for` entry. IPv6 is
- * grouped by /64. Returns the key the limit counts, or null when there is no parseable IP, in
- * which case the route fails closed.
+ * The IP of spec 6.8. On a deployed build (`environment` is Vercel's, production or preview) only
+ * the platform's own `x-vercel-forwarded-for` counts; without it there is no IP, so a header the
+ * client sent never chooses the counter. On a local run, where that header cannot exist, the first `x-forwarded-for` entry is
+ * the fallback. IPv6 is grouped by /64. Returns the key the limit counts, or null when there is no
+ * parseable IP, in which case the route fails closed before anything is charged.
  */
-export function clientNetwork(headers: Headers): string | null {
+export function clientNetwork(headers: Headers, environment: Environment): string | null {
+  const platform = headers.get('x-vercel-forwarded-for');
   const raw =
-    headers.get('x-vercel-forwarded-for') ?? headers.get('x-forwarded-for')?.split(',')[0] ?? null;
+    environment === 'development'
+      ? (platform ?? headers.get('x-forwarded-for')?.split(',')[0] ?? null)
+      : platform;
   if (raw === null) return null;
   const ip = raw.split(',')[0].trim();
 

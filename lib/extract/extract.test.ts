@@ -158,6 +158,10 @@ describe('Criterion 6: extraction', () => {
     },
   );
 
+  test('issue #28: a NUL in the title is removed where the title is taken, so it never reaches the save', () => {
+    expect(titleOf('A story\u0000 about the harbour')).toBe('A story about the harbour');
+  });
+
   test("a site suffix is left alone: nothing is cleaned beyond Readability's own title", () => {
     expect(titleOf('Harbour reopens - Example News')).toBe('Harbour reopens - Example News');
     expect(titleOf('Harbour reopens | Example News')).toBe('Harbour reopens | Example News');

@@ -8,9 +8,15 @@ import { MAX_BODY_BYTES } from '../llm/limits';
  */
 export type DoorResult =
   | { ok: true; body: Record<string, unknown> }
-  | { ok: false; code: 'invalid_request' | 'forbidden_origin' };
+  | { ok: false; code: 'invalid_request' | 'forbidden_origin' }
+  /** The door's deadline passed before the body ended; the stream was cancelled. */
+  | { ok: false; code: 'deadline' };
 
-export async function passDoor(request: Request): Promise<DoorResult> {
+/**
+ * `signal` is the route's early deadline (spec 6.10: door, lookup and limits): when it fires
+ * before the body has ended, reading stops and the body stream is cancelled.
+ */
+export async function passDoor(request: Request, signal: AbortSignal): Promise<DoorResult> {
   const refuse = (code: 'invalid_request' | 'forbidden_origin') => ({ ok: false, code }) as const;
   if (request.method !== 'POST') return refuse('invalid_request');
 
@@ -28,7 +34,8 @@ export async function passDoor(request: Request): Promise<DoorResult> {
   }
   if (request.headers.get('sec-fetch-site') === 'cross-site') return refuse('forbidden_origin');
 
-  const raw = await readCapped(request);
+  const raw = await readCapped(request, signal);
+  if (raw === DEADLINE) return { ok: false, code: 'deadline' };
   if (raw === null) return refuse('invalid_request');
   let body: unknown;
   try {
@@ -42,14 +49,34 @@ export async function passDoor(request: Request): Promise<DoorResult> {
   return { ok: true, body: body as Record<string, unknown> };
 }
 
-/** The body as UTF-8 text, or null past 4 KB whatever `Content-Length` said, or not UTF-8. */
-async function readCapped(request: Request): Promise<string | null> {
+const DEADLINE = Symbol('deadline');
+
+/**
+ * The body as UTF-8 text, or null past 4 KB whatever `Content-Length` said, or not UTF-8.
+ * `DEADLINE` when the signal fires first: the stream is cancelled, and a read left pending ends
+ * with it. A route handler's `request.body` is the standard `ReadableStream`, so its reader's
+ * `cancel()` is how it is cancelled.
+ */
+async function readCapped(
+  request: Request,
+  signal: AbortSignal,
+): Promise<string | null | typeof DEADLINE> {
   if (request.body === null) return null;
   const reader = request.body.getReader();
+  const expired = new Promise<typeof DEADLINE>((resolve) => {
+    if (signal.aborted) resolve(DEADLINE);
+    else signal.addEventListener('abort', () => resolve(DEADLINE), { once: true });
+  });
   const chunks: Uint8Array[] = [];
   let size = 0;
   for (;;) {
-    const { done, value } = await reader.read();
+    const next = await Promise.race([reader.read(), expired]);
+    if (next === DEADLINE) {
+      // Not awaited: a source whose cancel never settles must not hold the answer.
+      reader.cancel().catch(() => {});
+      return DEADLINE;
+    }
+    const { done, value } = next;
     if (done) break;
     size += value.byteLength;
     if (size > MAX_BODY_BYTES) {

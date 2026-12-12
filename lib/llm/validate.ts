@@ -31,6 +31,17 @@ const LETTER = /\p{L}/gu;
 const RTL_LETTER =
   /[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Samaritan}\p{Script=Mandaic}\p{Script=Adlam}]/u;
 
+/**
+ * A NUL character, which Postgres cannot store in `text`, or a surrogate that is not half of a
+ * pair, which is not a Unicode character at all (issue #28). Either makes an output invalid.
+ */
+const UNSTORABLE = /\u0000|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
+/** True when the text holds a NUL or an unpaired surrogate. */
+export function hasUnstorableText(value: string): boolean {
+  return UNSTORABLE.test(value);
+}
+
 /** The share of a string's letters that are right to left; 0 when it has no letters. */
 function rtlShare(value: string): number {
   const letters = value.match(LETTER) ?? [];
@@ -57,7 +68,7 @@ export type ValidSummary = {
 };
 
 export type SummaryValidation =
-  { ok: true; summary: ValidSummary } | { ok: false; rule: 1 | 2 | 3 | 4 | 5 };
+  { ok: true; summary: ValidSummary } | { ok: false; rule: 1 | 2 | 3 | 4 | 5 | 6 };
 
 const FIELDS = ['key_points', 'language', 'steer_applied', 'takeaway'];
 
@@ -106,6 +117,9 @@ export function validateSummary(output: unknown, articleText: string): SummaryVa
     return { ok: false, rule: 5 };
   }
 
+  // 6. No field holds a NUL or an unpaired surrogate, which the save could not store.
+  if ([takeaway, ...keyPoints].some(hasUnstorableText)) return { ok: false, rule: 6 };
+
   return {
     ok: true,
     summary: {
@@ -146,6 +160,8 @@ export function validateAnswer(output: unknown, question: string): AnswerValidat
   if (typeof answer !== 'string' || countCharacters(answer) > MAX_ANSWER_CHARS) {
     return { ok: false };
   }
+  // A NUL or an unpaired surrogate, answered or not (issue #28).
+  if (hasUnstorableText(answer)) return { ok: false };
   // A blank answer counts as empty.
   if (answered && answer.trim() === '') return { ok: false };
   // A right-to-left code when the question is not in a right-to-left script, or the reverse.
