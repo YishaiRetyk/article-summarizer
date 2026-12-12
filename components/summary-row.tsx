@@ -1,11 +1,12 @@
 'use client';
-// One summary (spec 11.3), as the prototype's row without the follow-up column (issue #7). The
+// One summary (spec 11.3), as the prototype's row, with its follow-up column (spec 11.4). The
 // row takes `lang` and `dir` from the summary's language, never from dir="auto"; interface text
 // inside it keeps lang="en" and dir="ltr". Memoized: the list hands each row the same object for
 // as long as the row stays, so an arriving row rebuilds nothing else (spec 11.6).
 import { memo } from 'react';
 import type { Mark } from '../lib/summaries/marks';
 import { dirOf, hostOf, whenOf, type Summary } from '../lib/summaries/summary';
+import { AskColumn } from './ask-column';
 import { CopyButton } from './copy-button';
 import { InfoControl } from './info-control';
 
@@ -86,6 +87,7 @@ export const SummaryRow = memo(function SummaryRow({
           <li key={i}>{point}</li>
         ))}
       </ol>
+      <AskColumn id={s.id} />
     </li>
   );
 });

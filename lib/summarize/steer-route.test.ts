@@ -301,7 +301,7 @@ describe('Criterion 5: the echo check and its outcomes', () => {
     h.deps.backend!.provider = {
       name: 'fake',
       model: 'fake-model',
-      summarize: async () => {
+      generate: async () => {
         calls += 1;
         // The steered attempt uses up the whole stage, and the echo check fires on its output.
         h.advance(30_000);

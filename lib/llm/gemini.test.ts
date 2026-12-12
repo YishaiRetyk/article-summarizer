@@ -30,7 +30,7 @@ async function failure(thrown: unknown, signal = new AbortController().signal) {
   create.mockRejectedValueOnce(thrown);
   const provider = createGeminiProvider({ apiKey: 'test-key', model: 'gemini-3.5-flash-lite' });
   try {
-    await provider.summarize(request, signal);
+    await provider.generate(request, signal);
   } catch (error) {
     expect(error).toBeInstanceOf(ProviderError);
     const { kind, status } = error as ProviderError;
@@ -52,7 +52,7 @@ describe('The Gemini adapter: the call of Appendix B', () => {
     });
     const provider = createGeminiProvider({ apiKey: 'test-key', model: 'gemini-3.5-flash-lite' });
     const controller = new AbortController();
-    const result = await provider.summarize(request, controller.signal);
+    const result = await provider.generate(request, controller.signal);
 
     expect(result).toEqual({ output, usage: { inputTokens: 2_200, outputTokens: 120 } });
     expect(constructed).toEqual([{ apiKey: 'test-key' }]);
@@ -76,7 +76,7 @@ describe('The Gemini adapter: the call of Appendix B', () => {
 
   test('the model comes from the provider settings', async () => {
     create.mockResolvedValueOnce({ output_text: JSON.stringify(output) });
-    await createGeminiProvider({ apiKey: 'k', model: 'another-model' }).summarize(
+    await createGeminiProvider({ apiKey: 'k', model: 'another-model' }).generate(
       request,
       new AbortController().signal,
     );
@@ -150,7 +150,7 @@ describe('The Gemini adapter: errors map to the six kinds', () => {
   test('a missing key is misconfigured, and no call is made', async () => {
     for (const apiKey of [undefined, '']) {
       const provider = createGeminiProvider({ apiKey, model: 'm' });
-      await expect(provider.summarize(request, new AbortController().signal)).rejects.toEqual(
+      await expect(provider.generate(request, new AbortController().signal)).rejects.toEqual(
         new ProviderError('misconfigured'),
       );
     }
@@ -175,11 +175,9 @@ describe('The Gemini adapter: errors map to the six kinds', () => {
     ]) {
       create.mockResolvedValueOnce(answer);
       const provider = createGeminiProvider({ apiKey: 'k', model: 'm' });
-      await expect(provider.summarize(request, new AbortController().signal)).rejects.toMatchObject(
-        {
-          kind: 'invalid_output',
-        },
-      );
+      await expect(provider.generate(request, new AbortController().signal)).rejects.toMatchObject({
+        kind: 'invalid_output',
+      });
     }
   });
 
@@ -188,7 +186,7 @@ describe('The Gemini adapter: errors map to the six kinds', () => {
       sdkError('InternalServerError', 503, { error: { message: 'secret detail' } }),
     );
     const provider = createGeminiProvider({ apiKey: 'k', model: 'm' });
-    const error = await provider.summarize(request, new AbortController().signal).catch((e) => e);
+    const error = await provider.generate(request, new AbortController().signal).catch((e) => e);
     expect(error.message).toBe('unavailable');
   });
 });

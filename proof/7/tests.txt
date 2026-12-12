@@ -1,0 +1,62 @@
+Tests of issue #7 at commit 5d05befadd4a0a36d5b940191a6e654ba29402b7 (main merged in), the commit
+the proof names.
+
+THE CI RUN'S OWN OUTPUT, verbatim from the Test step of the ci run of that commit, which passed
+(colour codes removed, only the lines of this issue's files and the totals):
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/49031849050
+
+ ✓ lib/summarize/handler.test.ts (86 tests) 523ms
+ ✓ lib/follow-up/handler.test.ts (46 tests) 233ms
+ ✓ lib/summarize/steer-route.test.ts (32 tests) 143ms
+ ✓ components/ask-column.test.tsx (18 tests) 853ms
+ ✓ components/row-styles.test.tsx (9 tests) 380ms
+ ✓ lib/llm/messages.test.ts (12 tests) 14ms
+ ✓ lib/follow-up/ask.test.ts (8 tests) 40ms
+ ✓ lib/server/supabase.test.ts (8 tests) 1078ms
+ ✓ lib/llm/validate-answer.test.ts (14 tests) 18ms
+ ✓ lib/follow-up/errors.test.ts (22 tests) 58ms
+ ✓ lib/server/env.test.ts (6 tests) 8ms
+ ✓ lib/llm/prompts.test.ts (6 tests) 7ms
+ ✓ lib/follow-up/log.test.ts (3 tests) 8ms
+ ✓ lib/follow-up/question.test.ts (5 tests) 8ms
+ Test Files  53 passed (53)
+      Tests  1560 passed (1560)
+ ... (npm test then runs the bundle test, tests/bundle/client-bundle.bundle.ts, in the same step)
+ ✓ ... the name FOLLOWUP_DAILY_SHARE is in no client file
+ ✓ ... the value of FOLLOWUP_DAILY_SHARE is in no client file
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+
+The ci log names files, not tests: every test in each file above passed. Where each criterion is
+tested, by the describe blocks written in those files at this commit (a reading of the source,
+not a second run):
+
+Criterion 1: lib/follow-up/errors.test.ts "Criterion 1: the error map of spec 7.3, one test per
+  row" (every row: status, code, sentence, Retry-After, no-store) and "N in a sentence";
+  lib/follow-up/handler.test.ts "Criterion 1: every failure of spec 7.3 the route can reach, with
+  status, code and sentence" (invalid_request, invalid_question, forbidden_origin,
+  region_unavailable through the regional hook with no writes and no provider call, rate_limited,
+  summary_not_found, text_unavailable, followup_cap_reached, daily_cap_reached at the read and at
+  the reservation, llm_quota_exhausted, llm_busy, llm_invalid_output, llm_failed, llm_timeout,
+  service_unavailable, internal_error).
+Criterion 2: lib/llm/validate-answer.test.ts "Criterion 2: answer validation (spec 8.4)".
+Criterion 3: lib/follow-up/handler.test.ts "Criterion 3: the limits of spec 7.2" (the 21st
+  question refused; share used up refuses a question while a summary over the same store gets 201,
+  also with production figures; refused at the read or the reservation charges neither day nor
+  day:ask), and "429 rate_limited: the twenty-first question" in Criterion 1. The SQL itself:
+  proof/7/migration.txt.
+Criterion 4: lib/follow-up/handler.test.ts "Criterion 4: no question ever causes a fetch of the
+  article page", "422 text_unavailable" in Criterion 1; every test of that file checks afterwards
+  that the global fetch, a spy, was never called.
+Criterion 5: lib/follow-up/handler.test.ts "Criterion 5: nothing of the question, the answer or
+  the summary id in any log line" (sentinels in log lines and console output; no-store asserted on
+  every failure); lib/follow-up/log.test.ts.
+Criteria 6 to 8, the page: components/ask-column.test.tsx "Criterion 6: the answer on the page",
+  "Criterion 7: a new summary arriving leaves every follow-up as it was" (a row arriving by
+  Realtime; a reconnect that re-reads the first page, and "Show older"), "Criterion 8: asking by
+  keyboard never drops the focus"; components/row-styles.test.tsx "Criterion 6: a long answer grows
+  its row and never scrolls in a box".
+Added with the merge: lib/follow-up/handler.test.ts "a retry after the 30 s LLM stage is over
+  reserves nothing and answers llm_timeout" (main's rule, now in the shared retry rule);
+  components/ask-column.test.tsx "The field counts as the server does: code points after NFC" and
+  lib/follow-up/ask.test.ts "The question counted as the server counts it".

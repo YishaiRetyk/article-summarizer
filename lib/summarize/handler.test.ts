@@ -431,7 +431,7 @@ describe('Criterion 4: the retry rule, with the fake provider', () => {
     h.deps.backend!.provider = {
       name: 'fake',
       model: 'fake-model',
-      summarize: async () => answers[calls++](),
+      generate: async () => answers[calls++](),
     };
     const result = await h.submit({ url: ARTICLE });
     expectFailure(result, 504, 'llm_timeout', "The summary couldn't be generated. Try again.");

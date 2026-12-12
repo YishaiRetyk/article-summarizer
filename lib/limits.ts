@@ -31,3 +31,5 @@ export const MAX_STEER_CHARS = 120;
 export const MAX_STEERED_ROWS = 5;
 /** Spec 6.7: the shortest steer word the echo check looks at, in letters. */
 export const ECHO_MIN_LETTERS = 4;
+/** Spec 7.1 step 2: the longest question, in characters (code points), after NFC. */
+export const MAX_QUESTION_CHARS = 300;

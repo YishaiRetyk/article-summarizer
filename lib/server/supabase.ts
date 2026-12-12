@@ -1,6 +1,11 @@
 import 'server-only';
 
 import { createClient, type PostgrestError } from '@supabase/supabase-js';
+import type {
+  FollowUpStore,
+  QuestionPreflightOutcome,
+  QuestionReservationOutcome,
+} from '../follow-up/store';
 import {
   StoreError,
   SUMMARY_COLUMNS,
@@ -11,14 +16,15 @@ import {
 
 /**
  * The server's Supabase client, with the secret key, behind every write (spec 4). Session
- * persistence, token refresh and URL detection are off: there are no accounts.
+ * persistence, token refresh and URL detection are off: there are no accounts. One store serves
+ * both routes.
  */
 export function createSupabaseStore(options: {
   url: string;
   secretKey: string;
   /** For tests: the fetch the client sends through. */
   fetch?: typeof fetch;
-}): SummaryStore {
+}): SummaryStore & FollowUpStore {
   const db = createClient(options.url, options.secretKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     ...(options.fetch ? { global: { fetch: options.fetch } } : {}),
@@ -93,6 +99,51 @@ export function createSupabaseStore(options: {
         .rpc('exhaust_daily_cap', { p_window_start: windowStart, p_cap: cap })
         .abortSignal(signal);
       if (error) throw new StoreError('unavailable');
+    },
+
+    async preflightQuestion(ipHash, ipLimit, cap, share, signal) {
+      const row = await one<{ outcome: QuestionPreflightOutcome; retry_after_seconds: number }>(
+        db
+          .rpc('preflight_question', {
+            p_ip_hash: ipHash,
+            p_ip_limit: ipLimit,
+            p_cap: cap,
+            p_share: share,
+          })
+          .abortSignal(signal),
+      );
+      if (!['ok', 'ip_limited', 'cap_reached', 'share_reached'].includes(row.outcome)) {
+        throw new StoreError('unavailable');
+      }
+      return { outcome: row.outcome, retryAfterSeconds: row.retry_after_seconds };
+    },
+
+    async loadSummaryUrl(id, signal) {
+      const { data, error } = await db
+        .from('summaries')
+        .select('url')
+        .eq('id', id)
+        .abortSignal(signal)
+        .maybeSingle();
+      if (error) throw new StoreError('unavailable');
+      const url = (data as { url?: unknown } | null)?.url;
+      return typeof url === 'string' ? url : null;
+    },
+
+    async reserveQuestion(cap, share, signal) {
+      const row = await one<{
+        outcome: QuestionReservationOutcome;
+        window_start: string;
+        retry_after_seconds: number;
+      }>(db.rpc('reserve_question', { p_cap: cap, p_share: share }).abortSignal(signal));
+      if (!['ok', 'share_reached', 'cap_reached'].includes(row.outcome)) {
+        throw new StoreError('unavailable');
+      }
+      return {
+        outcome: row.outcome,
+        windowStart: row.window_start,
+        retryAfterSeconds: row.retry_after_seconds,
+      };
     },
 
     async pruneArticleTexts(keep, signal) {

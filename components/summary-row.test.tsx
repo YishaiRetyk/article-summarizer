@@ -86,8 +86,10 @@ describe('a row (spec 11.3)', () => {
     expect(show(summary()).querySelector('.tag')).toBeNull();
   });
 
-  test('no follow-up column yet', () => {
-    expect(show(summary()).querySelector('.ask')).toBeNull();
+  test('the follow-up column is the last part of every row (spec 11.4)', () => {
+    const li = show(summary());
+    expect(li.lastElementChild?.classList.contains('ask')).toBe(true);
+    expect(li.querySelectorAll('.ask')).toHaveLength(1);
   });
 });
 

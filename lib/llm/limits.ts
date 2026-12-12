@@ -15,6 +15,9 @@ export const MIN_RTL_SHARE_PER_FIELD = 0.15;
 /** Spec 8.2: the title is cut to this many characters before it goes into a prompt. */
 export const MAX_PROMPT_TITLE_CHARS = 200;
 
+/** Spec 8.4: an answer is at most 400 characters. */
+export const MAX_ANSWER_CHARS = 400;
+
 /** Spec 8.2 and Appendix B. */
 export const MAX_OUTPUT_TOKENS = 1_024;
 /** Spec 8.2 and 6.10: one attempt. */
@@ -49,3 +52,8 @@ export const SAVE_MS = 3_000;
  * but gives no figure for ("Try again shortly"). The builder's reading.
  */
 export const SHORTLY_RETRY_AFTER_SECONDS = 30;
+
+/** Spec 7.2: questions per IP per hour, on their own counter. */
+export const QUESTIONS_PER_IP_PER_HOUR = 20;
+/** Spec 7.2: the follow-up route's internal deadline (its LLM stage is LLM_STAGE_MS). */
+export const FOLLOW_UP_DEADLINE_MS = 35_000;
