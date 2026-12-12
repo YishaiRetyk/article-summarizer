@@ -4,7 +4,7 @@
   "commit": "8244e049df775122b998741fdaf354a2577c959d",
   "target": "https://article-summarizer-o93lm63ot-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-11T17:46:39Z",
+  "captured_at": "2026-12-12T16:26:05Z",
   "entries": [
     {
       "criterion": 1,
@@ -40,7 +40,7 @@
     },
     {
       "criterion": 3,
-      "shows": "The rehearsal table of docs/pipeline.md names two blocked states so far, each with its link and the commits that cleared it: the failing test of commit 1a53c43, with its two failing ci runs, and the failing round 1 verdict on commit aefe438, whose comment is saved here; the third blocked state has not happened yet, so its row is not filled and this record is not complete.",
+      "shows": "The rehearsal table of docs/pipeline.md names two blocked states, each with its link and the commits that cleared it: the failing test of commit 1a53c43, with its two failing ci runs, and the failing round 1 verdict on commit aefe438, whose comment is saved here; the row of the third blocked state is not filled at this commit, so this record is not complete.",
       "evidence": [
         {
           "kind": "text",
@@ -62,7 +62,7 @@
     },
     {
       "criterion": 4,
-      "shows": "The pull request was open, with auto-merge armed since 17:28:00 UTC and the merge state BLOCKED, both when read at 17:34:03 UTC with commit 1a53c43 as its head, where ci had failed, and when read at 17:44:31 UTC with commit aefe438 as its head, where cross-model-review had failed, and the timeline read after the later push holds no merge and no close; these are the first two of the three blocked states, and the third has not happened yet.",
+      "shows": "The pull request was open, with auto-merge armed since 17:28:00 UTC on 2026-12-11 and the merge state BLOCKED, both when read at 17:34:03 UTC with commit 1a53c43 as its head, where ci had failed, and when read at 17:44:31 UTC with commit aefe438 as its head, where cross-model-review had failed, and the timeline read at 17:46:39 UTC holds no merge and no close; these are the first two of the three blocked states, and the evidence of the third is not in this manifest yet.",
       "evidence": [
         {
           "kind": "text",
@@ -88,11 +88,19 @@
     },
     {
       "criterion": 5,
-      "shows": "Every one of the 23 values that the committed definition sets has the same value in the ruleset on the default branch.",
+      "shows": "Every one of the 23 values that the committed definition sets has the same value in the ruleset that GitHub returns for the default branch, read at 16:26:05 UTC on 2026-12-12; the live ruleset also holds 12 values that the committed definition does not set, three of them parameters of a rule, and the comparison lists them.",
       "evidence": [
         {
           "kind": "text",
+          "path": "proof/2/ruleset-live.txt"
+        },
+        {
+          "kind": "text",
           "path": ".github/rulesets/main-gate.json"
+        },
+        {
+          "kind": "text",
+          "path": "proof/2/ruleset-comparison.txt"
         }
       ]
     }
