@@ -1,14 +1,14 @@
 {
   "issue": 5,
   "pull_request": 20,
-  "commit": "1c9725940786a2850ccc607413bfdfd056b5f428",
-  "target": "https://article-summarizer-ny10n1nvy-retyk.vercel.app",
+  "commit": "487b5b98b623d1008d40aea7d29296700cd224d4",
+  "target": "https://article-summarizer-4dcx09xxc-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T19:18:00Z",
+  "captured_at": "2026-12-12T21:11:00Z",
   "entries": [
     {
       "criterion": 1,
-      "shows": "On this branch's preview, which uses the production database, a fresh real article (paulgraham.com/hwh.html) submitted in Chrome returned 201 per its log line, and its row appeared at the top of the list in Firefox, open since before the submission, without a reload.",
+      "shows": "On this branch's preview, which uses the production database, a fresh real article (paulgraham.com/kids.html) submitted in Chrome returned 201 per its log line, and its row appeared at the top of the list in Firefox, open since before the submission, without a reload.",
       "evidence": [
         {
           "kind": "screenshot",
@@ -132,7 +132,7 @@
     },
     {
       "criterion": 7,
-      "shows": "The ci run passed the normalization test, and on the preview the saved row holds https://paulgraham.com/hwh.html only while a submission with utm and fbclid parameters was a hit on it with cached true.",
+      "shows": "The ci run passed the normalization test, and on the preview the saved row holds https://paulgraham.com/kids.html only while a submission with utm and fbclid parameters was a hit on it with cached true.",
       "evidence": [
         {
           "kind": "text",

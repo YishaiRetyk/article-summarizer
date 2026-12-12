@@ -1,25 +1,25 @@
-Tests of issue #5 at commit 1c9725940786a2850ccc607413bfdfd056b5f428, the commit the proof names.
+Tests of issue #5 at commit 487b5b98b623d1008d40aea7d29296700cd224d4, the commit the proof names.
 
 From the Test step (`vitest run`) of the ci run on the pull request, which passed:
-https://github.com/YishaiRetyk/article-summarizer/actions/runs/49014912410
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/49026219126
 Vercel's status on the same commit: success.
 
 The files of this issue, as the ci log lists them:
- ✓ lib/summarize/handler.test.ts (79 tests) 306ms
- ✓ components/summarize-form.test.tsx (17 tests) 792ms
- ✓ lib/llm/gemini.test.ts (11 tests) 13ms
- ✓ lib/summarize/submit.test.ts (8 tests) 36ms
- ✓ lib/llm/validate.test.ts (18 tests) 7ms
- ✓ lib/llm/messages.test.ts (9 tests) 6ms
- ✓ lib/summarize/errors.test.ts (34 tests) 44ms
- ✓ lib/server/client-source.test.ts (10 tests) 7ms
+ ✓ lib/summarize/handler.test.ts (79 tests) 295ms
+ ✓ components/summarize-form.test.tsx (17 tests) 859ms
+ ✓ lib/llm/gemini.test.ts (11 tests) 15ms
+ ✓ lib/summarize/submit.test.ts (8 tests) 44ms
+ ✓ lib/llm/validate.test.ts (18 tests) 10ms
+ ✓ lib/llm/messages.test.ts (9 tests) 10ms
+ ✓ lib/summarize/errors.test.ts (34 tests) 55ms
+ ✓ lib/server/client-source.test.ts (10 tests) 9ms
  ✓ lib/summarize/ip.test.ts (5 tests) 30ms
- ✓ app/page.test.tsx (5 tests) 3ms
- ✓ lib/summarize/log.test.ts (3 tests) 5ms
- ✓ lib/server/env.test.ts (4 tests) 7ms
- ✓ lib/llm/prompts.test.ts (3 tests) 3ms
- Test Files  40 passed (40)
- Tests  1266 passed (1266)
+ ✓ app/page.test.tsx (5 tests) 5ms
+ ✓ lib/summarize/log.test.ts (3 tests) 6ms
+ ✓ lib/server/env.test.ts (4 tests) 5ms
+ ✓ lib/llm/prompts.test.ts (3 tests) 4ms
+ Test Files  42 passed (42)
+ Tests  1298 passed (1298)
 
 The ci log names files, not tests. Each file's tests stand in groups; counted on the author's
 machine at the same commit with `vitest run --reporter=json`, all passed:
