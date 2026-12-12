@@ -1,18 +1,22 @@
 {
   "issue": 7,
   "pull_request": 22,
-  "commit": "726a8a2087f913ee02e84a333715b343c837318f",
-  "target": "https://article-summarizer-6i7ujk75x-retyk.vercel.app",
+  "commit": "5d05befadd4a0a36d5b940191a6e654ba29402b7",
+  "target": "https://article-summarizer-ahb29r8is-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T19:33:00Z",
+  "captured_at": "2026-12-12T22:03:00Z",
   "entries": [
     {
       "criterion": 1,
-      "shows": "The ci run of the proof commit passed the test of every row of the spec 7.3 error map (status, code, sentence, Retry-After) and 24 route tests that reach each row the issue can reach, as proof/7/tests.txt lists.",
+      "shows": "The ci run of the proof commit passed every test of lib/follow-up/errors.test.ts (each row of the 7.3 map) and of lib/follow-up/handler.test.ts (24 route tests reaching each row the issue can reach), as its own output in proof/7/tests.txt lists; on the preview a real invalid_question came back 400 with its sentence.",
       "evidence": [
         {
           "kind": "text",
           "path": "proof/7/tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/7/preview-run.txt"
         }
       ]
     },
@@ -66,8 +70,14 @@
     },
     {
       "criterion": 6,
-      "shows": "On the preview in Chrome at 1280 and 390 px the answer took the field's place under \"You asked: …\" in a box that does not scroll (scrollHeight equal to clientHeight, overflow visible), \"Ask another\" gave an empty field with the focus, and after a reload every column was idle with no answer; in Firefox a Hebrew question on the Hebrew row was answered in Hebrew, right to left.",
+      "shows": "On the preview in Chrome at 1280 and 390 px the answer took the field's place under \"You asked: …\" in a box that does not scroll, \"not answered\", a server refusal and waiting were each shown for real, \"Ask another\" gave an empty field with the focus, and after a reload every column was idle with no answer; in Firefox a Hebrew question on the Hebrew row was answered in Hebrew, right to left.",
       "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-waiting.png",
+          "text_path": "proof/7/chrome-waiting.txt",
+          "browser": "chrome"
+        },
         {
           "kind": "screenshot",
           "path": "proof/7/chrome-answered.png",
@@ -78,6 +88,18 @@
           "kind": "screenshot",
           "path": "proof/7/chrome-not-answered.png",
           "text_path": "proof/7/chrome-not-answered.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-ask-another.png",
+          "text_path": "proof/7/chrome-ask-another.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/7/chrome-failed.png",
+          "text_path": "proof/7/chrome-failed.txt",
           "browser": "chrome"
         },
         {
@@ -110,7 +132,7 @@
     },
     {
       "criterion": 7,
-      "shows": "The ci run passed the tests that an answer, a failure and a half-typed question survive a row arriving by Realtime, a reconnect that re-reads the first page, and \"Show older\"; on the preview, with no new article submitted, a hit re-rendered the list and marked row C while C held an answer, A a failure and B a half-typed Hebrew question, and all three kept them as the same DOM nodes, at 1280 and at 390 px.",
+      "shows": "The ci run passed the tests that an answer, a failure and a half-typed question survive a row arriving by Realtime, a reconnect that re-reads the first page, and \"Show older\"; on the preview, with no new article submitted, a hit re-rendered the list and tagged row C, and the before and after captures, with the wait logged between them, show C's answer, A's failure and B's half-typed Hebrew question unchanged on the same DOM nodes, at 1280 and 390 px.",
       "evidence": [
         {
           "kind": "text",
