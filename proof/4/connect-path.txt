@@ -13,7 +13,7 @@ What the library does
 - Its classifier refuses the private, loopback, link-local (metadata), CGNAT, documentation,
   benchmarking, multicast and reserved ranges, and IPv6 forms that carry such an IPv4 address.
 - blockedEncodings aborts a response in a listed coding before undici decodes it, and leaves
-  that coding out of Accept-Encoding.
+  that coding out of Accept-Encoding. Its error does not say what the response's status was.
 
 What it does not do
 - It does not restrict ports, and it lets a public IP literal through.
@@ -30,11 +30,20 @@ What safeFetch does about that (recorded in spec section 19)
   library's classifier, plus: IPv6 only in 2000::/3 and not 2002::/16), and opens the socket to
   the first validated record as an IP literal. The library's lookup and classifier are used;
   its connector is not.
-- Each hop gets its own Agent, destroyed with the hop: undici otherwise dials again on its own
-  after a response is dropped.
+- The connector is given the chain's deadline (the fetch's own and the caller's signal) and
+  opens no socket once it has fired: not before the lookup, and not when a lookup started
+  earlier returns after it.
+- Each hop gets its own Agent and connector, destroyed with the hop: undici otherwise dials
+  again on its own after a response is dropped.
+- An interceptor beneath the guard writes down each response's status and Location as the
+  headers arrive. When the guard refuses a blocked encoding, the response is judged by that
+  status (a 404 is upstream_not_found, a redirect is followed, a 2xx is fetch_failed); its
+  body is never decoded.
+- A redirect target over 2,048 characters, as sent or as resolved, is refused before any
+  request to it.
 - It reads the body as bytes, counted to 2 MB, under one deadline for the chain and the body.
 
-Bundling, at commit 86a85ef3e7fb277a353c6ae20b2c87686208a2c0, on the author's machine
+Bundling, at commit ca5f9b45d83af071f1df84bc45dc7a2339bdb4b1, on the author's machine
 - `next build` (Next.js 16.5.1, Turbopack) with a throwaway route that called normalizeUrl,
   safeFetch and extractArticle: no error, and no serverExternalPackages setting. guarded-fetch,
   undici, linkedom, Readability and htmlparser2 are bundled into the route's server chunk
@@ -44,5 +53,6 @@ Bundling, at commit 86a85ef3e7fb277a353c6ae20b2c87686208a2c0, on the author's ma
   29,965 characters, truncated. http://169.254.169.254/latest/meta-data/ and
   http://localtest.me/ (a public name that resolves to 127.0.0.1) answered blocked_address.
 - The throwaway route was deleted and is not in this branch.
-- Not checked: the build on Vercel. Vercel's preview of this pull request builds, but no route
-  imports these modules yet, so that build does not bundle them; the check comes with issue #5.
+- The build on Vercel: proof/4/vercel-preview.txt. The preview build of this commit succeeded,
+  but no route imports these modules yet, so it does not bundle them; that check comes with
+  issue #5.

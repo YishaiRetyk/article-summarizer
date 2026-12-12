@@ -1,10 +1,10 @@
 {
   "issue": 4,
   "pull_request": 13,
-  "commit": "86a85ef3e7fb277a353c6ae20b2c87686208a2c0",
-  "target": "https://github.com/YishaiRetyk/article-summarizer/actions/runs/48998009552",
+  "commit": "ca5f9b45d83af071f1df84bc45dc7a2339bdb4b1",
+  "target": "https://article-summarizer-h8go30c70-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T16:32:20Z",
+  "captured_at": "2026-12-12T16:51:56Z",
   "entries": [
     {
       "criterion": 1,
@@ -18,7 +18,7 @@
     },
     {
       "criterion": 2,
-      "shows": "The ci run passed the 51 tests of the group \"Criterion 2\": a row for every normalization rule, what is left alone (path, trailing slash, www. and scheme), and the 2,048 limit after normalizing.",
+      "shows": "The ci run passed the 56 tests of the group \"Criterion 2\": a row for every normalization rule, including names sorted stably by what they decode to and a tracking prefix found past an invalid escape, what is left alone (path, trailing slash, www. and scheme), and the 2,048 limit after normalizing.",
       "evidence": [
         {
           "kind": "text",
@@ -28,7 +28,7 @@
     },
     {
       "criterion": 3,
-      "shows": "The ci run passed the 118 tests of the three groups \"Criterion 3\", which use no network: every special-purpose range and every spelling of an IP literal is refused, with nothing dialed.",
+      "shows": "The ci run passed the 156 tests of the three groups \"Criterion 3\", which use no network: every entry of the IANA special-purpose registries, each assignment inside an aggregate included, and every spelling of an IP literal is refused, with nothing dialed.",
       "evidence": [
         {
           "kind": "text",
@@ -38,7 +38,7 @@
     },
     {
       "criterion": 4,
-      "shows": "The ci run passed the 38 tests of the group \"Criterion 4\", against a local server and stubbed DNS; each asserts the address dialed.",
+      "shows": "The ci run passed the 45 tests of the two groups \"Criterion 4\", against a local server and stubbed DNS or the connector alone; each asserts the address dialed at every hop, a redirect target over 2,048 characters as sent is refused, and no socket is opened once the deadline has fired.",
       "evidence": [
         {
           "kind": "text",
@@ -48,7 +48,7 @@
     },
     {
       "criterion": 5,
-      "shows": "The ci run passed the 20 tests of the group \"Criterion 5\": a content type that is not HTML is refused with the body never sent, and 401, 403, 404 and 410 map to their codes.",
+      "shows": "The ci run passed the 26 tests of the group \"Criterion 5\": a content type that is not HTML is refused with the body never sent, and 401, 403, 404 and 410 map to their codes, also when the body is in a blocked encoding.",
       "evidence": [
         {
           "kind": "text",
@@ -58,7 +58,7 @@
     },
     {
       "criterion": 6,
-      "shows": "The ci run passed the 19 tests of the two groups \"Criterion 6\": a script-only page and short text are unreadable, a long text is cut at a paragraph boundary and flagged, and the title rule holds.",
+      "shows": "The ci run passed the 19 tests of the two groups \"Criterion 6\": a script-only page and short text are unreadable, a long text is cut at a paragraph boundary and flagged (at a word boundary only where spec 6.6 says so), the title rule holds, and the element cap of 12,000 applies.",
       "evidence": [
         {
           "kind": "text",
@@ -68,7 +68,7 @@
     },
     {
       "criterion": 7,
-      "shows": "The ci run passed the 13 tests of the two groups \"Criterion 7\": windows-1255 bytes decode to correct Hebrew, from the server's bytes to the extracted text.",
+      "shows": "The ci run passed the 17 tests of the two groups \"Criterion 7\": windows-1255 bytes decode to correct Hebrew, from the server's bytes to the extracted text, with the Content-Type header's parameters read whole.",
       "evidence": [
         {
           "kind": "text",
@@ -78,11 +78,15 @@
     },
     {
       "criterion": 8,
-      "shows": "The author's reading of guarded-fetch 0.3.0's connect path, and the result of a local Next.js build and run that bundled it; the build on Vercel does not bundle these modules until a route imports them (#5).",
+      "shows": "The reading of guarded-fetch 0.3.0's connect path and a local Next.js build and run that bundled it, at the commit captured; and the Vercel preview build of that commit, which succeeded and is a ready preview but does not bundle these modules until a route imports them (#5).",
       "evidence": [
         {
           "kind": "text",
           "path": "proof/4/connect-path.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/4/vercel-preview.txt"
         }
       ]
     }
