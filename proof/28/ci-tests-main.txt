@@ -1,0 +1,15 @@
+Extract of the ci run on main before this change: run 49035573360 (event push), head 0425704e98af28925c4b5b4f32c099daebc31a6b, conclusion success.
+Source: gh run view 49035573360 --log, ANSI colour codes removed.
+
+Test 2026-12-12T22:40:19.9535161Z  ✓ lib/extract/extract.test.ts (103 tests) 811ms
+Test 2026-12-12T22:40:20.5895690Z  ✓ lib/summarize/steer-route.test.ts (32 tests) 103ms
+Test 2026-12-12T22:40:21.4615745Z  ✓ lib/fetch/charset.test.ts (58 tests) 30ms
+Test 2026-12-12T22:40:24.3456335Z  ✓ lib/llm/validate.test.ts (18 tests) 8ms
+Test 2026-12-12T22:40:24.9675890Z  ✓ lib/llm/validate-answer.test.ts (14 tests) 6ms
+Test 2026-12-12T22:40:26.5531759Z  ✓ lib/summarize/ip.test.ts (5 tests) 20ms
+Test 2026-12-12T22:40:27.8008185Z  Test Files  63 passed (63)
+Test 2026-12-12T22:40:27.8015861Z       Tests  1716 passed (1716)
+Test 2026-12-12T22:40:35.7280134Z  Test Files  1 passed (1)
+Test 2026-12-12T22:40:35.7280919Z       Tests  18 passed (18)
+
+Same files on the head (run 49036520920): extract 103 -> 104, steer-route 32 -> 32, charset 58 -> 59, validate 18 -> 25, validate-answer 14 -> 18, ip 5 -> 9; new files summarize/hardening 21 and follow-up/hardening 9. Total 1716 + 47 = 1763; files 63 + 2 = 65.

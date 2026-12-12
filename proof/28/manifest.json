@@ -1,0 +1,82 @@
+{
+  "issue": 28,
+  "pull_request": 29,
+  "commit": "58fb4711e5f3bc7f2f811f2d0f751ece24040d2a",
+  "target": "https://article-summarizer-r6oa4p93n-retyk.vercel.app",
+  "environment": "preview",
+  "captured_at": "2026-12-12T22:52:00Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "The ci run of the proof commit passed lib/summarize/hardening.test.ts (21 tests), whose criterion 1 tests show that an ignored steer with no ordinary row makes one more attempt without the steer and saves only its output, that a saved ordinary row is returned with nothing saved, and that a steer of digits (731) echoed into the takeaway with steer_applied false is never saved; it also passed steer-route.test.ts.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/28/ci-tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "The ci run passed validate.test.ts (25), validate-answer.test.ts (18), summarize/hardening.test.ts and follow-up/hardening.test.ts: a NUL or a lone high or low surrogate in the takeaway, any key point or an answer is invalid output, counted as an attempt and retried; and extract.test.ts and charset.test.ts, which show the title has NUL removed where it is taken and a decoded page holds no unpaired surrogate.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/28/ci-tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "The ci run passed summarize/hardening.test.ts and follow-up/hardening.test.ts, whose criterion 3 tests give each route a body stream that never finishes: the request ends 503 service_unavailable when the early deadline passes, and the stream's cancel is called.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/28/ci-tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "The ci run passed ip.test.ts (9), summarize/hardening.test.ts and follow-up/hardening.test.ts: on production and preview, a request without x-vercel-forwarded-for is refused before any counter is charged, and a client-sent X-Forwarded-For does not change the counter; the fallback remains for development. On the preview, the steered request's per-IP limit was charged (limits step in its log line).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/28/ci-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/28/preview-logs.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 5,
+      "shows": "The ci run on main before this change passed 1716 tests in 63 files; the ci run of the proof commit passed 1763 in 65, with every changed test file holding at least as many tests as before (proof/28/ci-tests-main.txt).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/28/ci-tests-main.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/28/ci-tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 6,
+      "shows": "On the preview of the proof commit, the steered submission \"write it in French\" on paulgraham.com/read.html made one attempt, the model ignored the steer, and the route returned the saved ordinary row (200, steerIgnored true) and saved nothing; the ordinary submission of the same article was a hit (200, cached true, 0 attempts), with the database unchanged before and after.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/28/preview-runs.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/28/preview-logs.txt"
+        }
+      ]
+    }
+  ]
+}

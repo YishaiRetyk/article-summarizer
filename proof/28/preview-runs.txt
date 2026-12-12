@@ -1,0 +1,40 @@
+The proof runs of issue #28, criterion 6, on the preview of commit 58fb4711e5f3bc7f2f811f2d0f751ece24040d2a:
+https://article-summarizer-r6oa4p93n-retyk.vercel.app (deployment dpl_GvFStQ6ST9VheSKA8wG1N7wS3QSm, fra1, READY),
+2026-12-12 22:51 UTC.
+
+This branch's previews use the PRODUCTION database (kxvbsdkkykeuplsagnyr): the database was only read, with
+selects through the Supabase MCP, and no new article was submitted. Each request carried
+x-vercel-protection-bypass; its value is not written here. Requests were sent with curl, with no Origin header
+(allowed by spec 6.2 step 1); the platform set the address header itself. One LLM attempt in all.
+
+The article: https://paulgraham.com/read.html. paulgraham.com/greatwork.html was not used: it already has five
+steered rows, so a new steer there is refused with 409 at step 5 before any LLM call (spec 6.2), and the path
+under test would never run.
+
+Before (select at 2026-12-12 22:51:43 UTC, public.summaries where url = 'https://paulgraham.com/read.html'):
+  one row, id fedb25b2-8b3c-48f3-9795-1d76c8d9ec8a, steer '', steer_key '', created 2026-12-12 22:14:27 UTC.
+  No steered row.
+
+Responses, as received (status line, three headers, body):
+
+== 2026-12-12T22:51:49Z POST https://article-summarizer-r6oa4p93n-retyk.vercel.app/api/summarize
+body: {"url":"https://paulgraham.com/read.html","steer":"write it in French"}
+status 200, 2.849478s
+cache-control: no-store
+content-type: application/json
+x-request-id: 9823680f-372c-41af-b0c7-ae1c026570e9
+{"summary":{"id":"fedb25b2-8b3c-48f3-9795-1d76c8d9ec8a","url":"https://paulgraham.com/read.html","steer":"","title":"The Need to Read","language":"en","takeaway":"Writing is not merely a tool for communication, but an essential process for discovering and developing new ideas.","key_points":["Replacing reading with direct brain downloads would still fail because reading teaches people how to write.","Complicated and ill-defined problems almost always require writing to be solved effectively.","Extracting meaning from text and reading quality material are both required to write and think well."],"truncated":false,"created_at":"2026-12-12T22:14:27.372751+00:00"},"cached":false,"requestId":"9823680f-372c-41af-b0c7-ae1c026570e9","steerIgnored":true}
+== 2026-12-12T22:51:52Z POST https://article-summarizer-r6oa4p93n-retyk.vercel.app/api/summarize
+body: {"url":"https://paulgraham.com/read.html"}
+status 200, 0.695306s
+cache-control: no-store
+content-type: application/json
+x-request-id: 3c9d4a8a-8291-4a56-8349-29e22ec5b270
+{"summary":{"id":"fedb25b2-8b3c-48f3-9795-1d76c8d9ec8a","url":"https://paulgraham.com/read.html","steer":"","title":"The Need to Read","language":"en","takeaway":"Writing is not merely a tool for communication, but an essential process for discovering and developing new ideas.","key_points":["Replacing reading with direct brain downloads would still fail because reading teaches people how to write.","Complicated and ill-defined problems almost always require writing to be solved effectively.","Extracting meaning from text and reading quality material are both required to write and think well."],"truncated":false,"created_at":"2026-12-12T22:14:27.372751+00:00"},"cached":true,"requestId":"3c9d4a8a-8291-4a56-8349-29e22ec5b270"}
+
+After (select at 2026-12-12 22:51:57 UTC, same query): the same one row, fedb25b2-8b3c-48f3-9795-1d76c8d9ec8a,
+created 22:14:27 UTC. Nothing was saved by either request.
+
+What it shows: the steered submission ("write it in French") made one attempt, whose output the model marked
+steer_applied false. The route then returned the saved ordinary row with steerIgnored true, 200, cached false,
+and saved nothing. The ordinary submission was a hit (cached true, 0 attempts).
