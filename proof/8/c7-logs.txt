@@ -1,10 +1,10 @@
-Runtime logs of deployment dpl_3JteqsAzN6zrVV2qWMaKJzxybUts (commit 628d305, preview, fra1), read through the
-Vercel MCP (get_runtime_logs) for 22:05 to 22:15 UTC. Every log line of that window: the two log lines of the
+Runtime logs of deployment dpl_8gp1VozaeFhsfAkN4Mj53ptRbpSD (commit 1157177, preview, fra1), read through the
+Vercel MCP (get_runtime_logs) for 22:20 to 22:30 UTC. Every log line of that window: the two log lines of the
 two submissions, and no "posthog_delivery":"failed" line, so after() delivered both requests' events without
 an error.
 
-2026-12-12T22:14:27.487Z POST /api/summarize
-{"request_id":"9ae84c6a-3594-4755-8cc3-c09c5c54b7eb","outcome_code":"created","status":201,"hit":false,"url_host":"paulgraham.com","upstream_status":200,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":false,"extracted_chars":2431,"steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":false,"durations_ms":{"door":2,"lookup":239,"limits":115,"text":74,"fetch":486,"extract":48,"llm":1033,"save":97,"prune":69}}
+2026-12-12T22:30:11.656Z POST /api/summarize
+{"request_id":"dbee2150-87ef-47ae-961b-cf400fc101b9","outcome_code":"created","status":201,"hit":false,"url_host":"paulgraham.com","upstream_status":200,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":false,"extracted_chars":8586,"steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":false,"durations_ms":{"door":3,"lookup":279,"limits":116,"text":56,"fetch":474,"extract":69,"llm":1167,"save":136,"prune":45}}
 
-2026-12-12T22:14:28.058Z POST /api/summarize
-{"request_id":"92cd40d0-6296-4ff1-b21a-e4cc117dc860","outcome_code":"hit","status":200,"hit":true,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":0,"truncated":null,"extracted_chars":null,"steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":null,"durations_ms":{"door":1,"lookup":156}}
+2026-12-12T22:30:12.162Z POST /api/summarize
+{"request_id":"9bbc737a-f388-4e58-97fd-90fceb62be61","outcome_code":"hit","status":200,"hit":true,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":0,"truncated":null,"extracted_chars":null,"steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":null,"durations_ms":{"door":1,"lookup":107}}

@@ -1,14 +1,14 @@
 {
   "issue": 8,
   "pull_request": 23,
-  "commit": "628d305c74c54afbf9926627acb960b7cc51262e",
-  "target": "https://article-summarizer-nfexr76f0-retyk.vercel.app",
+  "commit": "115717776790acdedf284f32ce2c6f5eb5104d72",
+  "target": "https://article-summarizer-hom6jkfez-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T22:18:35Z",
+  "captured_at": "2026-12-12T22:33:28Z",
   "entries": [
     {
       "criterion": 1,
-      "shows": "The ci run's own test output at this commit: a refused country gets 451 region_unavailable on both routes with no counter charged, no fetch and no provider call, a saved pair is still a hit, and a request with no country header is served.",
+      "shows": "The ci run's own test output at this commit: a refused country gets 451 region_unavailable on both routes with no counter charged, no fetch and no provider call, a saved pair is still a hit, and a request with no country header is served. A refusal cannot be provoked on the preview, where Vercel sets the country header.",
       "evidence": [
         {
           "kind": "text",
@@ -18,7 +18,7 @@
     },
     {
       "criterion": 2,
-      "shows": "The ci run's own test output: for a refused region the server render marks the page off, posthog-js is never imported or loaded and no browser event is sent; no file imports posthog-js statically.",
+      "shows": "The ci run's own test output: for a refused region the server render marks the page off, posthog-js is never loaded and no browser event is sent; after a 451 the refused row shows its sentence and the other ask columns hide. A regional refusal cannot be provoked on the preview (Vercel sets the country header), so this rests on ci.",
       "evidence": [
         {
           "kind": "text",
@@ -105,7 +105,7 @@
     },
     {
       "criterion": 8,
-      "shows": "The funnel and the failure breakdown, read back through the PostHog MCP, are on one dashboard as the committed JSON defines them, filtered to production and not-proof. No dashboard screenshot: it needs a human signed in to PostHog (no MCP image export, no API key created, no sharing changed); c8-readback.txt says what the human does.",
+      "shows": "The funnel and the failure breakdown, read back through the PostHog MCP, are on one dashboard as the committed JSON defines them, filtered to production and not-proof. No dashboard screenshot: it needs a human signed in to PostHog (no MCP image export, no API key created, no sharing changed); ruled on and tracked in issue #27, and c8-readback.txt says what the human does.",
       "evidence": [
         {
           "kind": "query",

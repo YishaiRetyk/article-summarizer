@@ -1,6 +1,6 @@
 Criterion 8: the two insights and the dashboard, read back from PostHog project 392845 (EU) through the
 PostHog MCP. The saved queries: insight-get 8209484 and insight-get 8209485 at 19:21 UTC on 2026-12-12. Read
-again for commit 628d305 at 22:19 UTC (insights-list, dashboard-get 1205819): both insights still last
+again at 22:19 UTC (insights-list, dashboard-get 1205819): both insights still last
 modified at 18:59:44 UTC, both still on dashboard 1205819 with the same tiles, so the queries below hold.
 Account fields (creator, editor) are left out. Each saved query is compared below with the committed
 definition: the keys PostHog added on save are display defaults.
@@ -47,6 +47,6 @@ Both insights show no data yet: no production event exists until this branch rea
 
 The dashboard screenshot is not here, and cannot be taken by the author: the browsers on this machine are not
 signed in to PostHog, the PostHog MCP has no image export, and its REST export needs a personal API key, which
-was not created; no sharing setting was changed. A human, signed in to PostHog, opens
+was not created; no sharing setting was changed. Ruled on and tracked in issue #27. A human, signed in to PostHog, opens
 https://eu.posthog.com/project/392845/dashboard/1205819, uses the dashboard's "..." menu, Export, PNG, and
 commits the file as proof/8/c8-dashboard.png with a short text version, added to criterion 8 in the manifest.
