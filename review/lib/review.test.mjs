@@ -1,8 +1,16 @@
 // The whole run of the review script, against recorded inputs. Only `exec` is replaced: it
-// answers each `gh`, `git` and `codex` command from the fixtures and records what was posted.
+// answers each `gh`, `git`, `codex` and `agy` command from the fixtures and records what was posted.
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -57,6 +65,25 @@ function world(change = () => {}) {
     statuses: [], // every status posted, in order
     comments_posted: [],
     codex: [],
+    agy: [],
+    // What the stand-in `agy` prints on standard output: one result per part of the pack, the
+    // last with the verdict as its structured output. (parts) => text.
+    agyOutput: (parts) =>
+      [
+        '{"event":"init","init":{"model":"gemini-4-neon-high"}}',
+        ...Array.from({ length: parts - 1 }, () =>
+          JSON.stringify({ event: 'result', result: { status: 'SUCCESS', response: 'received.' } }),
+        ),
+        JSON.stringify({
+          event: 'result',
+          result: {
+            status: 'SUCCESS',
+            structured_output: passingVerdict(),
+            duration_seconds: 61.5,
+            usage: { input_tokens: 150000, output_tokens: 900, total_tokens: 150900 },
+          },
+        }),
+      ].join('\n'),
     vercel: [],
     worktrees: [],
     events: [], // the order of what was posted and run
@@ -164,6 +191,22 @@ function world(change = () => {}) {
       state.events.push('reviewer');
       if (state.verdictRaw !== null) writeFileSync(value('-o'), state.verdictRaw);
       return '';
+    }
+    if (command === 'agy') {
+      const input = readFileSync(options.stdinFile, 'utf8'); // read where agy reads it
+      const parts = input.trimEnd().split('\n').length;
+      const run = {
+        args,
+        options,
+        input,
+        parts,
+        directory: options.cwd,
+        directoryWasEmpty: existsSync(options.cwd) && readdirSync(options.cwd).length === 0,
+        schema: readFileSync(args[args.indexOf('--json-schema') + 1], 'utf8'),
+      };
+      state.agy.push(run);
+      state.events.push('reviewer');
+      return state.agyOutput(parts);
     }
     throw new Error(`The test world has no answer for: ${line}`);
   };
@@ -1292,5 +1335,211 @@ describe('round 2, F1: no hook of the pull request runs', () => {
       expect(given).not.toContain('--recurse-submodules');
     }
     expect(commands.map((call) => call.args[0])).toContain('worktree');
+  });
+});
+
+describe('without --reviewer, the first reviewer runs exactly as before (issue 25, criterion 1)', () => {
+  test('codex gets the same arguments and the same standard input, and agy is not run', async () => {
+    const { state, run } = world();
+    expect(await run()).toBe(EXIT.passed);
+    expect(state.agy).toEqual([]);
+    expect(state.codex).toHaveLength(1);
+    const [codex] = state.codex;
+    const scratchDirectory = dirname(codex.packPath);
+    expect(codex.args).toEqual([
+      'exec',
+      '-m',
+      'gpt-6.2-sol',
+      '-s',
+      'read-only',
+      '--ephemeral',
+      '--ignore-user-config',
+      '-c',
+      'model_reasoning_effort="high"',
+      '-c',
+      'project_doc_max_bytes=0',
+      '--output-schema',
+      join(scratchDirectory, 'verdict.schema.json'),
+      '-o',
+      join(scratchDirectory, 'verdict.json'),
+      '-i',
+      join(codex.directory, 'proof/1/page-chrome.png'),
+      '-i',
+      join(codex.directory, 'proof/1/page-firefox.png'),
+      '-C',
+      join(scratchDirectory, 'checkout'),
+      '-',
+    ]);
+    expect(codex.options).toEqual({
+      stdinFile: join(scratchDirectory, 'review-pack.md'),
+      show: true,
+    });
+    expect(state.out).toContain(`Running the reviewer (gpt-6.2-sol) on ${SHA}.`);
+  });
+
+  test('--reviewer codex is the same run', async () => {
+    const plain = world();
+    await plain.run();
+    const chosen = world();
+    await chosen.run({ reviewer: 'codex' });
+    expect(chosen.state.agy).toEqual([]);
+    const shape = (state) =>
+      state.codex[0].args.map((arg) => arg.replace(/cross-model-review-\w+/, 'X'));
+    expect(shape(chosen.state)).toEqual(shape(plain.state));
+    expect(chosen.state.comments_posted[0].split('\n')[0]).toBe(
+      plain.state.comments_posted[0].split('\n')[0],
+    );
+  });
+});
+
+describe('with --reviewer gemini, the second reviewer runs (issue 25, criterion 2)', () => {
+  test('agy gets its arguments, runs in an empty temporary directory, and is fed the same pack on standard input from a file', async () => {
+    const { state, run } = world();
+    expect(await run({ reviewer: 'gemini' })).toBe(EXIT.passed);
+    expect(state.codex).toEqual([]);
+    expect(state.agy).toHaveLength(1);
+    const [agy] = state.agy;
+    const scratchDirectory = dirname(agy.directory);
+    expect(agy.args).toEqual([
+      '--model',
+      'gemini-4-neon-high',
+      '--input-format',
+      'stream-json',
+      '--output-format',
+      'stream-json',
+      '--json-schema',
+      join(scratchDirectory, 'verdict.schema.json'),
+      '--print-timeout',
+      '50m',
+      '--sandbox',
+      '--disable-slash-commands',
+      '--settings',
+      JSON.stringify({
+        toolPermission: 'strict',
+        allowNonWorkspaceAccess: false,
+        enableTerminalSandbox: true,
+        permissions: { deny: ['write_file(*)', 'command(*)', 'read_file(*)'] },
+      }),
+    ]);
+    expect(agy.options).toEqual({
+      stdinFile: join(scratchDirectory, 'review-pack.ndjson'),
+      cwd: join(scratchDirectory, 'empty'),
+    });
+    expect(agy.directoryWasEmpty).toBe(true);
+    expect(JSON.parse(agy.schema)).toEqual(
+      JSON.parse(readFileSync(join(root, 'review/verdict.schema.json'), 'utf8')),
+    );
+    // What is fed in: the review pack, as messages of text, with the screenshots named as not shown.
+    const text = agy.input
+      .trimEnd()
+      .split('\n')
+      .map((line) => JSON.parse(line))
+      .map(({ event, message }) => {
+        expect(event).toBe('user');
+        expect(message.content).toHaveLength(1);
+        expect(message.content[0].type).toBe('text');
+        const part = message.content[0].text;
+        return part.slice(part.indexOf('\n\n') + 2);
+      })
+      .join('');
+    expect(text).toMatch(/^# Review pack\n/);
+    expect(text).toContain('### Text evidence: proof/1/page-firefox.txt');
+    expect(text).toContain(
+      '- proof/1/page-chrome.png: you were not shown this image. Its text version stands beside it in the proof.',
+    );
+    expect(text).toContain(
+      '- proof/1/page-firefox.png: you were not shown this image. Its text version stands beside it in the proof.',
+    );
+    // The pack and the empty directory go with the temporary directory.
+    expect(existsSync(scratchDirectory)).toBe(false);
+  });
+
+  test('a schema-valid answer becomes the verdict comment, naming gemini-4-neon-high', async () => {
+    const { state, run } = world();
+    await run({ reviewer: 'gemini' });
+    expect(state.comments_posted).toHaveLength(1);
+    const raw = JSON.stringify(passingVerdict(), null, 2);
+    expect(state.comments_posted[0]).toBe(
+      `**Verdict** (reviewer: gemini-4-neon-high, run by the orchestrator), round 2, commit ${SHA}\n\n\`\`\`json\n${raw}\n\`\`\`\n`,
+    );
+    expect(state.out).toContain(`Running the reviewer (gemini-4-neon-high) on ${SHA}.`);
+    expect(state.statuses.at(-1)).toMatchObject({ sha: SHA, state: 'success' });
+  });
+
+  test('its verdict is judged by the same rules: a failing verdict fails the status', async () => {
+    const { state, run } = world((s) => {
+      const verdict = { ...passingVerdict(), verdict: 'fail' };
+      s.agyOutput = () =>
+        JSON.stringify({
+          event: 'result',
+          result: { status: 'SUCCESS', structured_output: verdict },
+        });
+    });
+    expect(await run({ reviewer: 'gemini' })).toBe(EXIT.failed);
+    expect(state.statuses.at(-1).state).toBe('failure');
+  });
+
+  test('the rounds are counted across both reviewers', async () => {
+    const first = world();
+    await first.run();
+    const second = world();
+    await second.run({ reviewer: 'gemini' });
+    const round = (state) => state.comments_posted[0].split('\n')[0].match(/round (\d+)/)[1];
+    expect(round(second.state)).toBe(round(first.state));
+  });
+});
+
+describe('a second reviewer that fails ends as a reviewer error does (issue 25, criterion 3)', () => {
+  const failsAsAReviewerError = (state) => {
+    expect(state.comments_posted).toEqual([]);
+    const last = state.statuses.at(-1);
+    expect(last.sha).toBe(SHA);
+    expect(last.state).toBe('failure');
+    expect(last.description).toContain(
+      'The review script stopped on an error while running the reviewer',
+    );
+    expect(state.statuses.some((status) => status.state === 'success')).toBe(false);
+  };
+
+  test('a non-zero exit', async () => {
+    const { state, run } = world((s) => {
+      s.fail = (line) => line.startsWith('agy ');
+    });
+    expect(await run({ reviewer: 'gemini' })).toBe(EXIT.error);
+    failsAsAReviewerError(state);
+  });
+
+  test('a timeout', async () => {
+    const { state, run } = world((s) => {
+      s.agyOutput = () =>
+        JSON.stringify({
+          event: 'result',
+          result: { status: 'SUCCESS', response: '', finished_reason: 'print_timeout' },
+        });
+    });
+    expect(await run({ reviewer: 'gemini' })).toBe(EXIT.error);
+    failsAsAReviewerError(state);
+    expect(state.err.join('\n')).toContain('print_timeout');
+  });
+
+  test('an answer that fails the schema', async () => {
+    const { state, run } = world((s) => {
+      // What agy prints when its answer does not pass --json-schema: no structured output.
+      s.agyOutput = () =>
+        JSON.stringify({
+          event: 'result',
+          result: { status: 'SUCCESS', response: 'Calling finish failed validation.' },
+        });
+    });
+    expect(await run({ reviewer: 'gemini' })).toBe(EXIT.error);
+    failsAsAReviewerError(state);
+  });
+});
+
+describe('an unknown reviewer is refused before anything is read or posted (issue 25, criterion 4)', () => {
+  test('review() refuses it before its first command', async () => {
+    const { state, run } = world();
+    await expect(run({ reviewer: 'claude' })).rejects.toThrow(/codex or gemini/);
+    expect(state.calls).toEqual([]);
   });
 });
