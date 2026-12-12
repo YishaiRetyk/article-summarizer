@@ -16,7 +16,7 @@ import { MAX_DOCUMENT_DEPTH, MAX_DOCUMENT_ELEMENTS } from '../limits';
  * Depth is limited too, because elements alone do not bound the time: Readability 0.6.0 takes
  * longer per element the deeper they nest (50,000 `<div>`s in one chain took a minute and
  * ended in a stack overflow). The two limits were set together by measurement, which spec
- * section 19 records: the slowest document found within them takes about 2.5 s.
+ * section 19 records: the slowest document found within them takes about 2 s.
  */
 export function isOverTheElementCap(html: string): boolean {
   let elements = 0;

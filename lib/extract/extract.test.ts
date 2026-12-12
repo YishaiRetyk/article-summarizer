@@ -175,10 +175,10 @@ describe('Criterion 6: the element cap, applied before the document is parsed', 
   const nested = (depth: number) =>
     `<!doctype html><html><body>${'<font>'.repeat(depth - 3)}<p>${words(600)}</p></body></html>`;
 
-  test('a document of exactly 14,000 elements is read; one more and it is refused, unparsed', () => {
-    expect(extract(withElements(14_000)).ok).toBe(true);
+  test('a document of exactly 12,000 elements is read; one more and it is refused, unparsed', () => {
+    expect(extract(withElements(12_000)).ok).toBe(true);
     expect(parseHTML).toHaveBeenCalledTimes(1);
-    expect(extract(withElements(14_001))).toEqual(UNREADABLE);
+    expect(extract(withElements(12_001))).toEqual(UNREADABLE);
     expect(extract(`${article}${'<b></b>'.repeat(290_000)}`)).toEqual(UNREADABLE); // 2 MB of them
     expect(parseHTML).toHaveBeenCalledTimes(1);
   });

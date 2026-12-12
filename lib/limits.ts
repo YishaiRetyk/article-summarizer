@@ -14,9 +14,10 @@ export const MAX_BODY_BYTES = 2 * 1024 * 1024;
 /**
  * Spec 6.6: the element cap, and how deep elements may nest. A document over either is
  * unreadable. Both were set by measurement, so that the slowest document found within them
- * takes about 2.5 s to extract (see lib/extract/document-size.ts and spec section 19).
+ * takes about 2 s to extract, the budget of spec 6.10 (see lib/extract/document-size.ts and
+ * spec section 19). Extraction cannot be interrupted, so these caps are what hold that budget.
  */
-export const MAX_DOCUMENT_ELEMENTS = 14_000;
+export const MAX_DOCUMENT_ELEMENTS = 12_000;
 export const MAX_DOCUMENT_DEPTH = 64;
 /** Spec 6.6: the floor. Shorter text is unreadable. */
 export const MIN_TEXT_CHARS = 500;
