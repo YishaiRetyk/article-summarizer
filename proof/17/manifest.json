@@ -1,10 +1,10 @@
 {
   "issue": 17,
   "pull_request": 18,
-  "commit": "6103ad191ba36011e046c9d4470b702b358f9347",
-  "target": "https://article-summarizer-6ght1sp9s-retyk.vercel.app",
+  "commit": "74c603d777f19a627bfef86c31fddb2291ba5d55",
+  "target": "https://article-summarizer-ld3hrx38q-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T17:46:56Z",
+  "captured_at": "2026-12-12T17:54:08Z",
   "entries": [
     {
       "criterion": 1,
