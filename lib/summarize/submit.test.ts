@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { sentenceFor, shortLink, submitSummary, withScheme } from './submit';
+import { sentenceFor, shortLink, steerCharacters, submitSummary, withScheme } from './submit';
 
 const row = {
   id: '00000000-0000-4000-8000-000000000001',
@@ -21,7 +21,7 @@ describe('The request the page sends', () => {
   test('one POST of JSON { url } to /api/summarize, with the signal', async () => {
     const fetchImpl = answer(201, { summary: row, cached: false, requestId: 'r' });
     const s = signal();
-    await submitSummary('https://news.example.com/a', s, fetchImpl);
+    await submitSummary({ url: 'https://news.example.com/a', steer: '' }, s, fetchImpl);
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(fetchImpl).toHaveBeenCalledWith('/api/summarize', {
       method: 'POST',
@@ -29,6 +29,26 @@ describe('The request the page sends', () => {
       body: '{"url":"https://news.example.com/a"}',
       signal: s,
     });
+  });
+
+  test('a steer is sent as typed beside the link; an empty one is not sent', async () => {
+    const fetchImpl = answer(201, { summary: row, cached: false, requestId: 'r' });
+    await submitSummary(
+      { url: 'https://a.example/b', steer: ' For a beginner ' },
+      signal(),
+      fetchImpl,
+    );
+    await submitSummary({ url: 'https://a.example/b', steer: '' }, signal(), fetchImpl);
+    const bodies = vi.mocked(fetchImpl).mock.calls.map((c) => (c[1] as RequestInit).body);
+    expect(bodies).toEqual([
+      '{"url":"https://a.example/b","steer":" For a beginner "}',
+      '{"url":"https://a.example/b"}',
+    ]);
+  });
+
+  test('characters are counted as the server counts them: an emoji is one', async () => {
+    expect(steerCharacters('😀'.repeat(3))).toBe(3);
+    expect(steerCharacters('abc')).toBe(3);
   });
 
   test('a link without a scheme gets https:// in front; a mistyped scheme is left alone', () => {
@@ -51,20 +71,58 @@ describe('The request the page sends', () => {
 describe('What comes back', () => {
   test('201 is a new row, 200 is not', async () => {
     expect(
-      await submitSummary('u', signal(), answer(201, { summary: row, cached: false })),
-    ).toEqual({ kind: 'success', created: true, summary: row });
-    expect(await submitSummary('u', signal(), answer(200, { summary: row, cached: true }))).toEqual(
-      { kind: 'success', created: false, summary: row },
-    );
+      await submitSummary(
+        { url: 'u', steer: '' },
+        signal(),
+        answer(201, { summary: row, cached: false }),
+      ),
+    ).toEqual({ kind: 'success', created: true, summary: row, steerIgnored: false });
+    expect(
+      await submitSummary(
+        { url: 'u', steer: '' },
+        signal(),
+        answer(200, { summary: row, cached: true }),
+      ),
+    ).toEqual({ kind: 'success', created: false, summary: row, steerIgnored: false });
   });
 
   test('invalid_url is a refusal about the field', async () => {
     const body = { error: { code: 'invalid_url', message: 'x', requestId: 'r' } };
-    expect(await submitSummary('u', signal(), answer(400, body))).toEqual({
+    expect(await submitSummary({ url: 'u', steer: '' }, signal(), answer(400, body))).toEqual({
       kind: 'failure',
       code: 'invalid_url',
       message: "That doesn't look like a link to a web page. Check it and try again.",
-      field: true,
+      field: 'url',
+    });
+  });
+
+  test('invalid_steer and steer_limit_reached are refusals about the steer field', async () => {
+    for (const [status, code, message] of [
+      [400, 'invalid_steer', "That steer can't be used: up to 120 characters, one line, no links."],
+      [
+        409,
+        'steer_limit_reached',
+        'This link already has five steered summaries. Summarize it without a steer, or read the existing ones.',
+      ],
+    ] as const) {
+      const body = { error: { code, message: 'x', requestId: 'r' } };
+      expect(await submitSummary({ url: 'u', steer: 's' }, signal(), answer(status, body))).toEqual(
+        { kind: 'failure', code, message, field: 'steer' },
+      );
+    }
+  });
+
+  test('steerIgnored in the response is passed on; anything but true is false', async () => {
+    const ignored = answer(201, { summary: row, cached: false, steerIgnored: true });
+    expect(await submitSummary({ url: 'u', steer: 's' }, signal(), ignored)).toEqual({
+      kind: 'success',
+      created: true,
+      summary: row,
+      steerIgnored: true,
+    });
+    const odd = answer(200, { summary: row, cached: false, steerIgnored: 'yes' });
+    expect(await submitSummary({ url: 'u', steer: 's' }, signal(), odd)).toMatchObject({
+      steerIgnored: false,
     });
   });
 
@@ -72,9 +130,11 @@ describe('What comes back', () => {
     const limited = {
       error: { code: 'rate_limited', message: 'x', requestId: 'r', retryAfterSeconds: 61 },
     };
-    expect(await submitSummary('u', signal(), answer(429, limited))).toMatchObject({
+    expect(
+      await submitSummary({ url: 'u', steer: '' }, signal(), answer(429, limited)),
+    ).toMatchObject({
       message: 'You can summarize 10 links an hour. Try again in 2 minutes.',
-      field: false,
+      field: null,
     });
     expect(
       sentenceFor({ code: 'rate_limited', message: '', requestId: 'r', retryAfterSeconds: 5 }),
@@ -104,11 +164,15 @@ describe('What comes back', () => {
   test('an unknown code, a code with no sentence, or a body that is not JSON: "Something went wrong."', async () => {
     const wrong = 'Something went wrong. Try again.';
     expect(
-      await submitSummary('u', signal(), answer(500, { error: { code: 'nope' } })),
+      await submitSummary(
+        { url: 'u', steer: '' },
+        signal(),
+        answer(500, { error: { code: 'nope' } }),
+      ),
     ).toMatchObject({ message: wrong });
     expect(
       await submitSummary(
-        'u',
+        { url: 'u', steer: '' },
         signal(),
         answer(403, { error: { code: 'forbidden_origin', message: '' } }),
       ),
@@ -116,7 +180,7 @@ describe('What comes back', () => {
     const html = vi.fn(
       async () => new Response('<html>504</html>', { status: 504 }),
     ) as unknown as typeof fetch;
-    expect(await submitSummary('u', signal(), html)).toMatchObject({
+    expect(await submitSummary({ url: 'u', steer: '' }, signal(), html)).toMatchObject({
       kind: 'failure',
       message: wrong,
     });
@@ -126,12 +190,16 @@ describe('What comes back', () => {
     const offline = vi.fn(async () => {
       throw new TypeError('Failed to fetch');
     }) as unknown as typeof fetch;
-    expect(await submitSummary('u', signal(), offline)).toEqual({ kind: 'offline' });
+    expect(await submitSummary({ url: 'u', steer: '' }, signal(), offline)).toEqual({
+      kind: 'offline',
+    });
     const controller = new AbortController();
     controller.abort();
     const aborted = vi.fn(async () => {
       throw new DOMException('aborted', 'AbortError');
     }) as unknown as typeof fetch;
-    expect(await submitSummary('u', controller.signal, aborted)).toEqual({ kind: 'aborted' });
+    expect(await submitSummary({ url: 'u', steer: '' }, controller.signal, aborted)).toEqual({
+      kind: 'aborted',
+    });
   });
 });

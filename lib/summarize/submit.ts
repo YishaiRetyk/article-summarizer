@@ -14,7 +14,21 @@ export const SENTENCES = {
   gaveUp:
     'No reply after a minute. If the summary was made, it will appear in the list. Otherwise try again.',
   offline: "Couldn't reach the server. Check your connection and try again.",
+  steerIgnored:
+    "That steer asked for more than a summary can change, so here is the ordinary summary. A steer can choose what to emphasize or who it's for.",
 } as const;
+
+/** The quick picks under the steer field (spec 11.2). */
+export const QUICK_PICKS = ['For a beginner', 'Just the numbers', 'For an expert'] as const;
+/** The steer's count shows from this many characters (spec 11.2). */
+export const STEER_COUNT_FROM = 100;
+/** The spoken count waits this long after the typing stops (spec 11.2). */
+export const STEER_COUNT_SPOKEN_AFTER_MS = 1_000;
+
+/** Characters as the server counts them: code points, so an emoji is one. */
+export function steerCharacters(steer: string): number {
+  return [...steer].length;
+}
 
 /** The example link of "Try an example" (as the prototype). */
 export const EXAMPLE_URL = 'https://paulgraham.com/greatwork.html';
@@ -22,12 +36,21 @@ export const EXAMPLE_URL = 'https://paulgraham.com/greatwork.html';
 export const SLOW_AFTER_MS = 10_000;
 export const GIVE_UP_AFTER_MS = 60_000;
 
-/** Refusals about the link field, shown under it rather than on the plate (spec 11.5). */
-const FIELD_CODES: ReadonlySet<string> = new Set(['invalid_url']);
+/** Refusals about one field, shown under it rather than on the plate (spec 11.5). */
+const FIELD_OF: Readonly<Record<string, 'url' | 'steer'>> = {
+  invalid_url: 'url',
+  invalid_steer: 'steer',
+  steer_limit_reached: 'steer',
+};
+
+/** What the visitor typed: the link (with its scheme) and the steer, as typed. */
+export type SubmitInput = { url: string; steer: string };
 
 export type SubmitOutcome =
-  | { kind: 'success'; created: boolean; summary: unknown }
-  | { kind: 'failure'; code: string; message: string; field: boolean }
+  /** `steerIgnored`: a steer was sent and not applied; the summary is the ordinary one. */
+  | { kind: 'success'; created: boolean; summary: unknown; steerIgnored: boolean }
+  /** `field`: the field the refusal is about, or null when it goes on the plate. */
+  | { kind: 'failure'; code: string; message: string; field: 'url' | 'steer' | null }
   /** The request could not be sent or no answer came: no connection. */
   | { kind: 'offline' }
   /** The signal fired: the page gave up. */
@@ -62,11 +85,12 @@ export function sentenceFor(error: FailureBody['error'] | undefined): string {
 }
 
 export async function submitSummary(
-  url: string,
+  { url, steer }: SubmitInput,
   signal: AbortSignal,
   fetchImpl: typeof fetch = fetch,
 ): Promise<SubmitOutcome> {
-  const body: SummarizeRequest = { url };
+  // The server normalizes and judges the steer; an empty one is not sent.
+  const body: SummarizeRequest = steer === '' ? { url } : { url, steer };
   let response: Response;
   try {
     response = await fetchImpl('/api/summarize', {
@@ -89,10 +113,15 @@ export async function submitSummary(
   if (response.status === 200 || response.status === 201) {
     const success = json as Partial<SummarizeSuccess> | null;
     if (success && typeof success.summary === 'object' && success.summary !== null) {
-      return { kind: 'success', created: response.status === 201, summary: success.summary };
+      return {
+        kind: 'success',
+        created: response.status === 201,
+        summary: success.summary,
+        steerIgnored: success.steerIgnored === true,
+      };
     }
   }
   const error = (json as Partial<FailureBody> | null)?.error;
   const code = error && knownCode(error.code) ? error.code : 'internal_error';
-  return { kind: 'failure', code, message: sentenceFor(error), field: FIELD_CODES.has(code) };
+  return { kind: 'failure', code, message: sentenceFor(error), field: FIELD_OF[code] ?? null };
 }

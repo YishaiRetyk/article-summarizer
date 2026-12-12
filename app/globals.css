@@ -72,9 +72,9 @@ h1 {
   letter-spacing: -0.015em;
 }
 
-/* The intake well (issue #5): the link field with "Try an example", Summarize, and the notice.
-   Wells (the darker ground) are where the visitor writes; plates are what the app says. The steer
-   field comes with issue #6, so the grid has the link field and the button only. */
+/* The intake well: the link field with "Try an example", the steer field with its count and its
+   quick picks, Summarize, and the notice. Wells (the darker ground) are where the visitor writes;
+   plates are what the app says. */
 .well {
   margin-block-start: 1.25rem;
   background: var(--well);
@@ -82,11 +82,11 @@ h1 {
   border-radius: 6px;
   overflow: hidden;
 }
-/* The label in the first row; the field and the button in the second, so the button is as tall
-   as the field; and in the third what belongs under the field: its error. */
+/* Labels in the first row; fields and the button in the second, so the button is as tall as the
+   fields; and in the third what belongs under a field: its error, and the steer's quick picks. */
 .well-form {
   display: grid;
-  grid-template: auto auto auto / minmax(0, 1fr) auto;
+  grid-template: auto auto auto / minmax(0, 3fr) minmax(0, 2fr) auto;
   grid-auto-flow: column;
   column-gap: 0.625rem;
   padding: 1.125rem 1.25rem;
@@ -101,8 +101,10 @@ label {
   font: 0.75rem/1.3 var(--mono);
   color: var(--muted);
 }
-/* The label shares its line with "Try an example", which costs no height: the button is 25px high
-   for the finger, and its negative margin keeps the line as high as a label alone. */
+/* A label shares its line with something at the far end: "Try an example" for the link field, and
+   the character count for the steer field from 100 characters. Neither costs any height. The
+   button is 25px high for the finger; its negative margin keeps the line as high as a label
+   alone. */
 .lbl {
   align-self: end;
   display: flex;
@@ -110,6 +112,14 @@ label {
   align-items: flex-start;
   gap: 0.75rem;
   min-width: 0;
+}
+.count {
+  flex: none;
+  font: 0.75rem/1.3 var(--mono);
+  color: var(--soft);
+}
+.count[data-full] {
+  color: var(--accent);
 }
 .quiet {
   flex: none;
@@ -128,8 +138,10 @@ label {
   color: var(--accent);
   text-decoration-color: currentColor;
 }
-/* While a submission is waiting the field is read-only, so the button that fills it rests too. */
-.quiet[aria-disabled='true'] {
+/* While a submission is waiting the fields are read-only, so the two kinds of button that fill
+   them rest too. */
+.quiet[aria-disabled='true'],
+.pick[aria-disabled='true'] {
   color: var(--muted);
   cursor: progress;
 }
@@ -167,6 +179,29 @@ input[aria-invalid='true'] {
 }
 .under {
   min-width: 0;
+}
+/* Quick picks: three small buttons that fill the steer field. One line where it fits (it does from
+   390px up); below that they wrap. Their line is taller than a one-line error, so an error under
+   the link field adds no height on a wide screen. */
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-block-start: 0.5rem;
+}
+.pick {
+  border: 1px solid var(--rim);
+  border-radius: 3px;
+  padding: calc(0.25rem - 1px) 0.4375rem;
+  background: var(--card);
+  color: var(--soft);
+  cursor: pointer;
+  white-space: nowrap;
+  font: 0.75rem/1.4 var(--sans);
+}
+.pick:hover:not([aria-disabled='true']) {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 /* An error sits under the field it is about. The element is there from the start, empty, because
    it is a live region. */
@@ -610,6 +645,9 @@ footer {
   }
   .go {
     grid-row: auto;
+  }
+  .fld + .fld .lbl,
+  .go {
     margin-block-start: 0.75rem;
   }
   .well-form,

@@ -1,7 +1,8 @@
 'use client';
-// The form (spec 11.2, 11.5, 11.6, 11.7), as the prototype's without the steer field (issue #6):
-// the link field with "Try an example", Summarize, and the notice. A refusal about the link shows
-// under the field; everything else about a submission shows on the status plate above the list.
+// The form (spec 11.2, 11.5, 11.6, 11.7), as the prototype's: the link field with "Try an
+// example", the steer field with its quick picks and its count, Summarize, and the notice. A
+// refusal about one field shows under that field; everything else about a submission shows on the
+// status plate above the list.
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { pageMarks, type MarkStore } from '../lib/summaries/marks';
 import { placeSubmitted } from '../lib/summaries/place';
@@ -10,12 +11,17 @@ import { pageSummaries, type SummaryStore } from '../lib/summaries/store';
 import {
   EXAMPLE_URL,
   GIVE_UP_AFTER_MS,
+  QUICK_PICKS,
   SENTENCES,
   shortLink,
   SLOW_AFTER_MS,
+  STEER_COUNT_FROM,
+  STEER_COUNT_SPOKEN_AFTER_MS,
+  steerCharacters,
   submitSummary,
   withScheme,
 } from '../lib/summarize/submit';
+import { MAX_STEER_CHARS } from '../lib/limits';
 
 type Props = {
   store?: SummaryStore;
@@ -31,11 +37,16 @@ export function SummarizeForm({
   submit = submitSummary,
 }: Props) {
   const [link, setLink] = useState('');
+  const [steer, setSteer] = useState('');
   const [busy, setBusy] = useState(false);
   const [fieldError, setFieldError] = useState('');
+  const [steerError, setSteerError] = useState('');
   const [said, setSaid] = useState('');
+  const [countSaid, setCountSaid] = useState('');
   const busyNow = useRef(false);
   const field = useRef<HTMLInputElement>(null);
+  const steerField = useRef<HTMLInputElement>(null);
+  const countTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const button = useRef<HTMLButtonElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const request = useRef<AbortController | null>(null);
@@ -44,15 +55,47 @@ export function SummarizeForm({
   useEffect(
     () => () => {
       timers.current.forEach(clearTimeout);
+      clearTimeout(countTimer.current);
       request.current?.abort();
     },
     [],
   );
 
+  // A refusal about one field shows under it, marks it invalid and takes the focus to it.
   const refuseField = (message: string) => {
     setFieldError(message);
+    setSteerError('');
     plate.set(EMPTY_PLATE);
     field.current?.focus();
+  };
+  const refuseSteer = (message: string) => {
+    setSteerError(message);
+    setFieldError('');
+    plate.set(EMPTY_PLATE);
+    steerField.current?.focus();
+  };
+
+  // The steer and its count. On screen the count follows every change; the copy a screen reader
+  // hears is a hidden status region, filled one second after the typing stops.
+  const changeSteer = (value: string) => {
+    setSteer(value);
+    clearTimeout(countTimer.current);
+    const n = steerCharacters(value);
+    countTimer.current = setTimeout(
+      () => setCountSaid(n >= STEER_COUNT_FROM ? `${n} of ${MAX_STEER_CHARS} characters` : ''),
+      STEER_COUNT_SPOKEN_AFTER_MS,
+    );
+  };
+  const steerCount = steerCharacters(steer);
+
+  // A quick pick replaces the steer, submits nothing, takes away a refusal shown under the steer
+  // field, and puts the focus in it, which is how a screen reader hears the new value. While a
+  // submission is waiting it does nothing.
+  const pick = (value: string) => {
+    if (busyNow.current) return;
+    changeSteer(value);
+    setSteerError('');
+    steerField.current?.focus();
   };
 
   // "Try an example" fills the field, submits nothing, and hands the focus to Summarize. While a
@@ -76,6 +119,7 @@ export function SummarizeForm({
     const url = withScheme(link);
     setLink(url);
     setFieldError('');
+    setSteerError('');
     busyNow.current = true;
     setBusy(true);
     plate.set({ tone: 'busy', message: SENTENCES.waiting, url });
@@ -87,7 +131,7 @@ export function SummarizeForm({
       // The page gives up at 60 s. The client never retries on its own.
       setTimeout(() => controller.abort(), GIVE_UP_AFTER_MS),
     ];
-    const outcome = await submit(url, controller.signal);
+    const outcome = await submit({ url, steer }, controller.signal);
     timers.current.forEach(clearTimeout);
     timers.current = [];
     request.current = null;
@@ -100,13 +144,16 @@ export function SummarizeForm({
         plate.set({ tone: 'fail', message: 'Something went wrong. Try again.', url });
         return;
       }
-      const message =
-        mark === 'new'
+      // An ignored steer: the ordinary row is tagged `new` or highlighted like a hit, and the
+      // plate says why the steer was not used. The link and the steer stay in their fields.
+      const message = outcome.steerIgnored
+        ? SENTENCES.steerIgnored
+        : mark === 'new'
           ? SENTENCES.created
           : mark === 'pin'
             ? SENTENCES.savedEarlier
             : SENTENCES.hit;
-      plate.set({ tone: 'ok', message, url });
+      plate.set({ tone: outcome.steerIgnored ? 'fail' : 'ok', message, url });
       if (mark === 'hit') {
         const id = (outcome.summary as { id: string }).id;
         requestAnimationFrame(() => {
@@ -117,8 +164,11 @@ export function SummarizeForm({
       }
       return;
     }
-    // After any failure the link stays in its field.
-    if (outcome.kind === 'failure' && outcome.field) return refuseField(outcome.message);
+    // After any failure the link and the steer stay in their fields.
+    if (outcome.kind === 'failure' && outcome.field === 'url') return refuseField(outcome.message);
+    if (outcome.kind === 'failure' && outcome.field === 'steer') {
+      return refuseSteer(outcome.message);
+    }
     const message =
       outcome.kind === 'failure'
         ? outcome.message
@@ -165,6 +215,56 @@ export function SummarizeForm({
             <p className="vh" role="status">
               {said}
             </p>
+          </div>
+        </div>
+        <div className="fld">
+          <div className="lbl">
+            <label htmlFor="steer">Steer the summary (optional)</label>
+            <span
+              className="count"
+              aria-hidden="true"
+              hidden={steerCount < STEER_COUNT_FROM}
+              data-full={steerCount >= MAX_STEER_CHARS ? '' : undefined}
+            >
+              {steerCount >= STEER_COUNT_FROM ? `${steerCount} / ${MAX_STEER_CHARS}` : ''}
+            </span>
+          </div>
+          <input
+            ref={steerField}
+            id="steer"
+            name="steer"
+            type="text"
+            maxLength={MAX_STEER_CHARS}
+            dir="auto"
+            enterKeyHint="go"
+            autoComplete="off"
+            value={steer}
+            readOnly={busy}
+            onChange={(e) => changeSteer(e.target.value)}
+            aria-invalid={steerError ? true : undefined}
+            aria-describedby="steer-err steer-said notice"
+          />
+          <div className="under">
+            <p id="steer-err" className="err" aria-live="polite">
+              {steerError}
+            </p>
+            {/* The count as a screen reader hears it: a second after the typing stops. */}
+            <p id="steer-said" className="vh" role="status">
+              {countSaid}
+            </p>
+            <div className="picks" role="group" aria-label="Quick picks for the steer">
+              {QUICK_PICKS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className="pick"
+                  aria-disabled={busy}
+                  onClick={() => pick(value)}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
         <button ref={button} type="submit" className="go" aria-disabled={busy}>
