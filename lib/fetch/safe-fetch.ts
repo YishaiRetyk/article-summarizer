@@ -233,7 +233,7 @@ class Judged extends Error {}
 /**
  * An undici interceptor that judges each response as its headers arrive, before anything is
  * passed on. A page goes on to undici's fetch; anything else is aborted, and neither its
- * headers nor any chunk of its body goes further.
+ * headers nor any chunk of its body goes further. Informational (1xx) responses are skipped.
  */
 function judgeBeforeTheBody(judged: {
   judgement?: Judgement;
@@ -244,6 +244,11 @@ function judgeBeforeTheBody(judged: {
       onRequestStart: (...args) => handler.onRequestStart?.(...args),
       onRequestUpgrade: (...args) => handler.onRequestUpgrade?.(...args),
       onResponseStart(controller, statusCode, responseHeaders, statusMessage) {
+        // An informational response (103 Early Hints, 102 Processing) is not the answer: it is
+        // neither judged nor passed on, and the final response that follows it is. undici's own
+        // fetch skips these too, and the guard's handler above accepts only one response start.
+        // undici refuses an unasked-for 100 or 101 itself, before any handler sees it.
+        if (statusCode < 200) return;
         const judgement = judge(statusCode, responseHeaders);
         judged.judgement = judgement;
         if (judgement.type !== 'page') {

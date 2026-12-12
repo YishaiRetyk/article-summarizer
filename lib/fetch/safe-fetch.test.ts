@@ -570,3 +570,97 @@ describe('Issue 15, items 15 and 16: an XHTML page, from the bytes on the wire t
     });
   });
 });
+
+describe('Review round 11 on #13: informational (1xx) responses before the final one', () => {
+  /** Writes the bytes on the socket as they are: the informational responses, then the rest. */
+  const onTheWire =
+    (bytes: string): RequestListener =>
+    (request) =>
+      void request.socket.end(bytes);
+  const hints = (status = '103 Early Hints') =>
+    `HTTP/1.1 ${status}\r\nlink: </style.css>; rel=preload; as=style\r\n\r\n`;
+  const final = (status: string, headers: Record<string, string | number>, body = '') =>
+    `HTTP/1.1 ${status}\r\n${Object.entries({
+      'content-length': Buffer.byteLength(body),
+      ...headers,
+    })
+      .map(([name, value]) => `${name}: ${value}\r\n`)
+      .join('')}connection: close\r\n\r\n${body}`;
+  const HTML = { 'content-type': 'text/html' };
+
+  test('a 103, then a 404: upstream_not_found', async () => {
+    serve(1, onTheWire(hints() + final('404 Not Found', HTML, 'not found')));
+    expect(await get(1)).toEqual({ ok: false, kind: 'upstream_not_found', upstreamStatus: 404 });
+  });
+
+  test('a 103, then a 200 page: the page is read', async () => {
+    serve(1, onTheWire(hints() + final('200 OK', HTML, PAGE)));
+    expect(await get(1)).toEqual({
+      ok: true,
+      html: PAGE,
+      upstreamStatus: 200,
+      mediaType: 'text/html',
+    });
+  });
+
+  test('a 103, then a redirect: followed, the next hop dialed at its own address', async () => {
+    serve(1, onTheWire(hints() + final('302 Found', { location: `http://${name(2)}/` })));
+    serve(2, onTheWire(hints() + final('200 OK', HTML, PAGE)));
+    expect(await get(1)).toEqual({
+      ok: true,
+      html: PAGE,
+      upstreamStatus: 200,
+      mediaType: 'text/html',
+    });
+    expect(site.dialed).toEqual(dialedTo(1, 2));
+  });
+
+  test('several 1xx in a row, then the final response', async () => {
+    const informational = hints('102 Processing') + hints() + hints() + hints('199 Whatever');
+    serve(1, onTheWire(informational + final('200 OK', HTML, PAGE)));
+    expect(await get(1)).toEqual({
+      ok: true,
+      html: PAGE,
+      upstreamStatus: 200,
+      mediaType: 'text/html',
+    });
+  });
+
+  test.each([
+    ['a PDF', final('200 OK', { 'content-type': 'application/pdf' }, '%PDF-1.7'), 'not_html'],
+    [
+      'a Content-Length over 2 MB',
+      final('200 OK', { ...HTML, 'content-length': MAX_BODY_BYTES + 1 }),
+      'page_too_large',
+    ],
+    ['a 403', final('403 Forbidden', HTML, 'no'), 'upstream_forbidden'],
+  ])('a 103, then %s: still refused on the final response', async (_case, response, kind) => {
+    serve(1, onTheWire(hints() + response));
+    const status = Number(response.slice(9, 12));
+    expect(await get(1)).toEqual({ ok: false, kind, upstreamStatus: status });
+  });
+
+  // undici's HTTP/1 parser refuses these itself, before any handler sees them: an unasked-for
+  // 100 Continue ("bad response") and a 101 Switching Protocols when no upgrade was asked for
+  // ("bad upgrade"). safeFetch never sends Expect or Upgrade, so either is a broken response.
+  test.each([
+    ['100 Continue', hints('100 Continue')],
+    [
+      '101 Switching Protocols',
+      'HTTP/1.1 101 Switching Protocols\r\nupgrade: websocket\r\nconnection: upgrade\r\n\r\n',
+    ],
+  ])(
+    'an unasked-for %s is a failed fetch, at once, and nothing reaches the caller',
+    async (_case, first) => {
+      serve(1, onTheWire(first + final('200 OK', HTML, PAGE)));
+      expect(await get(1)).toEqual({ ok: false, kind: 'fetch_failed' });
+      expect(site.dialed).toEqual(dialedTo(1));
+    },
+  );
+
+  test('1xx responses and then no final one: the deadline still ends the fetch', async () => {
+    serve(1, (request) => void request.socket.write(hints() + hints()));
+    expect(await get(1, '/', { timeoutMs: 250 })).toEqual({ ok: false, kind: 'fetch_timeout' });
+    expect(site.dialed).toEqual(dialedTo(1));
+  });
+});
