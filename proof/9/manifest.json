@@ -1,10 +1,10 @@
 {
   "issue": 9,
   "pull_request": 24,
-  "commit": "4d553ca6d68a961a0c27dc1ddfaaa8ed6cfb1b0f",
+  "commit": "c558ef7f2fbc4123056dfa093e33af591da755fc",
   "target": "https://article-summarizer-git-issue-9-keep-awake-readme-finish-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T19:26:16Z",
+  "captured_at": "2026-12-12T19:47:49Z",
   "entries": [
     {
       "criterion": 1,
@@ -68,7 +68,7 @@
     },
     {
       "criterion": 5,
-      "shows": "The README's table and .env.example name the same 13 variables, and a test checks that and that the code reads no name outside them.",
+      "shows": "The README's table and .env.example name the same 15 variables, and a test checks that and that the app's code reads exactly those names.",
       "evidence": [
         {
           "kind": "text",
@@ -96,7 +96,7 @@
     },
     {
       "criterion": 7,
-      "shows": "The pipeline doc gives each of the 19 items of spec section 17 an outcome, done with what was found or not done with the reason, and marks the five that wait for production or issue #8.",
+      "shows": "The pipeline doc gives each of the 19 items of spec section 17 an outcome, done with what was found or not done with the reason, and marks open the three that wait for production: items 6, 7 and 17.",
       "evidence": [
         {
           "kind": "text",

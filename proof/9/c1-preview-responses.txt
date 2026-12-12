@@ -1,6 +1,6 @@
 Issue #9, criterion 1: the keep-awake route's two responses on this branch's preview.
 
-Deployment: dpl_3SeMe9a4F3kjCfzCVgacPw7duRF5, state READY, commit 4d553ca6d68a961a0c27dc1ddfaaa8ed6cfb1b0f,
+Deployment: dpl_ER1Ns1dqQkiVTSJKWxkgZEVyMjMB, state READY, commit c558ef7f2fbc4123056dfa093e33af591da755fc,
 read through the Vercel MCP (get_deployment); alias
 https://article-summarizer-git-issue-9-keep-awake-readme-finish-retyk.vercel.app
 
@@ -8,12 +8,12 @@ Each call is a GET of /api/keep-awake that sends Vercel's protection bypass head
 Vercel's login). The second also sends "Authorization: Bearer <CRON_SECRET>", the header Vercel's cron
 sends. Only the status and the body were printed; no secret was.
 
-Without the secret, 2026-12-12T19:26:15Z:
+Without the secret, 2026-12-12T19:47:48Z:
 
 {"error":"unauthorized"}
 HTTP 401
 
-With the secret, 2026-12-12T19:26:16Z:
+With the secret, 2026-12-12T19:47:49Z:
 
 {"ok":true}
 HTTP 200
