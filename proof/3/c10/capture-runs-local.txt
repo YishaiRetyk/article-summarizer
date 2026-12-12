@@ -1,0 +1,2 @@
+{"browser":"chrome","url":"http://localhost:3105/","final_url":"http://localhost:3105/","status":200,"title":"Article summaries","viewport":"1280x900","cookies":[],"png":"proof/3/c10/local-chrome.png","txt":"proof/3/c10/local-chrome.txt"}
+{"browser":"firefox","url":"http://localhost:3105/","final_url":"http://localhost:3105/","status":200,"title":"Article summaries","viewport":"1280x900","cookies":[],"png":"proof/3/c10/local-firefox.png","txt":"proof/3/c10/local-firefox.txt"}

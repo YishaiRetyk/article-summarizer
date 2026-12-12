@@ -1,0 +1,15 @@
+waited for document.querySelector('.blank').textContent.includes('unavailable')
+the list says: "The list is unavailable right now. Try again shortly.Try again"
+button: ["Try again aria-disabled=false disabled=false"]
+shot unavailable
+the local proxy now forwards to the preview project: "open"
+focus on: "Try again"
+did {"press":"Enter"}
+right after the press: "Loading summaries…Try again | aria-disabled=true | focus on: Try again"
+did {"press":"Enter"}
+after a second press while waiting (ignored): "Loading summaries…Try again | focus on: Try again"
+waited for document.querySelectorAll('.list > li').length > 0
+after Try again: "100 rows | blank: \"\""
+focus is on (the first row that arrived): "Live insert, run 2: Go slices and their arrays (opens in new tab) | row 1"
+shot recovered
+hosts: ["localhost:3104","localhost:54399"]

@@ -1,0 +1,16 @@
+Preview project (hhbbwibnnoelvajzizfr), captured 2026-12-12 through the Supabase MCP.
+
+mcp__supabase__list_migrations:
+{"migrations":[{"version":"20261211161002","name":"0001_tables_and_access"}]}
+
+Repo: the file supabase/migrations/0001_tables_and_access.sql, whose stem is the name above.
+
+The body the preview project recorded is the file, byte for byte. Its md5, as the database
+computes it with this select (mcp__supabase__execute_sql):
+  select name, md5(statements[1]), array_length(statements, 1)
+  from supabase_migrations.schema_migrations order by version;
+returned one row: the name above, one statement, md5 5a4eb4695f0f1cb3fe9c99eb3962a9bd.
+The md5 of the file in the repo, from md5sum, is the same: 5a4eb4695f0f1cb3fe9c99eb3962a9bd.
+
+Production (kxvbsdkkykeuplsagnyr): the orchestrator applies the file before the merge; its
+list_migrations is not captured here.
