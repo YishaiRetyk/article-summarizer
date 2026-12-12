@@ -1,14 +1,14 @@
 {
   "issue": 6,
   "pull_request": 21,
-  "commit": "3c7e3fd52b9894119fd8f61e0f72711cfc829fc6",
-  "target": "https://article-summarizer-lzscakme4-retyk.vercel.app",
+  "commit": "c37ef777ddad8c938dbe5e9906acc48e826d204e",
+  "target": "https://article-summarizer-lu08s2xhc-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T19:30:00Z",
+  "captured_at": "2026-12-12T21:40:00Z",
   "entries": [
     {
       "criterion": 1,
-      "shows": "The ci run of the proof commit passed the steer rules table (case, whitespace, 120 and 121 characters, a line break, a tab and other control characters, bidi overrides and isolates, <, >, ://, www. and an empty steer meaning none) and the lower-casing cases, as proof/6/tests.txt lists.",
+      "shows": "The ci run of the proof commit passed lib/summarize/steer.test.ts and steer-route.test.ts, which hold the steer rules table (case, whitespace, 120 and 121 characters, a line break, a tab and other control characters, bidi overrides and isolates, <, >, ://, www. and an empty steer meaning none) and the lower-casing cases, as proof/6/tests.txt shows.",
       "evidence": [
         {
           "kind": "text",
@@ -18,7 +18,7 @@
     },
     {
       "criterion": 2,
-      "shows": "The ci run passed the test that a case and spacing variant of a saved steer is a hit with no LLM call that keeps the first spelling (proof/6/tests.txt), and on the preview \"FOR A  Beginner\" returned the \"For a beginner\" row with cached true and zero attempts (proof/6/c8-preview-run.txt).",
+      "shows": "The ci run passed steer-route.test.ts, whose criterion 2 tests show a case and spacing variant of a saved steer is a hit with no LLM call that keeps the first spelling (proof/6/tests.txt), and on the preview \"for AN   EXPERT\" returned the \"For an expert\" row with cached true and zero attempts (proof/6/c8-preview-run.txt).",
       "evidence": [
         {
           "kind": "text",
@@ -32,7 +32,7 @@
     },
     {
       "criterion": 3,
-      "shows": "The ci run passed the test that a new steer on a saved URL never calls the fetch or the extraction and logs stored_text_reused true (proof/6/tests.txt), and the preview's log line for the steered Hebrew article shows stored_text_reused true with no fetch step (proof/6/c8-preview-run.txt).",
+      "shows": "The ci run passed steer-route.test.ts, whose criterion 3 test shows a new steer on a saved URL never calls the fetch or the extraction and logs stored_text_reused true (proof/6/tests.txt), and the preview's log line for the steered Hebrew article shows stored_text_reused true with no fetch step (proof/6/c8-preview-run.txt).",
       "evidence": [
         {
           "kind": "text",
@@ -46,7 +46,7 @@
     },
     {
       "criterion": 4,
-      "shows": "The ci run passed the tests that steer_applied false saves no steered row, saves or returns the ordinary row, and answers steerIgnored true, as proof/6/tests.txt lists.",
+      "shows": "The ci run passed steer-route.test.ts, whose criterion 4 tests show steer_applied false saves no steered row, saves or returns the ordinary row, and answers steerIgnored true, as proof/6/tests.txt shows.",
       "evidence": [
         {
           "kind": "text",
@@ -56,7 +56,7 @@
     },
     {
       "criterion": 5,
-      "shows": "The ci run passed the echo check's table (planted canary, planted Hebrew phrase, clean summary, falling against fallen, four-letter boundaries) and its outcomes: the ordinary row returned unsaved, one more unsteered attempt saved, and llm_invalid_output with no attempt left, as proof/6/tests.txt lists.",
+      "shows": "The ci run passed echo.test.ts and steer-route.test.ts, which hold the echo check's table (planted canary, planted Hebrew phrase, clean summary, falling against fallen, four-letter boundaries) and its outcomes: the ordinary row returned unsaved, one more unsteered attempt saved, llm_invalid_output with no attempt left, and llm_timeout without a reservation once the LLM stage is over, as proof/6/tests.txt shows.",
       "evidence": [
         {
           "kind": "text",
@@ -66,7 +66,7 @@
     },
     {
       "criterion": 6,
-      "shows": "The ci run passed the tests that a sixth steered row is refused with 409 steer_limit_reached before any counter is charged and that the save's refusal is answered the same way (proof/6/tests.txt), and on the preview project save_summary of migration 0003 made five steered rows and returned no row for a sixth, its advisory lock serializing simultaneous saves (proof/6/migration-preview.txt).",
+      "shows": "The ci run passed steer-route.test.ts and lib/server/supabase.test.ts, which show a sixth steered row refused with 409 steer_limit_reached before any counter is charged and the save's refusal answered the same way (proof/6/tests.txt), and on the preview project save_summary of migration 0003 made five steered rows and returned no row for a sixth, its advisory lock serializing simultaneous saves (proof/6/migration-preview.txt).",
       "evidence": [
         {
           "kind": "text",
@@ -116,11 +116,17 @@
     },
     {
       "criterion": 8,
-      "shows": "On the preview the steered submission of the saved Hebrew Wikipedia article on Pythagoras with \"For a beginner\" returned 201 with the steered row (response and log line in proof/6/c8-preview-run.txt), the row is in the production table read through the Supabase MCP (same file), it appeared at the top with the info control, and the open info control showed \"Steered by a visitor: For a beginner\" in Chrome (c8-chrome-created, c8-chrome-info-open) and Firefox (c8-firefox-info-open).",
+      "shows": "On the preview the steered submission of the saved Hebrew Wikipedia article on Pythagoras with \"For an expert\" returned 201 with the steered row (response and log line in proof/6/c8-preview-run.txt), the row is in the production table read through the Supabase MCP (same file), it appeared at the top of a list that did not have it before (c8-chrome-before, c8-chrome-created), and the open info control showed \"Steered by a visitor: For an expert\" in Chrome (c8-chrome-info-open) and Firefox (c8-firefox-info-open).",
       "evidence": [
         {
           "kind": "text",
           "path": "proof/6/c8-preview-run.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/6/c8-chrome-before.png",
+          "text_path": "proof/6/c8-chrome-before.txt",
+          "browser": "chrome"
         },
         {
           "kind": "screenshot",

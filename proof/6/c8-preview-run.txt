@@ -1,33 +1,37 @@
-Criterion 8 on the preview of commit 3c7e3fd52b9894119fd8f61e0f72711cfc829fc6:
-https://article-summarizer-lzscakme4-retyk.vercel.app (deployment dpl_3G8XQqjo4WgCeB8J2DPUL19Lmpk6, fra1),
-2026-12-12 19:25 UTC. The screenshots' .txt files are extracts of the page's visible text (each says so
+Criterion 8 on the preview of commit c37ef777ddad8c938dbe5e9906acc48e826d204e:
+https://article-summarizer-lu08s2xhc-retyk.vercel.app (deployment dpl_ETem26J2PyEGFtpqjUEeytR95C9v, fra1),
+2026-12-12 21:37 UTC. The screenshots' .txt files are extracts of the page's visible text (each says so
 in its first line); the responses below are shortened where marked.
 
 This branch's previews use the PRODUCTION database, so the row below is a real, public summary and
 stays. One new summary was made (one LLM attempt). The preview sits behind Vercel's login; every
 request carried x-vercel-protection-bypass, whose value is not written here.
 
-In Chrome (c8-chrome-steps.txt): the link of the Hebrew Wikipedia article on Pythagoras, already
-summarized without a steer, typed in the link field; the quick pick "For a beginner" pressed;
-Summarize pressed.
+Before (c8-chrome-before, and its line in c8-chrome-steps.txt): the list as loaded, the first rows
+"Lighthouse", "The Bus Ticket Theory of Genius", "Having Kids", "Writes and Write-Nots"; the plate empty.
+
+In Chrome: the link of the Hebrew Wikipedia article on Pythagoras, already summarized without a steer
+and with "For a beginner", typed in the link field; the quick pick "For an expert" pressed; Summarize
+pressed; the capture then waited for the response and for Summarize to be ready again (logged).
 
 Response 1 (recorded in the page from its own fetch; the full body is in c8-chrome-steps.txt):
-  status 201, X-Request-Id 71fe0ea0-b96f-4328-9895-921962a5f152, "cached":false, no steerIgnored,
-  summary id ee479c1e-cbb9-4032-9af6-49ce6a0c81f7,
+  status 201, X-Request-Id 3c9b0df6-a5e3-4a2f-af0a-c119001be896, "cached":false, no steerIgnored,
+  summary id c66745fc-44d3-483b-a2f5-94c4cf3be916,
   url https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1,
-  steer "For a beginner", title "פיתגורס", language he, truncated false,
-  created_at 2026-12-12T19:25:45.207495+00:00, a Hebrew takeaway and three key points.
-  The page: "Summarized. It's at the top of the list."; the first row "פיתגורס", tagged new, with the
-  button "How this summary was steered" (c8-chrome-created). Pressed: aria-expanded true, text
-  "Steered by a visitor: For a beginner" (c8-chrome-info-open). In Firefox, the page opened afresh,
-  the same button pressed: aria-expanded true, the same text (c8-firefox-info-open, c8-firefox-steps.txt).
+  steer "For an expert", title "פיתגורס", language he, truncated false, a Hebrew takeaway and three key points.
+After: "Summarized. It's at the top of the list."; the first row now "פיתגורס", tagged new, with the button
+  "How this summary was steered", aria-expanded false (c8-chrome-created). After pressing it:
+  aria-expanded true, text "Steered by a visitor: For an expert" (c8-chrome-info-open).
+In Firefox, the page opened afresh: that row's info control first aria-expanded false with no text,
+  then, pressed, aria-expanded true and "Steered by a visitor: For an expert" (c8-firefox-info-open,
+  c8-firefox-steps.txt).
 
-Its log line (vercel logs, deployment dpl_3G8XQqjo4WgCeB8J2DPUL19Lmpk6, 19:25:45.292Z):
-  {"request_id":"71fe0ea0-b96f-4328-9895-921962a5f152","outcome_code":"created","status":201,"hit":false,
+Its log line (vercel logs, deployment dpl_ETem26J2PyEGFtpqjUEeytR95C9v, 21:37:27.449Z):
+  {"request_id":"3c9b0df6-a5e3-4a2f-af0a-c119001be896","outcome_code":"created","status":201,"hit":false,
    "url_host":"he.wikipedia.org","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite",
    "attempts":1,"truncated":false,"extracted_chars":12753,"steer_sent":true,"steer_applied":true,
    "stored_text_reused":true,"prune_failed":false,
-   "durations_ms":{"door":1,"lookup":237,"steer":79,"limits":88,"text":89,"llm":1296,"save":123,"prune":55}}
+   "durations_ms":{"door":1,"lookup":158,"steer":69,"limits":70,"text":67,"llm":1443,"save":168,"prune":73}}
   stored_text_reused true, upstream_status null, and no fetch or extract duration: nothing was fetched.
 
 The saved rows of that URL, through the Supabase MCP (a select on kxvbsdkkykeuplsagnyr, read only):
@@ -35,9 +39,10 @@ The saved rows of that URL, through the Supabase MCP (a select on kxvbsdkkykeupl
   where url = 'https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1' order by created_at;
   99553a91-a33f-49fb-b942-7e7e4ee1de7c | '' | '' | פיתגורס | he | false | 2026-12-12 18:07:05.988291+00
   ee479c1e-cbb9-4032-9af6-49ce6a0c81f7 | 'For a beginner' | 'for a beginner' | פיתגורס | he | false | 2026-12-12 19:25:45.207495+00
+  c66745fc-44d3-483b-a2f5-94c4cf3be916 | 'For an expert' | 'for an expert' | פיתגורס | he | false | 2026-12-12 21:37:27.345526+00
 
-Then the same steer in other capitals and spacing, "FOR A  Beginner", Summarize pressed:
-  status 200, X-Request-Id 46669029-3dfa-4f18-97ce-646de1fc4430, "cached":true, the same row
-  (id ee479c1e-..., steer "For a beginner": the first spelling). Log line: outcome_code hit, hit true,
+Then the same steer in other capitals and spacing, "for AN   EXPERT", Summarize pressed:
+  status 200, X-Request-Id 2b353672-c623-429f-bfc6-770735893b60, "cached":true, the same row
+  (id c66745fc-..., steer "For an expert": the first spelling). Log line: outcome_code hit, hit true,
   attempts 0, steer_sent true, durations door and lookup only. The page: "Already summarized. It's
   highlighted in the list.", tag already summarized (c8-chrome-hit).

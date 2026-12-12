@@ -1,0 +1,30 @@
+Extract of document.body.innerText of c8-chrome-before.png: the form, the status plate and the first row of the list; the rows below are left out.
+Article summaries
+Paste an article link
+Try an example
+
+Steer the summary (optional)
+
+For a beginner
+Just the numbers
+For an expert
+Summarize
+
+Links, steers and summaries become public, and the article's text is stored. The text, your steer and your questions go to Google's Gemini free tier, which may use them to improve its products.
+
+en.wikipedia.org
+·
+12 Dec, 23:33
+first part only
+Copy
+Lighthouse
+(opens in new tab)
+
+Lighthouses evolved from simple hilltop fires to sophisticated structures utilizing advanced lamps, lenses, and automated systems to guide mariners safely.
+
+John Smeaton's 1759 reconstruction of the Eddystone Lighthouse pioneered modern design using interlocking granite blocks and curved profiles to dissipate wave energy.
+The invention of the Argand lamp and Augustin-Jean Fresnel's multi-part lens revolutionized visibility by producing steady flames and focusing light over greater distances.
+The operational number of lighthouses has declined due to high maintenance costs and the advent of cheaper electronic navigation systems like GPS.
+paulgraham.com
+·
+12 Dec, 23:24

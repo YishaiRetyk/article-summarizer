@@ -1,4 +1,5 @@
-waited for document.querySelector("button[aria-label='How this summary was steered']")
-press the info control: "pressed"
-info control open: {"row":"פיתגורס (opens in new tab)","expanded":"true","infoText":"Steered by a visitor: For a beginner"}
+waited for [...document.querySelectorAll('.list > li')].find(li=>li.querySelector('h2 a')?.textContent.startsWith('פיתגורס') && li.querySelector('.info-tip') && li.querySelector("button[aria-label='How this summary was steered']"))
+before: the first steered Pythagoras row: {"row":"פיתגורס (opens in new tab)","expanded":"false","infoText":""}
+press its info control: "pressed"
+after: {"row":"פיתגורס (opens in new tab)","expanded":"true","infoText":"Steered by a visitor: For an expert"}
 shot info-open
