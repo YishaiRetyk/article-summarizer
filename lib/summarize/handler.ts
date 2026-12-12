@@ -315,6 +315,10 @@ export async function handleSummarize(request: Request, deps: SummarizeDeps): Pr
     let invalidRetries = 0;
 
     for (;;) {
+      // The LLM stage is over (its 30 s, or the request's deadline): no further unit is reserved,
+      // and the answer is the timeout's.
+      if (stage.aborted || deps.now() - stageStart >= budgets.llm) return refuse('llm_timeout');
+
       // 10. Reserve one unit, immediately before the attempt. Never refunded.
       let reservation;
       try {

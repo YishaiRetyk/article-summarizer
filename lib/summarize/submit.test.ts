@@ -40,6 +40,17 @@ describe('The request the page sends', () => {
     expect(withScheme('htp://example.com')).toBe('htp://example.com');
   });
 
+  test('anything that starts like a scheme is left as typed; a host and a port are not a scheme (round 1, F6)', () => {
+    expect(withScheme('https:/example.com/article')).toBe('https:/example.com/article');
+    expect(withScheme('https:example.com')).toBe('https:example.com');
+    expect(withScheme('mailto:someone@example.com')).toBe('mailto:someone@example.com');
+    expect(withScheme('javascript:alert(1)')).toBe('javascript:alert(1)');
+    expect(withScheme('example.com:8080/path')).toBe('https://example.com:8080/path');
+    expect(withScheme('localhost:3000')).toBe('https://localhost:3000');
+    expect(withScheme('example.com:443?q=1')).toBe('https://example.com:443?q=1');
+    expect(withScheme('example.com:/path')).toBe('example.com:/path');
+  });
+
   test('the short form of a link', () => {
     expect(shortLink('https://www.paulgraham.com/greatwork.html')).toBe(
       'paulgraham.com/greatwork.html',
