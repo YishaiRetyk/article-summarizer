@@ -21,8 +21,23 @@ describe('The server environment', () => {
       llmModel: 'gemini-3.5-flash-lite',
       geminiApiKey: 'test-gemini',
       dailyRequestCap: 20,
+      followUpDailyShare: null,
       ipHashSecret: 'test-hmac',
     });
+  });
+
+  test('FOLLOWUP_DAILY_SHARE is read as a whole number, 0 or more', () => {
+    expect(readServerConfig({ ...ENV, FOLLOWUP_DAILY_SHARE: '8' })?.followUpDailyShare).toBe(8);
+    expect(readServerConfig({ ...ENV, FOLLOWUP_DAILY_SHARE: '0' })?.followUpDailyShare).toBe(0);
+  });
+
+  test('a missing or malformed FOLLOWUP_DAILY_SHARE leaves the summary route alone', () => {
+    // Only the follow-up route needs it; it fails closed on null (service_unavailable).
+    for (const share of [undefined, ' ', '-1', 'eight', '1.5']) {
+      const config = readServerConfig({ ...ENV, FOLLOWUP_DAILY_SHARE: share });
+      expect(config?.dailyRequestCap, String(share)).toBe(20);
+      expect(config?.followUpDailyShare, String(share)).toBeNull();
+    }
   });
 
   test('takes LLM_PROVIDER and LLM_MODEL when set', () => {

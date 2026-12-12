@@ -52,3 +52,8 @@ export const SAVE_MS = 3_000;
  * but gives no figure for ("Try again shortly"). The builder's reading.
  */
 export const SHORTLY_RETRY_AFTER_SECONDS = 30;
+
+/** Spec 7.2: questions per IP per hour, on their own counter. */
+export const QUESTIONS_PER_IP_PER_HOUR = 20;
+/** Spec 7.2: the follow-up route's internal deadline (its LLM stage is LLM_STAGE_MS). */
+export const FOLLOW_UP_DEADLINE_MS = 35_000;

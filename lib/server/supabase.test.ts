@@ -21,9 +21,14 @@ const ROW = {
 
 /** The store over a fake PostgREST that answers every call with `body` and `status`. */
 function storeAnswering(body: unknown, status = 200) {
-  const calls: { path: string; body: unknown }[] = [];
+  const calls: { path: string; body: unknown; query?: string }[] = [];
   const fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-    calls.push({ path: new URL(String(input)).pathname, body: JSON.parse(String(init?.body)) });
+    const url = new URL(String(input));
+    if (init?.body === undefined) {
+      calls.push({ path: url.pathname, body: undefined, query: decodeURIComponent(url.search) });
+    } else {
+      calls.push({ path: url.pathname, body: JSON.parse(String(init.body)) });
+    }
     return new Response(JSON.stringify(body), {
       status,
       headers: { 'content-type': 'application/json' },
@@ -102,6 +107,61 @@ describe('Criterion 6: the real store reads the save of migration 0003', () => {
     expect(await store.countSteeredRows(ROW.url, signal())).toBe(4);
     expect(calls[0]).toEqual({ path: '/rest/v1/rpc/count_steered_rows', body: { p_url: ROW.url } });
     await expect(storeAnswering(null).store.countSteeredRows(ROW.url, signal())).rejects.toEqual(
+      new StoreError('unavailable'),
+    );
+  });
+});
+
+describe('The real store over the question functions of migration 0004', () => {
+  test('preflight_question: its arguments, and each outcome; anything else is `unavailable`', async () => {
+    for (const outcome of ['ok', 'ip_limited', 'cap_reached', 'share_reached']) {
+      const { store, calls } = storeAnswering([{ outcome, retry_after_seconds: 60 }]);
+      expect(await store.preflightQuestion('hash', 20, 380, 150, signal())).toEqual({
+        outcome,
+        retryAfterSeconds: 60,
+      });
+      expect(calls[0]).toEqual({
+        path: '/rest/v1/rpc/preflight_question',
+        body: { p_ip_hash: 'hash', p_ip_limit: 20, p_cap: 380, p_share: 150 },
+      });
+    }
+    const odd = storeAnswering([{ outcome: 'maybe', retry_after_seconds: 0 }]);
+    await expect(odd.store.preflightQuestion('h', 20, 380, 150, signal())).rejects.toEqual(
+      new StoreError('unavailable'),
+    );
+  });
+
+  test('reserve_question: its arguments, and each outcome with the day', async () => {
+    for (const outcome of ['ok', 'share_reached', 'cap_reached']) {
+      const day = '2026-12-12T08:00:00+00:00';
+      const { store, calls } = storeAnswering([
+        { outcome, window_start: day, retry_after_seconds: 5 },
+      ]);
+      expect(await store.reserveQuestion(380, 150, signal())).toEqual({
+        outcome,
+        windowStart: day,
+        retryAfterSeconds: 5,
+      });
+      expect(calls[0]).toEqual({
+        path: '/rest/v1/rpc/reserve_question',
+        body: { p_cap: 380, p_share: 150 },
+      });
+    }
+    const down = storeAnswering({ code: '57P01', message: 'down' }, 503);
+    await expect(down.store.reserveQuestion(380, 150, signal())).rejects.toEqual(
+      new StoreError('unavailable'),
+    );
+  });
+
+  test("loadSummaryUrl: the row's URL by id, null when gone, `unavailable` on an error", async () => {
+    const { store, calls } = storeAnswering({ url: ROW.url });
+    expect(await store.loadSummaryUrl(ROW.id, signal())).toBe(ROW.url);
+    expect(calls[0].path).toBe('/rest/v1/summaries');
+    expect(calls[0].query).toContain(`id=eq.${ROW.id}`);
+    expect(calls[0].query).toContain('select=url');
+    expect(await storeAnswering(null).store.loadSummaryUrl(ROW.id, signal())).toBeNull();
+    const down = storeAnswering({ code: '57P01', message: 'down' }, 503);
+    await expect(down.store.loadSummaryUrl(ROW.id, signal())).rejects.toEqual(
       new StoreError('unavailable'),
     );
   });

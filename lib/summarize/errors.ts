@@ -36,7 +36,7 @@ export type FailureCode =
 type Sentence = string | ((retryAfterSeconds: number) => string);
 
 /** Rounded up, never below 1, singular for 1. */
-function count(seconds: number, unitSeconds: number, unit: string): string {
+export function count(seconds: number, unitSeconds: number, unit: string): string {
   const n = Math.max(1, Math.ceil(seconds / unitSeconds));
   return `${n} ${unit}${n === 1 ? '' : 's'}`;
 }
