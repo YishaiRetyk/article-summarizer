@@ -1,6 +1,6 @@
 {
   "issue": 25,
-  "pull_request": null,
+  "pull_request": 26,
   "commit": "a55da0d",
   "target": "the review script, run on the build machine",
   "environment": "local",
