@@ -1,0 +1,3 @@
+right after load: "Loading summaries… | rows: 0"
+waited for document.querySelectorAll('.list > li').length > 0
+once the rows arrived: " | rows: 100"

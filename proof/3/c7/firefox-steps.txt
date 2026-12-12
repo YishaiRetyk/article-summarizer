@@ -1,0 +1,5 @@
+waited for document.getElementById('s-5dbb89d3-1c1e-4fb2-afc7-dc977e079323')
+waited for document.fonts.status === 'loaded'
+scrolled the Hebrew row into view: "done"
+Hebrew row: {"lang":"he","dir":"rtl","direction":"rtl","textAlign":"start","titleFontFamily":"\"Frank Ruhl Libre Latin\", \"Frank Ruhl Libre\", \"Iowan Old Style\", Charter, \"Palatino Linotype\", \"Book Antiqua\", Georgia, \"Times New Roman\", serif","takeawayFontFamily":"\"Heebo\", system-ui, -apple-system, \"Segoe UI\", Roboto, \"Noto Sans\", Arial, sans-serif","titleRightGap":23,"titleLeftGap":634,"interfaceText":["proof.example -> ltr","12 Dec, 19:11 -> ltr","Copy -> ltr"],"fontFacesLoaded":["Frank Ruhl Libre Latin U+0-FF, U+131, U+152","Frank Ruhl Libre U+307-308, U+590-5FF","Heebo U+307-308, U+590-5FF"]}
+shot hebrew-row

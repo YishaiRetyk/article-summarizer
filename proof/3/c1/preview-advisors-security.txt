@@ -1,0 +1,10 @@
+Preview project (hhbbwibnnoelvajzizfr), captured 2026-12-12T17:21Z through the Supabase MCP.
+
+mcp__supabase__get_advisors, type security:
+{"result":{"lints":[{"name":"rls_enabled_no_policy","title":"RLS Enabled No Policy","level":"INFO","facing":"EXTERNAL","categories":["SECURITY"],"description":"Detects cases where row level security (RLS) has been enabled on a table but no RLS policies have been created.","remediation":"https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy","count":2,"findings":[{"detail":"Table \\`private.article_texts\\` has RLS enabled, but no policies exist","metadata":{"name":"article_texts","type":"table","schema":"private"},"observed_at":"2026-12-12T17:21:42.314Z"},{"detail":"Table \\`private.rate_counters\\` has RLS enabled, but no policies exist","metadata":{"name":"rate_counters","type":"table","schema":"private"},"observed_at":"2026-12-12T17:21:42.314Z"}]}]}}
+
+Reading: the only notices are the two rls_enabled_no_policy notices, which criterion 1 excepts by name. Both are the state spec 9.5 asks
+for in so many words ("The private schema and its tables: all revoked ... Row-level security on,
+no policy."): the private tables are reached only by service_role, which bypasses row-level
+security, so a policy would be the only way to silence the notice and the spec forbids one.
+No notice concerns public.summaries, its grants or its policy.
