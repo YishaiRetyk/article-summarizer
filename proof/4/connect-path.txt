@@ -35,24 +35,29 @@ What safeFetch does about that (recorded in spec section 19)
   earlier returns after it.
 - Each hop gets its own Agent and connector, destroyed with the hop: undici otherwise dials
   again on its own after a response is dropped.
-- An interceptor beneath the guard writes down each response's status and Location as the
-  headers arrive. When the guard refuses a blocked encoding, the response is judged by that
-  status (a 404 is upstream_not_found, a redirect is followed, a 2xx is fetch_failed); its
-  body is never decoded.
+- An interceptor beneath the guard and beneath undici's fetch judges each response on its
+  status and headers as they arrive, in the order of the failure table: a redirect is followed;
+  a 404 or 410 is upstream_not_found, a 401 or 403 upstream_forbidden, any other non-2xx
+  fetch_failed; for a 2xx, a media type that is not HTML (the last valid one of a combined
+  header) is not_html, a blocked encoding fetch_failed, and a Content-Length over 2 MB with no
+  content encoding page_too_large. Anything but a page is aborted there, so fetch never sees its
+  headers, never builds a decoder, and no chunk of its body moves. The guard's own encoding
+  check stays behind it. An informational response (a 103 Early Hints) is neither judged nor
+  passed on; the final response that follows is. undici refuses an unasked-for 100 or 101.
 - A redirect target over 2,048 characters, as sent or as resolved, is refused before any
   request to it.
 - It reads the body as bytes, counted to 2 MB, under one deadline for the chain and the body.
 
-Bundling, on the author's machine, with the fetch and extraction code of commit
-48e7d2495a0a046b8e077bbaa5a348ef13fbfdc7. The run was made before round 2's fix to the URL
-rules and the rebase onto main; neither changed lib/fetch, lib/extract or the dependencies.
+Bundling, on the author's machine, at commit c885dab76b3abca0f3dcf05bcec121f1f3c43fb0; the
+only change since, to the captured commit, is the skip of informational responses in
+lib/fetch/safe-fetch.ts (seven lines, no dependency):
 - `next build` (Next.js 16.5.1, Turbopack) with a throwaway route that called normalizeUrl,
   safeFetch and extractArticle: no error, and no serverExternalPackages setting. guarded-fetch,
   undici, linkedom, Readability and htmlparser2 are bundled into the route's server chunk
-  (1.1 MB); only node: builtins stay external.
+  (1.1 MB); only node: builtins and Next's own runtime stay external.
 - `next start`, then the route was called. http://en.wikipedia.org/wiki/Lighthouse followed a
-  real redirect to https: status 200, 390,066 characters of HTML, extracted as "Lighthouse",
-  29,965 characters, truncated. http://169.254.169.254/latest/meta-data/ and
+  real redirect to https: status 200, text/html, 390,066 characters of HTML, extracted as
+  "Lighthouse", 29,965 characters, truncated. http://169.254.169.254/latest/meta-data/ and
   http://localtest.me/ (a public name that resolves to 127.0.0.1) answered blocked_address.
 - The throwaway route was deleted and is not in this branch.
 - The build on Vercel: proof/4/vercel-preview.txt. The preview build of this commit succeeded,

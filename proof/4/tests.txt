@@ -1,443 +1,635 @@
-Tests of issue #4, criteria 1 to 7, at commit 48e7d2495a0a046b8e077bbaa5a348ef13fbfdc7.
+Tests of issue #4, criteria 1 to 7, at commit c1b5b6ca14d814dc3ac812f008ff8a2a34b166e7.
 
 From the Test step (`vitest run`) of the ci run on that commit, which passed:
-https://github.com/YishaiRetyk/article-summarizer/actions/runs/49001873086
+https://github.com/YishaiRetyk/article-summarizer/actions/runs/49013479827
 
- ✓ lib/extract/extract.test.ts (19 tests) 280ms
- ✓ lib/url/url-rules.test.ts (142 tests) 44ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts (159 tests) 121ms
- ✓ lib/fetch/safe-fetch.test.ts (73 tests) 1693ms
- ✓ lib/fetch/charset.test.ts (13 tests) 11ms
+ ✓ lib/extract/extract.test.ts (103 tests) 759ms
+ ✓ lib/fetch/charset.test.ts (58 tests) 20ms
+ ✓ lib/url/url-rules.test.ts (151 tests) 138ms
+ ✓ lib/fetch/safe-fetch.refusals.test.ts (174 tests) 84ms
+ ✓ lib/fetch/safe-fetch.test.ts (104 tests) 1831ms
  Test Files  23 passed (23)
-      Tests  781 passed (781)
+      Tests  965 passed (965)
 
 The ci log names files, not tests. Below is every test of those five files, as printed by
 `npx vitest run --reporter=verbose` on the author's machine at the same commit, put under the
-criterion its group is named for. 406 tests, all passed.
+criterion it serves: 590 tests, all passed, the sum of the five files' totals above
+(151 + 174 + 104 + 103 + 58). Lines over 200 characters are cut, marked ….
+Each criterion says how many of its tests come from each file. The extraction file's 103 tests
+include one at the top level of the file, outside any `describe` ("XHTML: a reference in the
+title is decoded once, …"), listed under criterion 6; a count by group finds 102.
+Groups named "Issue 15" or "Review round 9/11" are the rework tracked in issue 15 and the
+findings of rounds 9 and 11; each sits under the criterion its behaviour is part of (status,
+content type, decoder, size and informational responses under 5; decoding under 7;
+paragraphs, the cut and XHTML extraction under 6).
 
-Criterion 1: 85 tests
+Criterion 1: 85 tests (85 from lib/url/url-rules.test.ts)
 
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, over 2,048 characters: "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 5ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, over 2,048 characters: "https://example.com/#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 1ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "" 1ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "not a link" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "example.com/article" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "https://" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "https://exa mple.com/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "http://256.1.1.1/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "http://1.2.3.4.5/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "http://0x100000000/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, not http or https: "ftp://example.com/a.html" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, not http or https: "file:///etc/passwd" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, not http or https: "javascript:alert(1)" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, not http or https: "data:text/html,<p>hi</p>" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, not http or https: "mailto:someone@example.com" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, not http or https: "ftp://127.0.0.1/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an explicit non-default port: "https://example.com:8443/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an explicit non-default port: "http://example.com:8080/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an explicit non-default port: "http://example.com:22/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an explicit non-default port: "http://example.com:443/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an explicit non-default port: "https://example.com:80/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an explicit non-default port: "http://example.com:0/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, a username or password: "https://someone@example.com/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, a username or password: "https://someone:secret@example.com/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, a username or password: "https://:secret@example.com/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://127.0.0.1/" 1ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://10.0.0.1/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://169.254.169.254/latest/meta-data/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://93.184.216.34/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://127.0.0.1./" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://2130706433/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://017700000001/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://0x7f000001/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://0X7F.0.0.1/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://0177.0.0.1/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://0x7f.0x0.0x0.0x1/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://127.1/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://127.0.1/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://0x7f.1/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://%31%32%37.0.0.1/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://１２７.０.０.１/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://①②⑦.0.0.1/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://[::1]/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://[0:0:0:0:0:0:0:1]/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "https://[2606:4700:4700::1111]/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://[fd00::1]/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://[::ffff:127.0.0.1]/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://[::ffff:7f00:1]/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://[::127.0.0.1]/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal once its trailing dots are removed: "https://127.1../" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal once its trailing dots are removed: "https://0xa9.0xfe.0xa9.0xfe../latest/meta-data/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal once its trailing dots are removed: "http://127.0.0.1../" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal once its trailing dots are removed: "http://2130706433../" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal once its trailing dots are removed: "https://example.123../" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, a host with no dot: "http://intranet/" 11ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, a host with no dot: "http://intranet./" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, a host with no dot: "https://com/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, localhost: "http://localhost/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, localhost: "http://LOCALHOST/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, localhost: "http://localhost./" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.localhost: "http://app.localhost/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.localhost: "http://a.b.localhost/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.local: "http://printer.local/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.local: "http://printer.local./" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.internal: "http://db.internal/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.internal: "http://metadata.google.internal/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.internal: "http://DB.INTERNAL/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.home.arpa: "http://router.home.arpa/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.home.arpa: "http://home.arpa/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, several rules at once: "http://someone@localhost:8080/" 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://example.com/; normalized twice, it is the same URL 1ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: http://example.com/article; normalized twice, it is the same URL 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; normalized twice, it is the same URL 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://example.com:443/; normalized twice, it is the same URL 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: http://example.com:80/; normalized twice, it is the same URL 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: HTTPS://EXAMPLE.COM/; normalized twice, it is the same URL 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://www.example.com/a/b?x=1; normalized twice, it is the same URL 1ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://news.example.co.il/a; normalized twice, it is the same URL 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://example.com./; normalized twice, it is the same URL 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://@example.com/; normalized twice, it is the same URL 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://בדיקה.example/; normalized twice, it is the same URL 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://xn--5dbedt4e.example/; normalized twice, it is the same URL 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://localhost.example.com/; normalized twice, it is the same URL 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://notlocal.example/; normalized twice, it is the same URL 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://home.arpa.example/; normalized twice, it is the same URL 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, over 2,048 characters: "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, over 2,048 characters: "https://example.com/#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "not a link" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "example.com/article" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "https://" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "https://exa mple.com/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "http://256.1.1.1/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "http://1.2.3.4.5/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, unparseable: "http://0x100000000/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, not http or https: "ftp://example.com/a.html" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, not http or https: "file:///etc/passwd" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, not http or https: "javascript:alert(1)" 1ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, not http or https: "data:text/html,<p>hi</p>" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, not http or https: "mailto:someone@example.com" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > invalid_url, not http or https: "ftp://127.0.0.1/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an explicit non-default port: "https://example.com:8443/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an explicit non-default port: "http://example.com:8080/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an explicit non-default port: "http://example.com:22/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an explicit non-default port: "http://example.com:443/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an explicit non-default port: "https://example.com:80/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an explicit non-default port: "http://example.com:0/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, a username or password: "https://someone@example.com/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, a username or password: "https://someone:secret@example.com/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, a username or password: "https://:secret@example.com/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://127.0.0.1/" 1ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://10.0.0.1/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://169.254.169.254/latest/meta-data/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://93.184.216.34/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://127.0.0.1./" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://2130706433/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://017700000001/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://0x7f000001/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://0X7F.0.0.1/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://0177.0.0.1/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://0x7f.0x0.0x0.0x1/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://127.1/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://127.0.1/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://0x7f.1/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://%31%32%37.0.0.1/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://１２７.０.０.１/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://①②⑦.0.0.1/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://[::1]/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://[0:0:0:0:0:0:0:1]/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "https://[2606:4700:4700::1111]/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://[fd00::1]/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://[::ffff:127.0.0.1]/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://[::ffff:7f00:1]/" 1ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal in any spelling: "http://[::127.0.0.1]/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal once its trailing dots are removed: "https://127.1../" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal once its trailing dots are removed: "https://0xa9.0xfe.0xa9.0xfe../latest/meta-data/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal once its trailing dots are removed: "http://127.0.0.1../" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal once its trailing dots are removed: "http://2130706433../" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, an IP literal once its trailing dots are removed: "https://example.123../" 3ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, a host with no dot: "http://intranet/" 6ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, a host with no dot: "http://intranet./" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, a host with no dot: "https://com/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, localhost: "http://localhost/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, localhost: "http://LOCALHOST/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, localhost: "http://localhost./" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.localhost: "http://app.localhost/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.localhost: "http://a.b.localhost/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.local: "http://printer.local/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.local: "http://printer.local./" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.internal: "http://db.internal/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.internal: "http://metadata.google.internal/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.internal: "http://DB.INTERNAL/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.home.arpa: "http://router.home.arpa/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, *.home.arpa: "http://home.arpa/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > blocked_address, several rules at once: "http://someone@localhost:8080/" 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://example.com/; normalized twice, it is the same URL 1ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: http://example.com/article; normalized twice, it is the same URL 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://example.com:443/; normalized twice, it is the same URL 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: http://example.com:80/; normalized twice, it is the same URL 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: HTTPS://EXAMPLE.COM/; normalized twice, it is the same URL 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://www.example.com/a/b?x=1; normalized twice, it is the same URL 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://news.example.co.il/a; normalized twice, it is the same URL 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://example.com./; normalized twice, it is the same URL 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://@example.com/; normalized twice, it is the same URL 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://בדיקה.example/; normalized twice, it is the same URL 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://xn--5dbedt4e.example/; normalized twice, it is the same URL 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://localhost.example.com/; normalized twice, it is the same URL 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://notlocal.example/; normalized twice, it is the same URL 0ms
+✓ lib/url/url-rules.test.ts > Criterion 1: validation, every row of spec 6.3 > accepted: https://home.arpa.example/; normalized twice, it is the same URL 0ms
 
-Criterion 2: 57 tests
+Criterion 2: 66 tests (66 from lib/url/url-rules.test.ts)
 
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > lower-cased scheme and host: HTTPS://News.Example.COM/Path becomes https://news.example.com/Path 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > punycode: https://בדיקה.example/a becomes https://xn--5dbedt4e.example/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > punycode: https://MÜNCHEN.example/ becomes https://xn--mnchen-3ya.example/ 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no default port: https://example.com:443/a becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no default port: http://example.com:80/a becomes http://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no trailing host dot: https://example.com./a becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no trailing host dot: https://example.com../a becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no trailing host dot: https://www.example.co.il./a becomes https://www.example.co.il/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no fragment: https://example.com/a#section-2 becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no fragment: https://example.com/a# becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no fragment: https://example.com/a?id=7#top becomes https://example.com/a?id=7 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_source=x1 becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_medium=x1 becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_campaign=x1 becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_term=x1 becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_content=x1 becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_id=x1 becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?fbclid=x1 becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?gclid=x1 becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?mc_cid=x1 becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?mc_eid=x1 becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?igshid=x1 becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm%5Fsource=mail becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm%5Fsource%FF=mail becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm%5Fsource%E2%9C%93%FF=mail&id=7 becomes https://example.com/a?id=7 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?fbclid becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_source=mail&id=7&fbclid=x&page=2 becomes https://example.com/a?id=7&page=2 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?b=2&c=3&a=1 becomes https://example.com/a?a=1&b=2&c=3 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?b=1&a=2 becomes https://example.com/a?a=2&b=1 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?b=0&a=2&a=1 becomes https://example.com/a?a=2&a=1&b=0 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?a=first&%61=second becomes https://example.com/a?a=first&%61=second 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?%61=first&b=0&a=second becomes https://example.com/a?%61=first&a=second&b=0 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?%62=1&a=2 becomes https://example.com/a?a=2&%62=1 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?b=2&&a=1& becomes https://example.com/a?a=1&b=2 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a? becomes https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > every rule at once: HTTPS://WWW.Example.COM.:443/Path/?utm_source=x&b=2&a=1#frag becomes https://www.example.com/Path/?a=1&b=2 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, the path: https://example.com/Path/To/Article-7.html 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, the path: https://example.com/a%2Fb/%e2%9c%93 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, the path: https://example.com/a//b 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, the trailing slash: https://example.com/a/ 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, the trailing slash: https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, www.: https://www.example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, www.: https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, http versus https: http://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, http versus https: https://example.com/a 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter that only looks like tracking: https://example.com/a?utm=1 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter that only looks like tracking: https://example.com/a?utmsource=1 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter that only looks like tracking: https://example.com/a?xutm_source=1 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter that only looks like tracking: https://example.com/a?fbclid2=1 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter that only looks like tracking: https://example.com/a?gclids=1 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter that only looks like tracking: https://example.com/a?ref=utm_source&via=fbclid 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter in the encoding it came in: https://example.com/a?q=a%20b+c%2Fd 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter in the encoding it came in: https://example.com/a?print 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > the URL parser itself writes the empty path as a slash 0ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > the 2,048 limit is checked again after normalizing > a URL that percent-encoding lengthens past 2,048 characters is refused 1ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > the 2,048 limit is checked again after normalizing > exactly 2,048 characters after normalizing is accepted, and one more is refused 1ms
- ✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > the 2,048 limit is checked again after normalizing > a URL over 2,048 characters as typed is refused even if normalizing would shorten it 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > lower-cased scheme and host: HTTPS://News.Example.COM/Path becomes https://news.example.com/Path 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > punycode: https://בדיקה.example/a becomes https://xn--5dbedt4e.example/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > punycode: https://MÜNCHEN.example/ becomes https://xn--mnchen-3ya.example/ 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no default port: https://example.com:443/a becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no default port: http://example.com:80/a becomes http://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no trailing host dot: https://example.com./a becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no trailing host dot: https://example.com../a becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no trailing host dot: https://www.example.co.il./a becomes https://www.example.co.il/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no fragment: https://example.com/a#section-2 becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no fragment: https://example.com/a# becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > no fragment: https://example.com/a?id=7#top becomes https://example.com/a?id=7 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_source=x1 becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_medium=x1 becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_campaign=x1 becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_term=x1 becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_content=x1 becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_id=x1 becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?fbclid=x1 becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?gclid=x1 becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?mc_cid=x1 becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?mc_eid=x1 becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?igshid=x1 becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm%5Fsource=mail becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm%5Fsource%FF=mail becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm%5Fsource%E2%9C%93%FF=mail&id=7 becomes https://example.com/…
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?fbclid becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > tracking parameters removed: https://example.com/a?utm_source=mail&id=7&fbclid=x&page=2 becomes https://example.co…
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?b=2&c=3&a=1 becomes https://example.com/a?a=1&b=2&c=3 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?b=1&a=2 becomes https://example.com/a?a=2&b=1 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?b=0&a=2&a=1 becomes https://example.com/a?a=2&a=1&b=0 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?a=first&%61=second becomes https://example.com/a?a=first&%61=se…
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?%61=first&b=0&a=second becomes https://example.com/a?%61=first&…
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?%62=1&a=2 becomes https://example.com/a?a=2&%62=1 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a?b=2&&a=1& becomes https://example.com/a?a=1&b=2 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > remaining parameters sorted: https://example.com/a? becomes https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > every rule at once: HTTPS://WWW.Example.COM.:443/Path/?utm_source=x&b=2&a=1#frag becomes https://www.example.com/P…
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, the path: https://example.com/Path/To/Article-7.html 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, the path: https://example.com/a%2Fb/%e2%9c%93 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, the path: https://example.com/a//b 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, the trailing slash: https://example.com/a/ 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, the trailing slash: https://example.com/a 1ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, www.: https://www.example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, www.: https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, http versus https: http://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, http versus https: https://example.com/a 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter that only looks like tracking: https://example.com/a?utm=1 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter that only looks like tracking: https://example.com/a?utmsource=1 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter that only looks like tracking: https://example.com/a?xutm_source=1 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter that only looks like tracking: https://example.com/a?fbclid2=1 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter that only looks like tracking: https://example.com/a?gclids=1 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter that only looks like tracking: https://example.com/a?ref=utm_source&via=fbclid 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter in the encoding it came in: https://example.com/a?q=a%20b+c%2Fd 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > left alone, a parameter in the encoding it came in: https://example.com/a?print 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > every URL of these tables, normalized twice, is the same URL 6ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > the URL parser itself writes the empty path as a slash 0ms
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > the 2,048 limit is checked again after normalizing > a URL that percent-encoding lengthens past 2,048 characters i…
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > the 2,048 limit is checked again after normalizing > exactly 2,048 characters after normalizing is accepted, and o…
+✓ lib/url/url-rules.test.ts > Criterion 2: normalization, every rule of spec 6.3 > the 2,048 limit is checked again after normalizing > a URL over 2,048 characters as typed is refused even if norma…
+✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > https://example.com/article??id=7 becomes https://example.com/article??id=7 0ms
+✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > https://example.com/article???a=1 becomes https://example.com/article???a=1 0ms
+✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > https://example.com/article??id=7&b=2&a=1 becomes https://example.com/article??id=7&a=1&b=2 0ms
+✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > https://example.com/article?b=2&?a=1 becomes https://example.com/article??a=1&b=2 0ms
+✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > https://example.com/article?utm_source=x&?id=7 becomes https://example.com/article??id=7 0ms
+✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > https://example.com/article?=1&b=2 becomes https://example.com/article?=1&b=2 0ms
+✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > https://example.com/article?a=b=c becomes https://example.com/article?a=b=c 0ms
+✓ lib/url/url-rules.test.ts > Issue 15, item 1: rebuilding the query changes no parameter > normalizing any odd query twice gives the same URL, and every parameter is kept as it was 377ms
 
-Criterion 3: 156 tests
+Criterion 3: 171 tests (171 from lib/fetch/safe-fetch.refusals.test.ts)
 
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://127.0.0.1/ before any lookup 4ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal https://127.0.0.1/ before any lookup 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://127.0.0.1./ before any lookup 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://2130706433/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://2852039166/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://167772161/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://017700000001/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0177.0.0.01/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0x7f000001/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0X7F000001/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0x7f.0x0.0x0.0x1/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0xa9fea9fe/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://127.1/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://127.0.1/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0x7f.1/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://%31%32%37%2e%30%2e%30%2e%31/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://１２７.０.０.１/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[::1]/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[0:0:0:0:0:0:0:1]/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[::]/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[0000:0000:0000:0000:0000:0000:0000:0001]/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[::ffff:127.0.0.1]/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[::ffff:7f00:1]/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[::FFFF:A9FE:A9FE]/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[0:0:0:0:0:ffff:127.0.0.1]/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[::127.0.0.1]/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[64:ff9b::7f00:1]/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[2002:a00:1::1]/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[fd00:ec2::254]/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[fe80::1]/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://93.184.216.34/ before any lookup 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal https://[2606:4700:4700::1111]/ before any lookup 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 0.0.0.0/8 this network 13ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 0.0.0.0/32 this host on this network 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 10.0.0.0/8 private-use 3ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 100.64.0.0/10 shared address space (CGN… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 127.0.0.0/8 loopback 4ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 169.254.0.0/16 link-local, with cloud m… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 172.16.0.0/12 private-use 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.0/24 IETF protocol assignments,… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.0/29 IPv4 service continuity pr… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.8/32 IPv4 dummy address 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.9/32 PCP anycast, globally reac… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.10/32 TURN anycast, globally re… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.170/32 NAT64/DNS64 discovery 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.171/32 NAT64/DNS64 discovery 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.2.0/24 documentation (TEST-NET-1) 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.31.196.0/24 AS112-v4, globally reac… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.52.193.0/24 AMT, globally reachable 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.88.99.0/24 deprecated 6to4 relay an… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.88.99.2/32 6a44 relay anycast 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.168.0.0/16 private-use 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.175.48.0/24 direct delegation AS112… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 198.18.0.0/15 benchmarking 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 198.51.100.0/24 documentation (TEST-NET… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 203.0.113.0/24 documentation (TEST-NET-… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 240.0.0.0/4 reserved 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 255.255.255.255/32 limited broadcast 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into ::1/128 loopback 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into ::/128 unspecified 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into ::ffff:0:0/96 IPv4-mapped, whatever it … 15ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 64:ff9b::/96 IPv4-IPv6 translation (NAT… 3ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 64:ff9b:1::/48 local-use IPv4-IPv6 tran… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 100::/64 discard-only 3ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 100:0:0:1::/64 dummy IPv6 prefix 4ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001::/23 IETF protocol assignments, be… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001::/32 Teredo 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:1::1/128 PCP anycast, globally rea… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:1::2/128 TURN anycast, globally re… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:1::3/128 DNS-SD service registrati… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:2::/48 benchmarking 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:3::/32 AMT, globally reachable 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:4:112::/48 AS112-v6, globally reac… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:10::/28 deprecated ORCHID 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:20::/28 ORCHIDv2, globally reachab… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:30::/28 drone remote ID (DETs), gl… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:db8::/32 documentation 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2002::/16 6to4, whatever it carries 2ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2620:4f:8000::/48 direct delegation AS1… 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 3fff::/20 documentation 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 5f00::/16 segment routing (SRv6) SIDs 4ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into fc00::/7 unique local, with AWS metadata 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into fe80::/10 link-local unicast 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 224.0.0.0/4 multicast 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into ::/96 IPv4-compatible, deprecated 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into ::ffff:0:0:0/96 IPv4-translated 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into fec0::/10 site-local, deprecated 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into ff00::/8 multicast 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into the rest of the space outside 2000::/3 5ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name with a public record and one from a range the library lets through 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that is public at the check and the metadata address at the connection 2ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > does not refuse everything: a public name is dialed, at its first record, IPv4 before IPv6 2ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the connector alone, the last check before a socket is opened > refuses a host that is an IP literal, even a public one: 127.0.0.1 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the connector alone, the last check before a socket is opened > refuses a host that is an IP literal, even a public one: [::1] 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the connector alone, the last check before a socket is opened > refuses a host that is an IP literal, even a public one: [::ffff:7f00:1] 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the connector alone, the last check before a socket is opened > refuses a host that is an IP literal, even a public one: 93.184.216.34 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the connector alone, the last check before a socket is opened > refuses a host that is an IP literal, even a public one: [2606:4700:4700::1111] 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 0.0.0.0/8 this network 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 0.0.0.0/32 this host on this network 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 10.0.0.0/8 private-use 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 100.64.0.0/10 shared address space (CGN… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 127.0.0.0/8 loopback 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 169.254.0.0/16 link-local, with cloud m… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 172.16.0.0/12 private-use 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.0/24 IETF protocol assignments,… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.0/29 IPv4 service continuity pr… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.8/32 IPv4 dummy address 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.9/32 PCP anycast, globally reac… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.10/32 TURN anycast, globally re… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.170/32 NAT64/DNS64 discovery 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.171/32 NAT64/DNS64 discovery 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.2.0/24 documentation (TEST-NET-1) 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.31.196.0/24 AS112-v4, globally reac… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.52.193.0/24 AMT, globally reachable 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.88.99.0/24 deprecated 6to4 relay an… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.88.99.2/32 6a44 relay anycast 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.168.0.0/16 private-use 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.175.48.0/24 direct delegation AS112… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 198.18.0.0/15 benchmarking 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 198.51.100.0/24 documentation (TEST-NET… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 203.0.113.0/24 documentation (TEST-NET-… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 240.0.0.0/4 reserved 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 255.255.255.255/32 limited broadcast 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses ::1/128 loopback 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses ::/128 unspecified 4ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses ::ffff:0:0/96 IPv4-mapped, whatever it … 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 64:ff9b::/96 IPv4-IPv6 translation (NAT… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 64:ff9b:1::/48 local-use IPv4-IPv6 tran… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 100::/64 discard-only 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 100:0:0:1::/64 dummy IPv6 prefix 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001::/23 IETF protocol assignments, be… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001::/32 Teredo 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:1::1/128 PCP anycast, globally rea… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:1::2/128 TURN anycast, globally re… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:1::3/128 DNS-SD service registrati… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:2::/48 benchmarking 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:3::/32 AMT, globally reachable 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:4:112::/48 AS112-v6, globally reac… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:10::/28 deprecated ORCHID 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:20::/28 ORCHIDv2, globally reachab… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:30::/28 drone remote ID (DETs), gl… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:db8::/32 documentation 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2002::/16 6to4, whatever it carries 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2620:4f:8000::/48 direct delegation AS1… 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 3fff::/20 documentation 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 5f00::/16 segment routing (SRv6) SIDs 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses fc00::/7 unique local, with AWS metadata 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses fe80::/10 link-local unicast 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 224.0.0.0/4 multicast 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses ::/96 IPv4-compatible, deprecated 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses ::ffff:0:0:0/96 IPv4-translated 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses fec0::/10 site-local, deprecated 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses ff00::/8 multicast 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses the rest of the space outside 2000::/3 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > lets public addresses through, and nothing that is not an address 2ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://127.0.0.1/ before any lookup 4ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal https://127.0.0.1/ before any lookup 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://127.0.0.1./ before any lookup 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://2130706433/ before any lookup 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://2852039166/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://167772161/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://017700000001/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0177.0.0.01/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0x7f000001/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0X7F000001/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0x7f.0x0.0x0.0x1/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0xa9fea9fe/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://127.1/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://127.0.1/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://0x7f.1/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://%31%32%37%2e%30%2e%30%2e%31/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://１２７.０.０.１/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[::1]/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[0:0:0:0:0:0:0:1]/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[::]/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[0000:0000:0000:0000:0000:0000:0000:0001]/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[::ffff:127.0.0.1]/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[::ffff:7f00:1]/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[::FFFF:A9FE:A9FE]/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[0:0:0:0:0:ffff:127.0.0.1]/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[::127.0.0.1]/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[64:ff9b::7f00:1]/ before any lookup 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[2002:a00:1::1]/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[fd00:ec2::254]/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://[fe80::1]/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal http://93.184.216.34/ before any lookup 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses the IP literal https://[2606:4700:4700::1111]/ before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses https://127.1../, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses https://0xa9.0xfe.0xa9.0xfe../, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses http://2130706433../, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses http://127.0.0.1../, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses http://127.0.0.1.../, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses http://0x7f.1../, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses http://017700000001../, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses http://169.254.169.254../latest/meta-data/, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses http://0../, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses http://10.1../, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses http://%31%32%37.0.0.1../, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses http://１２７.０.０.１../, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses http://127。0。0。1。。/, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses http://93.184.216.34../, an IP literal once its trailing dots go, before any lookup 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses https://example.123../, an IP literal once its trailing dots go, before any lookup 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 0.0.0.0/8 this network 11ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 0.0.0.0/32 this host on this network 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 10.0.0.0/8 private-use 4ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 100.64.0.0/10 shared address space (CGN… 2ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 127.0.0.0/8 loopback 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 169.254.0.0/16 link-local, with cloud m… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 172.16.0.0/12 private-use 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.0/24 IETF protocol assignments,… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.0/29 IPv4 service continuity pr… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.8/32 IPv4 dummy address 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.9/32 PCP anycast, globally reac… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.10/32 TURN anycast, globally re… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.170/32 NAT64/DNS64 discovery 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.0.171/32 NAT64/DNS64 discovery 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.0.2.0/24 documentation (TEST-NET-1) 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.31.196.0/24 AS112-v4, globally reac… 6ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.52.193.0/24 AMT, globally reachable 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.88.99.0/24 deprecated 6to4 relay an… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.88.99.2/32 6a44 relay anycast 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.168.0.0/16 private-use 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 192.175.48.0/24 direct delegation AS112… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 198.18.0.0/15 benchmarking 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 198.51.100.0/24 documentation (TEST-NET… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 203.0.113.0/24 documentation (TEST-NET-… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 240.0.0.0/4 reserved 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 255.255.255.255/32 limited broadcast 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into ::1/128 loopback 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into ::/128 unspecified 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into ::ffff:0:0/96 IPv4-mapped, whatever it … 18ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 64:ff9b::/96 IPv4-IPv6 translation (NAT… 3ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 64:ff9b:1::/48 local-use IPv4-IPv6 tran… 3ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 100::/64 discard-only 3ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 100:0:0:1::/64 dummy IPv6 prefix 4ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001::/23 IETF protocol assignments, be… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001::/32 Teredo 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:1::1/128 PCP anycast, globally rea… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:1::2/128 TURN anycast, globally re… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:1::3/128 DNS-SD service registrati… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:2::/48 benchmarking 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:3::/32 AMT, globally reachable 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:4:112::/48 AS112-v6, globally reac… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:10::/28 deprecated ORCHID 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:20::/28 ORCHIDv2, globally reachab… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:30::/28 drone remote ID (DETs), gl… 2ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2001:db8::/32 documentation 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2002::/16 6to4, whatever it carries 3ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 2620:4f:8000::/48 direct delegation AS1… 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 3fff::/20 documentation 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 5f00::/16 segment routing (SRv6) SIDs 5ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into fc00::/7 unique local, with AWS metadata 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into fe80::/10 link-local unicast 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into 224.0.0.0/4 multicast 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into ::/96 IPv4-compatible, deprecated 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into ::ffff:0:0:0/96 IPv4-translated 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into fec0::/10 site-local, deprecated 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into ff00::/8 multicast 5ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that resolves into the rest of the space outside 2000::/3 8ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name with a public record and one from a range the library lets through 2ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > refuses a name that is public at the check and the metadata address at the connection 2ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: safeFetch, with no network > does not refuse everything: a public name is dialed, at its first record, IPv4 before IPv6 2ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the connector alone, the last check before a socket is opened > refuses a host that is an IP literal, even a public one: 127.0.0.1 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the connector alone, the last check before a socket is opened > refuses a host that is an IP literal, even a public one: [::1] 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the connector alone, the last check before a socket is opened > refuses a host that is an IP literal, even a public one: [::ffff:7f00:1] 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the connector alone, the last check before a socket is opened > refuses a host that is an IP literal, even a public one: 93.184.216.34 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the connector alone, the last check before a socket is opened > refuses a host that is an IP literal, even a public one: [2606:4700:4700::1111…
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 0.0.0.0/8 this network 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 0.0.0.0/32 this host on this network 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 10.0.0.0/8 private-use 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 100.64.0.0/10 shared address space (CGN… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 127.0.0.0/8 loopback 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 169.254.0.0/16 link-local, with cloud m… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 172.16.0.0/12 private-use 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.0/24 IETF protocol assignments,… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.0/29 IPv4 service continuity pr… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.8/32 IPv4 dummy address 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.9/32 PCP anycast, globally reac… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.10/32 TURN anycast, globally re… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.170/32 NAT64/DNS64 discovery 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.0.171/32 NAT64/DNS64 discovery 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.0.2.0/24 documentation (TEST-NET-1) 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.31.196.0/24 AS112-v4, globally reac… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.52.193.0/24 AMT, globally reachable 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.88.99.0/24 deprecated 6to4 relay an… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.88.99.2/32 6a44 relay anycast 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.168.0.0/16 private-use 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 192.175.48.0/24 direct delegation AS112… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 198.18.0.0/15 benchmarking 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 198.51.100.0/24 documentation (TEST-NET… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 203.0.113.0/24 documentation (TEST-NET-… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 240.0.0.0/4 reserved 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 255.255.255.255/32 limited broadcast 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses ::1/128 loopback 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses ::/128 unspecified 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses ::ffff:0:0/96 IPv4-mapped, whatever it … 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 64:ff9b::/96 IPv4-IPv6 translation (NAT… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 64:ff9b:1::/48 local-use IPv4-IPv6 tran… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 100::/64 discard-only 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 100:0:0:1::/64 dummy IPv6 prefix 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001::/23 IETF protocol assignments, be… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001::/32 Teredo 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:1::1/128 PCP anycast, globally rea… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:1::2/128 TURN anycast, globally re… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:1::3/128 DNS-SD service registrati… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:2::/48 benchmarking 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:3::/32 AMT, globally reachable 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:4:112::/48 AS112-v6, globally reac… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:10::/28 deprecated ORCHID 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:20::/28 ORCHIDv2, globally reachab… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:30::/28 drone remote ID (DETs), gl… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2001:db8::/32 documentation 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2002::/16 6to4, whatever it carries 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 2620:4f:8000::/48 direct delegation AS1… 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 3fff::/20 documentation 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 5f00::/16 segment routing (SRv6) SIDs 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses fc00::/7 unique local, with AWS metadata 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses fe80::/10 link-local unicast 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses 224.0.0.0/4 multicast 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses ::/96 IPv4-compatible, deprecated 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses ::ffff:0:0:0/96 IPv4-translated 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses fec0::/10 site-local, deprecated 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses ff00::/8 multicast 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > refuses the rest of the space outside 2000::/3 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 3: the rule for a resolved address, by itself > lets public addresses through, and nothing that is not an address 2ms
 
-Criterion 4: 46 tests
+Criterion 4: 46 tests (3 from lib/fetch/safe-fetch.refusals.test.ts, 43 from lib/fetch/safe-fetch.test.ts)
 
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 4: the connector opens no socket once the deadline has fired > a lookup that returns a public address after the deadline fired: nothing dialed 1ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 4: the connector opens no socket once the deadline has fired > a deadline that fired before the connection was asked for: not even looked up 0ms
- ✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 4: the connector opens no socket once the deadline has fired > with the deadline still open, the same lookup is dialed 0ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a page arrives decoded, from the address its name resolved to, with the User-Agent of spec 6.5 40ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > mixed public and private records (a private record after a public one): refused, nothing dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > mixed public and private records (the metadata address before a public one): refused, nothing dialed 1ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > mixed public and private records (a public IPv4 record and a loopback IPv6 record): refused, nothing dialed 1ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a 301 is followed by hand to the address of the new name 9ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a 302 is followed by hand to the address of the new name 6ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a 303 is followed by hand to the address of the new name 5ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a 307 is followed by hand to the address of the new name 5ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a 308 is followed by hand to the address of the new name 5ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://site-2.example.test/admin): refused, only the first hop dialed 4ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://site-3.example.test/): refused, only the first hop dialed 3ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://10.0.0.5/): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://169.254.169.254/latest/meta-data/): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://2130706433/): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://[::1]/): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://[::ffff:10.0.0.5]/): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://localhost/): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://db.internal/): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (https://127.1../): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a forbidden port (http://site-2.example.test:8080/): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a forbidden port (https://site-2.example.test:8443/): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a forbidden port (http://site-2.example.test:443/): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a forbidden port (//site-2.example.test:6379/): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a forbidden port (http://site-1.example.test:22/): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a forbidden port (http://someone:secret@site-2.example.test/): refused, only the first hop dialed 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to what is not a web address (ftp://site-2.example.test/) is a failed fetch 3ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to what is not a web address (file:///etc/passwd) is a failed fetch 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to what is not a web address (http://) is a failed fetch 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to what is not a web address (undefined) is a failed fetch 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect whose target is over 2,048 characters (an absolute one the parser would shorten) is a failed fetch 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect whose target is over 2,048 characters (a relative one the parser would shorten) is a failed fetch 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect whose target is over 2,048 characters (a relative one that resolves past 2,048) is a failed fetch 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect target of exactly 2,048 characters is followed 4ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > five hops are followed; a sixth is refused, its address never looked up or dialed 42ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a compressed body that decodes past 2 MB is rejected, not truncated; exactly 2 MB is whole 92ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a Content-Length over 2 MB is rejected early, on the header: no body is ever sent 4ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a brotli response is refused before it is decoded, and was never asked for 5ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a zstd response is refused before it is decoded, and was never asked for 3ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a gzip then brotli response is refused before it is decoded, and was never asked for 2ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > slower than the deadline, headers that never come: a timeout 257ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > slower than the deadline, a body that stalls: the deadline covers the body 254ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > slower than the deadline, hops of 100 ms each: one deadline for the whole chain 255ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > the caller's signal ends the fetch the same way 104ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 4: the connector opens no socket once the deadline has fired > a lookup that returns a public address after the deadline fired: nothing dialed 1ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 4: the connector opens no socket once the deadline has fired > a deadline that fired before the connection was asked for: not even looked up 0ms
+✓ lib/fetch/safe-fetch.refusals.test.ts > Criterion 4: the connector opens no socket once the deadline has fired > with the deadline still open, the same lookup is dialed 0ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a page arrives decoded, from the address its name resolved to, with the User-Agent of spec 6.5 44ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > mixed public and private records (a private record after a public one): refused, nothing dialed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > mixed public and private records (the metadata address before a public one): refused, nothing dialed 1ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > mixed public and private records (a public IPv4 record and a loopback IPv6 record): refused, nothing dialed 1ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a 301 is followed by hand to the address of the new name 10ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a 302 is followed by hand to the address of the new name 7ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a 303 is followed by hand to the address of the new name 7ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a 307 is followed by hand to the address of the new name 7ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a 308 is followed by hand to the address of the new name 6ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://site-2.example.test/admin): refused, only the first hop dialed 5ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://site-3.example.test/): refused, only the first hop dialed 4ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://10.0.0.5/): refused, only the first hop dialed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://169.254.169.254/latest/meta-data/): refused, only the first hop dialed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://2130706433/): refused, only the first hop dialed 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://[::1]/): refused, only the first hop dialed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://[::ffff:10.0.0.5]/): refused, only the first hop dialed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://localhost/): refused, only the first hop dialed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (http://db.internal/): refused, only the first hop dialed 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a private address (https://127.1../): refused, only the first hop dialed 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a forbidden port (http://site-2.example.test:8080/): refused, only the first hop dialed 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a forbidden port (https://site-2.example.test:8443/): refused, only the first hop dialed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a forbidden port (http://site-2.example.test:443/): refused, only the first hop dialed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a forbidden port (//site-2.example.test:6379/): refused, only the first hop dialed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a forbidden port (http://site-1.example.test:22/): refused, only the first hop dialed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to a forbidden port (http://someone:secret@site-2.example.test/): refused, only the first hop dialed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to what is not a web address (ftp://site-2.example.test/) is a failed fetch 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to what is not a web address (file:///etc/passwd) is a failed fetch 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to what is not a web address (http://) is a failed fetch 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect to what is not a web address (undefined) is a failed fetch 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect whose target is over 2,048 characters (an absolute one the parser would shorten) is a failed fetch 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect whose target is over 2,048 characters (a relative one the parser would shorten) is a failed fetch 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect whose target is over 2,048 characters (a relative one that resolves past 2,048) is a failed fetch 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a redirect target of exactly 2,048 characters is followed 4ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > five hops are followed; a sixth is refused, its address never looked up or dialed 41ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a compressed body that decodes past 2 MB is rejected, not truncated; exactly 2 MB is whole 91ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a Content-Length over 2 MB is rejected early, on the header: no body is ever sent 5ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a brotli response is refused before it is decoded, and was never asked for 4ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a zstd response is refused before it is decoded, and was never asked for 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > a gzip then brotli response is refused before it is decoded, and was never asked for 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > slower than the deadline, headers that never come: a timeout 255ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > slower than the deadline, a body that stalls: the deadline covers the body 253ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > slower than the deadline, hops of 100 ms each: one deadline for the whole chain 10ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 4: a local server and stubbed DNS > the caller's signal ends the fetch the same way 102ms
 
-Criterion 5: 26 tests
+Criterion 5: 56 tests (56 from lib/fetch/safe-fetch.test.ts)
 
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (application/pdf) is refused before the body is read 58ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (application/json) is refused before the body is read 55ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (text/plain; charset=utf-8) is refused before the body is read 55ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (image/png) is refused before the body is read 55ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (application/xml) is refused before the body is read 55ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (text/html-like) is refused before the body is read 54ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (undefined) is refused before the body is read 56ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > the HTML content type "text/html" is read 5ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > the HTML content type " TEXT/HTML ;charset=UTF-8" is read 4ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > the HTML content type "application/xhtml+xml" is read 3ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 401 is upstream_forbidden 3ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 403 is upstream_forbidden 3ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 404 is upstream_not_found 3ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 410 is upstream_not_found 3ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 400 is fetch_failed 3ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 429 is fetch_failed 3ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 500 is fetch_failed 3ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 503 is fetch_failed 3ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 304 is fetch_failed 3ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 404 with a br body is still upstream_not_found 5ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 410 with a zstd body is still upstream_not_found 10ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 401 with a gzip, br body is still upstream_forbidden 6ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 403 with a br body is still upstream_forbidden 11ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 500 with a br body is still fetch_failed 6ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a redirect with a brotli body is still followed, its body never decoded 8ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > the status is judged first, and at the end of the chain: a redirect to a 404 in plain text 5ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (application/pdf) is refused before the body is read 56ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (application/json) is refused before the body is read 55ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (text/plain; charset=utf-8) is refused before the body is read 55ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (image/png) is refused before the body is read 55ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (application/xml) is refused before the body is read 54ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (text/html-like) is refused before the body is read 55ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a content type that is not HTML (undefined) is refused before the body is read 54ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > the HTML content type "text/html" is read 6ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > the HTML content type " TEXT/HTML ;charset=UTF-8" is read 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > the HTML content type "application/xhtml+xml" is read 8ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 401 is upstream_forbidden 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 403 is upstream_forbidden 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 404 is upstream_not_found 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 410 is upstream_not_found 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 400 is fetch_failed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 429 is fetch_failed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 500 is fetch_failed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 503 is fetch_failed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 304 is fetch_failed 2ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 404 with a br body is still upstream_not_found 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 410 with a zstd body is still upstream_not_found 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 401 with a gzip, br body is still upstream_forbidden 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 403 with a br body is still upstream_forbidden 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > upstream 500 with a br body is still fetch_failed 3ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > a redirect with a brotli body is still followed, its body never decoded 5ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 5: content type and upstream status > the status is judged first, and at the end of the chain: a redirect to a 404 in plain text 4ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (item 6, combined with a co…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (two header lines) is not_h…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (the last valid one after a…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (after */*) is not_html 2ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a content type whose last valid media type is not HTML (no valid media type at all…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a combined content type whose last valid media type is HTML (the last one is HTML)…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a combined content type whose last valid media type is HTML (*/* and invalid value…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a combined content type whose last valid media type is HTML (a comma inside a quot…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 7: a gzip PDF whose first chunk arrives with its headers never reaches the de…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 7: a gzip body of a 404 never reaches the decoder: upstream_not_found 4ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 7: a gzip body of a 403 never reaches the decoder: upstream_forbidden 3ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 7: a gzip body of a 500 never reaches the decoder: fetch_failed 3ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 7: neither does the gzip body of a redirect; the page it leads to is decoded 7ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 3: a 200 in br that is not HTML (application/pdf) is not_html 2ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 3: a 200 in zstd that is not HTML (application/pdf) is not_html 2ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 3: a 200 in gzip, br that is not HTML (text/plain) is not_html 2ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 3: a 200 in br that is not HTML (text/html, application/json) is not_html 8ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > a 200 that is not HTML is not_html whatever its Content-Length 2ms
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 12: with a content encoding, only the decoded count decides, not Content-Leng…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15: the status and the content type are judged before any body is decoded > item 12: without one, or with identity, the early reject on Content-Length stands 4ms
+✓ lib/fetch/safe-fetch.test.ts > Review round 11 on #13: informational (1xx) responses before the final one > a 103, then a 404: upstream_not_found 3ms
+✓ lib/fetch/safe-fetch.test.ts > Review round 11 on #13: informational (1xx) responses before the final one > a 103, then a 200 page: the page is read 3ms
+✓ lib/fetch/safe-fetch.test.ts > Review round 11 on #13: informational (1xx) responses before the final one > a 103, then a redirect: followed, the next hop dialed at its own address 4ms
+✓ lib/fetch/safe-fetch.test.ts > Review round 11 on #13: informational (1xx) responses before the final one > several 1xx in a row, then the final response 2ms
+✓ lib/fetch/safe-fetch.test.ts > Review round 11 on #13: informational (1xx) responses before the final one > a 103, then a PDF: still refused on the final response 2ms
+✓ lib/fetch/safe-fetch.test.ts > Review round 11 on #13: informational (1xx) responses before the final one > a 103, then a Content-Length over 2 MB: still refused on the final response 2ms
+✓ lib/fetch/safe-fetch.test.ts > Review round 11 on #13: informational (1xx) responses before the final one > a 103, then a 403: still refused on the final response 2ms
+✓ lib/fetch/safe-fetch.test.ts > Review round 11 on #13: informational (1xx) responses before the final one > an unasked-for 100 Continue is a failed fetch, at once, and nothing reaches the caller 3ms
+✓ lib/fetch/safe-fetch.test.ts > Review round 11 on #13: informational (1xx) responses before the final one > an unasked-for 101 Switching Protocols is a failed fetch, at once, and nothing reaches …
+✓ lib/fetch/safe-fetch.test.ts > Review round 11 on #13: informational (1xx) responses before the final one > 1xx responses and then no final one: the deadline still ends the fetch 253ms
 
-Criterion 6: 19 tests
+Criterion 6: 103 tests (103 from lib/extract/extract.test.ts)
 
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > a script-only page is unreadable 19ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > a page whose text is 156 characters is unreadable, and so is a login wall or nothing at all 15ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > the floor is 500 characters: 499 are unreadable, 500 are read 6ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > the floor counts characters, not UTF-16 units: 300 emoji are 600 units and unreadable 2ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > the text is one paragraph per block element, the whitespace inside each collapsed 5ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > a long text is cut at a paragraph boundary at or under 30,000 characters, and flagged 7ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > exactly 30,000 characters: not cut 11ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > one character more: the last paragraph goes 2ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > paragraphs that fill the limit exactly are kept 2ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > a short article: whole 1ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > spec 6.6: when the paragraphs that fit come to under 500 characters, the next is cut at a word boundary 3ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > the title is Readability's, with whitespace collapsed 1ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > a title is cut to 200 characters with an ellipsis; one of exactly 200 is left whole 4ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > an empty title ("<title></title>") becomes the URL's host 1ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > an empty title ("<title> \n\t </title>") becomes the URL's host 1ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > an empty title ("") becomes the URL's host 1ms
- ✓ lib/extract/extract.test.ts > Criterion 6: extraction > a site suffix is left alone: nothing is cleaned beyond Readability's own title 4ms
- ✓ lib/extract/extract.test.ts > Criterion 6: the element cap, applied before the document is parsed > a document of exactly 12,000 elements is read; one more and it is refused, unparsed 168ms
- ✓ lib/extract/extract.test.ts > Criterion 6: the element cap, applied before the document is parsed > elements nested 64 deep are read; one level more and the document is refused, unparsed 3ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > a script-only page is unreadable 36ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > a page whose text is 156 characters is unreadable, and so is a login wall or nothing at all 23ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > the floor is 500 characters: 499 are unreadable, 500 are read 11ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > the floor counts characters, not UTF-16 units: 300 emoji are 600 units and unreadable 4ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > the text is one paragraph per block element, the whitespace inside each collapsed 20ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > a long text is cut at a paragraph boundary at or under 30,000 characters, and flagged 21ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > exactly 30,000 characters: not cut 4ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > one character more: the last paragraph goes 4ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > paragraphs that fill the limit exactly are kept 3ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > a short article: whole 3ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > spec 6.6: when the paragraphs that fit come to under 500 characters, the next is cut at a word boundary 13ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > the title is Readability's, with whitespace collapsed 4ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > a title is cut to 200 characters with an ellipsis; one of exactly 200 is left whole 6ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > an empty title ("<title></title>") becomes the URL's host 1ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > an empty title ("<title> \n\t </title>") becomes the URL's host 1ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > an empty title ("") becomes the URL's host 1ms
+✓ lib/extract/extract.test.ts > Criterion 6: extraction > a site suffix is left alone: nothing is cleaned beyond Readability's own title 3ms
+✓ lib/extract/extract.test.ts > Criterion 6: the element cap, applied before the document is parsed > a document of exactly 12,000 elements is read; one more and it is refused, unparsed 222ms
+✓ lib/extract/extract.test.ts > Criterion 6: the element cap, applied before the document is parsed > elements nested 64 deep are read; one level more and the document is refused, unparsed 3ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > the reviewer’s page: four paragraphs of 8,000 characters in CDATA; the first three are kept 9ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > several sections in one paragraph 1ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > markup in a section is text 1ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > a section ends at its first ]]>, which XML does not nest 1ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > an empty section 1ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > references outside a section are decoded, inside it they are not 1ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > a section in a comment is not the article’s text 1ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > a section in an attribute value is not the article’s text 1ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > a section in a script, which also cannot end the script early is not the article’s text 1ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > a section in a style is not the article’s text 1ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > self-closing elements close: 100 <span/> in a row are not 100 levels deep 4ms
+✓ lib/extract/extract.test.ts > Issue 15, item 16: a page served as XHTML is read as XHTML > the element cap and the depth limit still apply, before any tree is built 179ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the reviewer’s page: two adjacent <center> blocks; the cut falls between them 2ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <address> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <article> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <aside> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <blockquote> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <center> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <details> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <dialog> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <dir> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <div> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <dl> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <fieldset> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <figcaption> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <figure> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <footer> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <form> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <h1> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <h2> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <h3> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <h4> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <h5> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <h6> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <header> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <hgroup> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <listing> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <main> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <menu> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <nav> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <ol> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <p> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <pre> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <search> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <section> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <summary> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <ul> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <xmp> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <dd> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <dt> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <li> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <legend> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <table, tr, td> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <th, caption> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <hr> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > <plaintext> starts and ends a paragraph 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <span> does not 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <b> does not 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <a> does not 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <font> does not 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <small> does not 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <em> does not 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <q> does not 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <sub> does not 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <mark> does not 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <abbr> does not 0ms
+✓ lib/extract/extract.test.ts > Issue 15, item 9: every block element ends a paragraph > the inline <time> does not 0ms
+✓ lib/extract/extract.test.ts > Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries > item 4: a boundary that falls exactly at the limit is used 3ms
+✓ lib/extract/extract.test.ts > Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries > item 14: Thai words between zero-width spaces are never cut inside a word 6ms
+✓ lib/extract/extract.test.ts > Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries > a script without spaces is cut where Intl.Segmenter finds a word boundary 46ms
+✓ lib/extract/extract.test.ts > Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries > with no boundary within the limit, the cut is at the limit, on a character 15ms
+✓ lib/extract/extract.test.ts > Issue 15, items 4 and 14: the word-boundary cut finds real word boundaries > with no boundary, a base letter is never parted from its combining marks 4ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > the reviewer’s page: 64 self-closing <div/> anchors, then 30,000+ characters, is read a…
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > depth: <p> in <p>, 70 deep, is 70 levels in XML and refused; HTML reads them as sibling…
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > elements: exactly 12,000 in the XML reading are read, 12,001 are not, whatever HTML wou…
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: blocks inside paragraphs 1ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: table parts without their parents 0ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: lists, definitions and ruby 0ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: form controls 0ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: void elements with children 0ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: raw text with elements in it 0ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: foreign content 0ms
+✓ lib/extract/extract.test.ts > Review round 9 on #13: a page served as XHTML is counted by its XML reading > rewriting adds nothing HTML would build: upper case names 0ms
+✓ lib/extract/extract.test.ts > XHTML: a reference in the title is decoded once, and an element in it is not text of its own 1ms
 
-Criterion 7: 17 tests
+Criterion 7: 63 tests (58 from lib/fetch/charset.test.ts, 5 from lib/fetch/safe-fetch.test.ts)
 
- ✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > the fixture is windows-1255: one byte a letter, and not valid UTF-8 10ms
- ✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "text/html; charset=windows-1255" 3ms
- ✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "Text/HTML;Charset=\"WINDOWS-1255\"" 2ms
- ✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "text/html; boundary=x; charset=iso-8859-8" 2ms
- ✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "text/html; note=\"old; charset=utf-8\"; charset=windows-1255" 1ms
- ✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "text/html; note=\"a \\\"; charset=utf-8\"; charset=windows-1255" 1ms
- ✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "text/html; charset=windows-1255; charset=utf-8" 1ms
- ✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "text/html; flag; charset = \"windows-1255\"" 1ms
- ✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > and by the page, when the header names no charset: <META CHARSET='Windows-1255'> 2ms
- ✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > and by the page, when the header names no charset: <meta http-equiv="Content-Type" content="text/html; charset=windows-1255"> 2ms
- ✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > the header is believed before the page, unless nobody knows its charset 2ms
- ✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > UTF-8 by the header, by default, and when every charset named is unknown 2ms
- ✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a <meta> far below the head is not looked for 1ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 7: a windows-1255 page, from the bytes on the wire to the extracted text > the fixture is windows-1255: one byte a letter, and not readable as UTF-8 1ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 7: a windows-1255 page, from the bytes on the wire to the extracted text > decodes to correct Hebrew, served as "text/html; charset=windows-1255" with "" 20ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 7: a windows-1255 page, from the bytes on the wire to the extracted text > decodes to correct Hebrew, served as "text/html" with "<meta charset=\"windows-1255\">" 6ms
- ✓ lib/fetch/safe-fetch.test.ts > Criterion 7: a windows-1255 page, from the bytes on the wire to the extracted text > decodes to correct Hebrew, served as "text/html" with "<meta http-equiv=\"Content-Type\" content=\"text/html; charset=windows-1255\">" 5ms
+✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > the fixture is windows-1255: one byte a letter, and not valid UTF-8 3ms
+✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "text/html; charset=windows-1255" 1ms
+✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "Text/HTML;Charset=\"WINDOWS-1255\"" 0ms
+✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "text/html; boundary=x; charset=iso-8859-8" 1ms
+✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "text/html; note=\"old; charset=utf-8\"; charset=win…
+✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "text/html; note=\"a \\\"; charset=utf-8\"; charset=…
+✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "text/html; charset=windows-1255; charset=utf-8" 0ms
+✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a windows-1255 page decodes to correct Hebrew by the header "text/html; flag; charset = \"windows-1255\"" 0ms
+✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > and by the page, when the header names no charset: <META CHARSET='Windows-1255'> 3ms
+✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > and by the page, when the header names no charset: <meta http-equiv="Content-Type" content="text/html; charset=w…
+✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > the header is believed before the page, unless nobody knows its charset 1ms
+✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > UTF-8 by the header, by default, and when every charset named is unknown 1ms
+✓ lib/fetch/charset.test.ts > Criterion 7: decoding by the charset of the response > a <meta> far below the head is not looked for 1ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 5, a declaration inside a comment does not hide the real declaration 3ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 5, an unclosed-looking comment does not hide the real declaration 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 10, charset= in the text of another tag does not hide the real declaration 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 10, in an attribute of another element does not hide the real declaration 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 10, in the text of the title does not hide the real declaration 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > in a script does not hide the real declaration 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a meta with no declaration in it does not hide the real declaration 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a content charset without http-equiv does not hide the real declaration 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > an http-equiv that is not content-type does not hide the real declaration 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > an unknown label, skipped for the next does not hide the real declaration 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a label TextDecoder refuses (UTF-7) does not hide the real declaration 3ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a replacement label (ISO-2022-KR) does not hide the real declaration 1ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > item 13, a quoted > before the charset: read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a quoted > in single quotes: read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > mixed case: read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > single quotes: read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > no quotes: read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a slash between attributes: read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > spaces around the label: read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > http-equiv in any case, content unquoted inside: read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > http-equiv, the charset quoted inside content: read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > the first attribute of a name is the one: read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > an alias label: read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > the first real declaration that names a known charset wins 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a <meta> wholly in the first 1,024 bytes is read; one that ends or starts after is not 1ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a UTF-16 label in a <meta> means UTF-8, as the standard says; x-user-defined means windows-1252 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a UTF-8 byte-order mark decides, over the header and a <meta> 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a UTF-16LE byte-order mark decides, over the header and a <meta> 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a UTF-16BE byte-order mark decides, over the header and a <meta> 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > the header charset of the media type that decides is the one used 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a header label TextDecoder refuses ("utf-7") is skipped for the page, then UTF-8 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a header label TextDecoder refuses ("iso-2022-kr") is skipped for the page, then UTF-8 1ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a header label TextDecoder refuses ("replacement") is skipped for the page, then UTF-8 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a header label TextDecoder refuses ("klingon") is skipped for the page, then UTF-8 0ms
+✓ lib/fetch/charset.test.ts > Issue 15: the charset is read as the standards read it > a header label TextDecoder refuses ("") is skipped for the page, then UTF-8 0ms
+✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > an XHTML page is decoded by its XML declaration: <?xml version="1.0" encoding="windows-1255"?> 1ms
+✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > an XHTML page is decoded by its XML declaration: <?xml version='1.0' encoding='WINDOWS-1255' standalone='yes'?> 0ms
+✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > an XHTML page is decoded by its XML declaration: <?xml version="1.0"   encoding = "windows-1255" ?> 3ms
+✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > the header still comes first, and the declaration before a <meta> 0ms
+✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > a declaration not at the very start is not one: UTF-8 1ms
+✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > a declaration inside a comment is not one: UTF-8 0ms
+✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > a declaration with no version first is not one: UTF-8 0ms
+✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > a declaration never closed is not one: UTF-8 0ms
+✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > a text/html page is not decoded by an XML declaration, which HTML does not read 0ms
+✓ lib/fetch/charset.test.ts > Issue 15, item 15: XHTML and its XML declaration > an XHTML page with no declaration falls back to its <meta>, then UTF-8 0ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 7: a windows-1255 page, from the bytes on the wire to the extracted text > the fixture is windows-1255: one byte a letter, and not readable as UTF-8 1ms
+✓ lib/fetch/safe-fetch.test.ts > Criterion 7: a windows-1255 page, from the bytes on the wire to the extracted text > decodes to correct Hebrew, served as "text/html; charset=windows-1255" with "" …
+✓ lib/fetch/safe-fetch.test.ts > Criterion 7: a windows-1255 page, from the bytes on the wire to the extracted text > decodes to correct Hebrew, served as "text/html" with "<meta charset=\"windows-…
+✓ lib/fetch/safe-fetch.test.ts > Criterion 7: a windows-1255 page, from the bytes on the wire to the extracted text > decodes to correct Hebrew, served as "text/html" with "<meta http-equiv=\"Conte…
+✓ lib/fetch/safe-fetch.test.ts > Issue 15, items 15 and 16: an XHTML page, from the bytes on the wire to the text > decoded by its XML declaration, and its CDATA read as text 18ms
