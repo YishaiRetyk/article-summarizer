@@ -419,7 +419,11 @@ describe('Issue 15: the status and the content type are judged before any body i
   // reach it. A spy on it shows whether any body was ever headed for a decoder.
   const zlib = createRequire(import.meta.url)('node:zlib') as typeof import('node:zlib');
   const gunzips = vi.spyOn(zlib, 'createGunzip');
-  beforeEach(() => void gunzips.mockClear());
+  const otherDecoders = [
+    vi.spyOn(zlib, 'createBrotliDecompress'),
+    vi.spyOn(zlib, 'createZstdDecompress'),
+  ];
+  beforeEach(() => [gunzips, ...otherDecoders].forEach((spy) => spy.mockClear()));
 
   test.each([
     ['item 6, combined with a comma', 'text/html; charset=utf-8, application/pdf'],
@@ -503,13 +507,14 @@ describe('Issue 15: the status and the content type are judged before any body i
   });
 
   test.each([
-    ['br', brotliCompressSync('%PDF-1.7'), 'application/pdf'],
-    ['zstd', zstdCompressSync('%PDF-1.7'), 'application/pdf'],
-    ['gzip, br', brotliCompressSync(gzipSync('plain')), 'text/plain'],
-    ['br', brotliCompressSync('{}'), 'text/html, application/json'],
-  ])('item 3: a 200 in %s that is not HTML (%s) is not_html', async (coding, body, type) => {
+    ['br', 'application/pdf', brotliCompressSync('%PDF-1.7')],
+    ['zstd', 'application/pdf', zstdCompressSync('%PDF-1.7')],
+    ['gzip, br', 'text/plain', brotliCompressSync(gzipSync('plain'))],
+    ['br', 'text/html, application/json', brotliCompressSync('{}')],
+  ])('item 3: a 200 in %s that is not HTML (%s) is not_html', async (coding, type, body) => {
     serve(1, html(body, { 'content-encoding': coding, 'content-type': type }));
     expect(await get(1)).toEqual({ ok: false, kind: 'not_html', upstreamStatus: 200 });
+    for (const spy of [gunzips, ...otherDecoders]) expect(spy).not.toHaveBeenCalled();
   });
 
   test('a 200 that is not HTML is not_html whatever its Content-Length', async () => {
