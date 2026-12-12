@@ -12,6 +12,7 @@ import { countCharacters } from '../characters';
 import { FETCH_TIMEOUT_MS, MAX_BODY_BYTES, MAX_REDIRECT_HOPS, MAX_URL_CHARS } from '../limits';
 import { validateUrl } from '../url/url-rules';
 import { decodeHtml } from './charset';
+import { extractMediaType } from './content-type';
 import { createPinnedConnector, type Connector } from './connector';
 
 /** Each kind is the code of spec 6.11 it is answered with, letter for letter. */
@@ -24,8 +25,11 @@ export type SafeFetchFailureKind =
   | 'page_too_large'
   | 'not_html';
 
+/** The two media types that are read; XHTML is extracted with its CDATA as text (spec 6.6). */
+export type HtmlMediaType = 'text/html' | 'application/xhtml+xml';
+
 export type SafeFetchResult =
-  | { ok: true; html: string; upstreamStatus: number }
+  | { ok: true; html: string; upstreamStatus: number; mediaType: HtmlMediaType }
   | { ok: false; kind: SafeFetchFailureKind; upstreamStatus?: number };
 
 export type SafeFetchOptions = {
@@ -49,7 +53,9 @@ export type SafeFetch = (url: string, options: SafeFetchOptions) => Promise<Safe
  */
 export type SafeFetchSeams = { openSocket?: Connector; timeoutMs?: number };
 
-const HTML_TYPES = ['text/html', 'application/xhtml+xml'];
+const HTML_TYPES: HtmlMediaType[] = ['text/html', 'application/xhtml+xml'];
+/** Brotli by spec 6.5. zstd too: undici would decode it although it was never asked for. */
+const BLOCKED_ENCODINGS = ['br', 'zstd'];
 const REDIRECT_STATUSES = [301, 302, 303, 307, 308];
 
 export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
@@ -83,34 +89,34 @@ export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
       const dispatcher = new Agent({ connect });
       try {
         const fetched = await throughTheGuard(validated.url, dispatcher, headers, deadline);
-        if (!fetched.ok) {
+        if (fetched.type === 'failed') {
           // A refusal stands; any other failure after the deadline is the deadline's.
           const timedOut = fetched.kind !== 'blocked_address' && deadline.aborted;
           return { ok: false, kind: timedOut ? 'fetch_timeout' : fetched.kind };
         }
-        const { response, encodingBlocked } = fetched;
-        if (!REDIRECT_STATUSES.includes(response.status)) {
-          return await readPage(response, deadline, encodingBlocked);
+        // Judged on its status and headers alone; its body was never let through.
+        if (fetched.type === 'refused') {
+          return { ok: false, kind: fetched.kind, upstreamStatus: fetched.status };
         }
+        if (fetched.type === 'page') return await readPage(fetched, deadline);
 
         // Redirects are followed by hand, so that each target passes the URL rules above. A
         // sixth hop, or a redirect that names no target, ends the fetch. So does a target over
         // 2,048 characters, as sent or as resolved: parsing can shorten it (`/../`), so the
         // length is judged before the parser rewrites it, and again after.
-        const location = response.headers.get('location');
-        await discard(response);
+        const { location, status } = fetched;
         const resolved =
-          location !== null && URL.canParse(location, validated.url)
+          location !== undefined && URL.canParse(location, validated.url)
             ? new URL(location, validated.url).href
             : null;
         if (
           hop === MAX_REDIRECT_HOPS ||
-          location === null ||
+          location === undefined ||
           resolved === null ||
           countCharacters(location) > MAX_URL_CHARS ||
           countCharacters(resolved) > MAX_URL_CHARS
         ) {
-          return { ok: false, kind: 'fetch_failed', upstreamStatus: response.status };
+          return { ok: false, kind: 'fetch_failed', upstreamStatus: status };
         }
         target = resolved;
       } finally {
@@ -121,13 +127,63 @@ export function createSafeFetch(seams: SafeFetchSeams = {}): SafeFetch {
 }
 
 /**
+ * What one response is, judged on its status and headers before any of its body moves.
+ * `page` is the only one whose body is read.
+ */
+type Judgement =
+  | { type: 'page'; status: number; mediaType: HtmlMediaType }
+  | { type: 'redirect'; status: number; location: string | undefined }
+  | { type: 'refused'; status: number; kind: SafeFetchFailureKind };
+
+/**
+ * Judges a response by its status and headers, in the order of the failure table (spec 6.11):
+ * a redirect is followed whatever its body; then the status; then, for a 2xx, the content
+ * type, the content encoding and the early size check.
+ *
+ * - The content type is the media type that decides by the Fetch standard: the last valid one
+ *   of a combined header (content-type.ts). Only `text/html` and `application/xhtml+xml` are
+ *   read; anything else is `not_html`, whatever its content encoding.
+ * - A blocked encoding on an HTML 2xx is a failed fetch.
+ * - The early reject on `Content-Length` applies only when the body has no content encoding:
+ *   the 2 MB limit is on the decoded body, and an encoded length says nothing about that. With
+ *   an encoding, the count in `readBody` decides.
+ */
+function judge(status: number, headers: Record<string, string | string[] | undefined>): Judgement {
+  const header = (name: string) => {
+    const value = headers[name];
+    return Array.isArray(value) ? value.join(', ') : (value ?? null);
+  };
+  if (REDIRECT_STATUSES.includes(status)) {
+    return { type: 'redirect', status, location: header('location') ?? undefined };
+  }
+  const refused = (kind: SafeFetchFailureKind): Judgement => ({ type: 'refused', status, kind });
+  if (status === 404 || status === 410) return refused('upstream_not_found');
+  if (status === 401 || status === 403) return refused('upstream_forbidden');
+  if (status < 200 || status > 299) return refused('fetch_failed');
+
+  const essence = extractMediaType(header('content-type'))?.essence;
+  const mediaType = HTML_TYPES.find((type) => type === essence);
+  if (mediaType === undefined) return refused('not_html');
+
+  const codings = (header('content-encoding') ?? '')
+    .toLowerCase()
+    .split(',')
+    .map((coding) => coding.trim())
+    .filter((coding) => coding !== '' && coding !== 'identity');
+  if (codings.some((coding) => BLOCKED_ENCODINGS.includes(coding))) return refused('fetch_failed');
+  if (codings.length === 0 && Number(header('content-length') ?? 0) > MAX_BODY_BYTES) {
+    return refused('page_too_large');
+  }
+  return { type: 'page', status, mediaType };
+}
+
+/**
  * One request through the guard, with automatic redirects off.
  *
- * The guard refuses a response in a blocked encoding as soon as its headers arrive, before any
- * body is decoded, and its error does not say what the status was. So the status and the
- * `Location` are written down beneath the guard, as the headers arrive, and a refused response
- * comes back as one with that status and no body: a 404 in brotli is still a 404, and a redirect
- * in brotli is still followed. `readPage` turns a 2xx among them into a failed fetch.
+ * Every response is judged by `judgeBeforeTheBody` beneath the guard and beneath undici's
+ * fetch, as its headers arrive. Only a page is let through. Anything else is aborted there:
+ * undici's fetch never sees its headers, so it never builds a decoder, and no chunk of its body
+ * is passed on. The judgement written down then says what it was.
  */
 async function throughTheGuard(
   url: URL,
@@ -135,56 +191,70 @@ async function throughTheGuard(
   headers: Record<string, string>,
   deadline: AbortSignal,
 ): Promise<
-  | { ok: true; response: Response; encodingBlocked: boolean }
-  | { ok: false; kind: SafeFetchFailureKind }
+  | (Extract<Judgement, { type: 'page' }> & { response: Response })
+  | Exclude<Judgement, { type: 'page' }>
+  | { type: 'failed'; kind: SafeFetchFailureKind }
 > {
   let blocked: UrlBlockedEvent | undefined;
-  const seen: ResponseStart = {};
+  const judged: { judgement?: Judgement } = {};
   try {
     const response = await guardedFetch(url, {
-      dispatcher: agent.compose(writeDownResponseStart(seen)),
+      dispatcher: agent.compose(judgeBeforeTheBody(judged)),
       redirect: 'manual',
-      // Brotli by spec 6.5. zstd too: undici would decode it although it was never asked for.
-      blockedEncodings: ['br', 'zstd'],
+      // Judged first by `judge`; the guard's own check stays behind it, and it also leaves
+      // these out of `Accept-Encoding`.
+      blockedEncodings: BLOCKED_ENCODINGS,
       // The library also times each call at its default of 10 s; this is the chain's deadline.
       signal: deadline,
       headers,
       credentials: 'omit',
       onUrlBlocked: (event) => void (blocked = event),
     });
-    return { ok: true, response, encodingBlocked: false };
+    if (judged.judgement?.type === 'page') return { ...judged.judgement, response };
+    await response.body?.cancel().catch(() => {});
+    return { type: 'failed', kind: 'fetch_failed' }; // not reached: only a page is let through
   } catch (error) {
-    const encodingBlocked =
-      isGuardedFetchError(error) &&
-      error.code === GuardedFetchErrorCode.RESPONSE_ENCODING_NOT_ALLOWED;
-    if (encodingBlocked && seen.status !== undefined && seen.status >= 200 && seen.status <= 599) {
-      const location: Record<string, string> =
-        seen.location === undefined ? {} : { location: seen.location };
-      const response = new Response(null, { status: seen.status, headers: location });
-      return { ok: true, response, encodingBlocked };
-    }
-    return { ok: false, kind: kindOfError(error, blocked) };
+    const { judgement } = judged;
+    if (judgement !== undefined && judgement.type !== 'page') return judgement;
+    return { type: 'failed', kind: kindOfError(error, blocked) };
   }
 }
 
-type ResponseStart = { status?: number; location?: string };
+/** Why a response is aborted beneath the fetch: it was judged, and it is not a page. */
+class Judged extends Error {}
 
-/** An undici interceptor that writes down a response's status and `Location`, and passes on. */
-function writeDownResponseStart(seen: ResponseStart): Dispatcher.DispatcherComposeInterceptor {
-  return (dispatch) => (options, handler) =>
-    dispatch(options, {
+/**
+ * An undici interceptor that judges each response as its headers arrive, before anything is
+ * passed on. A page goes on to undici's fetch; anything else is aborted, and neither its
+ * headers nor any chunk of its body goes further.
+ */
+function judgeBeforeTheBody(judged: {
+  judgement?: Judgement;
+}): Dispatcher.DispatcherComposeInterceptor {
+  return (dispatch) => (options, handler) => {
+    let passing = false;
+    return dispatch(options, {
       onRequestStart: (...args) => handler.onRequestStart?.(...args),
       onRequestUpgrade: (...args) => handler.onRequestUpgrade?.(...args),
       onResponseStart(controller, statusCode, responseHeaders, statusMessage) {
-        const location = responseHeaders.location;
-        seen.status = statusCode;
-        seen.location = typeof location === 'string' ? location : undefined;
-        return handler.onResponseStart?.(controller, statusCode, responseHeaders, statusMessage);
+        const judgement = judge(statusCode, responseHeaders);
+        judged.judgement = judgement;
+        if (judgement.type !== 'page') {
+          controller.abort(new Judged(`a ${statusCode} judged on its headers`));
+          return;
+        }
+        passing = true;
+        handler.onResponseStart?.(controller, statusCode, responseHeaders, statusMessage);
       },
-      onResponseData: (...args) => handler.onResponseData?.(...args),
-      onResponseEnd: (...args) => handler.onResponseEnd?.(...args),
+      onResponseData(controller, chunk) {
+        if (passing) handler.onResponseData?.(controller, chunk);
+      },
+      onResponseEnd(controller, trailers) {
+        if (passing) handler.onResponseEnd?.(controller, trailers);
+      },
       onResponseError: (...args) => handler.onResponseError?.(...args),
     });
+  };
 }
 
 /**
@@ -194,45 +264,23 @@ function writeDownResponseStart(seen: ResponseStart): Dispatcher.DispatcherCompo
 function kindOfError(error: unknown, blocked: UrlBlockedEvent | undefined): SafeFetchFailureKind {
   if (!isGuardedFetchError(error)) return 'fetch_failed';
   if (error.code === GuardedFetchErrorCode.TIMEOUT) return 'fetch_timeout';
-  // A refused connection, a broken response, a blocked encoding with no status written down.
+  // A refused connection, a broken response.
   if (error.code !== GuardedFetchErrorCode.HOSTNAME_UNSAFE) return 'fetch_failed';
   const unresolved = blocked?.subReason === HostnameUnsafeSubReason.DNS_RESOLUTION_FAILED;
   return unresolved ? 'fetch_failed' : 'blocked_address';
 }
 
-/**
- * Judges the final response by its headers, and only then reads its body. The status is judged
- * first; a response whose encoding the guard refused gets no further than that.
- */
+/** Reads and decodes the body of a response judged to be a page. */
 async function readPage(
-  response: Response,
+  page: Extract<Judgement, { type: 'page' }> & { response: Response },
   deadline: AbortSignal,
-  encodingBlocked: boolean,
 ): Promise<SafeFetchResult> {
-  const upstreamStatus = response.status;
-  const refuse = async (kind: SafeFetchFailureKind): Promise<SafeFetchResult> => {
-    await discard(response);
-    return { ok: false, kind, upstreamStatus };
-  };
-
-  if (upstreamStatus === 404 || upstreamStatus === 410) return refuse('upstream_not_found');
-  if (upstreamStatus === 401 || upstreamStatus === 403) return refuse('upstream_forbidden');
-  if (!response.ok || encodingBlocked) return refuse('fetch_failed');
-
-  const contentType = response.headers.get('content-type');
-  const mediaType = (contentType ?? '').split(';', 1)[0].trim().toLowerCase();
-  if (!HTML_TYPES.includes(mediaType)) return refuse('not_html');
-
-  // The early reject. For a compressed body this is the compressed length, so the count in
-  // `readBody` still decides.
-  if (Number(response.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
-    return refuse('page_too_large');
-  }
-
+  const { response, status: upstreamStatus, mediaType } = page;
   try {
     const bytes = await readBody(response);
     if (bytes === null) return { ok: false, kind: 'page_too_large', upstreamStatus };
-    return { ok: true, html: decodeHtml(bytes, contentType), upstreamStatus };
+    const html = decodeHtml(bytes, response.headers.get('content-type'));
+    return { ok: true, html, upstreamStatus, mediaType };
   } catch {
     return { ok: false, kind: deadline.aborted ? 'fetch_timeout' : 'fetch_failed', upstreamStatus };
   }
@@ -254,11 +302,6 @@ async function readBody(response: Response): Promise<Uint8Array | null> {
     chunks.push(chunk);
   }
   return Buffer.concat(chunks);
-}
-
-/** Drops a response whose body is not wanted. */
-async function discard(response: Response): Promise<void> {
-  await response.body?.cancel().catch(() => {});
 }
 
 /** The `safeFetch` the route calls. It has no seam: the guard is whole. */

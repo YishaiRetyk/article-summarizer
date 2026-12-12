@@ -1,6 +1,7 @@
+import { createRequire } from 'node:module';
 import type { RequestListener } from 'node:http';
 import { brotliCompressSync, gzipSync, zstdCompressSync } from 'node:zlib';
-import { describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
@@ -34,7 +35,12 @@ const BLOCKED = { ok: false, kind: 'blocked_address' };
 describe('Criterion 4: a local server and stubbed DNS', () => {
   test('a page arrives decoded, from the address its name resolved to, with the User-Agent of spec 6.5', async () => {
     serve(1, html(PAGE));
-    expect(await get(1, '/article?id=7')).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+    expect(await get(1, '/article?id=7')).toEqual({
+      ok: true,
+      html: PAGE,
+      upstreamStatus: 200,
+      mediaType: 'text/html',
+    });
     expect(site.dialed).toEqual(dialedTo(1));
     const [{ path, headers }] = site.requests;
     expect(path).toBe('/article?id=7');
@@ -60,7 +66,12 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
     async (status) => {
       serve(1, redirect(`http://${name(2)}/landing`, status));
       serve(2, html(PAGE));
-      expect(await get(1)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+      expect(await get(1)).toEqual({
+        ok: true,
+        html: PAGE,
+        upstreamStatus: 200,
+        mediaType: 'text/html',
+      });
       expect(site.dialed).toEqual(dialedTo(1, 2));
       expect(site.requests[1].headers.cookie).toBeUndefined(); // the first hop's cookie stays behind
     },
@@ -130,7 +141,12 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
     const location = `http://${name(2)}/`.padEnd(2_048, 'a');
     serve(1, redirect(location));
     serve(2, html(PAGE));
-    expect(await get(1)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+    expect(await get(1)).toEqual({
+      ok: true,
+      html: PAGE,
+      upstreamStatus: 200,
+      mediaType: 'text/html',
+    });
     expect(site.dialed).toEqual(dialedTo(1, 2));
   });
 
@@ -144,7 +160,12 @@ describe('Criterion 4: a local server and stubbed DNS', () => {
 
   test('five hops are followed; a sixth is refused, its address never looked up or dialed', async () => {
     chain(5);
-    expect(await get(10)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+    expect(await get(10)).toEqual({
+      ok: true,
+      html: PAGE,
+      upstreamStatus: 200,
+      mediaType: 'text/html',
+    });
     expect(site.dialed).toEqual(dialedTo(10, 11, 12, 13, 14, 15));
     site.dialed.length = 0;
     chain(6);
@@ -261,7 +282,12 @@ describe('Criterion 5: content type and upstream status', () => {
     'the HTML content type %j is read',
     async (type) => {
       serve(1, html(PAGE, { 'content-type': type }));
-      expect(await get(1)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+      expect(await get(1)).toEqual({
+        ok: true,
+        html: PAGE,
+        upstreamStatus: 200,
+        mediaType: type.includes('xhtml') ? 'application/xhtml+xml' : 'text/html',
+      });
     },
   );
 
@@ -298,7 +324,12 @@ describe('Criterion 5: content type and upstream status', () => {
       response.writeHead(301, headers).end(brotliCompressSync('<p>Moved</p>'));
     });
     serve(2, html(PAGE));
-    expect(await get(1)).toEqual({ ok: true, html: PAGE, upstreamStatus: 200 });
+    expect(await get(1)).toEqual({
+      ok: true,
+      html: PAGE,
+      upstreamStatus: 200,
+      mediaType: 'text/html',
+    });
     expect(site.dialed).toEqual(dialedTo(1, 2));
   });
 
@@ -341,8 +372,134 @@ describe('Criterion 7: a windows-1255 page, from the bytes on the wire to the ex
   ])('decodes to correct Hebrew, served as %j with %j', async (contentType, meta) => {
     serve(1, html(windows1255(page(meta)), { 'content-type': contentType }));
     const fetched = await get(1, '/ir/atika');
-    expect(fetched).toEqual({ ok: true, html: page(meta), upstreamStatus: 200 });
+    expect(fetched).toEqual({
+      ok: true,
+      html: page(meta),
+      upstreamStatus: 200,
+      mediaType: 'text/html',
+    });
     const extraction = fetched.ok && extractArticle(fetched.html, `http://${name(1)}/ir/atika`);
     expect(extraction).toEqual({ ok: true, title, text, truncated: false, chars: text.length });
+  });
+});
+
+describe('Issue 15: the status and the content type are judged before any body is decoded', () => {
+  // undici's fetch builds its gzip decoder from this module object when a response's headers
+  // reach it. A spy on it shows whether any body was ever headed for a decoder.
+  const zlib = createRequire(import.meta.url)('node:zlib') as typeof import('node:zlib');
+  const gunzips = vi.spyOn(zlib, 'createGunzip');
+  beforeEach(() => void gunzips.mockClear());
+
+  test.each([
+    ['item 6, combined with a comma', 'text/html; charset=utf-8, application/pdf'],
+    ['two header lines', ['text/html', 'application/pdf']],
+    ['the last valid one after an invalid one', 'text/html, application/pdf, nonsense'],
+    ['after */*', 'text/html, */*, image/png'],
+    ['no valid media type at all', 'html, text/'],
+  ])(
+    'a content type whose last valid media type is not HTML (%s) is not_html',
+    async (_case, type: string | string[]) => {
+      serve(1, (_request, response) => {
+        response.setHeader('content-type', type); // a list is sent as one header line each
+        response.end('%PDF-1.7');
+      });
+      expect(await get(1)).toEqual({ ok: false, kind: 'not_html', upstreamStatus: 200 });
+    },
+  );
+
+  test.each([
+    ['the last one is HTML', 'application/pdf, text/html'],
+    ['*/* and invalid values are skipped', 'text/html, */*, nonsense'],
+    ['a comma inside a quoted parameter splits nothing', 'text/html; note="a, application/pdf"'],
+  ])(
+    'a combined content type whose last valid media type is HTML (%s) is read',
+    async (_case, type) => {
+      serve(1, html(PAGE, { 'content-type': type }));
+      expect(await get(1)).toEqual({
+        ok: true,
+        html: PAGE,
+        upstreamStatus: 200,
+        mediaType: 'text/html',
+      });
+    },
+  );
+
+  test('item 7: a gzip PDF whose first chunk arrives with its headers never reaches the decoder', async () => {
+    const pdf = gzipSync(Buffer.alloc(64_000, '%PDF-1.7 '));
+    let clientLeft = false;
+    serve(1, (_request, response) => {
+      response.writeHead(200, { 'content-type': 'application/pdf', 'content-encoding': 'gzip' });
+      response.write(pdf.subarray(0, 1_000)); // in the same socket write as the headers
+      response.on('close', () => void (clientLeft = true));
+      setTimeout(() => clientLeft || response.end(pdf.subarray(1_000)), 1_500).unref();
+    });
+    expect(await get(1)).toEqual({ ok: false, kind: 'not_html', upstreamStatus: 200 });
+    expect(gunzips).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(clientLeft).toBe(true));
+  });
+
+  test.each([
+    [404, 'upstream_not_found'],
+    [403, 'upstream_forbidden'],
+    [500, 'fetch_failed'],
+  ] as const)('item 7: a gzip body of a %i never reaches the decoder: %s', async (status, kind) => {
+    serve(1, html(gzipSync('<p>an error page</p>'), { 'content-encoding': 'gzip' }, status));
+    expect(await get(1)).toEqual({ ok: false, kind, upstreamStatus: status });
+    expect(gunzips).not.toHaveBeenCalled();
+  });
+
+  test('item 7: neither does the gzip body of a redirect; the page it leads to is decoded', async () => {
+    serve(1, (_request, response) => {
+      const headers = { location: `http://${name(2)}/`, 'content-encoding': 'gzip' };
+      response.writeHead(302, headers).end(gzipSync('<p>Moved</p>'));
+    });
+    serve(2, html(PAGE));
+    expect(await get(1)).toEqual({
+      ok: true,
+      html: PAGE,
+      upstreamStatus: 200,
+      mediaType: 'text/html',
+    });
+    expect(gunzips).not.toHaveBeenCalled();
+    serve(3, html(gzipSync(PAGE), { 'content-encoding': 'gzip' }));
+    expect(await get(3)).toEqual({
+      ok: true,
+      html: PAGE,
+      upstreamStatus: 200,
+      mediaType: 'text/html',
+    });
+    expect(gunzips).toHaveBeenCalledTimes(1); // the spy sees a decoder when there is one
+  });
+
+  test.each([
+    ['br', brotliCompressSync('%PDF-1.7'), 'application/pdf'],
+    ['zstd', zstdCompressSync('%PDF-1.7'), 'application/pdf'],
+    ['gzip, br', brotliCompressSync(gzipSync('plain')), 'text/plain'],
+    ['br', brotliCompressSync('{}'), 'text/html, application/json'],
+  ])('item 3: a 200 in %s that is not HTML (%s) is not_html', async (coding, body, type) => {
+    serve(1, html(body, { 'content-encoding': coding, 'content-type': type }));
+    expect(await get(1)).toEqual({ ok: false, kind: 'not_html', upstreamStatus: 200 });
+  });
+
+  test('a 200 that is not HTML is not_html whatever its Content-Length', async () => {
+    serve(1, html('', { 'content-type': 'application/pdf', 'content-length': MAX_BODY_BYTES + 1 }));
+    expect(await get(1)).toEqual({ ok: false, kind: 'not_html', upstreamStatus: 200 });
+  });
+
+  // gzip at level 0 stores the bytes as they are, so its encoded length is a little over the
+  // decoded one: the Content-Length says over 2 MB of a body that decodes to exactly 2 MB.
+  test('item 12: with a content encoding, only the decoded count decides, not Content-Length', async () => {
+    const stored = (bytes: number) => gzipSync(Buffer.alloc(bytes, 'a'), { level: 0 });
+    expect(stored(MAX_BODY_BYTES).length).toBeGreaterThan(MAX_BODY_BYTES);
+    serve(1, html(stored(MAX_BODY_BYTES), { 'content-encoding': 'gzip' }));
+    const whole = await get(1);
+    expect(whole.ok && whole.html.length).toBe(MAX_BODY_BYTES);
+    serve(2, html(stored(MAX_BODY_BYTES + 1), { 'content-encoding': 'gzip' }));
+    expect(await get(2)).toEqual({ ok: false, kind: 'page_too_large', upstreamStatus: 200 });
+  });
+
+  test('item 12: without one, or with identity, the early reject on Content-Length stands', async () => {
+    serve(1, html('', { 'content-length': MAX_BODY_BYTES + 1, 'content-encoding': 'identity' }));
+    expect(await get(1)).toEqual({ ok: false, kind: 'page_too_large', upstreamStatus: 200 });
   });
 });
