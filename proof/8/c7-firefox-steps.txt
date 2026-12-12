@@ -1,17 +1,21 @@
 waited for document.querySelector('.list > li h2')
 record: "recording POST /api/summarize"
-typed link: "https://paulgraham.com/writes.html"
-pressed Summarize at: "2026-12-12T19:37:50.479Z"
+rows for this link before the submission: 0
+plate before: ""
+before at: "2026-12-12T22:14:24.518Z"
+shot before
+typed link: "https://paulgraham.com/read.html"
+pressed Summarize at: "2026-12-12T22:14:24.583Z"
 waited for window.__r.length === 1 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
-response 1: {"at":"2026-12-12T19:37:55.472Z","status":201,"requestId":"b2fda654-c6a6-4f28-9592-f63f91d12be5","sentDistinctId":"01a26bc2-ea95-725a-8cfe-d19c8339dbd6","sentSessionId":"01a26bc2-eaa4-7ec7-be4a-cfb568f0cf47","sentIsProof":true,"body":"{\"summary\":{\"id\":\"ab8bb821-f97d-4ac3-9679-629c302750dc\",\"url\":\"https://paulgraham.com/writes.html\",\"steer\":\"\",\"title\":\"Writes and Write-Nots\",\"language\":\"en\",\"takeaway\":\"AI will eliminate the middle ground of average writers, splitting society into those who can write and those who cannot.\",\"key_points\":[\"Writing is fundamentally difficult because it requires clear thinking, creating enormous pres"}
+response 1: {"at":"2026-12-12T22:14:27.522Z","status":201,"requestId":"9ae84c6a-3594-4755-8cc3-c09c5c54b7eb","sentDistinctId":"01a26c52-40fc-7f03-93ac-e307a7fb5874","sentSessionId":"01a26c52-410a-74a2-8b92-399531f6c47c","sentIsProof":true,"body":"{\"summary\":{\"id\":\"fedb25b2-8b3c-48f3-9795-1d76c8d9ec8a\",\"url\":\"https://paulgraham.com/read.html\",\"steer\":\"\",\"title\":\"The Need to Read\",\"language\":\"en\",\"takeaway\":\"Writing is not merely a tool for communication, but an essential process for discovering and developing new ideas.\",\"key_points\":[\"Replacing reading with direct brain downloads would still fail because reading teaches people how to write"}
 plate: "Summarized. It's at the top of the list."
 shot created
-pressed Summarize again at: "2026-12-12T19:37:55.724Z"
+pressed Summarize again at: "2026-12-12T22:14:27.810Z"
 waited for window.__r.length === 2 && document.querySelector('button.go').getAttribute('aria-disabled') === 'false'
-response 2: {"at":"2026-12-12T19:37:55.897Z","status":200,"requestId":"b30af62c-39b6-4b70-b2d4-1fbc6e88fbe0","sentDistinctId":"01a26bc2-ea95-725a-8cfe-d19c8339dbd6","sentSessionId":"01a26bc2-eaa4-7ec7-be4a-cfb568f0cf47","sentIsProof":true,"body":"{\"summary\":{\"id\":\"ab8bb821-f97d-4ac3-9679-629c302750dc\",\"url\":\"https://paulgraham.com/writes.html\",\"steer\":\"\",\"title\":\"Writes and Write-Nots\",\"language\":\"en\",\"takeaway\":\"AI will eliminate the middle ground of average writers, splitting society into those who can write and those who cannot.\",\"key_points\":[\"Writing is fundamentally difficult because it requires clear thinking, creating enormous pres"}
+response 2: {"at":"2026-12-12T22:14:28.110Z","status":200,"requestId":"92cd40d0-6296-4ff1-b21a-e4cc117dc860","sentDistinctId":"01a26c52-40fc-7f03-93ac-e307a7fb5874","sentSessionId":"01a26c52-410a-74a2-8b92-399531f6c47c","sentIsProof":true,"body":"{\"summary\":{\"id\":\"fedb25b2-8b3c-48f3-9795-1d76c8d9ec8a\",\"url\":\"https://paulgraham.com/read.html\",\"steer\":\"\",\"title\":\"The Need to Read\",\"language\":\"en\",\"takeaway\":\"Writing is not merely a tool for communication, but an essential process for discovering and developing new ideas.\",\"key_points\":[\"Replacing reading with direct brain downloads would still fail because reading teaches people how to write"}
 plate: "Already summarized. It's highlighted in the list."
 shot hit
-hosts: ["article-summarizer-but6na2v9-retyk.vercel.app","eu.i.posthog.com","kxvbsdkkykeuplsagnyr.supabase.co"]
+hosts: ["article-summarizer-nfexr76f0-retyk.vercel.app","eu.i.posthog.com","kxvbsdkkykeuplsagnyr.supabase.co"]
 websocket hosts: ["kxvbsdkkykeuplsagnyr.supabase.co"]
 request: https://eu.i.posthog.com/e/
 request: https://eu.i.posthog.com/e/
