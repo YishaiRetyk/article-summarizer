@@ -1,10 +1,10 @@
 {
   "issue": 2,
   "pull_request": 12,
-  "commit": "43f37baab8901ebd58b936c77cecedc2d0e2dbeb",
-  "target": "https://article-summarizer-15i2ggqth-retyk.vercel.app",
+  "commit": "fd6f3c6440a24a7ae83acafd24ad882d9858b01d",
+  "target": "https://article-summarizer-8lcatwpru-retyk.vercel.app",
   "environment": "preview",
-  "captured_at": "2026-12-12T16:44:35Z",
+  "captured_at": "2026-12-12T16:51:21Z",
   "entries": [
     {
       "criterion": 1,
@@ -40,7 +40,7 @@
     },
     {
       "criterion": 3,
-      "shows": "The rehearsal table of docs/pipeline.md names three blocked states of pull request 12, each with its link and the commits that cleared it: the failing test on commit 1a53c43, with its two failing ci runs; the failing round 1 verdict on commit aefe438; and the round 2 verdict on commit 10fbdd4, which refused the evidence for criterion 5. The two verdict comments and the checks and statuses of the three commits are saved here, and so are what ties each blocked commit to pull request 12: the three pull request snapshots, each read while that commit was its head, and the pull request's timeline, which holds the three commits.",
+      "shows": "The rehearsal table of docs/pipeline.md names three blocked states of pull request 12, each with its link and the commits that cleared it (the failing test on commit 1a53c43, with its two failing ci runs; the failing round 1 verdict on commit aefe438; and the round 2 verdict on commit 10fbdd4, which refused the evidence for criterion 5), and the files saved here hold the two verdict comments, the checks and statuses of the three commits, and what ties each blocked commit to pull request 12: the three pull request snapshots, each read while that commit was its head, and the pull request's timeline, which holds the three commits.",
       "evidence": [
         {
           "kind": "text",
