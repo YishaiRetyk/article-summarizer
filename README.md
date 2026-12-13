@@ -216,7 +216,7 @@ The review script, which is not part of the app and is never deployed, reads `PR
 - **Visitors with blockers are missing from the funnel.** PostHog runs in the browser with no reverse proxy, so a visitor whose blocker stops it sends no browser events, while their server events still arrive.
 - **Two throwaway migrations** (`mcp_trial_throwaway` and `drop_mcp_trial_throwaway`) stay in the production project's migration history, from trying the Supabase MCP before the build.
 - **Gemini's free tier** allowed the project 500 requests a day when the spec was written (read from AI Studio, [spec 4](docs/spec.md#4-stack-and-limits)), shared by production and previews; hence the caps of 380 and 20. Free-tier input may be used by Google to improve its products, which the page's notice says.
-- **Vercel's daily deployment limit** on Hobby was reached on 2026-12-12, after a day of many branches each pushing proof commits, every push a preview build. Vercel then refused every new deployment for 24 hours; a merge to `main` after that reaches production only when the limit resets.
+- **Vercel's daily deployment limit** on Hobby was reached on 2026-12-12, after a day of many branches each pushing proof commits, every push a preview build. Vercel then refused every new deployment until the limit reset at 00:00 UTC on 2026-12-13: it counts calendar days.
 - **Vercel Hobby** pauses the account if the monthly allowance is overrun. Runtime logs are kept for an hour.
 
 ## Running locally
