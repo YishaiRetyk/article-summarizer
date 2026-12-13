@@ -150,8 +150,15 @@ export function SummarizeForm({
         plate.set({ tone: 'fail', message: 'Something went wrong. Try again.', url });
         return;
       }
+      // After a success the link and the steer fields are emptied (spec 11.5, issue #32): a steer
+      // belongs to the link it was sent with. The count returns to its empty state, the plate
+      // keeps the link it is about, and the focus stays where it is.
+      setLink('');
+      setSteer('');
+      clearTimeout(countTimer.current);
+      setCountSaid('');
       // An ignored steer: the ordinary row is tagged `new` or highlighted like a hit, and the
-      // plate says why the steer was not used. The link and the steer stay in their fields.
+      // plate says why the steer was not used.
       const message = outcome.steerIgnored
         ? SENTENCES.steerIgnored
         : mark === 'new'
