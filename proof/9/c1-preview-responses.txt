@@ -1,19 +1,22 @@
-Issue #9, criterion 1: the keep-awake route's two responses on this branch's preview.
+Issue #9, criterion 1: the keep-awake route's two responses on this pull request's own preview.
 
-Deployment: dpl_ER1Ns1dqQkiVTSJKWxkgZEVyMjMB, state READY, commit c558ef7f2fbc4123056dfa093e33af591da755fc,
-read through the Vercel MCP (get_deployment); alias
+Deployment: dpl_3tLXdd9fSPV5TCYiTfK1uG7TMZex, state READY, target preview, commit
+f2bd02bb60968df9ee6278160185723b93f7d478, read through the Vercel MCP (get_deployment) and with
+`vercel inspect`; https://article-summarizer-8v8s9ub32-retyk.vercel.app, aliased to
 https://article-summarizer-git-issue-9-keep-awake-readme-finish-retyk.vercel.app
+f2bd02b differs from the manifest's commit 526a9e4 only in proof/9/ and in two sentences of README.md and
+docs/pipeline.md about Vercel's deployment limit; the code is the same.
 
 Each call is a GET of /api/keep-awake that sends Vercel's protection bypass header (previews sit behind
 Vercel's login). The second also sends "Authorization: Bearer <CRON_SECRET>", the header Vercel's cron
 sends. Only the status and the body were printed; no secret was.
 
-Without the secret, 2026-12-12T19:47:48Z:
+Without the secret, 2026-12-13T00:29:02Z:
 
 {"error":"unauthorized"}
 HTTP 401
 
-With the secret, 2026-12-12T19:47:49Z:
+With the secret, 2026-12-13T00:29:03Z:
 
 {"ok":true}
 HTTP 200
@@ -21,23 +24,11 @@ HTTP 200
 The 200 follows one read: the handler calls the read once and answers from its result, and the read is
 one GET of /rest/v1/summaries?select=id&limit=1 with supabase-js's own retry turned off. Both are tests
 in lib/keep-awake/ (handler.test.ts: "with the secret it does exactly one read and answers 200";
-read.test.ts: "is one GET through the Data API ..."). Without the secret nothing is read
-("without the secret it answers 401 and reads nothing").
+read.test.ts: "is one GET through the Data API ..."), run by ci on c59caf6 (ci-run.txt). Without the
+secret nothing is read ("without the secret it answers 401 and reads nothing").
 
 The schedule is vercel.json's one Cron Job, "0 5 * * *" (daily, in the 05:00 UTC hour on Hobby), on
 /api/keep-awake; lib/keep-awake/schedule.test.ts holds it to one daily entry. Vercel registers a
-Cron Job only on a production deployment and the MCP's record of this preview deployment carries no
-cron entry, so the entry read through the Vercel MCP is captured after the merge, on production.
-
-Why these responses come from c558ef7 and not from the final code commit c59caf6: Vercel refused to
-build a preview of any later commit, 99c2625, 00972ac and c59caf6 among them ("Deployment rate limited — retry in 24 hours", the Hobby plan's daily
-deployment limit, status set at 2026-12-12T22:52:06Z). Between the two commits app/api/keep-awake/,
-lib/keep-awake/ and vercel.json are unchanged (git diff --stat c558ef7 c59caf6 on those paths is empty);
-package.json and its lockfile changed with main's merge. Production (0425704) has no keep-awake route
-yet, so no deployed build of c59caf6's route exists to call. The ci run of c59caf6 (ci-run.txt) runs the
-route's tests on that commit.
-
-The cron's entry: Vercel registers a Cron Job only when a production deployment is built from this
-pull request's own vercel.json, which is after its merge. The entry will then be read through the
-Vercel MCP and posted on #24 after the merge, once that production deployment exists: no deployment can be built until Vercel's
-daily deployment limit resets, so the merge reaches production, and the cron with it, only after that.
+Cron Job only on a production deployment and the MCP's record of a preview deployment carries no cron
+entry, so the cron's entry is read through the Vercel MCP after the merge, from the first production
+deployment built from this vercel.json, and posted on #24.

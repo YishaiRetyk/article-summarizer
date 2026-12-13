@@ -1,14 +1,14 @@
 {
   "issue": 9,
   "pull_request": 24,
-  "commit": "c59caf6536a02c3675da59d9348a351d6708636c",
-  "target": "https://article-summarizer-git-issue-9-keep-awake-readme-finish-retyk.vercel.app (criterion 1); https://summarize-articles.vercel.app (criteria 6 to 8)",
+  "commit": "526a9e48090a047f101265ebf3fe6b8760b2f79a",
+  "target": "https://article-summarizer-8v8s9ub32-retyk.vercel.app (criterion 1, deployment dpl_3tLXdd9fSPV5TCYiTfK1uG7TMZex of f2bd02b); https://summarize-articles.vercel.app (criteria 6 to 8, deployment dpl_2KiqgeTERz86rTHJvjHnMMedZcFN of 0425704)",
   "environment": "preview",
-  "captured_at": "2026-12-12T22:55:00Z",
+  "captured_at": "2026-12-13T00:29:03Z",
   "entries": [
     {
       "criterion": 1,
-      "shows": "The keep-awake route answered 401 without the secret and 200 with it on this branch's preview of c558ef7, the last commit Vercel built before its daily deployment limit refused the later commits, with the route and vercel.json unchanged since; the ci run of c59caf6 passes the tests of the one read and the daily schedule; the cron's entry is read through the Vercel MCP after the merge, once the next production deployment, built when the limit resets, carries this vercel.json.",
+      "shows": "On this pull request's preview of f2bd02b (deployment dpl_3tLXdd9fSPV5TCYiTfK1uG7TMZex), which differs from the manifest's commit 526a9e4 only in proof/9/ and in two sentences of README.md and docs/pipeline.md about Vercel's deployment limit, the keep-awake route answered 401 without the secret and 200 with it; the ci run of c59caf6 (whose code is that of 526a9e4) passes the tests of the one read and the daily schedule; the cron's entry is read through the Vercel MCP after the merge, from the first production deployment built from this vercel.json.",
       "evidence": [
         {
           "kind": "text",
@@ -98,7 +98,7 @@
     },
     {
       "criterion": 6,
-      "shows": "The pipeline doc records the timed rollback of production to 17d2517 and its undoing by promoting 0425704, with the commands, run 2's durations (first served after 8.4 s, steady from 13.9 s; restored after 7.2 s) and how production stands after, and lists every ruling of the build.",
+      "shows": "The pipeline doc records the timed rollback of production to 17d2517 and its undoing by promoting 0425704, with the commands, run 2's durations (first served after 8.4 s, steady from 13.9 s; restored after 7.2 s) and how production stands after, and lists every ruling of the build. Captured on production, deployments of 17d2517 and 0425704, on 2026-12-12.",
       "evidence": [
         {
           "kind": "text",
@@ -120,7 +120,7 @@
     },
     {
       "criterion": 7,
-      "shows": "The pipeline doc gives each of the 19 items of spec section 17 an outcome, done with what was found or not done with the reason, with the live fetch-guard checks and the Hebrew rows read on production.",
+      "shows": "The pipeline doc gives each of the 19 items of spec section 17 an outcome, done with what was found or not done with the reason, with the live fetch-guard checks and the Hebrew rows read on production. The production reads were made on 2026-12-12 against deployment dpl_2KiqgeTERz86rTHJvjHnMMedZcFN (0425704).",
       "evidence": [
         {
           "kind": "text",
