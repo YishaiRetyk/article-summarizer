@@ -1,0 +1,41 @@
+{
+  "issue": 30,
+  "pull_request": 31,
+  "commit": "2e1fb6b",
+  "target": "the documents of this pull request",
+  "environment": "repository",
+  "captured_at": "2026-12-13T01:00:28Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "Spec section 19 has item 13, the server hardening of #29, saying what changed in sections 6.6, 6.7, 6.8, 6.10, 8.3 and 8.4 and why (the first reviewer's extra pass, issue #28).",
+      "evidence": [{ "kind": "text", "path": "docs/spec.md" }]
+    },
+    {
+      "criterion": 2,
+      "shows": "docs/pipeline.md, \"The rulings\": #24 rounds 1 and 2 and #29 rounds 1 to 3 in the second reviewer's table, #24's round 2 ruling in the rulings table, F2's preview built at 00:28 UTC, and the totals (the orchestrator under the leave: 17 overruled, 4 upheld); README.md, \"The rulings\", and the ADR's \"What happened later\" match.",
+      "evidence": [
+        { "kind": "text", "path": "docs/pipeline.md" },
+        { "kind": "text", "path": "README.md" },
+        { "kind": "text", "path": "docs/adr/0001-rulings-sit-with-the-meta-orchestrator.md" }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "The cron's entry with the time it was read: docs/pipeline.md, \"Spec section 17: what was found\", item 13, and README.md, \"Free-tier notes\": read at 00:59 UTC on 2026-12-13 with the Vercel CLI, not the MCP.",
+      "evidence": [
+        { "kind": "text", "path": "docs/pipeline.md" },
+        { "kind": "text", "path": "README.md" }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "No sentence describes as pending what has happened: the deployment limit as it behaved (pipeline \"Known limits\", README \"Free-tier notes\"), #29's hardening live (pipeline \"What the gate caught\", README \"What the gate caught\"), automatic assignment shown at 00:34 UTC (pipeline \"The timed rollback\"); #11, #15, #19 and #27 stay open.",
+      "evidence": [
+        { "kind": "text", "path": "docs/pipeline.md" },
+        { "kind": "text", "path": "README.md" },
+        { "kind": "text", "path": "docs/adr/0001-rulings-sit-with-the-meta-orchestrator.md" }
+      ]
+    }
+  ]
+}
