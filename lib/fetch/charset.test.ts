@@ -215,3 +215,15 @@ describe('Issue 15, item 15: XHTML and its XML declaration', () => {
     expect(decodeHtml(utf8(xhtml('')), XHTML)).toBe(xhtml(''));
   });
 });
+
+describe('Issue #28: a decoded page never holds an unpaired surrogate', () => {
+  test('UTF-16 bytes of a lone surrogate decode to U+FFFD, so neither the title nor the text can carry one', () => {
+    // "A", a lone high surrogate, "B" in UTF-16LE with its byte-order mark.
+    const bytes = new Uint8Array([0xff, 0xfe, 0x41, 0x00, 0x3d, 0xd8, 0x42, 0x00]);
+    expect(decodeHtml(bytes, 'text/html; charset=utf-16le')).toBe('A\uFFFDB');
+    // UTF-8 bytes of an encoded surrogate (ED A0 80) are not UTF-8 at all.
+    expect(
+      decodeHtml(new Uint8Array([0x41, 0xed, 0xa0, 0x80, 0x42]), 'text/html; charset=utf-8'),
+    ).not.toMatch(/[\uD800-\uDFFF]/);
+  });
+});

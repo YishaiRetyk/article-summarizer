@@ -83,3 +83,17 @@ describe('Criterion 2: answer validation (spec 8.4)', () => {
     expect(check({ ...answered, answer: 42 }).ok).toBe(false);
   });
 });
+
+describe('Issue #28 criterion 2: text the database or the page cannot hold', () => {
+  test.each(['A NUL\u0000 here.', 'A lone high \uD83D here.', 'A lone low \uDE00 here.'])(
+    '%j in the answer is invalid, answered or not',
+    (text) => {
+      expect(check({ ...answered, answer: text })).toEqual({ ok: false });
+      expect(check({ ...notAnswered, answer: text })).toEqual({ ok: false });
+    },
+  );
+
+  test('a well-formed surrogate pair is valid', () => {
+    expect(check({ ...answered, answer: 'The council 😀 approved it.' }).ok).toBe(true);
+  });
+});

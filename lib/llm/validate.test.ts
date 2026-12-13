@@ -128,3 +128,23 @@ describe('Criterion 6: output validation (spec 8.3)', () => {
     ).toEqual({ ok: false, rule: 5 });
   });
 });
+
+describe('Issue #28 criterion 2: text the database cannot store (spec 8.3 rule 6)', () => {
+  const BAD = ['A NUL\u0000 here.', 'A lone high \uD83D here.', 'A lone low \uDE00 here.'];
+
+  test.each(BAD)('%j in the takeaway is invalid', (text) => {
+    expect(check({ ...english, takeaway: text })).toEqual({ ok: false, rule: 6 });
+  });
+
+  test.each(BAD)('%j in a key point is invalid', (text) => {
+    for (const i of [0, 1, 2]) {
+      const key_points = [...english.key_points];
+      key_points[i] = text;
+      expect(check({ ...english, key_points })).toEqual({ ok: false, rule: 6 });
+    }
+  });
+
+  test('a well-formed surrogate pair is valid', () => {
+    expect(check({ ...english, takeaway: 'The budget passed 😀.' }).ok).toBe(true);
+  });
+});

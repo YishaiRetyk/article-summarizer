@@ -46,7 +46,7 @@ export type Reservation = { windowStart: string; retryAfterSeconds: number };
 /**
  * One LLM stage of one request: its start, its signal (the stage's budget or the request's
  * deadline, whichever fires first), and the attempts and retries spent so far. The summary route
- * keeps one for the whole submission, so the extra attempt after an echo check shares them.
+ * keeps one for the whole submission, so the extra attempt after an ignored steer shares them.
  */
 export type LlmStage = {
   start: number;

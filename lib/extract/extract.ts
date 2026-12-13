@@ -90,9 +90,13 @@ export function paragraphsOf(content: Node): string[] {
   return paragraphs;
 }
 
-/** One space for any run of whitespace, none at the ends. U+0000 goes: Postgres cannot store it. */
+/**
+ * One space for any run of whitespace, none at the ends. U+0000 goes: Postgres cannot store it.
+ * A lone surrogate becomes U+FFFD, so the title and every paragraph are well-formed before any
+ * cut, and the cuts, by code point and by grapheme, keep them so.
+ */
 function collapse(text: string): string {
-  return text.replaceAll('\u0000', '').replace(/\s+/g, ' ').trim();
+  return text.replaceAll('\u0000', '').toWellFormed().replace(/\s+/g, ' ').trim();
 }
 
 /**

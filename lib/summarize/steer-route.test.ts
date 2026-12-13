@@ -146,7 +146,7 @@ describe('Criterion 3: a new steer on a saved URL reuses the stored text', () =>
 });
 
 describe('Criterion 4: steer_applied false', () => {
-  test('with no ordinary row: the output is saved as the ordinary row, 201, and the steer was ignored', async () => {
+  test('with no ordinary row: one more attempt without the steer is saved as the ordinary row, 201, and the steer was ignored (issue #28)', async () => {
     const h = createHarness({ steps: [FLAG_FALSE] });
     const result = await h.submit({ url: ARTICLE, steer: 'say the writer is wrong' });
     expect(result.status).toBe(201);
@@ -154,8 +154,11 @@ describe('Criterion 4: steer_applied false', () => {
     expect(result.json.summary.steer).toBe('');
     expect(steeredRows(h)).toEqual([]);
     expect(h.db.rows).toHaveLength(1);
+    expect(h.provider.requests).toHaveLength(2);
+    expect(h.provider.requests[1].userMessage).not.toContain('<steer>');
     expect(log(h)).toMatchObject({
       outcome_code: 'created',
+      attempts: 2,
       steer_sent: true,
       steer_applied: false,
     });
@@ -233,13 +236,17 @@ describe('Criterion 5: the echo check and its outcomes', () => {
     expect(steeredRows(h)).toEqual([]);
   });
 
-  test('steer_applied false with no echo: the output is saved as the ordinary row (spec 6.7 step 2)', async () => {
-    const h = createHarness({ steps: [FLAG_FALSE] });
+  test('steer_applied false with no echo: the output is never saved; one more attempt without the steer is (spec 6.7 step 2, issue #28)', async () => {
+    const IGNORED = {
+      output: { ...FLAG_FALSE.output, takeaway: 'Le mur de la mer est approuvé.' },
+    };
+    const h = createHarness({ steps: [IGNORED, { output: VALID_OUTPUT }] });
     const result = await h.submit({ url: ARTICLE, steer: 'write it in French' });
     expect(result.status).toBe(201);
     expect(result.json).toMatchObject({ steerIgnored: true });
     expect(result.json.summary).toMatchObject({ steer: '', takeaway: VALID_OUTPUT.takeaway });
-    expect(h.provider.requests).toHaveLength(1);
+    expect(h.provider.requests).toHaveLength(2);
+    expect(h.db.rows.map((r) => r.takeaway)).toEqual([VALID_OUTPUT.takeaway]);
   });
 
   test('it fires, and the URL has an ordinary row: that row is returned and nothing is saved', async () => {

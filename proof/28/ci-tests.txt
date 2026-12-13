@@ -1,0 +1,130 @@
+Extract of the ci run's own log: run 49039469933 (event pull_request), head 1fcd6b3dd1e0549c4b22a31d7137ae19cd234f95, conclusion success.
+Source: gh run view 49039469933 --log, ANSI colour codes removed, step names and timestamps kept.
+
+Install ﻿2026-12-12T23:20:01.5905001Z ##[group]Run npm ci
+Install 2026-12-12T23:20:01.5905362Z npm ci
+Lint ﻿2026-12-12T23:20:12.7166792Z ##[group]Run npm run lint
+Lint 2026-12-12T23:20:12.7167197Z npm run lint
+Lint 2026-12-12T23:20:12.8104296Z > eslint . && prettier --check .
+Typecheck ﻿2026-12-12T23:20:20.7353939Z ##[group]Run npm run typecheck
+Typecheck 2026-12-12T23:20:20.7354467Z npm run typecheck
+Typecheck 2026-12-12T23:20:21.0639145Z ✓ Types generated successfully
+Test ﻿2026-12-12T23:20:25.0899197Z ##[group]Run npm test
+Test 2026-12-12T23:20:25.0899563Z npm test
+Test 2026-12-12T23:20:25.1873303Z > vitest run && npm run test:bundle
+Test 2026-12-12T23:20:26.5852996Z  ✓ lib/summarize/handler.test.ts (86 tests) 556ms
+Test 2026-12-12T23:20:26.7088082Z  ✓ review/lib/review.test.mjs (104 tests) 724ms
+Test 2026-12-12T23:20:27.1575099Z  ✓ lib/follow-up/handler.test.ts (46 tests) 230ms
+Test 2026-12-12T23:20:28.1635123Z  ✓ lib/fetch/safe-fetch.test.ts (104 tests) 1981ms
+Test 2026-12-12T23:20:28.4331821Z  ✓ lib/extract/extract.test.ts (110 tests) 984ms
+Test 2026-12-12T23:20:28.6815836Z  ✓ review/lib/decide.test.mjs (63 tests) 42ms
+Test 2026-12-12T23:20:29.4134950Z  ✓ components/summarize-form.test.tsx (37 tests) 1974ms
+Test 2026-12-12T23:20:29.4186393Z    ✓ Success (spec 11.5) (5)
+Test 2026-12-12T23:20:29.4220974Z      ✓ a pinned row stays at the top through a rejoin whose first page leaves a gap 495ms
+Test 2026-12-12T23:20:29.4234327Z      ✓ 200 on a row older than the loaded ones: at the top, tagged saved earlier, for the visit, and not shown twice 622ms
+Test 2026-12-12T23:20:29.8134927Z  ✓ lib/summarize/events.test.ts (47 tests) 187ms
+Test 2026-12-12T23:20:30.2191867Z  ✓ lib/summarize/steer-route.test.ts (32 tests) 131ms
+Test 2026-12-12T23:20:30.4954312Z  ✓ review/lib/pack.test.mjs (36 tests) 62ms
+Test 2026-12-12T23:20:30.5685900Z  ✓ components/ask-column.test.tsx (22 tests) 843ms
+Test 2026-12-12T23:20:30.5688290Z    ✓ Criterion 7: a new summary arriving leaves every follow-up as it was (2)
+Test 2026-12-12T23:20:30.5690075Z      ✓ a reconnect (a second SUBSCRIBED re-reading the first page) and "Show older" leave them too 387ms
+Test 2026-12-12T23:20:30.9279842Z  ✓ lib/summarize/hardening.test.ts (22 tests) 219ms
+Test 2026-12-12T23:20:30.9678107Z  ✓ lib/follow-up/events.test.ts (28 tests) 132ms
+Test 2026-12-12T23:20:31.2344511Z  ✓ lib/fetch/charset.test.ts (59 tests) 34ms
+Test 2026-12-12T23:20:31.4422637Z  ✓ lib/url/url-rules.test.ts (151 tests) 307ms
+Test 2026-12-12T23:20:31.5364691Z  ✓ lib/summarize/submit.test.ts (17 tests) 65ms
+Test 2026-12-12T23:20:31.7751238Z  ✓ lib/summaries/summary.test.ts (27 tests) 32ms
+Test 2026-12-12T23:20:32.0004191Z  ✓ review/lib/proof.test.mjs (15 tests) 33ms
+Test 2026-12-12T23:20:32.5019551Z  ✓ review/lib/git.test.mjs (17 tests) 860ms
+Test 2026-12-12T23:20:33.0128301Z  ✓ lib/fetch/safe-fetch.refusals.test.ts (174 tests) 176ms
+Test 2026-12-12T23:20:33.1819200Z  ✓ components/summary-row.test.tsx (15 tests) 331ms
+Test 2026-12-12T23:20:33.3614823Z  ✓ review/lib/private-terms.test.mjs (19 tests) 19ms
+Test 2026-12-12T23:20:33.5948296Z  ✓ lib/analytics/browser.test.ts (12 tests) 28ms
+Test 2026-12-12T23:20:33.8351364Z  ✓ lib/llm/gemini.test.ts (11 tests) 18ms
+Test 2026-12-12T23:20:34.2358543Z  ✓ lib/follow-up/hardening.test.ts (10 tests) 184ms
+Test 2026-12-12T23:20:34.3005315Z  ✓ components/row-styles.test.tsx (9 tests) 335ms
+Test 2026-12-12T23:20:34.4315458Z  ✓ lib/llm/messages.test.ts (12 tests) 9ms
+Test 2026-12-12T23:20:34.4880372Z  ✓ review/lib/criteria.test.mjs (19 tests) 15ms
+Test 2026-12-12T23:20:34.6654976Z  ✓ components/summary-list.test.tsx (44 tests) 5539ms
+Test 2026-12-12T23:20:34.6656664Z    ✓ an insert while the first read has failed (review F2) (2)
+Test 2026-12-12T23:20:34.6658461Z      ✓ "Try again" and the unavailable state stay; the insert is kept and merged 502ms
+Test 2026-12-12T23:20:34.6660518Z    ✓ the end of the list after a refetch (review round 2, F2) (3)
+Test 2026-12-12T23:20:34.6661987Z      ✓ an empty list, an outage, 101 rows saved, reconnect: "Show older" is offered 494ms
+Test 2026-12-12T23:20:34.6687236Z    ✓ a reconnect against the rows held (review round 3, F1 and F2) (6)
+Test 2026-12-12T23:20:34.6689096Z      ✓ F2: rows 1 to 100 held, 101 to 201 saved during a cut: no row is left unreachable 656ms
+Test 2026-12-12T23:20:34.6692882Z      ✓ a gap while "Show older" is waiting: its answer is dropped, and paging starts again below the page 359ms
+Test 2026-12-12T23:20:34.6704257Z      ✓ a Realtime insert that lands between the read and the merge keeps its place 335ms
+Test 2026-12-12T23:20:34.6705455Z    ✓ the focus after a press, by pointer or keyboard (review round 3, F3) (6)
+Test 2026-12-12T23:20:34.6706855Z      ✓ "Show older" with the focus on elsewhere when the page arrives 335ms
+Test 2026-12-12T23:20:34.6707869Z    ✓ Show older (spec 9.6, 11.6) (2)
+Test 2026-12-12T23:20:34.6708912Z      ✓ pages by the (created_at, id) cursor, hands the focus on, and ends 563ms
+Test 2026-12-12T23:20:34.6738960Z  ✓ review/lib/spec.test.mjs (20 tests) 26ms
+Test 2026-12-12T23:20:34.8364259Z  ✓ lib/analytics/events.test.ts (21 tests) 12ms
+Test 2026-12-12T23:20:35.0048488Z  ✓ lib/follow-up/ask.test.ts (9 tests) 36ms
+Test 2026-12-12T23:20:35.4894096Z  ✓ scripts/check-agents-md.test.mjs (12 tests) 671ms
+Test 2026-12-12T23:20:35.5254922Z  ✓ lib/analytics/deliver.test.ts (5 tests) 340ms
+Test 2026-12-12T23:20:35.5256229Z    ✓ Server delivery, as spec 10.5 (5)
+Test 2026-12-12T23:20:35.5257839Z      ✓ PostHog unreachable: delivery ends within the shutdown bound and writes one log line 302ms
+Test 2026-12-12T23:20:35.6258437Z  ✓ lib/llm/validate.test.ts (25 tests) 12ms
+Test 2026-12-12T23:20:35.6952875Z  ✓ review/lib/agy.test.mjs (16 tests) 46ms
+Test 2026-12-12T23:20:35.7094339Z  ✓ lib/server/supabase.test.ts (8 tests) 1071ms
+Test 2026-12-12T23:20:35.7095606Z    ✓ The real store over the question functions of migration 0004 (3)
+Test 2026-12-12T23:20:35.7097065Z      ✓ loadSummaryUrl: the row's URL by id, null when gone, `unavailable` on an error 1007ms
+Test 2026-12-12T23:20:35.8008011Z  ✓ lib/summarize/steer.test.ts (47 tests) 17ms
+Test 2026-12-12T23:20:35.8570001Z  ✓ lib/summarize/echo.test.ts (17 tests) 13ms
+Test 2026-12-12T23:20:35.8654350Z  ✓ lib/llm/validate-answer.test.ts (18 tests) 10ms
+Test 2026-12-12T23:20:36.0403719Z  ✓ review/lib/github.test.mjs (10 tests) 13ms
+Test 2026-12-12T23:20:36.2194553Z  ✓ review/lib/comments.test.mjs (13 tests) 9ms
+Test 2026-12-12T23:20:36.3987008Z  ✓ lib/summarize/errors.test.ts (34 tests) 44ms
+Test 2026-12-12T23:20:36.5799063Z  ✓ lib/server/env.test.ts (10 tests) 6ms
+Test 2026-12-12T23:20:36.6946517Z  ✓ review/lib/diff.test.mjs (11 tests) 6ms
+Test 2026-12-12T23:20:36.8189426Z  ✓ lib/server/client-source.test.ts (10 tests) 8ms
+Test 2026-12-12T23:20:36.9497834Z  ✓ lib/summaries/source.test.ts (4 tests) 5ms
+Test 2026-12-12T23:20:37.0706178Z  ✓ posthog/definitions.test.ts (6 tests) 7ms
+Test 2026-12-12T23:20:37.5113831Z  ✓ review/lib/exec.test.mjs (11 tests) 332ms
+Test 2026-12-12T23:20:37.6599487Z  ✓ lib/follow-up/errors.test.ts (22 tests) 35ms
+Test 2026-12-12T23:20:37.9613117Z  ✓ app/page.test.tsx (8 tests) 14ms
+Test 2026-12-12T23:20:38.1094409Z  ✓ lib/summarize/ip.test.ts (9 tests) 28ms
+Test 2026-12-12T23:20:38.2291704Z  ✓ scripts/prove/credentials.test.mjs (5 tests) 5ms
+Test 2026-12-12T23:20:38.3435659Z  ✓ lib/llm/prompts.test.ts (6 tests) 5ms
+Test 2026-12-12T23:20:38.4633949Z  ✓ lib/analytics/identity.test.ts (10 tests) 6ms
+Test 2026-12-12T23:20:38.5844995Z  ✓ review/lib/codex.test.mjs (7 tests) 5ms
+Test 2026-12-12T23:20:38.7180149Z  ✓ lib/summarize/log.test.ts (3 tests) 5ms
+Test 2026-12-12T23:20:38.8419483Z  ✓ review/lib/vercel.test.mjs (4 tests) 9ms
+Test 2026-12-12T23:20:38.9530924Z  ✓ lib/follow-up/log.test.ts (3 tests) 5ms
+Test 2026-12-12T23:20:39.0686049Z  ✓ review/lib/gate-files.test.mjs (19 tests) 6ms
+Test 2026-12-12T23:20:39.1831329Z  ✓ lib/follow-up/question.test.ts (5 tests) 5ms
+Test 2026-12-12T23:20:39.2663993Z  ✓ app/api/follow-up/route.test.ts (3 tests) 3062ms
+Test 2026-12-12T23:20:39.2683795Z    ✓ Criterion 6: PostHog never changes or delays a response (3)
+Test 2026-12-12T23:20:39.2685548Z      ✓ PostHog unreachable: the same response, and delivery ends within the shutdown bound 3007ms
+Test 2026-12-12T23:20:39.3287391Z  ✓ lib/region.test.ts (5 tests) 28ms
+Test 2026-12-12T23:20:39.4199577Z  ✓ app/api/summarize/route.test.ts (3 tests) 3036ms
+Test 2026-12-12T23:20:39.4200855Z    ✓ Criterion 6: PostHog never changes or delays a response (3)
+Test 2026-12-12T23:20:39.4202767Z      ✓ PostHog unreachable: the same response, and delivery ends within the shutdown bound 3005ms
+Test 2026-12-12T23:20:39.5683878Z  ✓ review/run.test.mjs (4 tests) 181ms
+Test 2026-12-12T23:20:39.5778144Z  Test Files  65 passed (65)
+Test 2026-12-12T23:20:39.5787779Z       Tests  1771 passed (1771)
+Test 2026-12-12T23:20:39.6962011Z > vitest run --config vitest.bundle.config.mts --reporter verbose
+Test 2026-12-12T23:20:40.6422846Z ✓ Running next.config.ts took 37ms
+Test 2026-12-12T23:20:44.6243152Z ✓ Compiled successfully in 3.9s
+Test 2026-12-12T23:20:49.7080085Z ✓ Generating static pages using 3 workers (5/5) in 181ms
+Test 2026-12-12T23:20:49.7683982Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the client files were found: the scripts; the page itself is rendered per request 2ms
+Test 2026-12-12T23:20:49.7687311Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the public values do reach it, so a value in the bundle would be found 1ms
+Test 2026-12-12T23:20:49.7690432Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name SUPABASE_SECRET_KEY is in no client file 1ms
+Test 2026-12-12T23:20:49.7692751Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name GEMINI_API_KEY is in no client file 1ms
+Test 2026-12-12T23:20:49.7694144Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name LLM_PROVIDER is in no client file 1ms
+Test 2026-12-12T23:20:49.7695585Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name LLM_MODEL is in no client file 1ms
+Test 2026-12-12T23:20:49.7696920Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name DAILY_REQUEST_CAP is in no client file 0ms
+Test 2026-12-12T23:20:49.7698963Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name FOLLOWUP_DAILY_SHARE is in no client file 0ms
+Test 2026-12-12T23:20:49.7701259Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name IP_HASH_SECRET is in no client file 1ms
+Test 2026-12-12T23:20:49.7703979Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the name CRON_SECRET is in no client file 1ms
+Test 2026-12-12T23:20:49.7706223Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of SUPABASE_SECRET_KEY is in no client file 1ms
+Test 2026-12-12T23:20:49.7708820Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of GEMINI_API_KEY is in no client file 0ms
+Test 2026-12-12T23:20:49.7711077Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of LLM_PROVIDER is in no client file 0ms
+Test 2026-12-12T23:20:49.7713867Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of LLM_MODEL is in no client file 0ms
+Test 2026-12-12T23:20:49.7716117Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of DAILY_REQUEST_CAP is in no client file 0ms
+Test 2026-12-12T23:20:49.7718883Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of FOLLOWUP_DAILY_SHARE is in no client file 0ms
+Test 2026-12-12T23:20:49.7721278Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of IP_HASH_SECRET is in no client file 0ms
+Test 2026-12-12T23:20:49.7723755Z  ✓ tests/bundle/client-bundle.bundle.ts > Criterion 10: no secret reaches the browser bundle > the value of CRON_SECRET is in no client file 0ms
+Test 2026-12-12T23:20:49.7744914Z  Test Files  1 passed (1)
+Test 2026-12-12T23:20:49.7745554Z       Tests  18 passed (18)

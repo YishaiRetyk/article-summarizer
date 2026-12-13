@@ -5,7 +5,10 @@ vi.mock('server-only', () => ({}));
 
 import { clientNetwork, hashNetwork } from './ip';
 
-const network = (headers: Record<string, string>) => clientNetwork(new Headers(headers));
+const network = (
+  headers: Record<string, string>,
+  environment: 'production' | 'preview' | 'development' = 'development',
+) => clientNetwork(new Headers(headers), environment);
 
 describe('The IP of spec 6.8', () => {
   test('x-vercel-forwarded-for first, else the first x-forwarded-for entry', () => {
@@ -40,5 +43,28 @@ describe('The IP of spec 6.8', () => {
     expect(hash).toBe(createHmac('sha256', 'secret').update('203.0.113.7').digest('hex'));
     expect(hash).toMatch(/^[0-9a-f]{64}$/);
     expect(hashNetwork('203.0.113.7', 'other')).not.toBe(hash);
+  });
+
+  describe('issue #28: on a deployed build only the platform header counts', () => {
+    test.each(['production', 'preview'] as const)('%s: X-Forwarded-For alone gives null', (env) => {
+      expect(network({ 'x-forwarded-for': '198.51.100.1' }, env)).toBeNull();
+      expect(network({}, env)).toBeNull();
+    });
+
+    test.each(['production', 'preview'] as const)(
+      '%s: the platform header decides, whatever X-Forwarded-For says',
+      (env) => {
+        expect(
+          network(
+            { 'x-vercel-forwarded-for': '203.0.113.7', 'x-forwarded-for': '192.0.2.10' },
+            env,
+          ),
+        ).toBe('203.0.113.7');
+        // An unparseable platform header is not replaced by the fallback.
+        expect(
+          network({ 'x-vercel-forwarded-for': 'unknown', 'x-forwarded-for': '192.0.2.10' }, env),
+        ).toBeNull();
+      },
+    );
   });
 });

@@ -254,8 +254,8 @@ Two steers are the same when their lower-cased normalized forms match; that form
 
 `@mozilla/readability` on `linkedom`, with an element cap of 12,000 and a nesting depth limit of 64, both applied in one pass before the document is built. Only the title and the text are used; the HTML is never stored or rendered.
 
-- **Text.** Paragraphs are rebuilt from the block elements of Readability's output (the elements the HTML standard renders as blocks, `<center>` among them), with whitespace collapsed inside each, so the text keeps paragraph breaks. A page served as `application/xhtml+xml` is read as XHTML: its CDATA sections are text, not comments.
-- **Title.** Readability's title, whitespace collapsed, cut to 200 characters with an ellipsis. The URL's host if empty. Never rejected, and not cleaned by the LLM.
+- **Text.** Paragraphs are rebuilt from the block elements of Readability's output (the elements the HTML standard renders as blocks, `<center>` among them), with whitespace collapsed inside each, NUL characters removed and any unpaired surrogate replaced with U+FFFD, so the text keeps paragraph breaks and is always well-formed. A page served as `application/xhtml+xml` is read as XHTML: its CDATA sections are text, not comments.
+- **Title.** Readability's title, NUL characters removed, any unpaired surrogate replaced with U+FFFD and whitespace collapsed, cut to 200 characters (code points, so a surrogate pair is never split) with an ellipsis. The URL's host if empty. Never rejected, and not cleaned by the LLM.
 - **Unreadable** means Readability returns nothing or the text is under 500 characters. That rule covers JavaScript-only pages and login walls. PDFs and other non-HTML fail earlier, at the content-type check. A paywall teaser longer than 500 characters is summarized as it stands (accepted risk).
 - **Truncation.** Text over 30,000 characters is cut at a paragraph boundary, keeping the start, and the row is flagged `truncated`. When the complete paragraphs that fit come to under 500 characters, the next paragraph is cut at a word boundary instead, because a cut at the only earlier paragraph boundary would leave less than the floor; that is its last Unicode word boundary within the limit, the limit itself included, and with none, the last character boundary, never inside a letter and its marks.
 
@@ -263,9 +263,11 @@ Two steers are the same when their lower-cased normalized forms match; that form
 
 For a submission that carried a steer, after the output has passed validation:
 
-1. **Echo check.** Look for a word of the steer, four letters or more, that appears in the summary although no word of the article starts with the same four letters. If one is found, the steer counts as not applied and this output is not saved. Return the unsteered row if the URL has one; otherwise make one more attempt with no steer and save that.
-2. **`steer_applied` is false.** Save the output as the unsteered row, or return the existing unsteered row.
+1. **Echo check.** Look for a word of the steer, four letters or more, that appears in the summary although no word of the article starts with the same four letters. If one is found, the steer counts as not applied, whatever `steer_applied` says.
+2. **`steer_applied` is false.** The steer counts as not applied.
 3. **`steer_applied` is true.** Save the steered row.
+
+When the steer counts as not applied (cases 1 and 2), the output of the steered call is never saved, as a steered row or as the unsteered row: the unsteered row of a URL comes only from a call made without a steer. Return the unsteered row if the URL has one, and save nothing; otherwise make one more attempt with no steer and save its output as the unsteered row. That attempt belongs to the same LLM stage: it shares the stage's 30 s, its three attempts and its retry counts, and reserves a daily-cap unit first like every attempt. With the three attempts spent the answer is `llm_invalid_output`, and nothing is saved.
 
 In cases 1 and 2 the response says the steer was ignored and the page shows the ignored-steer sentence. So an ignored steer is never published. When no steer was sent, the flag is ignored.
 
@@ -273,7 +275,7 @@ In cases 1 and 2 the response says the steer was ignored and the page shows the 
 
 - **Per-IP limit:** 10 new summaries an hour. Hits do not count.
 - **Daily cap:** the config value `DAILY_REQUEST_CAP`, counting LLM attempts from both routes, resetting at midnight `America/Los_Angeles`. 380 in production and 20 in preview and development: together 400, which is 80% of Google's 500 a day. `DAILY_REQUEST_CAP=0` is the kill switch.
-- **The IP** is `x-vercel-forwarded-for`, else the first `x-forwarded-for` entry. IPv6 is grouped by /64. Only an HMAC-SHA-256 of it under a server secret is stored. An unparseable IP or an unreachable limiter fails closed.
+- **The IP** is `x-vercel-forwarded-for`, the platform's own header. On a deployed build (Vercel's environment is `production` or `preview`) only that header counts: a request without it is refused as an unreachable limiter is, with `service_unavailable`, before anything is charged. On a local run, where the platform's header cannot exist, the first `x-forwarded-for` entry is the fallback. IPv6 is grouped by /64. Only an HMAC-SHA-256 of it under a server secret is stored. An unparseable IP or an unreachable limiter fails closed.
 - Fixed windows, one **counter** per key and window, decided in one statement inside a Postgres function ([9.3](#93-counters)).
 - An LLM error with code `quota_exceeded` sets today's counter to the cap. Any other 429, including one with no recognizable code, is treated as per-minute.
 
@@ -304,6 +306,8 @@ The first line is the European Union, the second the rest of the EEA, the third 
 | Reservation | 1 s |
 | LLM, across attempts | 30 s (20 s per attempt) |
 | Save | 3 s, retried once |
+
+The 3 s of the door, lookup and limits also bound the reading of the request body: a body still open when they pass is cancelled, and the request is answered `service_unavailable`, as a lookup that outlasts it is.
 
 Extraction is synchronous and cannot be interrupted, so its budget is held by the caps of 6.6, not by a timer; the worst document found within those caps, `<div>`s with text nested 62 deep (11,942 elements), took 2.6 s on the build machine (2.57 to 2.62 s in five runs; 2.61 to 2.92 s served as XHTML with its text in CDATA).
 
@@ -436,12 +440,13 @@ An output is invalid, and so earns the retry, when any of these fails. Gemini ig
 3. `takeaway` is 1 to 240 characters. `key_points` is exactly three strings of 1 to 200 characters. An over-long field is rejected, never clipped.
 4. The language code fits the article's script: a right-to-left code if and only if most letters of the article text are right-to-left.
 5. For a right-to-left article, every field has at least 15% right-to-left letters.
+6. No field holds a NUL character, which Postgres cannot store in `text`, or a surrogate that is not half of a pair.
 
 The limits live in one constants file. The cross-field rules of the two flags are written into the validated types, so an invalid state cannot be built: an unanswered result has no answer, and an applied steer requires a steer and a passed echo check.
 
 ### 8.4 Validating an answer
 
-Invalid, and so retried, when: the fields are not exactly `language`, `answered`, `answer`; `language` is not two or three lower-case letters; `answered` is not a boolean; `answer` is over 400 characters; `answered` is true and `answer` is empty; or the code is a right-to-left one when the question is not in a right-to-left script, or the reverse. Do not test the script of the answer itself: a correct English answer about a Hebrew article can be half Hebrew letters, because names are copied in the article's letters.
+Invalid, and so retried, when: the fields are not exactly `language`, `answered`, `answer`; `language` is not two or three lower-case letters; `answered` is not a boolean; `answer` is over 400 characters; `answer` holds a NUL character or an unpaired surrogate, answered or not; `answered` is true and `answer` is empty; or the code is a right-to-left one when the question is not in a right-to-left script, or the reverse. Do not test the script of the answer itself: a correct English answer about a Hebrew article can be half Hebrew letters, because names are copied in the article's letters.
 
 ### 8.5 What the prompts were shown to do
 

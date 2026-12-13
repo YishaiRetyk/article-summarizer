@@ -1,0 +1,82 @@
+{
+  "issue": 28,
+  "pull_request": 29,
+  "commit": "1fcd6b3dd1e0549c4b22a31d7137ae19cd234f95",
+  "target": "https://article-summarizer-jmbpdhmmo-retyk.vercel.app",
+  "environment": "preview",
+  "captured_at": "2026-12-13T00:29:30Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "The ci run of the proof commit (run 49039469933, commit 1fcd6b3) passed lib/summarize/hardening.test.ts (22 tests), whose criterion 1 tests show that an ignored steer with no ordinary row makes one more attempt without the steer and saves only its output, that a saved ordinary row is returned with nothing saved, and that a steer of digits (731) echoed into the takeaway with steer_applied false is never saved; it also passed steer-route.test.ts.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/28/ci-tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "The ci run 49039469933 (commit 1fcd6b3) passed validate.test.ts (25), validate-answer.test.ts (18), summarize/hardening.test.ts and follow-up/hardening.test.ts: a NUL or a lone high or low surrogate in the takeaway, any key point or an answer is invalid output, counted as an attempt and retried. It also passed extract.test.ts (110) and charset.test.ts. The title is not model output, and those tests show it is always well-formed where it is taken: NUL removed; a raw lone surrogate replaced with U+FFFD (it reached the title and the text before 1fcd6b3); a surrogate character reference (&#xD800;) already U+FFFD from the parser; and a surrogate pair at the 200-character cut kept whole. The same holds for the text at its 30,000-character cut, and a decoded page holds no unpaired surrogate.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/28/ci-tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "The ci run 49039469933 passed summarize/hardening.test.ts and follow-up/hardening.test.ts. For each route, a body stream that never finishes, and one whose reads are always ready with empty chunks, both end in 503 service_unavailable at the early deadline, and the stream's cancel is called. Before 1fcd6b3 the second stream never ended: the test ran out of memory.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/28/ci-tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "The ci run 49039469933 passed ip.test.ts (9), summarize/hardening.test.ts and follow-up/hardening.test.ts: on production and preview, a request without x-vercel-forwarded-for is refused before any counter is charged, and a client-sent X-Forwarded-For does not change the counter; the fallback remains for development. On the preview of 4314bbe, the steered request's per-IP limit was charged (limits step in its log line).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/28/ci-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/28/preview-logs.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 5,
+      "shows": "The ci run on main before this change passed 1716 tests in 63 files; the ci run 49039469933 of commit 1fcd6b3 passed 1771 in 65, with every changed test file holding at least as many tests as before (proof/28/ci-tests-main.txt).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/28/ci-tests-main.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/28/ci-tests.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 6,
+      "shows": "On the preview deployment dpl_8YCEDfV5Kf1bFHoNM1FaevaA6bPd, of commit 4314bbe, which differs from the code commit 1fcd6b3 only in proof/28/: the steered submission \"write it in French\" on paulgraham.com/read.html made one attempt, the model ignored the steer, and the route returned the saved ordinary row (200, steerIgnored true) and saved nothing. The ordinary submission of the same article was a hit (200, cached true, 0 attempts), and the database held the same one row before and after.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/28/preview-runs.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/28/preview-logs.txt"
+        }
+      ]
+    }
+  ]
+}

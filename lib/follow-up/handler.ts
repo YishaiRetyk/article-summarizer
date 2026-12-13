@@ -210,7 +210,7 @@ export async function handleFollowUp(request: Request, deps: FollowUpDeps): Prom
     // 1. Door.
     // The browser's ids are read as soon as there is a body (spec 10.3).
     const { summaryId, question: typed } = await timed('door', () =>
-      readDoor(request, (raw) => (identity = identityFrom(raw, requestId))),
+      readDoor(request, early, (raw) => (identity = identityFrom(raw, requestId))),
     );
 
     // Missing server configuration fails closed, before anything is charged.
@@ -227,7 +227,7 @@ export async function handleFollowUp(request: Request, deps: FollowUpDeps): Prom
 
     // 4. Per-IP limit for questions, charged and never refunded, and a read of the daily cap and
     // the daily share.
-    const network = clientNetwork(request.headers);
+    const network = clientNetwork(request.headers, deps.environment);
     if (network === null) return unavailable();
     const ipHash = hashNetwork(network, backend.ipHashSecret);
     const limits = await timed('limits', () =>
@@ -337,10 +337,12 @@ export async function handleFollowUp(request: Request, deps: FollowUpDeps): Prom
  */
 async function readDoor(
   request: Request,
+  early: AbortSignal,
   onBody: (body: Record<string, unknown>) => void,
 ): Promise<{ summaryId: string; question: string }> {
-  const door = await passDoor(request);
-  if (!door.ok) return refuse(door.code);
+  const door = await passDoor(request, early);
+  // A body still open when the early deadline passes ends as that deadline ends a load.
+  if (!door.ok) return door.code === 'deadline' ? unavailable() : refuse(door.code);
   onBody(door.body);
   const { summaryId, question } = door.body;
   if (typeof summaryId !== 'string' || !UUID.test(summaryId)) return refuse('invalid_request');
