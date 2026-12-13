@@ -1,0 +1,202 @@
+{
+  "issue": 9,
+  "pull_request": 24,
+  "commit": "526a9e48090a047f101265ebf3fe6b8760b2f79a",
+  "target": "https://article-summarizer-8v8s9ub32-retyk.vercel.app (criterion 1, deployment dpl_3tLXdd9fSPV5TCYiTfK1uG7TMZex of f2bd02b); https://summarize-articles.vercel.app (criteria 6 to 8, deployment dpl_2KiqgeTERz86rTHJvjHnMMedZcFN of 0425704)",
+  "environment": "preview",
+  "captured_at": "2026-12-13T00:29:03Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "On this pull request's preview of f2bd02b (deployment dpl_3tLXdd9fSPV5TCYiTfK1uG7TMZex), which differs from the manifest's commit 526a9e4 only in proof/9/ and in two sentences of README.md and docs/pipeline.md about Vercel's deployment limit, the keep-awake route answered 401 without the secret and 200 with it; the ci run of c59caf6 (whose code is that of 526a9e4) passes the tests of the one read and the daily schedule; the cron's entry is read through the Vercel MCP after the merge, from the first production deployment built from this vercel.json.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/9/c1-preview-responses.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/ci-run.txt"
+        },
+        {
+          "kind": "text",
+          "path": "vercel.json"
+        },
+        {
+          "kind": "text",
+          "path": "lib/keep-awake/handler.test.ts"
+        },
+        {
+          "kind": "text",
+          "path": "lib/keep-awake/read.test.ts"
+        },
+        {
+          "kind": "text",
+          "path": "lib/keep-awake/schedule.test.ts"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "The README's sections follow the eight items of spec section 12 in order, and none is on scaling.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "README.md"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "The README's Architecture section carries the diagram of spec section 5 with its boxes, labels and arrows 1 to 9 unchanged, and a dashed border around the server side.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "README.md"
+        },
+        {
+          "kind": "text",
+          "path": "docs/spec.md"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "Each of the 28 rows of the README's setup table names how its step went through (MCP, CLI, a file or a human) and gives a command or file that reproduces it without a model, or says it is a human step.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "README.md"
+        },
+        {
+          "kind": "text",
+          "path": "posthog/settings-checklist.md"
+        }
+      ]
+    },
+    {
+      "criterion": 5,
+      "shows": "The README's table and .env.example name the same 15 variables, and the test that holds them to exactly the names the app's code reads passes in the ci run.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "README.md"
+        },
+        {
+          "kind": "text",
+          "path": ".env.example"
+        },
+        {
+          "kind": "text",
+          "path": "lib/server/env-names.test.ts"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/ci-run.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 6,
+      "shows": "The pipeline doc records the timed rollback of production to 17d2517 and its undoing by promoting 0425704, with the commands, run 2's durations (first served after 8.4 s, steady from 13.9 s; restored after 7.2 s) and how production stands after, and lists every ruling of the build. Captured on production, deployments of 17d2517 and 0425704, on 2026-12-12.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "docs/pipeline.md"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c6-rollback-run-1.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c6-rollback-run-2.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c6-project-after.json.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 7,
+      "shows": "The pipeline doc gives each of the 19 items of spec section 17 an outcome, done with what was found or not done with the reason, with the live fetch-guard checks and the Hebrew rows read on production. The production reads were made on 2026-12-12 against deployment dpl_2KiqgeTERz86rTHJvjHnMMedZcFN (0425704).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "docs/pipeline.md"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/spec17-item7-fetch-guard-production.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/spec17-production-rows.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-events.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 8,
+      "shows": "On production (dpl_2KiqgeTERz86rTHJvjHnMMedZcFN, commit 0425704) the Hebrew article from the committed list returned a hit with its server event in PostHog, and at 390 by 800 px in Chrome and in Firefox the first summary's title, When To Do What You Love, is one whole line inside its card and above the fold, with no sideways scroll.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "scripts/prove/production-articles.json"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-submission.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-events.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/9/c8-production-390-chrome-list-loaded.png",
+          "text_path": "proof/9/c8-production-390-chrome-list-loaded.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-390-chrome-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-390-chrome-run.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/9/c8-production-390-firefox-list-loaded.png",
+          "text_path": "proof/9/c8-production-390-firefox-list-loaded.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-390-firefox-steps.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/9/c8-production-390-firefox-run.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/9/c8-production-390-chrome.png",
+          "text_path": "proof/9/c8-production-390-chrome.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/9/c8-production-390-firefox.png",
+          "text_path": "proof/9/c8-production-390-firefox.txt",
+          "browser": "firefox"
+        }
+      ]
+    }
+  ]
+}

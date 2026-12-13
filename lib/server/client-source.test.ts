@@ -85,6 +85,8 @@ describe('Criterion 10 (server half): no server variable in client-reachable sou
       'lib/server/supabase.ts',
       'lib/llm/gemini.ts',
       'lib/summarize/handler.ts',
+      'lib/keep-awake/handler.ts',
+      'lib/keep-awake/read.ts',
     ]) {
       expect(readFileSync(join(ROOT, path), 'utf8'), path).toMatch(/^import 'server-only';/m);
     }

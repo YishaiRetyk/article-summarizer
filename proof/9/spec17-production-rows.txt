@@ -1,0 +1,13 @@
+Spec section 17, items 10 and 17: the Hebrew summaries on production, read through the Supabase MCP
+(execute_sql, project kxvbsdkkykeuplsagnyr, a select only), 2026-12-12 at about 22:50 UTC.
+
+select url, steer, language, title, truncated, created_at from public.summaries where language = 'he' order by created_at
+
+url                                                                  steer            language  title     truncated  created_at
+https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1                   he        פיתגורס   false      2026-12-12 18:07:05.988291+00
+https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1  For a beginner   he        פיתגורס   false      2026-12-12 19:25:45.207495+00
+https://he.wikipedia.org/wiki/%D7%A4%D7%99%D7%AA%D7%92%D7%95%D7%A8%D7%A1  For an expert    he        פיתגורס   false      2026-12-12 21:37:27.345526+00
+
+Three Hebrew summaries of one article (Hebrew Wikipedia, Pythagoras): every one passed validation,
+the 15% right-to-left rule of spec 8.3 included, before it was saved. The production submission of
+criterion 8 (c8-production-submission.txt) returned the first, unsteered, as a hit.

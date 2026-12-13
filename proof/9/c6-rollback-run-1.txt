@@ -1,0 +1,24 @@
+22:43:01.829 before: <html lang="en" data-analytics="on">
+22:43:02.151 RUN vercel rollback dpl_7h7rqwUorW2FLoxyP86hzEtoFWhc --yes --scope retyk
+22:43:02.509 +0.3s <html lang="en" data-analytics="on">
+22:43:04.107 +1.9s <html lang="en" data-analytics="on">
+22:43:05.568 +3.4s <html lang="en" data-analytics="on">
+22:43:06.862 +4.7s <html lang="en" data-analytics="on">
+22:43:08.231 +6.1s <html lang="en" data-analytics="on">
+22:43:09.941 +7.8s <html lang="en">
+22:43:09.943 rollback command exit 0
+--- rollback command output:
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+> Fetching deployment "dpl_7h7rqwUorW2FLoxyP86hzEtoFWhc" in retyk…
+> Rollback in progress…
+> Success! article-summarizer was rolled back to article-summarizer-elg0wki7h-retyk.vercel.app (dpl_7h7rqwUorW2FLoxyP86hzEtoFWhc) [3s]
+ROLLBACK_SERVED_AFTER=7.8s
+22:43:09.950 RUN vercel promote dpl_2KiqgeTERz86rTHJvjHnMMedZcFN --yes --scope retyk
+22:43:10.418 +0.4s <html lang="en" data-analytics="on">
+22:43:14.910 promote command exit 0
+--- promote command output:
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+> Fetching deployment "dpl_2KiqgeTERz86rTHJvjHnMMedZcFN" in retyk…
+> Promote in progress…
+> Success! article-summarizer was promoted to article-summarizer-g5obg3s9v-retyk.vercel.app (dpl_2KiqgeTERz86rTHJvjHnMMedZcFN) [3s]
+RESTORE_SERVED_AFTER=0.4s

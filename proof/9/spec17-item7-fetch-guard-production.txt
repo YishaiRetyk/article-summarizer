@@ -1,0 +1,30 @@
+Spec section 17, item 7: the two live checks of the fetch guard, run against production on 2026-12-12.
+
+We control no endpoints, and none was set up. Two free public services stand in for them:
+- 127.0.0.1.nip.io: a public DNS name that resolves to 127.0.0.1 (checked: `getent hosts 127.0.0.1.nip.io`
+  gives 127.0.0.1).
+- postman-echo.com/redirect-to: answers 302 with the Location it is given (checked from this machine:
+  302 -> http://169.254.169.254/latest/meta-data/, the cloud metadata address).
+  httpbin.org/redirect-to was tried first: it answered 403 both to the app and to this machine, so it
+  tested nothing; its response is kept below for the record.
+
+Each is one POST /api/summarize from a terminal. The deployment is dpl_2KiqgeTERz86rTHJvjHnMMedZcFN
+(commit 0425704, main). The log lines were read through the Vercel MCP (get_runtime_logs, production).
+
+1. A name resolving to loopback, 2026-12-12T22:47:23.664Z
+   url https://127.0.0.1.nip.io/
+   HTTP 400 {"error":{"code":"blocked_address","message":"That address can't be summarized.","requestId":"574bf885-1c60-498d-86fa-a89f9dfcf3d5"}}
+   log: {"request_id":"574bf885-1c60-498d-86fa-a89f9dfcf3d5","outcome_code":"blocked_address","status":400,"hit":false,"url_host":"127.0.0.1.nip.io","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":0,"truncated":null,"extracted_chars":null,"steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":null,"durations_ms":{"door":3,"lookup":370,"limits":138,"text":80,"fetch":172}}
+
+2. A redirect to a private address, 2026-12-12T22:47:42.427Z
+   url https://postman-echo.com/redirect-to?url=http%3A%2F%2F169.254.169.254%2Flatest%2Fmeta-data%2F
+   HTTP 400 {"error":{"code":"blocked_address","message":"That address can't be summarized.","requestId":"10bf8b0f-8bab-49e0-8a1b-13a137142c09"}}
+   log: {"request_id":"10bf8b0f-8bab-49e0-8a1b-13a137142c09","outcome_code":"blocked_address","status":400,"hit":false,"url_host":"postman-echo.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":0,"truncated":null,"extracted_chars":null,"steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":null,"durations_ms":{"door":1,"lookup":96,"limits":60,"text":57,"fetch":125}}
+   upstream_status null: the redirect's target was refused before any request to it, and nothing was read.
+
+(Not a check) httpbin.org, 2026-12-12T22:47:24.981Z
+   HTTP 422 {"error":{"code":"upstream_forbidden","message":"The site refused our request.","requestId":"8bb79b88-5bc9-4078-98e5-8d4b6d47706b"}}
+   upstream_status 403: httpbin refused the app before redirecting.
+
+Each refusal charged this address's hourly limit, as every new submission does, and made no LLM attempt
+and no save.

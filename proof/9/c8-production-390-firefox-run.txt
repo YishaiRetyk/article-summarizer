@@ -1,0 +1,1 @@
+{"browser":"firefox","url":"https://summarize-articles.vercel.app/?proof=1","final_url":"https://summarize-articles.vercel.app/?proof=1","status":200,"title":"Article summaries","viewport":"390x800","cookies":[],"png":"proof/9/c8-production-390-firefox.png","txt":"proof/9/c8-production-390-firefox.txt"}
