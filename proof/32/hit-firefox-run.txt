@@ -1,0 +1,1 @@
+{"browser":"firefox","url":"https://article-summarizer-o74nddpsd-retyk.vercel.app/?proof=1","final_url":"https://article-summarizer-o74nddpsd-retyk.vercel.app/?proof=1","status":200,"title":"Article summaries","viewport":"1280x900","cookies":[],"png":"proof/32/hit-firefox.png","txt":"proof/32/hit-firefox.txt"}

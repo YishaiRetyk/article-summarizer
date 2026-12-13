@@ -1,0 +1,122 @@
+{
+  "issue": 32,
+  "pull_request": 33,
+  "commit": "9679c8300eb45de248c4ff80287665cc7a321a1a",
+  "target": "https://article-summarizer-o74nddpsd-retyk.vercel.app",
+  "environment": "preview",
+  "captured_at": "2026-12-13T09:02:00Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "ci run 49090141801 on 9679c83 passed components/summarize-form.test.tsx (48 tests), which holds one test per kind of success (a new summary, a hit, a hit on a row older than the loaded ones, an ignored steer), each asserting that the link and steer fields are empty, the count is hidden and unspoken, the plate shows the sentence and the link, and the focus is unmoved; a further test keeps the focus in an emptied link field. Before the change those tests failed (tests-before-change.txt).",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/32/ci-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/32/tests-after-change.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/32/tests-before-change.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "The same run passed five failure tests (no connection, a failure on the plate, a refusal about the link, a refusal about the steer, the page giving up at 60 s) in which both fields keep what was typed, and every earlier failure test unchanged; only the two ignored-steer tests, which are successes, changed their expectation to the emptied fields.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/32/ci-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/32/tests-after-change.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "The same run passed the test that pastes a link, presses Summarize, gets a hit, pastes another link into the emptied field and presses Summarize again: the second request carries the new link, with no refusal, and its new row is at the top.",
+      "evidence": [
+        {
+          "kind": "text",
+          "path": "proof/32/ci-tests.txt"
+        },
+        {
+          "kind": "text",
+          "path": "proof/32/tests-after-change.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 4,
+      "shows": "On the preview of 9679c83, in Chrome and in Firefox, \"Try an example\" filled the link field (before); Summarize gave a hit (no LLM call, nothing saved); after it the link and steer fields were empty, the plate read \"Already summarized. It's highlighted in the list.\" with paulgraham.com/greatwork.html on its own line, the focus was still on Summarize, and the row was highlighted.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/32/hit-chrome-before.png",
+          "text_path": "proof/32/hit-chrome-before.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/32/hit-chrome-after-form.png",
+          "text_path": "proof/32/hit-chrome-after-form.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/32/hit-chrome-after-row.png",
+          "text_path": "proof/32/hit-chrome-after-row.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/32/hit-chrome-steps.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "text",
+          "path": "proof/32/hit-chrome-run.txt",
+          "browser": "chrome"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/32/hit-firefox-before.png",
+          "text_path": "proof/32/hit-firefox-before.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/32/hit-firefox-after-form.png",
+          "text_path": "proof/32/hit-firefox-after-form.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/32/hit-firefox-after-row.png",
+          "text_path": "proof/32/hit-firefox-after-row.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/32/hit-firefox-steps.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/32/hit-firefox-run.txt",
+          "browser": "firefox"
+        },
+        {
+          "kind": "text",
+          "path": "proof/32/hit-steps.json"
+        }
+      ]
+    }
+  ]
+}

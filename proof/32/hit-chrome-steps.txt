@@ -1,0 +1,12 @@
+waited for document.querySelectorAll('.list > li').length > 0
+press Try an example: "clicked"
+waited for document.getElementById('url').value === 'https://paulgraham.com/greatwork.html'
+before: the fields and the plate: {"link":"https://paulgraham.com/greatwork.html","steer":"","plate":""}
+shot before
+press Summarize: "clicked"
+waited for document.getElementById('status').textContent.startsWith('Already summarized')
+after: the fields, the plate and the focus: {"link":"","steer":"","plate":"Already summarized. It's highlighted in the list.","plateLink":"paulgraham.com/greatwork.html","tone":"ok","focus":"go"}
+shot after-row
+scroll back to the form (the focus is not touched): {"interrupted":false}
+after, at the top: {"link":"","plate":"Already summarized. It's highlighted in the list.","plateLink":"paulgraham.com/greatwork.html","focus":"go"}
+shot after-form

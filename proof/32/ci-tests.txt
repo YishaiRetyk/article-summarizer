@@ -1,0 +1,27 @@
+# ci run 49090141801 (pull_request, PR #33), head 9679c8300eb45de248c4ff80287665cc7a321a1a, conclusion: success
+# https://github.com/YishaiRetyk/article-summarizer/actions/runs/49090141801
+# Extract of the job's log, ANSI colours removed: the step headers, the form's test file, and the totals.
+
+Install	﻿2026-12-13T09:00:34.0019353Z ##[group]Run npm ci
+Lint	﻿2026-12-13T09:00:41.9367487Z ##[group]Run npm run lint
+Typecheck	﻿2026-12-13T09:00:48.4111240Z ##[group]Run npm run typecheck
+Test	﻿2026-12-13T09:00:51.7363062Z ##[group]Run npm test
+Test	2026-12-13T09:00:54.5417530Z  ✓ components/summarize-form.test.tsx (48 tests) 1670ms
+Test	2026-12-13T09:01:03.5639244Z  Test Files  69 passed (69)
+Test	2026-12-13T09:01:03.5647822Z       Tests  1804 passed (1804)
+Test	2026-12-13T09:01:11.7032996Z  Test Files  1 passed (1)
+Test	2026-12-13T09:01:11.7033896Z       Tests  18 passed (18)
+
+# The job's steps and their results:
+Set up job: success
+Check out, with the full history for the secret scan: success
+Secret scan: success
+Set up Node: success
+AGENTS.md is a byte copy of CLAUDE.md: success
+Install: success
+Lint: success
+Typecheck: success
+Test: success
+Post Set up Node: success
+Post Check out, with the full history for the secret scan: success
+Complete job: success
