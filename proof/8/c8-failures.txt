@@ -1,0 +1,14 @@
+Text version of proof/8/c8-failures.png.
+
+What it is: a single-insight PNG export from PostHog, not the whole dashboard. The owner exported it
+on 2026-12-13, after #23 merged. It is the insight "Summary failures by outcome code" from the
+dashboard "Article summaries"; its definition (posthog/insights/summary-failures.json) was not changed.
+
+What the image shows:
+- Header: "TRENDS • LAST 30 DAYS", the title "Summary failures by outcome code", and the description
+  "Failed submissions, production only, proof runs left out."
+- Horizontal bars, one per outcome code, counted over the last 30 days:
+  - blocked_address: 2
+  - invalid_request: 1
+  - upstream_forbidden: 1
+- 4 failures in all.

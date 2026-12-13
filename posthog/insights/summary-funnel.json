@@ -12,7 +12,7 @@
       ],
       "properties": [
         { "key": "environment", "operator": "exact", "type": "event", "value": ["production"] },
-        { "key": "is_proof", "operator": "is_not", "type": "event", "value": ["true"] }
+        { "key": "is_proof", "operator": "exact", "type": "event", "value": ["false"] }
       ],
       "dateRange": { "date_from": "-30d" },
       "funnelsFilter": {

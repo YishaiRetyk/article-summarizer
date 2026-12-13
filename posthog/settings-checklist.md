@@ -25,7 +25,10 @@ dashboard are in `insights/` and `dashboard.json`.
 | Filter test accounts in new insights | `test_account_filters_default_checked` | `true`                                            |
 
 Before this change the internal-and-test filter held one cohort filter (cohort 377211, `not_in`). The insights
-filter by the two properties themselves, so they do not depend on this setting.
+filter by the two properties themselves, so they do not depend on this setting: the failures chart by
+`environment` = `production` and `is_proof` ≠ `true`, the funnel by `environment` = `production` and
+`is_proof` = `false`. The funnel's filter was changed to that on 2026-12-13 (issue #27): with `is_proof` ≠
+`true` and its breakdown by `cached` at the last step, the saved funnel matched nothing.
 
 Then `dashboard-create` made the dashboard "Article summaries", `insight-create` made the two insights from the
 JSON files on that dashboard, and `dashboard-update` set the layout of `dashboard.json`.
@@ -35,6 +38,8 @@ JSON files on that dashboard, and `dashboard-update` set the layout of `dashboar
 1. **The usage alert** (spec 10.4). The MCP can read billing but cannot set an alert. In PostHog, open
    Organization settings, then Billing. For Product analytics, set a billing limit or usage alert below the free
    allowance.
+   **Not set, 2026-12-13:** the organization is on the free tier with no payment method, so it cannot be billed;
+   a billing limit or usage alert applies only once a card is on file.
 2. **Check the values above.** Open Project settings and confirm that each switch in the table shows the value
    given there. If someone changes a switch in the UI, the init in `lib/analytics/browser.ts` still keeps the
    feature off in the browser.

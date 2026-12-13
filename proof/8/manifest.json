@@ -105,11 +105,21 @@
     },
     {
       "criterion": 8,
-      "shows": "The funnel and the failure breakdown, read back through the PostHog MCP, are on one dashboard as the committed JSON defines them, filtered to production and not-proof. No dashboard screenshot: it needs a human signed in to PostHog (no MCP image export, no API key created, no sharing changed); ruled on and tracked in issue #27, and c8-readback.txt says what the human does.",
+      "shows": "The funnel and the failure breakdown, read back through the PostHog MCP, are on one dashboard as the committed JSON defines them, filtered to production and not-proof. No dashboard screenshot: it needs a human signed in to PostHog (no MCP image export, no API key created, no sharing changed); ruled on and tracked in issue #27, and c8-readback.txt says what the human does. Added for #27: the funnel and the failures chart as PNG images, each a single-insight export, not the whole dashboard; the owner exported them on 2026-12-13, after #23 merged.",
       "evidence": [
         {
           "kind": "query",
           "path": "proof/8/c8-readback.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/8/c8-funnel.png",
+          "text_path": "proof/8/c8-funnel.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/8/c8-failures.png",
+          "text_path": "proof/8/c8-failures.txt"
         }
       ]
     }
