@@ -1,0 +1,19 @@
+Text version of proof/8/c8-funnel.png.
+
+What it is: a single-insight PNG export from PostHog, not the whole dashboard. The owner exported it
+on 2026-12-13, after #23 merged and after the funnel's filter was changed to "is_proof equals false"
+(issue #27's comment). It is the insight "Summary funnel: page view to saved summary" from the
+dashboard "Article summaries".
+
+What the image shows:
+- Header: "FUNNEL • LAST 30 DAYS", the title "Summary funnel: page view to saved summary", and the
+  description "Unique visitors, within one hour, production only, proof runs left out. Split by cached
+  at the last step."
+- Three bars, each at 100%:
+  1. Pageview: 2 persons
+  2. summary_submitted: 2 persons
+  3. summary_request_success: 2 persons
+- Conversion from the first step to the last: 100% (2 of 2 persons).
+
+What it does not show: the split by cached at the last step is not visible in this export; the bars
+show only the totals.

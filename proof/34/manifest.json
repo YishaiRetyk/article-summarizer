@@ -1,0 +1,48 @@
+{
+  "issue": 34,
+  "pull_request": 35,
+  "commit": "d07d103",
+  "target": "the documents of this pull request",
+  "environment": "repository",
+  "captured_at": "2026-12-13T09:26:01Z",
+  "entries": [
+    {
+      "criterion": 1,
+      "shows": "README.md, \"Start here\": the funnel image docs/images/posthog-funnel.png in place of the marked gap, with alt text, one sentence (a single-insight export, not the whole dashboard, made by the owner on 2026-12-13; 2 persons at each of the three steps, 100%) and the dashboard link kept; the image is byte for byte proof/8/c8-funnel.png, so its text version is c8-funnel.txt.",
+      "evidence": [
+        { "kind": "text", "path": "README.md" },
+        {
+          "kind": "screenshot",
+          "path": "docs/images/posthog-funnel.png",
+          "text_path": "proof/8/c8-funnel.txt"
+        }
+      ]
+    },
+    {
+      "criterion": 2,
+      "shows": "proof/8/c8-funnel.png and proof/8/c8-failures.png, single-insight exports made by the owner on 2026-12-13 after #23 merged, each with its text version (funnel: 2 persons at each step, 100%; failures over 30 days: blocked_address 2, invalid_request 1, upstream_forbidden 1), named under criterion 8 of proof/8/manifest.json with its other entries unchanged.",
+      "evidence": [
+        {
+          "kind": "screenshot",
+          "path": "proof/8/c8-funnel.png",
+          "text_path": "proof/8/c8-funnel.txt"
+        },
+        {
+          "kind": "screenshot",
+          "path": "proof/8/c8-failures.png",
+          "text_path": "proof/8/c8-failures.txt"
+        },
+        { "kind": "text", "path": "proof/8/manifest.json" }
+      ]
+    },
+    {
+      "criterion": 3,
+      "shows": "posthog/insights/summary-funnel.json filters is_proof with exact [\"false\"], as the saved insight; summary-failures.json is unchanged; posthog/definitions.test.ts pins the funnel's filter and the failures filter separately; posthog/settings-checklist.md describes both filters as committed.",
+      "evidence": [
+        { "kind": "text", "path": "posthog/insights/summary-funnel.json" },
+        { "kind": "text", "path": "posthog/definitions.test.ts" },
+        { "kind": "text", "path": "posthog/settings-checklist.md" }
+      ]
+    }
+  ]
+}

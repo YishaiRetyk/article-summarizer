@@ -9,6 +9,14 @@ const FILTER = [
   { key: 'environment', operator: 'exact', type: 'event', value: ['production'] },
   { key: 'is_proof', operator: 'is_not', type: 'event', value: ['true'] },
 ];
+/**
+ * Issue #27: the funnel keeps proof runs out with "is_proof equals false". The saved funnel with
+ * "is_not true" and its breakdown by cached matched nothing, so the saved insight was changed.
+ */
+const FUNNEL_FILTER = [
+  { key: 'environment', operator: 'exact', type: 'event', value: ['production'] },
+  { key: 'is_proof', operator: 'exact', type: 'event', value: ['false'] },
+];
 
 describe('The PostHog definitions of spec 10.4', () => {
   test('the funnel: $pageview, summary_submitted, summary_request_success, in order, within an hour', () => {
@@ -26,7 +34,7 @@ describe('The PostHog definitions of spec 10.4', () => {
     });
     // Counted by unique visitors: the funnel's own default, so no other aggregation is set.
     expect(source.funnelsFilter.funnelAggregateByHogQL ?? null).toBeNull();
-    expect(source.properties).toEqual(FILTER);
+    expect(source.properties).toEqual(FUNNEL_FILTER);
   });
 
   test('the one breakdown is cached, taken from the last step', () => {
@@ -55,7 +63,7 @@ describe('The PostHog definitions of spec 10.4', () => {
     }
   });
 
-  test('one dashboard with the two insights; the project filter is the insights filter', () => {
+  test('one dashboard with the two insights; the project filter is the failures filter', () => {
     expect(read('dashboard.json').insights).toEqual([
       'insights/summary-funnel.json',
       'insights/summary-failures.json',
