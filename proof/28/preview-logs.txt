@@ -1,13 +1,14 @@
 The two log lines of the runs in proof/28/preview-runs.txt, through the Vercel MCP (get_runtime_logs, project
-article-summarizer, deployment dpl_GvFStQ6ST9VheSKA8wG1N7wS3QSm), extracts, as returned.
+article-summarizer, deployment dpl_8YCEDfV5Kf1bFHoNM1FaevaA6bPd), extracts, as returned.
 
-2026-12-12T22:51:52.084Z POST /api/summarize [info/function] environment=preview region=fra1 runtime=nodejs24.x
-{"request_id":"9823680f-372c-41af-b0c7-ae1c026570e9","outcome_code":"lost_race","status":200,"hit":false,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":false,"extracted_chars":2431,"steer_sent":true,"steer_applied":false,"stored_text_reused":true,"prune_failed":null,"durations_ms":{"door":3,"lookup":486,"steer":116,"limits":94,"text":87,"llm":930}}
+2026-12-13T00:29:15.963Z POST /api/summarize [info/function] environment=preview region=fra1 runtime=nodejs24.x
+{"request_id":"c62d1802-bc27-4697-9cbe-86408119fc03","outcome_code":"lost_race","status":200,"hit":false,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":1,"truncated":false,"extracted_chars":2431,"steer_sent":true,"steer_applied":false,"stored_text_reused":true,"prune_failed":null,"durations_ms":{"door":3,"lookup":377,"steer":103,"limits":118,"text":91,"llm":1723}}
 
-2026-12-12T22:51:52.744Z POST /api/summarize [info/function] environment=preview region=fra1 runtime=nodejs24.x
-{"request_id":"3c9d4a8a-8291-4a56-8349-29e22ec5b270","outcome_code":"hit","status":200,"hit":true,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":0,"truncated":null,"extracted_chars":null,"steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":null,"durations_ms":{"door":1,"lookup":90}}
+2026-12-13T00:29:16.526Z POST /api/summarize [info/function] environment=preview region=fra1 runtime=nodejs24.x
+{"request_id":"4fb9aee7-fd4a-4976-9a45-773fa9c6cba0","outcome_code":"hit","status":200,"hit":true,"url_host":"paulgraham.com","upstream_status":null,"provider":"gemini","model":"gemini-3.5-flash-lite","attempts":0,"truncated":null,"extracted_chars":null,"steer_sent":false,"steer_applied":false,"stored_text_reused":false,"prune_failed":null,"durations_ms":{"door":1,"lookup":87}}
 
 Steps of the steered request: door, lookup (miss for the steer key), steer (count of steered rows), limits
 (the per-IP limit was charged and the daily cap read, so the platform's address header was present and used on
 this deployed build), text (stored text reused, no fetch), llm (one attempt), then a lookup of the ordinary row,
-which answered (its time is in the "lookup" figure, with the first lookup); no save step. Steps of the ordinary request: door, lookup, hit.
+which answered (its time is in the "lookup" figure, with the first lookup); no save step. Steps of the ordinary
+request: door, lookup, hit.
