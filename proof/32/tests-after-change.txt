@@ -1,0 +1,52 @@
+# The 48 tests of components/summarize-form.test.tsx by name, run locally at commit 9679c83 (the commit ci run 49090141801 passed) with the verbose reporter.
+
+ ✓ components/summarize-form.test.tsx > The form (spec 11.2) > the link field, "Try an example" on its label line, Summarize, and the notice word for word
+ ✓ components/summarize-form.test.tsx > The form (spec 11.2) > "Try an example" fills the field, submits nothing, and hands the focus to Summarize
+ ✓ components/summarize-form.test.tsx > Criterion 8: while waiting > the button says Summarizing…, is aria-disabled (never disabled) and keeps the focus; the field is read-only
+ ✓ components/summarize-form.test.tsx > Criterion 8: while waiting > a second press does nothing, and "Try an example" does nothing
+ ✓ components/summarize-form.test.tsx > Criterion 8: while waiting > the wording changes after 10 s
+ ✓ components/summarize-form.test.tsx > Criterion 8: while waiting > the page gives up at 60 s with its sentence, and does not retry
+ ✓ components/summarize-form.test.tsx > Criterion 3 on the page: where a sentence shows (spec 11.5) > a link without a scheme gets https:// in front, and the field shows what was sent
+ ✓ components/summarize-form.test.tsx > Criterion 3 on the page: where a sentence shows (spec 11.5) > an empty submit says so under the field, marks it invalid, and gives it the focus
+ ✓ components/summarize-form.test.tsx > Criterion 3 on the page: where a sentence shows (spec 11.5) > invalid_url shows under the field, with the focus on it, and the link stays
+ ✓ components/summarize-form.test.tsx > Criterion 3 on the page: where a sentence shows (spec 11.5) > any other failure shows on the plate with its link on its own line; the link stays
+ ✓ components/summarize-form.test.tsx > Criterion 3 on the page: where a sentence shows (spec 11.5) > no connection
+ ✓ components/summarize-form.test.tsx > Criterion 3 on the page: where a sentence shows (spec 11.5) > a new error clears the field error of the last submit
+ ✓ components/summarize-form.test.tsx > Success (spec 11.5) > 201: the new row is at the top of the list, tagged new
+ ✓ components/summarize-form.test.tsx > Success (spec 11.5) > 200 on a loaded row: highlighted in place, tagged already summarized, nothing rebuilt
+ ✓ components/summarize-form.test.tsx > Success (spec 11.5) > a later submission moves the mark: only the latest submission is tagged
+ ✓ components/summarize-form.test.tsx > Success (spec 11.5) > a pinned row stays at the top through a rejoin whose first page leaves a gap
+ ✓ components/summarize-form.test.tsx > Success (spec 11.5) > 200 on a row older than the loaded ones: at the top, tagged saved earlier, for the visit, and not shown twice
+ ✓ components/summarize-form.test.tsx > Criterion 7: the steer field (spec 11.2) > its label, 120 characters, its own direction, go on the keyboard, and what describes it
+ ✓ components/summarize-form.test.tsx > Criterion 7: the steer field (spec 11.2) > three quick picks under it, in a named group
+ ✓ components/summarize-form.test.tsx > Criterion 7: the steer field (spec 11.2) > a pick replaces the steer, submits nothing, and puts the focus in the steer field
+ ✓ components/summarize-form.test.tsx > Criterion 7: the steer field (spec 11.2) > a pick takes away a refusal shown under the steer field
+ ✓ components/summarize-form.test.tsx > Criterion 7: the steer field (spec 11.2) > the steer is sent with the link
+ ✓ components/summarize-form.test.tsx > Criterion 7: the count (spec 11.2) > hidden below 100 characters; from 100 it shows, and turns to the accent at 120
+ ✓ components/summarize-form.test.tsx > Criterion 7: the count (spec 11.2) > the field takes 120 emoji and no 121st (code points, not UTF-16 units)
+ ✓ components/summarize-form.test.tsx > Criterion 7: the count (spec 11.2) > a decomposed steer is counted after NFC, as the server counts it
+ ✓ components/summarize-form.test.tsx > Criterion 7: the count (spec 11.2) > counted in code points, as the server counts: an emoji is one character
+ ✓ components/summarize-form.test.tsx > Criterion 7: the count (spec 11.2) > spoken a second after the typing stops, not on every key
+ ✓ components/summarize-form.test.tsx > Criterion 7: while waiting, with a steer > both fields are read-only and the picks do nothing
+ ✓ components/summarize-form.test.tsx > Criterion 7: refusals about the steer show under the steer field (spec 11.5) > invalid_steer: under the field, aria-invalid, the focus on it, the link and steer kept
+ ✓ components/summarize-form.test.tsx > Criterion 7: refusals about the steer show under the steer field (spec 11.5) > steer_limit_reached: under the field, aria-invalid, the focus on it, the link and steer kept
+ ✓ components/summarize-form.test.tsx > Criterion 7: refusals about the steer show under the steer field (spec 11.5) > the next submission clears it
+ ✓ components/summarize-form.test.tsx > Criterion 7: refusals about the steer show under the steer field (spec 11.5) > a refusal about the link takes away one about the steer
+ ✓ components/summarize-form.test.tsx > Criterion 7: an ignored steer (spec 11.5) > a new ordinary row: the sentence on the plate, the row tagged new, the link and the steer emptied
+ ✓ components/summarize-form.test.tsx > Criterion 7: an ignored steer (spec 11.5) > the ordinary row already saved: highlighted like a hit, with the same sentence
+ ✓ components/summarize-form.test.tsx > Criterion 7: an ignored steer (spec 11.5) > a new steered summary uses the sentence of any new summary
+ ✓ components/summarize-form.test.tsx > Issue #8: a regional refusal (spec 11.4, 18 item 14) > shows its sentence on the plate and hides the ask fields for the rest of the visit
+ ✓ components/summarize-form.test.tsx > Issue #8: a regional refusal (spec 11.4, 18 item 14) > any other failure leaves the ask fields alone
+ ✓ components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 1, a new summary: both fields empty, the count in its empty state, the plate shows the sentence and the link, the focus unmoved
+ ✓ components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 1, a hit: both fields empty, the count in its empty state, the plate shows the sentence and the link, the focus unmoved
+ ✓ components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 1, a hit on a row older than the loaded ones: both fields empty, the count in its empty state, the plate shows the sentence and the link, the focus unmoved
+ ✓ components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 1, an ignored steer: both fields empty, the count in its empty state, the plate shows the sentence and the link, the focus unmoved
+ ✓ components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 1: with the focus in the link field, it stays there, in an empty field
+ ✓ components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 2, no connection: the link and the steer stay in their fields
+ ✓ components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 2, a failure on the plate: the link and the steer stay in their fields
+ ✓ components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 2, a refusal about the link: the link and the steer stay in their fields
+ ✓ components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 2, a refusal about the steer: the link and the steer stay in their fields
+ ✓ components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 2, the page gives up at 60 s: the link and the steer stay in their fields
+ ✓ components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 3: paste, Summarize, paste another, Summarize, without a reload
+ Test Files  1 passed (1)
+      Tests  48 passed (48)

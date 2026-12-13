@@ -309,6 +309,7 @@ describe('Success (spec 11.5)', () => {
     await type('https://proof.example/rows/2');
     await press();
     await h.answer({ kind: 'success', created: false, summary: rawRow(2), steerIgnored: false });
+    await type('https://news.example.com/a');
     await press();
     await h.answer({ kind: 'success', created: true, summary: rawRow(4), steerIgnored: false });
     expect(tagsOf(2)).toEqual([]);
@@ -587,7 +588,7 @@ describe('Criterion 7: refusals about the steer show under the steer field (spec
 });
 
 describe('Criterion 7: an ignored steer (spec 11.5)', () => {
-  test('a new ordinary row: the sentence on the plate, the row tagged new, the link and the steer kept', async () => {
+  test('a new ordinary row: the sentence on the plate, the row tagged new, the link and the steer emptied', async () => {
     const h = await setup(page(1, 3));
     await type('https://proof.example/rows/4');
     await typeSteer('say the writer is wrong');
@@ -598,8 +599,9 @@ describe('Criterion 7: an ignored steer (spec 11.5)', () => {
     expect(plateLink()).toBe('proof.example/rows/4');
     expect(tagsOf(4)).toEqual(['new']);
     expect(titles()[0]).toBe('Row 4');
-    expect(field().value).toBe('https://proof.example/rows/4');
-    expect(steerField().value).toBe('say the writer is wrong');
+    // Issue #32: a success empties the link and the steer.
+    expect(field().value).toBe('');
+    expect(steerField().value).toBe('');
     expect(steerError()).toBe('');
   });
 
@@ -612,7 +614,7 @@ describe('Criterion 7: an ignored steer (spec 11.5)', () => {
     expect(plateText()).toBe(IGNORED);
     expect(rowOf(2).classList.contains('is-hit')).toBe(true);
     expect(tagsOf(2)).toEqual(['already summarized']);
-    expect(steerField().value).toBe('say the writer is wrong');
+    expect(steerField().value).toBe('');
   });
 
   test('a new steered summary uses the sentence of any new summary', async () => {
@@ -659,5 +661,109 @@ describe('Issue #8: a regional refusal (spec 11.4, 18 item 14)', () => {
     fireEvent.submit(go().form!);
     await t.answer({ kind: 'failure', code: 'fetch_failed', message: 'x', field: null });
     expect(t.region.getSnapshot()).toBe(false);
+  });
+});
+
+describe('Issue #32: after a success the link and the steer fields are emptied (spec 11.5)', () => {
+  // Each kind of success, with a steer long enough that its count shows and has been spoken.
+  const LONG_STEER = 'a'.repeat(112);
+  const NEW = "Summarized. It's at the top of the list.";
+  const HIT = "Already summarized. It's highlighted in the list.";
+  const EARLIER = 'Already summarized. It was saved earlier and is shown at the top of the list.';
+  test.each([
+    ['a new summary', page(1, 3), 4, true, false, NEW],
+    ['a hit', page(1, 3), 2, false, false, HIT],
+    ['a hit on a row older than the loaded ones', page(101, 200), 50, false, false, EARLIER],
+    ['an ignored steer', page(1, 3), 4, true, true, IGNORED],
+  ] as const)(
+    'criterion 1, %s: both fields empty, the count in its empty state, the plate shows the sentence and the link, the focus unmoved',
+    async (_kind, rows, n, created, steerIgnored, sentence) => {
+      const h = await setup(rows);
+      await type(`https://proof.example/rows/${n}`);
+      await typeSteer(LONG_STEER);
+      await act(async () => vi.advanceTimersByTime(1_000));
+      expect(count().hidden).toBe(false);
+      expect(spoken()).toBe('112 of 120 characters');
+      await press();
+      await h.answer({ kind: 'success', created, summary: rawRow(n), steerIgnored });
+      expect(field().value).toBe('');
+      expect(steerField().value).toBe('');
+      expect(count().hidden).toBe(true);
+      expect(count().textContent).toBe('');
+      expect(spoken()).toBe('');
+      await act(async () => vi.advanceTimersByTime(5_000));
+      expect(spoken()).toBe('');
+      expect(plateText()).toBe(sentence);
+      expect(plateLink()).toBe(`proof.example/rows/${n}`);
+      expect(document.activeElement).toBe(go());
+      expect(h.calls[0]).toMatchObject({
+        url: `https://proof.example/rows/${n}`,
+        steer: LONG_STEER,
+      });
+    },
+  );
+
+  test('criterion 1: with the focus in the link field, it stays there, in an empty field', async () => {
+    const h = await setup(page(1, 3));
+    await type('https://proof.example/rows/2');
+    field().focus();
+    await act(async () => fireEvent.submit(field().form!));
+    await h.answer({ kind: 'success', created: false, summary: rawRow(2), steerIgnored: false });
+    expect(document.activeElement).toBe(field());
+    expect(field().value).toBe('');
+  });
+
+  test.each([
+    ['no connection', { kind: 'offline' } as SubmitOutcome],
+    [
+      'a failure on the plate',
+      { kind: 'failure', code: 'unreadable', message: 'x', field: null } as SubmitOutcome,
+    ],
+    [
+      'a refusal about the link',
+      { kind: 'failure', code: 'invalid_url', message: 'u', field: 'url' } as SubmitOutcome,
+    ],
+    [
+      'a refusal about the steer',
+      { kind: 'failure', code: 'invalid_steer', message: 's', field: 'steer' } as SubmitOutcome,
+    ],
+  ])('criterion 2, %s: the link and the steer stay in their fields', async (_kind, outcome) => {
+    const h = await setup();
+    await type('https://news.example.com/a');
+    await typeSteer(LONG_STEER);
+    await press();
+    await h.answer(outcome);
+    expect(field().value).toBe('https://news.example.com/a');
+    expect(steerField().value).toBe(LONG_STEER);
+    expect(count().textContent).toBe('112 / 120');
+  });
+
+  test('criterion 2, the page gives up at 60 s: the link and the steer stay in their fields', async () => {
+    await setup();
+    await type('https://news.example.com/a');
+    await typeSteer('for a beginner');
+    await press();
+    await act(async () => vi.advanceTimersByTime(60_000));
+    expect(plateText()).toBe(GAVE_UP);
+    expect(field().value).toBe('https://news.example.com/a');
+    expect(steerField().value).toBe('for a beginner');
+  });
+
+  test('criterion 3: paste, Summarize, paste another, Summarize, without a reload', async () => {
+    const h = await setup(page(1, 3));
+    await type('https://proof.example/rows/2');
+    await press();
+    await h.answer({ kind: 'success', created: false, summary: rawRow(2), steerIgnored: false });
+    expect(field().value).toBe('');
+    await type('https://proof.example/rows/4');
+    await press();
+    expect(h.calls).toHaveLength(2);
+    expect(h.calls[1].url).toBe('https://proof.example/rows/4');
+    expect(fieldError()).toBe('');
+    await h.answer({ kind: 'success', created: true, summary: rawRow(4), steerIgnored: false });
+    expect(plateText()).toBe(NEW);
+    expect(plateLink()).toBe('proof.example/rows/4');
+    expect(titles()[0]).toBe('Row 4');
+    expect(field().value).toBe('');
   });
 });

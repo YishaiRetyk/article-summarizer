@@ -1,0 +1,16 @@
+[
+  { "waitFor": "document.querySelectorAll('.list > li').length > 0", "timeout": 60000 },
+  { "eval": "[...document.querySelectorAll('button')].find((b) => b.textContent === 'Try an example').click() ?? 'clicked'", "label": "press Try an example" },
+  { "waitFor": "document.getElementById('url').value === 'https://paulgraham.com/greatwork.html'", "timeout": 10000 },
+  { "eval": "({ link: document.getElementById('url').value, steer: document.getElementById('steer').value, plate: document.getElementById('status').textContent })", "label": "before: the fields and the plate" },
+  { "shot": "before" },
+  { "eval": "document.querySelector('button.go').click() ?? 'clicked'", "label": "press Summarize" },
+  { "waitFor": "document.getElementById('status').textContent.startsWith('Already summarized')", "timeout": 70000 },
+  { "sleep": 1500 },
+  { "eval": "({ link: document.getElementById('url').value, steer: document.getElementById('steer').value, plate: document.getElementById('status').textContent, plateLink: document.querySelector('.status-url')?.textContent, tone: document.querySelector('.status')?.dataset.tone, focus: document.activeElement?.id || document.activeElement?.className || document.activeElement?.tagName })", "label": "after: the fields, the plate and the focus" },
+  { "shot": "after-row" },
+  { "eval": "window.scrollTo(0, 0) ?? 'scrolled to the top'", "label": "scroll back to the form (the focus is not touched)" },
+  { "sleep": 800 },
+  { "eval": "({ link: document.getElementById('url').value, plate: document.getElementById('status').textContent, plateLink: document.querySelector('.status-url')?.textContent, focus: document.activeElement?.className })", "label": "after, at the top" },
+  { "shot": "after-form" }
+]

@@ -1,0 +1,28 @@
+# Before the change: components/summarize-form.test.tsx with the new tests, on main's form (commit 9779311)
+ ❯ components/summarize-form.test.tsx (48 tests | 8 failed) 2336ms
+     × a new ordinary row: the sentence on the plate, the row tagged new, the link and the steer emptied 21ms
+     × the ordinary row already saved: highlighted like a hit, with the same sentence 23ms
+     × criterion 1, a new summary: both fields empty, the count in its empty state, the plate shows the sentence and the link, the focus unmoved 19ms
+     × criterion 1, a hit: both fields empty, the count in its empty state, the plate shows the sentence and the link, the focus unmoved 17ms
+     × criterion 1, a hit on a row older than the loaded ones: both fields empty, the count in its empty state, the plate shows the sentence and the link, the focus unmoved 239ms
+     × criterion 1, an ignored steer: both fields empty, the count in its empty state, the plate shows the sentence and the link, the focus unmoved 41ms
+     × criterion 1: with the focus in the link field, it stays there, in an empty field 19ms
+     × criterion 3: paste, Summarize, paste another, Summarize, without a reload 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  components/summarize-form.test.tsx > Criterion 7: an ignored steer (spec 11.5) > a new ordinary row: the sentence on the plate, the row tagged new, the link and the steer emptied
+ ❯ components/summarize-form.test.tsx:603:27
+ FAIL  components/summarize-form.test.tsx > Criterion 7: an ignored steer (spec 11.5) > the ordinary row already saved: highlighted like a hit, with the same sentence
+ ❯ components/summarize-form.test.tsx:617:32
+ FAIL  components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 1, a new summary: both fields empty, the count in its empty state, the plate shows the sentence and the link, the focus unmoved
+ FAIL  components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 1, an ignored steer: both fields empty, the count in its empty state, the plate shows the sentence and the link, the focus unmoved
+ ❯ components/summarize-form.test.tsx:689:29
+ FAIL  components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 1, a hit: both fields empty, the count in its empty state, the plate shows the sentence and the link, the focus unmoved
+ ❯ components/summarize-form.test.tsx:689:29
+ FAIL  components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 1, a hit on a row older than the loaded ones: both fields empty, the count in its empty state, the plate shows the sentence and the link, the focus unmoved
+ ❯ components/summarize-form.test.tsx:689:29
+ FAIL  components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 1: with the focus in the link field, it stays there, in an empty field
+ ❯ components/summarize-form.test.tsx:713:27
+ FAIL  components/summarize-form.test.tsx > Issue #32: after a success the link and the steer fields are emptied (spec 11.5) > criterion 3: paste, Summarize, paste another, Summarize, without a reload
+ ❯ components/summarize-form.test.tsx:757:27
+ Test Files  1 failed (1)
+      Tests  8 failed | 40 passed (48)
