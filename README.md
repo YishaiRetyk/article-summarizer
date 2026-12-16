@@ -191,6 +191,15 @@ Every ruling of the build, one line per ruling comment, with its finding-by-find
 | #24, round 1         | The orchestrator, by the owner's leave                               | F1 overruled (the cron's entry is read after the merge); F2 upheld (the preview responses captured again on the head's preview, built at 00:28 UTC on 2026-12-13); F3 overruled (moved to #27); F4 upheld and fixed |
 | #24, round 2         | The orchestrator, by the owner's leave                               | F1 overruled as moot (the route and `vercel.json` unchanged since the capture's commit)                                                                                                                             |
 
+## Deploy
+
+There is no deploy workflow in this repo: the Vercel project is connected to it through Vercel's GitHub integration, and [`vercel.json`](vercel.json) holds only the cron.
+
+- **Production.** Every merge to `main` builds and deploys to https://summarize-articles.vercel.app by itself.
+- **Previews.** Every push to any other branch, so to every pull request, gets its own preview deployment, with the preview values of the [environment variables](#environment-variables). Proof is captured against it ([spec 13.6](docs/spec.md#136-proof)).
+- **What guards `main`.** The ruleset [`main gate`](.github/rulesets/main-gate.json) lets a change reach `main` only by a squash-merged pull request whose `ci` check (from GitHub Actions) and `cross-model-review` status are both green ([what each one checks](docs/pipeline.md#what-enforces-each-rule)). So production deploys only what has passed `ci`, with two exceptions the ruleset allows: it does not require a branch to be up to date with `main` before it merges, so the merged result itself is first checked by the `ci` run on `main`, after the deploy has started; and a repository admin can merge a pull request past the checks, as every pull request that changes a gate file is merged.
+- **Rolling back.** `vercel rollback` moves production back to the previous deployment in seconds, and `vercel promote <deployment>` turns automatic deploys back on afterwards ([the timed rollback](docs/pipeline.md#the-timed-rollback)).
+
 ## Environment variables
 
 Every variable the app reads, and no other. The names are fixed by [`.env.example`](.env.example). Values live in Vercel's environment and in a local `.env.local`, never in git. "Browser" means the value is built into the page and anyone can read it.
