@@ -5,6 +5,8 @@ describe('isGateFile', () => {
   test.each([
     ['.github/workflows/ci.yml', 'the CI workflow'],
     ['.github/workflows/nested/other.yaml', 'any workflow, at any depth'],
+    ['scripts/ci/secret-scan.sh', 'the secret scan the CI workflow runs'],
+    ['scripts/ci/junit-summary.mjs', 'a script the CI workflow runs'],
     ['review/run.mjs', 'the review script'],
     ['review/lib/decide.mjs', 'a module of the review script'],
     ['review/lib/decide.test.mjs', 'a test of the review script'],
@@ -23,6 +25,8 @@ describe('isGateFile', () => {
     ['reviews/run.mjs'],
     ['review.md'],
     ['scripts/prove/capture.mjs'],
+    ['scripts/check-agents-md.mjs'],
+    ['scripts/cil/x.sh'],
     ['proof/1/manifest.json'],
     ['.github/workflows'],
   ])('%s is not a gate file', (path) => {

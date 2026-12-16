@@ -1,0 +1,37 @@
+# Dependabot opens pull requests that update the npm packages and the pinned GitHub Actions.
+# Minor and patch updates come grouped, one pull request a week per ecosystem; a major update
+# comes on its own. A release is offered only once it is a week old.
+#
+# Its pull requests link no issue, so the review script fails them (spec 13.4, rule 6): the owner
+# reads and merges them by hand. An Actions update changes .github/workflows/, a gate file, which
+# the owner merges by hand anyway.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: sunday
+      timezone: Asia/Jerusalem
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: sunday
+      timezone: Asia/Jerusalem
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
